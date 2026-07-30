@@ -49,21 +49,10 @@ Thumbs.db
 .nx/self-healing
 .nx/migrate-runs
 
-# Expo
-node_modules/
-.expo/
-.yarn/
-dist/
-npm-debug.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-*.orig.*
-web-build/
-cache/
+# Environment
+.env*
 
 # Next.js
 .next
 out
+

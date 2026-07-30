@@ -55,6 +55,13 @@
         ],
         "executor": "nx:noop"
       },
+      "prisma-generate": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "npx prisma generate",
+          "cwd": "apps/api"
+        }
+      },
       "serve": {
         "continuous": true,
         "executor": "@nx/js:node",
