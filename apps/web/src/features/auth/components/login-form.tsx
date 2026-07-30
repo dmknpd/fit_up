@@ -6,10 +6,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginFormValues } from '@/lib/schemas/auth';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/atoms/Button';
 
 export const LoginForm = () => {
-  const methods = useForm<LoginFormValues>({
+  const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: '',
@@ -19,14 +19,14 @@ export const LoginForm = () => {
 
   const {
     formState: { isSubmitting },
-  } = methods;
+  } = form;
 
   const onSubmit = (data: LoginFormValues) => {
     console.log('Login form submitted:', data);
   };
 
   return (
-    <Form form={methods} onSubmit={onSubmit} className="flex flex-col gap-4">
+    <Form form={form} onSubmit={onSubmit}>
       <FormInput
         name="email"
         label="Email"
@@ -43,8 +43,8 @@ export const LoginForm = () => {
         autoComplete="current-password"
       />
 
-      <Button type="submit" disabled={isSubmitting} className="mt-2">
-        {isSubmitting ? 'Signing in…' : 'Sign In'}
+      <Button type="submit" isLoading={isSubmitting} className="mt-2">
+        Sign In
       </Button>
     </Form>
   );

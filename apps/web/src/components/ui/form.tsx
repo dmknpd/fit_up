@@ -6,6 +6,7 @@ import {
   type UseFormReturn,
   type FieldValues,
 } from 'react-hook-form';
+import { FieldGroup } from '@/components/ui/field';
 
 interface FormProps<T extends FieldValues> extends Omit<
   ComponentProps<'form'>,
@@ -24,7 +25,7 @@ export const Form = <T extends FieldValues>({
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
-        {children}
+        <FieldGroup>{children}</FieldGroup>
       </form>
     </FormProvider>
   );

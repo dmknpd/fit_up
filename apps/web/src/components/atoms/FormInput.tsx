@@ -23,13 +23,12 @@ export const FormInput = ({
   } = useFormContext();
 
   const error = errors[name];
-  const inputId = name;
 
   return (
-    <Field className={className}>
-      <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
+    <Field className={className} data-invalid={!!error || undefined}>
+      <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <Input
-        id={inputId}
+        id={name}
         aria-invalid={!!error}
         {...register(name)}
         {...inputProps}
