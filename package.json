@@ -7,7 +7,7 @@
     "api:build": "nx build @org/api",
     "api:lint": "nx lint @org/api",
     "api:typecheck": "nx typecheck @org/api",
-    "web:dev": "nx dev @org/web",
+    "web": "nx dev @org/web",
     "web:build": "nx build @org/web",
     "web:lint": "nx lint @org/web",
     "build": "nx run-many --target=build --all",
@@ -28,7 +28,6 @@
   "devDependencies": {
     "@eslint/js": "^9.8.0",
     "@nestjs/schematics": "^11.0.0",
-    "@nestjs/testing": "^11.0.0",
     "@next/eslint-plugin-next": "^16.1.6",
     "@nx/eslint": "23.1.0",
     "@nx/eslint-plugin": "23.1.0",
@@ -42,11 +41,7 @@
     "@swc/cli": "~0.8.1",
     "@swc/core": "1.15.8",
     "@swc/helpers": "0.5.18",
-    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.0.0",
-    "@types/pg": "^8.20.0",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.0.0",
     "eslint": "^9.8.0",
     "eslint-config-next": "^16.1.6",
     "eslint-config-prettier": "^10.0.0",
@@ -59,7 +54,6 @@
     "nx": "23.1.0",
     "prettier": "^3.8.1",
     "prisma": "^7.9.1",
-    "tailwindcss": "^4.3.3",
     "tslib": "^2.3.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.58.0",
@@ -70,21 +64,5 @@
   "workspaces": [
     "packages/*",
     "apps/*"
-  ],
-  "dependencies": {
-    "@nestjs/common": "^11.0.0",
-    "@nestjs/config": "^4.0.4",
-    "@nestjs/core": "^11.0.0",
-    "@nestjs/platform-express": "^11.0.0",
-    "@prisma/adapter-pg": "^7.9.1",
-    "@prisma/client": "^7.9.1",
-    "axios": "^1.6.0",
-    "dotenv": "^17.4.2",
-    "next": "~16.1.6",
-    "pg": "^8.22.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "reflect-metadata": "^0.2.0",
-    "rxjs": "^7.8.0"
-  }
+  ]
 }
