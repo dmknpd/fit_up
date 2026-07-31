@@ -93,7 +93,7 @@
   --accent-foreground: var(--mint-950);
 
   --destructive: oklch(0.627 0.194 14.96);
-  --border: var(--mint-200);
+  --border: var(--mint-400);
   --input: var(--mint-200);
   --ring: var(--mint-400);
 
@@ -103,7 +103,7 @@
   --chart-4: var(--mint-300);
   --chart-5: var(--mint-800);
 
-  --radius: 1rem;
+  --radius: 0.8rem;
 
   --sidebar: var(--mint-50);
   --sidebar-foreground: var(--mint-950);
