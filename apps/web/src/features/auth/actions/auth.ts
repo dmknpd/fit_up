@@ -45,7 +45,7 @@ export async function register(data: {
   }
 
   revalidatePath('/', 'layout');
-  redirect(ROUTES.LOGIN);
+  redirect(ROUTES.CHECK_EMAIL);
 }
 
 export async function logout() {
