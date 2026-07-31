@@ -7,6 +7,7 @@ import { registerSchema, type RegisterFormValues } from '@/lib/schemas/auth';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
+import { register } from '@/features/auth/actions/auth';
 
 export const RegisterForm = () => {
   const form = useForm<RegisterFormValues>({
@@ -19,11 +20,19 @@ export const RegisterForm = () => {
   });
 
   const {
-    formState: { isSubmitting },
+    formState: { isSubmitting, errors },
+    setError,
   } = form;
 
-  const onSubmit = (data: RegisterFormValues) => {
-    console.log('Register form submitted:', data);
+  const onSubmit = async (data: RegisterFormValues) => {
+    const result = await register({
+      email: data.email,
+      password: data.password,
+    });
+
+    if (result?.error) {
+      setError('root', { message: result.error });
+    }
   };
 
   return (
@@ -51,6 +60,12 @@ export const RegisterForm = () => {
         placeholder="Confirm your password"
         autoComplete="new-password"
       />
+
+      {errors.root && (
+        <p className="text-sm font-medium text-destructive text-center">
+          {errors.root.message}
+        </p>
+      )}
 
       <Button type="submit" isLoading={isSubmitting} className="mt-2">
         Register

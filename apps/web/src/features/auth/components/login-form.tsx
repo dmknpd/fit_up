@@ -7,6 +7,7 @@ import { loginSchema, type LoginFormValues } from '@/lib/schemas/auth';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
+import { login } from '@/features/auth/actions/auth';
 
 export const LoginForm = () => {
   const form = useForm<LoginFormValues>({
@@ -18,11 +19,15 @@ export const LoginForm = () => {
   });
 
   const {
-    formState: { isSubmitting },
+    formState: { isSubmitting, errors },
+    setError,
   } = form;
 
-  const onSubmit = (data: LoginFormValues) => {
-    console.log('Login form submitted:', data);
+  const onSubmit = async (data: LoginFormValues) => {
+    const result = await login(data);
+    if (result?.error) {
+      setError('root', { message: result.error });
+    }
   };
 
   return (
@@ -42,6 +47,12 @@ export const LoginForm = () => {
         placeholder="Enter your password"
         autoComplete="current-password"
       />
+
+      {errors.root && (
+        <p className="text-sm font-medium text-destructive text-center">
+          {errors.root.message}
+        </p>
+      )}
 
       <Button type="submit" isLoading={isSubmitting} className="mt-2">
         Login

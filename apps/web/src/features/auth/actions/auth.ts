@@ -1,0 +1,57 @@
+'use server';
+
+import { createClient } from '@/lib/supabase/server';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+
+interface AuthResult {
+  error?: string;
+}
+
+export async function login(data: {
+  email: string;
+  password: string;
+}): Promise<AuthResult> {
+  const supabase = await createClient();
+
+  const { error } = await supabase.auth.signInWithPassword(data);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath('/', 'layout');
+  redirect('/train');
+}
+
+export async function register(data: {
+  email: string;
+  password: string;
+}): Promise<AuthResult> {
+  const supabase = await createClient();
+
+  const { data: signUpData, error } = await supabase.auth.signUp(data);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  // When email confirmation is enabled, Supabase doesn't error on duplicate emails.
+  // Instead, the returned user has an empty identities array.
+  if (signUpData.user?.identities?.length === 0) {
+    await supabase.auth.signOut();
+    return { error: 'A user with this email already exists' };
+  }
+
+  revalidatePath('/', 'layout');
+  redirect('/login');
+}
+
+export async function logout() {
+  const supabase = await createClient();
+
+  await supabase.auth.signOut();
+
+  revalidatePath('/', 'layout');
+  redirect('/');
+}
