@@ -1,5 +1,6 @@
 'use server';
 
+import { ROUTES } from '@/lib/routes';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -21,7 +22,7 @@ export async function login(data: {
   }
 
   revalidatePath('/', 'layout');
-  redirect('/train');
+  redirect(ROUTES.HOME);
 }
 
 export async function register(data: {
@@ -44,7 +45,7 @@ export async function register(data: {
   }
 
   revalidatePath('/', 'layout');
-  redirect('/login');
+  redirect(ROUTES.LOGIN);
 }
 
 export async function logout() {
@@ -53,5 +54,5 @@ export async function logout() {
   await supabase.auth.signOut();
 
   revalidatePath('/', 'layout');
-  redirect('/');
+  redirect(ROUTES.LANDING);
 }

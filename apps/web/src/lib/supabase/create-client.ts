@@ -1,5 +1,5 @@
-import { createServerClient, type CookieMethodsServer } from '@supabase/ssr';
-import { getEnvOrThrow } from '@/lib/env';
+import { CookieMethodsServer, createServerClient } from '@supabase/ssr';
+import { getEnvOrThrow } from '../env';
 
 export function createSupabaseClient(cookieMethods: CookieMethodsServer) {
   const url = getEnvOrThrow('NEXT_PUBLIC_SUPABASE_URL');

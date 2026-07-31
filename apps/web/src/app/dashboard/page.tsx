@@ -7,9 +7,12 @@ export default async function Page() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // Proxy already verified the session — getUser() here is for
+  // fetching user data (email, etc.), not for route protection.
+
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="text-4xl">TRAIN</div>
+      <div className="text-4xl">DASHBOARD</div>
       {user && <p className="text-muted-foreground">{user.email}</p>}
       <form action={logout}>
         <button
