@@ -44,7 +44,7 @@ export const LoginForm = () => {
       />
 
       <Button type="submit" isLoading={isSubmitting} className="mt-2">
-        Sign In
+        Login
       </Button>
     </Form>
   );

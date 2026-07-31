@@ -24,7 +24,6 @@ export default function LandingPage() {
         </h1>
         <div className="flex flex-col gap-4 w-full">
           <Button
-            className="py-5 text-base"
             size="lg"
             render={<Link href="/register" />}
             nativeButton={false}
@@ -32,7 +31,6 @@ export default function LandingPage() {
             Get Started
           </Button>
           <Button
-            className="py-5 text-base"
             variant="outline"
             size="lg"
             render={<Link href="/login" />}
