@@ -1,9 +1,25 @@
 export const ROUTES = {
-  GUEST_ONLY: ['/', '/login', '/register', '/check-email'] as readonly string[],
-  PUBLIC: ['/confirm', '/auth-error'] as readonly string[],
-  HOME: '/dashboard',
   LANDING: '/',
   LOGIN: '/login',
+  REGISTER: '/register',
   CHECK_EMAIL: '/check-email',
+  FORGOT_PASSWORD: '/forgot-password',
+  AUTH_CALLBACK: '/auth-callback',
+  RESET_PASSWORD: '/reset-password',
   AUTH_ERROR: '/auth-error',
-};
+  HOME: '/dashboard',
+} as const;
+
+export const GUEST_ONLY = [
+  ROUTES.LANDING,
+  ROUTES.LOGIN,
+  ROUTES.REGISTER,
+  ROUTES.CHECK_EMAIL,
+  ROUTES.FORGOT_PASSWORD,
+] as readonly string[];
+
+export const PUBLIC = [
+  ROUTES.AUTH_CALLBACK,
+  ROUTES.RESET_PASSWORD,
+  ROUTES.AUTH_ERROR,
+] as readonly string[];

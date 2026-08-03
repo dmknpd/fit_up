@@ -8,6 +8,7 @@ import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
 import { login } from '@/features/auth/actions/auth';
+import { NavLink } from '@/components/atoms/NavLink';
 
 export const LoginForm = () => {
   const form = useForm<LoginFormValues>({
@@ -40,14 +41,18 @@ export const LoginForm = () => {
         autoComplete="email"
       />
 
-      <FormInput
-        name="password"
-        label="Password"
-        type="password"
-        placeholder="Enter your password"
-        autoComplete="current-password"
-      />
-
+      <div className="-mb-3 space-y-2">
+        <FormInput
+          name="password"
+          label="Password"
+          type="password"
+          placeholder="Enter your password"
+          autoComplete="current-password"
+        />
+        <p className="text-right text-sm">
+          <NavLink href="/forgot-password">Forgot password?</NavLink>
+        </p>
+      </div>
       {errors.root && (
         <p className="text-sm font-medium text-destructive text-center">
           {errors.root.message}

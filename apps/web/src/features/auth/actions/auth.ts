@@ -37,7 +37,7 @@ export async function register(data: {
   const { data: signUpData, error } = await supabase.auth.signUp({
     ...data,
     options: {
-      emailRedirectTo: `${origin}/confirm`,
+      emailRedirectTo: `${origin}${ROUTES.AUTH_CALLBACK}`,
     },
   });
 
@@ -54,6 +54,40 @@ export async function register(data: {
 
   revalidatePath('/', 'layout');
   redirect(ROUTES.CHECK_EMAIL);
+}
+
+export async function forgotPassword(data: {
+  email: string;
+}): Promise<AuthResult> {
+  const supabase = await createClient();
+
+  const origin = getEnvOrThrow('NEXT_PUBLIC_APP_URL');
+
+  const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
+    redirectTo: `${origin}${ROUTES.AUTH_CALLBACK}?next=${ROUTES.RESET_PASSWORD}`,
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath('/', 'layout');
+  redirect(ROUTES.CHECK_EMAIL);
+}
+
+export async function resetPassword(data: {
+  password: string;
+}): Promise<AuthResult> {
+  const supabase = await createClient();
+
+  const { error } = await supabase.auth.updateUser({ password: data.password });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath('/', 'layout');
+  redirect(ROUTES.HOME);
 }
 
 export async function logout() {
