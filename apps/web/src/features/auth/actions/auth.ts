@@ -90,6 +90,28 @@ export async function resetPassword(data: {
   redirect(ROUTES.HOME);
 }
 
+export async function signInWithGoogle(): Promise<AuthResult> {
+  const supabase = await createClient();
+  const origin = getEnvOrThrow('NEXT_PUBLIC_APP_URL');
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${origin}${ROUTES.AUTH_CALLBACK}`,
+    },
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  if (data.url) {
+    redirect(data.url);
+  }
+
+  return { error: 'Failed to get authorization URL' };
+}
+
 export async function logout() {
   const supabase = await createClient();
 

@@ -23,8 +23,7 @@ export const Button = ({
 }: ButtonProps) => {
   return (
     <ShadcnButton disabled={disabled || isLoading} {...props}>
-      {isLoading && <Spinner data-icon="inline-start" />}
-      {children}
+      {isLoading ? <Spinner data-icon="inline-start" /> : children}
     </ShadcnButton>
   );
 };
