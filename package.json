@@ -7,7 +7,7 @@
     "api:build": "nx build @org/api",
     "api:lint": "nx lint @org/api",
     "api:typecheck": "nx typecheck @org/api",
-    "web": "nx dev @org/web",
+    "web": "nx dev @org/web -- --port 5173",
     "web:build": "nx build @org/web",
     "web:lint": "nx lint @org/web",
     "build": "nx run-many --target=build --all",

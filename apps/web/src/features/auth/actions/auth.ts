@@ -1,5 +1,6 @@
 'use server';
 
+import { getEnvOrThrow } from '@/lib/env';
 import { ROUTES } from '@/lib/routes';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
@@ -31,7 +32,14 @@ export async function register(data: {
 }): Promise<AuthResult> {
   const supabase = await createClient();
 
-  const { data: signUpData, error } = await supabase.auth.signUp(data);
+  const origin = getEnvOrThrow('NEXT_PUBLIC_APP_URL');
+
+  const { data: signUpData, error } = await supabase.auth.signUp({
+    ...data,
+    options: {
+      emailRedirectTo: `${origin}/confirm`,
+    },
+  });
 
   if (error) {
     return { error: error.message };
