@@ -15,6 +15,7 @@
     "typecheck": "nx run-many --target=typecheck --all",
     "graph": "nx graph",
     "db:generate": "nx prisma-generate @org/api",
+    "db:migrate": "nx prisma-migrate @org/api",
     "prepare": "husky"
   },
   "lint-staged": {
