@@ -3,7 +3,7 @@ import { ErrorLink } from '@apollo/client/link/error';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { SetContextLink } from '@apollo/client/link/context';
 import { ApolloClient, InMemoryCache } from '@apollo/client-integration-nextjs';
-import { createSupabaseBrowserClient } from '@/lib/supabase/create-client';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { getEnvOrThrow } from '../env';
 import { ROUTES } from '../routes';
 

@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { createSupabaseServerClient } from '@/lib/supabase/create-client';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { ROUTES } from '@/lib/routes';
 
 export async function handleAuthCallback(request: NextRequest) {
