@@ -1,19 +1,13 @@
-import { createClient } from '@/lib/supabase/server';
+import { requireProfile } from '@/lib/auth/guards';
 import { logout } from '@/features/auth/actions/auth';
 
 export default async function Page() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  // Proxy already verified the session — getUser() here is for
-  // fetching user data (email, etc.), not for route protection.
+  const profile = await requireProfile();
 
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="text-4xl">DASHBOARD</div>
-      {user && <p className="text-muted-foreground">{user.email}</p>}
+      <p className="text-muted-foreground">{profile.username}</p>
       <form action={logout}>
         <button
           type="submit"

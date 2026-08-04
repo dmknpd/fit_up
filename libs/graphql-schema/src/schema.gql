@@ -29,5 +29,5 @@ type Profile {
 }
 
 type Query {
-  me: Profile!
+  me: Profile
 }

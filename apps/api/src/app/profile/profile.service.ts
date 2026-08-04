@@ -7,7 +7,7 @@ export class ProfileService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findById(id: string) {
-    return this.prisma.profile.findUniqueOrThrow({ where: { id } });
+    return this.prisma.profile.findUnique({ where: { id } });
   }
 
   async create(userId: string, input: CreateProfileInput) {

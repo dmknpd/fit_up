@@ -8,6 +8,7 @@ export const ROUTES = {
   RESET_PASSWORD: '/reset-password',
   AUTH_ERROR: '/auth-error',
   HOME: '/dashboard',
+  ONBOARDING: '/onboarding',
 } as const;
 
 export const GUEST_ONLY = [

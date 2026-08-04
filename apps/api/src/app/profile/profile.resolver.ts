@@ -11,7 +11,7 @@ import { ProfileService } from './profile.service';
 export class ProfileResolver {
   constructor(private readonly profileService: ProfileService) {}
 
-  @Query(() => Profile)
+  @Query(() => Profile, { nullable: true })
   me(@CurrentUser('id') userId: string) {
     return this.profileService.findById(userId);
   }

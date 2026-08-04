@@ -10,7 +10,6 @@ const config: CodegenConfig = {
       plugins: ['typescript-operations', 'typed-document-node'],
       config: {
         avoidOptionals: {
-          field: true,
           inputValue: false,
         },
         defaultScalarType: 'unknown',
@@ -18,7 +17,6 @@ const config: CodegenConfig = {
           DateTime: 'string',
         },
         nonOptionalTypename: true,
-        preResolveTypes: true,
         skipTypeNameForRoot: true,
       },
     },
