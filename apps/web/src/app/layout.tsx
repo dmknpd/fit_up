@@ -1,6 +1,7 @@
 import './global.css';
 import { Nunito } from 'next/font/google';
 import { cn } from '@/lib/utils';
+import { ApolloProvider } from '@/lib/apollo/provider';
 
 const nunito = Nunito({ subsets: ['latin'], variable: '--font-sans' });
 
@@ -16,7 +17,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={cn('font-sans', nunito.variable)}>
-      <body>{children}</body>
+      <body>
+        <ApolloProvider>{children}</ApolloProvider>
+      </body>
     </html>
   );
 }

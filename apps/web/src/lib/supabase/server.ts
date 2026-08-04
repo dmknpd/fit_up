@@ -1,10 +1,10 @@
 import { cookies } from 'next/headers';
-import { createSupabaseClient } from './create-client';
+import { createSupabaseServerClient } from './create-client';
 
 export async function createClient() {
   const cookieStore = await cookies();
 
-  return createSupabaseClient({
+  return createSupabaseServerClient({
     getAll() {
       return cookieStore.getAll();
     },

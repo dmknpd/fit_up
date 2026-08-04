@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { createSupabaseClient } from './create-client';
+import { createSupabaseServerClient } from './create-client';
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
-  const supabase = createSupabaseClient({
+  const supabase = createSupabaseServerClient({
     getAll() {
       return request.cookies.getAll();
     },
