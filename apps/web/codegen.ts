@@ -1,21 +1,25 @@
 import type { CodegenConfig } from '@graphql-codegen/cli';
 
 const config: CodegenConfig = {
+  overwrite: true,
   schema: '../../libs/graphql-schema/src/schema.gql',
-  documents: ['src/features/**/graphql/*.gql'],
+  documents: ['src/lib/graphql/**/*.gql'],
   ignoreNoDocuments: true,
   generates: {
     'src/lib/graphql/__generated__/graphql.ts': {
-      plugins: [
-        'typescript',
-        'typescript-operations',
-        'typescript-react-apollo',
-      ],
+      plugins: ['typescript-operations', 'typed-document-node'],
       config: {
-        withHooks: true,
-        withComponent: false,
-        withHOC: false,
-        withRefetchFn: false,
+        avoidOptionals: {
+          field: true,
+          inputValue: false,
+        },
+        defaultScalarType: 'unknown',
+        scalars: {
+          DateTime: 'string',
+        },
+        nonOptionalTypename: true,
+        preResolveTypes: true,
+        skipTypeNameForRoot: true,
       },
     },
   },
