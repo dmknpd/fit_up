@@ -5,3 +5,4 @@
 /.nx/workspace-data
 .nx/self-healing
 /apps/web/next-env.d.ts
+__generated__
