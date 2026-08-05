@@ -1,11 +1,13 @@
 import { Field, InputType } from '@nestjs/graphql';
 import {
   MinLength,
-  Min,
   IsDate,
   IsOptional,
   IsString,
   IsInt,
+  MaxLength,
+  Min,
+  Max,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 
@@ -14,6 +16,7 @@ export class CreateProfileInput {
   @Field()
   @IsString()
   @MinLength(3)
+  @MaxLength(30)
   username!: string;
 
   @Field({ nullable: true })
@@ -22,6 +25,8 @@ export class CreateProfileInput {
 
   @Field()
   @IsInt()
+  @Min(1)
+  @Max(300)
   heightCm!: number;
 
   @Field()

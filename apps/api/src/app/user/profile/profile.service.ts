@@ -1,20 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProfileInput } from './profile.input';
-import { AlreadyExistException } from '../../common/exception/already-exist.exception';
+import { AlreadyExistException } from '../../../common/exception/already-exist.exception';
 
 @Injectable()
 export class ProfileService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findById(id: string) {
-    return this.prisma.profile.findUnique({ where: { id } });
+    return this.prisma.userProfile.findUnique({ where: { id } });
   }
 
   async create(userId: string, input: CreateProfileInput) {
     await this.ensureUsernameIsUnique(input.username);
 
-    return this.prisma.profile.create({
+    return this.prisma.userProfile.create({
       data: {
         id: userId,
         ...input,
@@ -23,7 +23,7 @@ export class ProfileService {
   }
 
   async ensureUsernameIsUnique(username: string) {
-    const existing = await this.prisma.profile.findFirst({
+    const existing = await this.prisma.userProfile.findFirst({
       where: { username },
     });
 

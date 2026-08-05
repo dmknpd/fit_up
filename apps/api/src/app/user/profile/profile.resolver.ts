@@ -1,7 +1,7 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { CurrentUser } from '../auth/current-user.decorator';
-import { GqlAuthGuard } from '../auth/gql-auth.guard';
+import { CurrentUser } from '../../auth/current-user.decorator';
+import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { Profile } from './profile.model';
 import { CreateProfileInput } from './profile.input';
 import { ProfileService } from './profile.service';
