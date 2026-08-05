@@ -16,6 +16,13 @@ export class ProfileResolver {
     return this.profileService.findById(userId);
   }
 
+  @Query(() => Boolean)
+  async checkUsername(@Args('username') username: string) {
+    await this.profileService.ensureUsernameIsUnique(username);
+
+    return true;
+  }
+
   @Mutation(() => Profile)
   createProfile(
     @CurrentUser('id') userId: string,

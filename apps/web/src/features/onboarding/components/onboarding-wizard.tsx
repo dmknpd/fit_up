@@ -3,13 +3,16 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@apollo/client/react';
+import { useMutation, useLazyQuery } from '@apollo/client/react';
 import { useRouter } from 'next/navigation';
 import { StepUsername } from './step-username';
 import { StepBodyMetrics } from './step-body-metrics';
 import { StepBirthday } from './step-birthday';
 import { setServerErrors } from '@/lib/errors/field-errors';
-import { CreateProfileDocument } from '@/lib/graphql/__generated__/graphql';
+import {
+  CreateProfileDocument,
+  CheckUsernameDocument,
+} from '@/lib/graphql/__generated__/graphql';
 import { Form } from '@/components/ui/form';
 import { Button } from '@/components/atoms/Button';
 import { ROUTES } from '@/lib/routes';
@@ -24,6 +27,9 @@ const STEPS = [StepUsername, StepBirthday, StepBodyMetrics] as const;
 export function OnboardingWizard() {
   const [step, setStep] = useState(0);
   const [createProfile, { loading }] = useMutation(CreateProfileDocument);
+  const [checkUsername, { loading: checkingUsername }] = useLazyQuery(
+    CheckUsernameDocument,
+  );
   const router = useRouter();
 
   const form = useForm<OnboardingFormValues>({
@@ -36,9 +42,28 @@ export function OnboardingWizard() {
     },
   });
 
+  async function validateUsername(): Promise<boolean> {
+    const username = form.getValues('username').trim();
+
+    try {
+      await checkUsername({ variables: { username } });
+      return true;
+    } catch (error) {
+      setServerErrors(error, form.setError);
+      return false;
+    }
+  }
+
   async function handleNext() {
     const ok = await form.trigger(STEP_FIELDS[step]);
-    if (ok) setStep((s) => s + 1);
+    if (!ok) return;
+
+    if (step === 0) {
+      const available = await validateUsername();
+      if (!available) return;
+    }
+
+    setStep((s) => s + 1);
   }
 
   function handleBack() {
@@ -56,9 +81,14 @@ export function OnboardingWizard() {
           },
         },
       });
+
       router.push(ROUTES.HOME);
     } catch (error) {
       setServerErrors(error, form.setError);
+
+      if (form.getFieldState('username').error) {
+        setStep(0);
+      }
     }
   }
 
@@ -103,6 +133,7 @@ export function OnboardingWizard() {
                 e.preventDefault();
                 handleNext();
               }}
+              isLoading={checkingUsername}
             >
               Next
             </Button>

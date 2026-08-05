@@ -29,5 +29,6 @@ type Profile {
 }
 
 type Query {
+  checkUsername(username: String!): Boolean!
   me: Profile
 }
