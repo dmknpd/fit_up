@@ -53,7 +53,7 @@ export function OnboardingWizard() {
         {[0, 1, 2].map((i) => (
           <div
             key={i}
-            className={`h-2 w-2 rounded-full ${
+            className={`h-3 w-3 rounded-full ${
               i === step ? 'bg-primary' : 'bg-accent'
             }`}
           />
