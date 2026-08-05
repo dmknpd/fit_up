@@ -17,8 +17,7 @@ export function formatGraphQLError(
     if (
       typeof response === 'object' &&
       response !== null &&
-      'field' in response &&
-      'errors' in response &&
+      'fields' in response &&
       formattedError.extensions
     ) {
       formattedError.extensions.code = 'BAD_REQUEST';
