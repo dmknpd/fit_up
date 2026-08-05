@@ -1,15 +1,8 @@
 'use client';
 
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { FormInput } from '@/components/atoms/FormInput';
 
-interface Props {
-  value: string;
-  onChange: (value: string) => void;
-  error: string | null;
-}
-
-export function StepBirthday({ value, onChange, error }: Props) {
+export function StepBirthday() {
   return (
     <div className="flex flex-col gap-4">
       <div className="space-y-2">
@@ -18,17 +11,8 @@ export function StepBirthday({ value, onChange, error }: Props) {
           We use this to personalize your experience.
         </p>
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="birthday">Birthday</Label>
-        <Input
-          id="birthday"
-          type="date"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          autoFocus
-        />
-      </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+
+      <FormInput name="birthday" label="Birthday" type="date" autoFocus />
     </div>
   );
 }

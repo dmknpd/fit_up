@@ -1,56 +1,74 @@
 'use client';
 
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@apollo/client/react';
 import { useRouter } from 'next/navigation';
 import { StepUsername } from './step-username';
 import { StepBodyMetrics } from './step-body-metrics';
 import { StepBirthday } from './step-birthday';
+import { setServerErrors } from '@/lib/errors/field-errors';
 import { CreateProfileDocument } from '@/lib/graphql/__generated__/graphql';
+import { Form } from '@/components/ui/form';
 import { Button } from '@/components/atoms/Button';
 import { ROUTES } from '@/lib/routes';
+import {
+  onboardingSchema,
+  STEP_FIELDS,
+  type OnboardingFormValues,
+} from '@/lib/schemas/onboarding';
+
+const STEPS = [StepUsername, StepBirthday, StepBodyMetrics] as const;
 
 export function OnboardingWizard() {
   const [step, setStep] = useState(0);
-  const [username, setUsername] = useState('');
-  const [birthday, setBirthday] = useState('');
-  const [bodyMetrics, setBodyMetrics] = useState({
-    heightCm: '',
-    weightKg: '',
-  });
   const [createProfile, { loading }] = useMutation(CreateProfileDocument);
   const router = useRouter();
 
-  function handleNext() {
-    setStep(step + 1);
+  const form = useForm<OnboardingFormValues>({
+    resolver: zodResolver(onboardingSchema),
+    defaultValues: {
+      username: '',
+      birthday: '',
+      heightCm: 0,
+      weightKg: 0,
+    },
+  });
+
+  async function handleNext() {
+    const ok = await form.trigger(STEP_FIELDS[step]);
+    if (ok) setStep((s) => s + 1);
   }
 
   function handleBack() {
     setStep((s) => s - 1);
   }
 
-  async function handleSubmit() {
+  async function onSubmit(data: OnboardingFormValues) {
     try {
       await createProfile({
         variables: {
           input: {
-            username: username.trim(),
-            heightCm: Number(bodyMetrics.heightCm),
-            birthday: new Date(birthday).toISOString(),
+            username: data.username.trim(),
+            heightCm: data.heightCm,
+            birthday: new Date(data.birthday).toISOString(),
           },
         },
       });
       router.push(ROUTES.HOME);
-    } catch {
-      // error handled by ErrorLink
+    } catch (error) {
+      setServerErrors(error, form.setError);
     }
   }
+
+  const StepComponent = STEPS[step];
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6 bg-mint-50 p-8 rounded-lg">
       {/* Progress dots */}
       <div className="flex justify-center gap-2">
-        {[0, 1, 2].map((i) => (
+        {STEPS.map((_, i) => (
           <div
             key={i}
             className={`h-3 w-3 rounded-full ${
@@ -61,38 +79,40 @@ export function OnboardingWizard() {
       </div>
 
       {/* Step content */}
-      {step === 0 && (
-        <StepUsername value={username} onChange={setUsername} error={null} />
-      )}
-      {step === 1 && (
-        <StepBirthday value={birthday} onChange={setBirthday} error={null} />
-      )}
-      {step === 2 && (
-        <StepBodyMetrics
-          value={bodyMetrics}
-          onChange={setBodyMetrics}
-          error={null}
-        />
-      )}
-      {/* Navigation */}
-      <div className="flex justify-between gap-4">
-        {step > 0 ? (
-          <Button variant="outline" onClick={handleBack} isLoading={loading}>
-            Back
-          </Button>
-        ) : (
-          <div />
-        )}
-        {step < 2 ? (
-          <Button onClick={handleNext} isLoading={loading}>
-            Next
-          </Button>
-        ) : (
-          <Button onClick={handleSubmit} isLoading={loading}>
-            Finish
-          </Button>
-        )}
-      </div>
+      <Form form={form} onSubmit={onSubmit} className="flex flex-col gap-6">
+        <StepComponent />
+
+        {/* Navigation */}
+        <div className="flex justify-between gap-4">
+          {step > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleBack}
+              isLoading={loading}
+            >
+              Back
+            </Button>
+          ) : (
+            <div />
+          )}
+          {step < STEPS.length - 1 ? (
+            <Button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNext();
+              }}
+            >
+              Next
+            </Button>
+          ) : (
+            <Button type="submit" isLoading={loading}>
+              Finish
+            </Button>
+          )}
+        </div>
+      </Form>
     </div>
   );
 }

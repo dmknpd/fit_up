@@ -1,15 +1,8 @@
 'use client';
 
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { FormInput } from '@/components/atoms/FormInput';
 
-interface Props {
-  value: string;
-  onChange: (value: string) => void;
-  error: string | null;
-}
-
-export function StepUsername({ value, onChange, error }: Props) {
+export function StepUsername() {
   return (
     <div className="flex flex-col gap-4">
       <div className="space-y-2">
@@ -18,17 +11,13 @@ export function StepUsername({ value, onChange, error }: Props) {
           This is how others will see you in the app.
         </p>
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="username">Username</Label>
-        <Input
-          id="username"
-          placeholder="johndoe"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          autoFocus
-        />
-        {error && <p className="text-sm text-destructive">{error}</p>}
-      </div>
+
+      <FormInput
+        name="username"
+        label="Username"
+        placeholder="johndoe"
+        autoFocus
+      />
     </div>
   );
 }
