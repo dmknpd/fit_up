@@ -39,6 +39,8 @@ export function makeClient() {
           return;
         }
       }
+      // GraphQL errors (validation, etc.) – handled by the form
+      return;
     }
     console.error('GraphQL network error:', error);
   });
