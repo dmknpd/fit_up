@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useLazyQuery } from '@apollo/client/react';
@@ -9,13 +8,14 @@ import { StepUsername } from './step-username';
 import { StepBodyMetrics } from './step-body-metrics';
 import { StepBasicInfo } from './step-basic-info';
 import { setServerErrors } from '@/lib/errors/field-errors';
+import { useStepper } from '../hooks/use-stepper';
 import {
   OnboardDocument,
   CheckUsernameDocument,
 } from '@/lib/graphql/__generated__/graphql';
 import { Form } from '@/components/ui/form';
-import { Button } from '@/components/atoms/Button';
 import { Card } from '@/components/molecules/Card';
+import { Stepper } from '@/components/molecules/Stepper';
 import { ROUTES } from '@/lib/routes';
 import {
   onboardingSchema,
@@ -26,7 +26,6 @@ import {
 const STEPS = [StepUsername, StepBasicInfo, StepBodyMetrics] as const;
 
 export function OnboardingWizard() {
-  const [step, setStep] = useState(0);
   const [onboard, { loading }] = useMutation(OnboardDocument);
   const [checkUsername, { loading: checkingUsername }] = useLazyQuery(
     CheckUsernameDocument,
@@ -39,8 +38,17 @@ export function OnboardingWizard() {
       username: '',
       sex: undefined,
       birthday: '',
-      heightCm: 0,
-      weightKg: 0,
+      heightCm: undefined,
+      weightKg: undefined,
+    },
+  });
+
+  const stepper = useStepper({
+    form,
+    stepFields: STEP_FIELDS,
+    onBeforeNext: async (step) => {
+      if (step === 0) return validateUsername();
+      return true;
     },
   });
 
@@ -54,22 +62,6 @@ export function OnboardingWizard() {
       setServerErrors(error, form.setError);
       return false;
     }
-  }
-
-  async function handleNext() {
-    const ok = await form.trigger(STEP_FIELDS[step]);
-    if (!ok) return;
-
-    if (step === 0) {
-      const available = await validateUsername();
-      if (!available) return;
-    }
-
-    setStep((s) => s + 1);
-  }
-
-  function handleBack() {
-    setStep((s) => s - 1);
   }
 
   async function onSubmit(data: OnboardingFormValues) {
@@ -91,62 +83,23 @@ export function OnboardingWizard() {
       setServerErrors(error, form.setError);
 
       if (form.getFieldState('username').error) {
-        setStep(0);
+        stepper.goTo(0);
       }
     }
   }
 
-  const StepComponent = STEPS[step];
+  const StepComponent = STEPS[stepper.step];
 
   return (
     <Card className="mx-auto w-full max-w-lg">
-      {/* Progress dots */}
-      <div className="flex justify-center gap-2 mb-6">
-        {STEPS.map((_, i) => (
-          <div
-            key={i}
-            className={`h-3 w-3 rounded-full ${
-              i === step ? 'bg-primary' : 'bg-accent'
-            }`}
-          />
-        ))}
-      </div>
-
-      {/* Step content */}
       <Form form={form} onSubmit={onSubmit} className="flex flex-col gap-6">
-        <StepComponent />
-
-        {/* Navigation */}
-        <div className="flex justify-between gap-4">
-          {step > 0 ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleBack}
-              isLoading={loading}
-            >
-              Back
-            </Button>
-          ) : (
-            <div />
-          )}
-          {step < STEPS.length - 1 ? (
-            <Button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNext();
-              }}
-              isLoading={checkingUsername}
-            >
-              Next
-            </Button>
-          ) : (
-            <Button type="submit" isLoading={loading}>
-              Finish
-            </Button>
-          )}
-        </div>
+        <Stepper
+          stepper={stepper}
+          isNextLoading={checkingUsername}
+          isSubmitLoading={loading}
+        >
+          <StepComponent />
+        </Stepper>
       </Form>
     </Card>
   );
