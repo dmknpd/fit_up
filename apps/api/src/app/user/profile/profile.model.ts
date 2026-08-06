@@ -1,4 +1,7 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { Sex } from '../../prisma/generated/enums';
+
+registerEnumType(Sex, { name: 'Sex' });
 
 @ObjectType()
 export class Profile {
@@ -10,6 +13,9 @@ export class Profile {
 
   @Field({ nullable: true })
   avatarUrl?: string;
+
+  @Field(() => Sex)
+  sex!: Sex;
 
   @Field()
   heightCm!: number;

@@ -6,6 +6,7 @@ input CreateProfileInput {
   avatarUrl: String
   birthday: DateTime!
   heightCm: Float!
+  sex: Sex!
   username: String!
 }
 
@@ -15,7 +16,12 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 scalar DateTime
 
 type Mutation {
-  createProfile(input: CreateProfileInput!): Profile!
+  onboard(input: OnboardInput!): Boolean!
+}
+
+input OnboardInput {
+  profile: CreateProfileInput!
+  weightKg: Float!
 }
 
 type Profile {
@@ -24,6 +30,7 @@ type Profile {
   createdAt: DateTime!
   heightCm: Float!
   id: String!
+  sex: Sex!
   updatedAt: DateTime!
   username: String!
 }
@@ -31,4 +38,9 @@ type Profile {
 type Query {
   checkUsername(username: String!): Boolean!
   me: Profile
+}
+
+enum Sex {
+  female
+  male
 }

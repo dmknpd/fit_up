@@ -5,11 +5,13 @@ import {
   IsOptional,
   IsString,
   IsInt,
+  IsEnum,
   MaxLength,
   Min,
   Max,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
+import { Sex } from '../../prisma/generated/enums';
 
 @InputType()
 export class CreateProfileInput {
@@ -22,6 +24,10 @@ export class CreateProfileInput {
   @Field({ nullable: true })
   @IsOptional()
   avatarUrl?: string;
+
+  @Field(() => Sex)
+  @IsEnum(Sex)
+  sex!: Sex;
 
   @Field()
   @IsInt()
