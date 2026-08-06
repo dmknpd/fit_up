@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 import { ProfileService } from './profile/profile.service';
 import { BodyMetricService } from './body-metric/body-metric.service';
 import { OnboardInput } from './user.input';
@@ -6,6 +7,7 @@ import { OnboardInput } from './user.input';
 @Injectable()
 export class UserService {
   constructor(
+    private readonly prisma: PrismaService,
     private readonly profileService: ProfileService,
     private readonly bodyMetricService: BodyMetricService,
   ) {}
@@ -13,9 +15,9 @@ export class UserService {
   async onboard(userId: string, input: OnboardInput) {
     const { weightKg, ...profile } = input;
 
-    await this.profileService.create(userId, profile);
-    await this.bodyMetricService.create(userId, { weightKg });
-
-    return true;
+    return this.prisma.$transaction(async (tx) => {
+      await this.profileService.create(userId, profile, tx);
+      await this.bodyMetricService.create(userId, { weightKg }, tx);
+    });
   }
 }
