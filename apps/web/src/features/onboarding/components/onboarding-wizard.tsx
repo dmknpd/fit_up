@@ -7,10 +7,10 @@ import { useMutation, useLazyQuery } from '@apollo/client/react';
 import { useRouter } from 'next/navigation';
 import { StepUsername } from './step-username';
 import { StepBodyMetrics } from './step-body-metrics';
-import { StepBirthday } from './step-birthday';
+import { StepBasicInfo } from './step-basic-info';
 import { setServerErrors } from '@/lib/errors/field-errors';
 import {
-  CreateProfileDocument,
+  OnboardDocument,
   CheckUsernameDocument,
 } from '@/lib/graphql/__generated__/graphql';
 import { Form } from '@/components/ui/form';
@@ -22,11 +22,11 @@ import {
   type OnboardingFormValues,
 } from '@/lib/schemas/onboarding';
 
-const STEPS = [StepUsername, StepBirthday, StepBodyMetrics] as const;
+const STEPS = [StepUsername, StepBasicInfo, StepBodyMetrics] as const;
 
 export function OnboardingWizard() {
   const [step, setStep] = useState(0);
-  const [createProfile, { loading }] = useMutation(CreateProfileDocument);
+  const [onboard, { loading }] = useMutation(OnboardDocument);
   const [checkUsername, { loading: checkingUsername }] = useLazyQuery(
     CheckUsernameDocument,
   );
@@ -36,6 +36,7 @@ export function OnboardingWizard() {
     resolver: zodResolver(onboardingSchema),
     defaultValues: {
       username: '',
+      sex: undefined,
       birthday: '',
       heightCm: 0,
       weightKg: 0,
@@ -72,12 +73,14 @@ export function OnboardingWizard() {
 
   async function onSubmit(data: OnboardingFormValues) {
     try {
-      await createProfile({
+      await onboard({
         variables: {
           input: {
             username: data.username.trim(),
-            heightCm: data.heightCm,
+            sex: data.sex,
             birthday: new Date(data.birthday).toISOString(),
+            heightCm: data.heightCm,
+            weightKg: data.weightKg,
           },
         },
       });

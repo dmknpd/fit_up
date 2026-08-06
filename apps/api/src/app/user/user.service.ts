@@ -11,7 +11,7 @@ export class UserService {
   ) {}
 
   async onboard(userId: string, input: OnboardInput) {
-    const { profile, weightKg } = input;
+    const { weightKg, ...profile } = input;
 
     await this.profileService.create(userId, profile);
     await this.bodyMetricService.create(userId, { weightKg });

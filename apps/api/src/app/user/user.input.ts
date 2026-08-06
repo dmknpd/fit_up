@@ -3,10 +3,7 @@ import { IsInt, Min, Max } from 'class-validator';
 import { CreateProfileInput } from './profile/profile.input';
 
 @InputType()
-export class OnboardInput {
-  @Field(() => CreateProfileInput)
-  profile!: CreateProfileInput;
-
+export class OnboardInput extends CreateProfileInput {
   @Field()
   @IsInt()
   @Min(1)
