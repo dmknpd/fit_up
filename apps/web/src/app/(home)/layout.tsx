@@ -9,7 +9,9 @@ export default function DashboardLayout({
   return (
     <SidebarProvider>
       <AppSidebar />
-      <main className="flex w-full flex-1 flex-col p-4">{children}</main>
+      <main className="flex w-full flex-1 flex-col justify-center items-center p-4">
+        {children}
+      </main>
     </SidebarProvider>
   );
 }

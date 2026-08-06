@@ -12,16 +12,26 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { logout } from '@/features/auth/actions/auth';
-import { BarChart3, Dumbbell, Home, LogOut, Swords, User2 } from 'lucide-react';
+import { ROUTES } from '@/lib/routes';
+import {
+  BarChart3,
+  Dumbbell,
+  Home,
+  LogOut,
+  Ruler,
+  Swords,
+  User2,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { NavLink } from './atoms/NavLink';
 
 const navItems = [
-  { label: 'Dashboard', href: '/dashboard', icon: Home },
+  { label: 'Dashboard', href: ROUTES.HOME, icon: Home },
   { label: 'Train', href: '/train', icon: Dumbbell },
   { label: 'Quests', href: '/quests', icon: Swords },
   { label: 'Statistic', href: '/statistic', icon: BarChart3 },
+  { label: 'Body Metrics', href: ROUTES.BODY_METRICS, icon: Ruler },
   { label: 'Profile', href: '/profile', icon: User2 },
 ];
 
@@ -34,7 +44,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <NavLink
-              href="/dashboard"
+              href={ROUTES.HOME}
               className="no-underline font-bold text-3xl tracking-tight ml-4"
             >
               Fit Up

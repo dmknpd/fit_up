@@ -1,0 +1,3 @@
+fragment BodyMetricFields on BodyMetric {
+  weightKg
+}
