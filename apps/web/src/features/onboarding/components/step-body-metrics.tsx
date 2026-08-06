@@ -7,7 +7,7 @@ export function StepBodyMetrics() {
     <div className="flex flex-col gap-4">
       <div className="space-y-2">
         <h2 className="text-2xl font-bold">Body metrics</h2>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground text-base">
           We use this to calculate your fitness metrics.
         </p>
       </div>

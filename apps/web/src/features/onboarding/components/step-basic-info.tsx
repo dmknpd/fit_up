@@ -8,7 +8,7 @@ export function StepBasicInfo() {
     <div className="flex flex-col gap-4">
       <div className="space-y-2">
         <h2 className="text-2xl font-bold">Basic info</h2>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground text-base">
           We use this to personalize your experience.
         </p>
       </div>

@@ -15,6 +15,7 @@ import {
 } from '@/lib/graphql/__generated__/graphql';
 import { Form } from '@/components/ui/form';
 import { Button } from '@/components/atoms/Button';
+import { Card } from '@/components/molecules/Card';
 import { ROUTES } from '@/lib/routes';
 import {
   onboardingSchema,
@@ -98,9 +99,9 @@ export function OnboardingWizard() {
   const StepComponent = STEPS[step];
 
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 bg-mint-50 p-8 rounded-lg">
+    <Card className="mx-auto w-full max-w-lg">
       {/* Progress dots */}
-      <div className="flex justify-center gap-2">
+      <div className="flex justify-center gap-2 mb-6">
         {STEPS.map((_, i) => (
           <div
             key={i}
@@ -147,6 +148,6 @@ export function OnboardingWizard() {
           )}
         </div>
       </Form>
-    </div>
+    </Card>
   );
 }
