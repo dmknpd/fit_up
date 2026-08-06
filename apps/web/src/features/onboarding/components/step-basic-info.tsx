@@ -1,6 +1,6 @@
 'use client';
 
-import { FormInput } from '@/components/atoms/FormInput';
+import { FormDatePicker } from '@/components/atoms/FormDatePicker';
 import { FormRadioGroup } from '@/components/atoms/FormRadioGroup';
 
 export function StepBasicInfo() {
@@ -23,7 +23,7 @@ export function StepBasicInfo() {
         orientation="horizontal"
       />
 
-      <FormInput name="birthday" label="Birthday" type="date" />
+      <FormDatePicker name="birthday" label="Birthday" />
     </div>
   );
 }
