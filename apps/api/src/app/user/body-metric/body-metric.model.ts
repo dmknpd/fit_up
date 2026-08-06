@@ -1,4 +1,4 @@
-import { Field, Float, ObjectType } from '@nestjs/graphql';
+import { Field, ObjectType } from '@nestjs/graphql';
 
 @ObjectType()
 export class BodyMetric {
@@ -7,15 +7,6 @@ export class BodyMetric {
 
   @Field()
   weightKg!: number;
-
-  @Field(() => Float, { nullable: true })
-  waistCm?: number;
-
-  @Field(() => Float, { nullable: true })
-  neckCm?: number;
-
-  @Field(() => Float, { nullable: true })
-  hipCm?: number;
 
   @Field()
   createdAt!: Date;

@@ -4,10 +4,7 @@
 
 type BodyMetric {
   createdAt: DateTime!
-  hipCm: Float
   id: String!
-  neckCm: Float
-  waistCm: Float
   weightKg: Float!
 }
 
