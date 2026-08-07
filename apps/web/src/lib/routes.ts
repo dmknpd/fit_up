@@ -9,7 +9,6 @@ export const ROUTES = {
   AUTH_ERROR: '/auth-error',
   HOME: '/dashboard',
   ONBOARDING: '/onboarding',
-  BODY_METRICS: '/body-metrics',
   STATISTIC: '/statistic',
 } as const;
 

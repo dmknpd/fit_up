@@ -6,7 +6,7 @@ import {
   type DateFilterValue,
 } from '../../../components/atoms/DateFilter';
 import { StatContent } from '../components/stat-content';
-import { BodyMetricModal } from '@/features/body-metric/components/body-metric-modal';
+import { BodyMetricModal } from '@/features/statistic/components/body-metric/body-metric-modal';
 
 export default function StatisticPage() {
   const [dateFilter, setDateFilter] = useState<DateFilterValue>({});
@@ -15,7 +15,7 @@ export default function StatisticPage() {
     <div className="space-y-6 py-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Statistic</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Statistic</h1>
           <p className="text-sm text-muted-foreground">
             Track your body metrics over time
           </p>

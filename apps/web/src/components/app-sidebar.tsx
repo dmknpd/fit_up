@@ -31,7 +31,6 @@ const navItems = [
   { label: 'Train', href: '/train', icon: Dumbbell },
   { label: 'Quests', href: '/quests', icon: Swords },
   { label: 'Statistic', href: ROUTES.STATISTIC, icon: BarChart3 },
-  { label: 'Body Metrics', href: ROUTES.BODY_METRICS, icon: Ruler },
   { label: 'Profile', href: '/profile', icon: User2 },
 ];
 
