@@ -11,16 +11,33 @@ import {
 import { setServerErrors } from '@/lib/errors/field-errors';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
+import { FormDatePicker } from '@/components/atoms/FormDatePicker';
 import { Button } from '@/components/atoms/Button';
 import { CreateBodyMetricDocument } from '@/lib/graphql/__generated__/graphql';
 
-export const BodyMetricForm = () => {
-  const [createBodyMetric, { loading }] = useMutation(CreateBodyMetricDocument);
+interface BodyMetricFormProps {
+  onSuccess?: () => void;
+  onCancel?: () => void;
+  showDate?: boolean;
+}
+
+export const BodyMetricForm = ({
+  onSuccess,
+  onCancel,
+  showDate = false,
+}: BodyMetricFormProps) => {
+  const [createBodyMetric, { loading }] = useMutation(
+    CreateBodyMetricDocument,
+    {
+      refetchQueries: ['MyBodyMetrics'],
+    },
+  );
 
   const form = useForm<BodyMetricFormValues>({
     resolver: zodResolver(bodyMetricSchema),
     defaultValues: {
       weightKg: undefined,
+      createdAt: new Date().toISOString(),
     },
   });
 
@@ -35,11 +52,13 @@ export const BodyMetricForm = () => {
         variables: {
           input: {
             weightKg: data.weightKg,
+            ...(data.createdAt && { createdAt: data.createdAt }),
           },
         },
       });
 
       form.reset();
+      onSuccess?.();
     } catch (error) {
       setServerErrors(error, setError);
     }
@@ -56,15 +75,35 @@ export const BodyMetricForm = () => {
         autoFocus
       />
 
+      {showDate && (
+        <FormDatePicker
+          name="createdAt"
+          label="Date"
+          disabled={{ after: new Date() }}
+        />
+      )}
+
       {errors.root && (
         <p className="text-sm font-medium text-destructive text-center">
           {errors.root.message}
         </p>
       )}
 
-      <Button type="submit" isLoading={loading} className="mt-2 w-full">
-        Save
-      </Button>
+      <div className="mt-2 flex gap-2">
+        {onCancel && (
+          <Button
+            type="button"
+            variant="outline"
+            className="flex-1"
+            onClick={onCancel}
+          >
+            Cancel
+          </Button>
+        )}
+        <Button type="submit" isLoading={loading} className="flex-1">
+          Save
+        </Button>
+      </div>
     </Form>
   );
 };

@@ -22,6 +22,7 @@ input BodyMetricFilter {
 }
 
 input CreateBodyMetricInput {
+  createdAt: DateTime
   weightKg: Float!
 }
 

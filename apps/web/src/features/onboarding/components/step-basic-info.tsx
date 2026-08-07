@@ -23,7 +23,11 @@ export function StepBasicInfo() {
         orientation="horizontal"
       />
 
-      <FormDatePicker name="birthday" label="Birthday" />
+      <FormDatePicker
+        name="birthday"
+        label="Birthday"
+        disabled={{ after: new Date() }}
+      />
     </div>
   );
 }

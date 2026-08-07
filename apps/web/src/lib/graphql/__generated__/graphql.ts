@@ -9,6 +9,7 @@ export type BodyMetricFilter = {
 };
 
 export type CreateBodyMetricInput = {
+  createdAt?: string | null | undefined;
   weightKg: number;
 };
 

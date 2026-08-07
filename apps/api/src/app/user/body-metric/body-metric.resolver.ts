@@ -24,6 +24,6 @@ export class BodyMetricResolver {
     @CurrentUser('id') userId: string,
     @Args('input') input: CreateBodyMetricInput,
   ) {
-    return this.bodyMetricService.create(userId, input);
+    return this.bodyMetricService.upsert(userId, input);
   }
 }

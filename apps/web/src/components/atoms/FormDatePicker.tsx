@@ -12,6 +12,7 @@ import {
 
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
+import type { Matcher } from 'react-day-picker';
 import {
   Popover,
   PopoverContent,
@@ -24,6 +25,7 @@ interface FormDatePickerProps {
   label: string;
   registerOptions?: RegisterOptions;
   className?: string;
+  disabled?: Matcher | Matcher[];
 }
 
 export const FormDatePicker = ({
@@ -31,6 +33,7 @@ export const FormDatePicker = ({
   label,
   className,
   registerOptions,
+  disabled,
 }: FormDatePickerProps) => {
   const {
     control,
@@ -77,6 +80,7 @@ export const FormDatePicker = ({
                     field.onChange(date ? date.toISOString() : '')
                   }
                   defaultMonth={dateValue}
+                  disabled={disabled}
                 />
               </PopoverContent>
             </Popover>

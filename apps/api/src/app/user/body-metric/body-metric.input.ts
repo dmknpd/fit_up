@@ -9,6 +9,12 @@ export class CreateBodyMetricInput {
   @Min(1)
   @Max(300)
   weightKg!: number;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @Transform(({ value }) => new Date(value))
+  @IsDate()
+  createdAt?: Date;
 }
 
 @InputType()

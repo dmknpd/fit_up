@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { differenceInYears } from 'date-fns';
+import { differenceInYears, startOfDay, endOfDay } from 'date-fns';
 import { roundTo, dateRangeFilter } from '../../../common/utils';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ProfileService } from '../profile/profile.service';
@@ -15,17 +15,32 @@ export class BodyMetricService {
     private readonly profileService: ProfileService,
   ) {}
 
-  async create(
+  async upsert(
     userId: string,
     input: CreateBodyMetricInput,
     tx?: Prisma.TransactionClient,
   ) {
     const db = tx ?? this.prisma;
+    const createdAt = input.createdAt ?? new Date();
+    const dayStart = startOfDay(createdAt);
+    const dayEnd = endOfDay(createdAt);
+
+    const existing = await db.userBodyMetric.findFirst({
+      where: {
+        userId,
+        createdAt: { gte: dayStart, lte: dayEnd },
+      },
+    });
+
+    if (existing) {
+      return this.update(existing.id, { weightKg: input.weightKg }, tx);
+    }
 
     return db.userBodyMetric.create({
       data: {
         userId,
-        ...input,
+        weightKg: input.weightKg,
+        createdAt,
       },
     });
   }
@@ -37,6 +52,19 @@ export class BodyMetricService {
         ...dateRangeFilter(filter),
       },
       orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async update(
+    id: string,
+    data: { weightKg: number },
+    tx?: Prisma.TransactionClient,
+  ) {
+    const db = tx ?? this.prisma;
+
+    return db.userBodyMetric.update({
+      where: { id },
+      data,
     });
   }
 
