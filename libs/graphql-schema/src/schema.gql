@@ -8,6 +8,19 @@ type BodyMetric {
   weightKg: Float!
 }
 
+type BodyMetricData {
+  bmi: Float!
+  bodyFatPercent: Float!
+  createdAt: DateTime!
+  id: String!
+  weightKg: Float!
+}
+
+input BodyMetricFilter {
+  from: DateTime
+  to: DateTime
+}
+
 input CreateBodyMetricInput {
   weightKg: Float!
 }
@@ -45,6 +58,7 @@ type Profile {
 type Query {
   checkUsername(username: String!): Boolean!
   me: Profile
+  myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
 }
 
 enum Sex {

@@ -1,5 +1,6 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsInt, Min, Max } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsInt, Min, Max, IsOptional, IsDate } from 'class-validator';
 
 @InputType()
 export class CreateBodyMetricInput {
@@ -8,4 +9,19 @@ export class CreateBodyMetricInput {
   @Min(1)
   @Max(300)
   weightKg!: number;
+}
+
+@InputType()
+export class BodyMetricFilter {
+  @Field({ nullable: true })
+  @IsOptional()
+  @Transform(({ value }) => new Date(value))
+  @IsDate()
+  from?: Date;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @Transform(({ value }) => new Date(value))
+  @IsDate()
+  to?: Date;
 }
