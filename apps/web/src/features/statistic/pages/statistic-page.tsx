@@ -1,0 +1,28 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  DateFilter,
+  type DateFilterValue,
+} from '../../../components/atoms/DateFilter';
+import { StatContent } from '../components/stat-content';
+
+export default function StatisticPage() {
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>({});
+
+  return (
+    <div className="space-y-6 py-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Statistic</h1>
+          <p className="text-sm text-muted-foreground">
+            Track your body metrics over time
+          </p>
+        </div>
+        <DateFilter value={dateFilter} onChange={setDateFilter} />
+      </div>
+
+      <StatContent filter={dateFilter} />
+    </div>
+  );
+}

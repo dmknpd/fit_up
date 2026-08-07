@@ -10,6 +10,7 @@ export const ROUTES = {
   HOME: '/dashboard',
   ONBOARDING: '/onboarding',
   BODY_METRICS: '/body-metrics',
+  STATISTIC: '/statistic',
 } as const;
 
 export const GUEST_ONLY = [
