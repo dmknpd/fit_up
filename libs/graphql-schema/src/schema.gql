@@ -19,7 +19,7 @@ scalar DateTime
 
 type Mutation {
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
-  onboard(input: OnboardInput!): Boolean!
+  onboard(input: OnboardInput!): Profile!
 }
 
 input OnboardInput {

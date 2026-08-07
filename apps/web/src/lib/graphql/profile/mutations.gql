@@ -1,3 +1,5 @@
 mutation Onboard($input: OnboardInput!) {
-  onboard(input: $input)
+  onboard(input: $input) {
+    ...ProfileFields
+  }
 }

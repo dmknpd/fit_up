@@ -15,11 +15,15 @@ export class UserService {
   async onboard(userId: string, input: OnboardInput) {
     const { weightKg, ...profile } = input;
 
-    this.prisma.$transaction(async (tx) => {
-      await this.profileService.create(userId, profile, tx);
+    return this.prisma.$transaction(async (tx) => {
+      const createdProfile = await this.profileService.create(
+        userId,
+        profile,
+        tx,
+      );
       await this.bodyMetricService.create(userId, { weightKg }, tx);
-    });
 
-    return true;
+      return createdProfile;
+    });
   }
 }
