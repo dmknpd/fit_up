@@ -17,8 +17,8 @@ import {
   BarChart3,
   Dumbbell,
   Home,
+  LayoutList,
   LogOut,
-  Ruler,
   Swords,
   User2,
 } from 'lucide-react';
@@ -31,6 +31,7 @@ const navItems = [
   { label: 'Train', href: '/train', icon: Dumbbell },
   { label: 'Quests', href: '/quests', icon: Swords },
   { label: 'Statistic', href: ROUTES.STATISTIC, icon: BarChart3 },
+  { label: 'Exercises', href: ROUTES.EXERCISES, icon: LayoutList },
   { label: 'Profile', href: '/profile', icon: User2 },
 ];
 

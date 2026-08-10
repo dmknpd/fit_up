@@ -10,6 +10,7 @@ export const ROUTES = {
   HOME: '/dashboard',
   ONBOARDING: '/onboarding',
   STATISTIC: '/statistic',
+  EXERCISES: '/exercises',
 } as const;
 
 export const GUEST_ONLY = [
