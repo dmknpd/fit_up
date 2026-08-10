@@ -1,0 +1,91 @@
+'use client';
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from '@/components/ui/sidebar';
+import { logout } from '@/features/auth/actions/auth';
+import { ROUTES } from '@/lib/routes';
+import {
+  BarChart3,
+  Dumbbell,
+  Home,
+  LogOut,
+  Ruler,
+  Swords,
+  User2,
+} from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { NavLink } from './atoms/NavLink';
+
+const navItems = [
+  { label: 'Dashboard', href: ROUTES.HOME, icon: Home },
+  { label: 'Train', href: '/train', icon: Dumbbell },
+  { label: 'Quests', href: '/quests', icon: Swords },
+  { label: 'Statistic', href: ROUTES.STATISTIC, icon: BarChart3 },
+  { label: 'Profile', href: '/profile', icon: User2 },
+];
+
+export function AppSidebar() {
+  const pathname = usePathname();
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <NavLink
+              href={ROUTES.HOME}
+              className="no-underline font-bold text-3xl tracking-tight ml-4"
+            >
+              Fit Up
+            </NavLink>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {navItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton
+                    isActive={pathname === item.href}
+                    tooltip={item.label}
+                    size="lg"
+                    render={<Link href={item.href} />}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <form action={logout} className="w-full">
+              <SidebarMenuButton size="lg" type="submit" className="w-full">
+                <LogOut />
+                <span>Sign Out</span>
+              </SidebarMenuButton>
+            </form>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}

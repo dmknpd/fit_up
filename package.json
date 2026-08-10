@@ -10,11 +10,13 @@
     "web": "nx dev @org/web -- --port 5173",
     "web:build": "nx build @org/web",
     "web:lint": "nx lint @org/web",
+    "web:codegen": "nx codegen @org/web",
     "build": "nx run-many --target=build --all",
     "lint": "nx run-many --target=lint --all",
     "typecheck": "nx run-many --target=typecheck --all",
     "graph": "nx graph",
     "db:generate": "nx prisma-generate @org/api",
+    "db:migrate": "nx prisma-migrate @org/api",
     "prepare": "husky"
   },
   "lint-staged": {
@@ -63,6 +65,7 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "libs/*"
   ]
 }

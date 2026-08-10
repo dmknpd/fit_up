@@ -1,0 +1,13 @@
+fragment BodyMetricFields on BodyMetric {
+  id
+  weightKg
+  createdAt
+}
+
+fragment BodyMetricDataFields on BodyMetricData {
+  id
+  weightKg
+  bmi
+  bodyFatPercent
+  createdAt
+}

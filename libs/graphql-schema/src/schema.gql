@@ -1,0 +1,68 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type BodyMetric {
+  createdAt: DateTime!
+  id: String!
+  weightKg: Float!
+}
+
+type BodyMetricData {
+  bmi: Float!
+  bodyFatPercent: Float!
+  createdAt: DateTime!
+  id: String!
+  weightKg: Float!
+}
+
+input BodyMetricFilter {
+  from: DateTime
+  to: DateTime
+}
+
+input CreateBodyMetricInput {
+  createdAt: DateTime
+  weightKg: Float!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Mutation {
+  createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
+  onboard(input: OnboardInput!): Profile!
+}
+
+input OnboardInput {
+  avatarUrl: String
+  birthday: DateTime!
+  heightCm: Float!
+  sex: Sex!
+  username: String!
+  weightKg: Float!
+}
+
+type Profile {
+  avatarUrl: String
+  birthday: DateTime!
+  createdAt: DateTime!
+  heightCm: Float!
+  id: String!
+  sex: Sex!
+  updatedAt: DateTime!
+  username: String!
+}
+
+type Query {
+  checkUsername(username: String!): Boolean!
+  me: Profile
+  myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
+}
+
+enum Sex {
+  female
+  male
+}
