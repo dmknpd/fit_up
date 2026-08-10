@@ -16,7 +16,8 @@
     "typecheck": "nx run-many --target=typecheck --all",
     "graph": "nx graph",
     "db:generate": "nx prisma-generate @org/api",
-    "db:migrate": "nx prisma-migrate @org/api",
+    "db:migrate:generate": "nx prisma-migrate-generate @org/api",
+    "db:migrate:run": "nx prisma-migrate-run @org/api",
     "db:validate": "nx prisma-validate @org/api",
     "prepare": "husky"
   },

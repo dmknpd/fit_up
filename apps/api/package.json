@@ -62,7 +62,14 @@
           "cwd": "apps/api"
         }
       },
-      "prisma-migrate": {
+      "prisma-migrate-generate": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "npx prisma migrate dev --create-only",
+          "cwd": "apps/api"
+        }
+      },
+      "prisma-migrate-run": {
         "executor": "nx:run-commands",
         "options": {
           "command": "npx prisma migrate dev",
