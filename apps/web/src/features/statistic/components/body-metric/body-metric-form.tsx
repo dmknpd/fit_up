@@ -41,10 +41,7 @@ export const BodyMetricForm = ({
     },
   });
 
-  const {
-    formState: { errors },
-    setError,
-  } = form;
+  const { setError } = form;
 
   const onSubmit = async (data: BodyMetricFormValues) => {
     try {
@@ -81,12 +78,6 @@ export const BodyMetricForm = ({
           label="Date"
           disabled={{ after: new Date() }}
         />
-      )}
-
-      {errors.root && (
-        <p className="text-sm font-medium text-destructive text-center">
-          {errors.root.message}
-        </p>
       )}
 
       <div className="mt-2 flex gap-2">

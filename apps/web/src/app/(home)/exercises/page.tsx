@@ -1,4 +1,4 @@
-import ExercisesPage from '@/features/exercises/pages/exercises-page';
+import ExercisesPage from '@/features/exercise/pages/exercises-page';
 
 export default async function Page() {
   return <ExercisesPage />;

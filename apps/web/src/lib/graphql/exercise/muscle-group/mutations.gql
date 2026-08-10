@@ -1,0 +1,5 @@
+mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {
+  createMuscleGroup(input: $input) {
+    ...MuscleGroupFields
+  }
+}

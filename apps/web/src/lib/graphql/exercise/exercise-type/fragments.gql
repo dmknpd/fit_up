@@ -1,0 +1,6 @@
+fragment ExerciseTypeFields on ExerciseType {
+  id
+  name
+  createdAt
+  updatedAt
+}

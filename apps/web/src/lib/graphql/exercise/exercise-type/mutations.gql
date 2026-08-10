@@ -1,0 +1,5 @@
+mutation CreateExerciseType($input: CreateExerciseTypeInput!) {
+  createExerciseType(input: $input) {
+    ...ExerciseTypeFields
+  }
+}

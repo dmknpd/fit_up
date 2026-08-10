@@ -1,0 +1,6 @@
+fragment MuscleGroupFields on MuscleGroup {
+  id
+  name
+  createdAt
+  updatedAt
+}
