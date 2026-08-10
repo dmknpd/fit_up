@@ -10,6 +10,8 @@ import { Button } from '@/components/atoms/Button';
 export const BodyMetricModal = () => {
   const [open, setOpen] = useState(false);
 
+  const close = () => setOpen(false);
+
   return (
     <Modal
       open={open}
@@ -22,11 +24,7 @@ export const BodyMetricModal = () => {
       }
       title="Log Weight"
     >
-      <BodyMetricForm
-        onSuccess={() => setOpen(false)}
-        onCancel={() => setOpen(false)}
-        showDate
-      />
+      <BodyMetricForm onClose={close} showDate />
     </Modal>
   );
 };

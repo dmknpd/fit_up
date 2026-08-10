@@ -15,11 +15,10 @@ import { Button } from '@/components/atoms/Button';
 import { CreateEquipmentDocument } from '@/lib/graphql/__generated__/graphql';
 
 interface EquipmentFormProps {
-  onSuccess?: () => void;
-  onCancel?: () => void;
+  onClose?: () => void;
 }
 
-export const EquipmentForm = ({ onSuccess, onCancel }: EquipmentFormProps) => {
+export const EquipmentForm = ({ onClose }: EquipmentFormProps) => {
   const [createEquipment, { loading }] = useMutation(CreateEquipmentDocument);
 
   const form = useForm<EquipmentFormValues>({
@@ -42,7 +41,7 @@ export const EquipmentForm = ({ onSuccess, onCancel }: EquipmentFormProps) => {
       });
 
       form.reset();
-      onSuccess?.();
+      onClose?.();
     } catch (error) {
       setServerErrors(error, setError);
     }
@@ -53,12 +52,12 @@ export const EquipmentForm = ({ onSuccess, onCancel }: EquipmentFormProps) => {
       <FormInput name="name" label="Name" placeholder="Barbell" autoFocus />
 
       <div className="mt-2 flex gap-2">
-        {onCancel && (
+        {onClose && (
           <Button
             type="button"
             variant="outline"
             className="flex-1"
-            onClick={onCancel}
+            onClick={onClose}
           >
             Cancel
           </Button>

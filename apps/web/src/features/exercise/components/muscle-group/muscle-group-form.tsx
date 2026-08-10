@@ -15,14 +15,10 @@ import { Button } from '@/components/atoms/Button';
 import { CreateMuscleGroupDocument } from '@/lib/graphql/__generated__/graphql';
 
 interface MuscleGroupFormProps {
-  onSuccess?: () => void;
-  onCancel?: () => void;
+  onClose?: () => void;
 }
 
-export const MuscleGroupForm = ({
-  onSuccess,
-  onCancel,
-}: MuscleGroupFormProps) => {
+export const MuscleGroupForm = ({ onClose }: MuscleGroupFormProps) => {
   const [createMuscleGroup, { loading }] = useMutation(
     CreateMuscleGroupDocument,
   );
@@ -47,7 +43,7 @@ export const MuscleGroupForm = ({
       });
 
       form.reset();
-      onSuccess?.();
+      onClose?.();
     } catch (error) {
       setServerErrors(error, setError);
     }
@@ -58,12 +54,12 @@ export const MuscleGroupForm = ({
       <FormInput name="name" label="Name" placeholder="Chest" autoFocus />
 
       <div className="mt-2 flex gap-2">
-        {onCancel && (
+        {onClose && (
           <Button
             type="button"
             variant="outline"
             className="flex-1"
-            onClick={onCancel}
+            onClick={onClose}
           >
             Cancel
           </Button>

@@ -15,14 +15,10 @@ import { Button } from '@/components/atoms/Button';
 import { CreateExerciseTypeDocument } from '@/lib/graphql/__generated__/graphql';
 
 interface ExerciseTypeFormProps {
-  onSuccess?: () => void;
-  onCancel?: () => void;
+  onClose?: () => void;
 }
 
-export const ExerciseTypeForm = ({
-  onSuccess,
-  onCancel,
-}: ExerciseTypeFormProps) => {
+export const ExerciseTypeForm = ({ onClose }: ExerciseTypeFormProps) => {
   const [createExerciseType, { loading }] = useMutation(
     CreateExerciseTypeDocument,
   );
@@ -47,7 +43,7 @@ export const ExerciseTypeForm = ({
       });
 
       form.reset();
-      onSuccess?.();
+      onClose?.();
     } catch (error) {
       setServerErrors(error, setError);
     }
@@ -58,12 +54,12 @@ export const ExerciseTypeForm = ({
       <FormInput name="name" label="Name" placeholder="Strength" autoFocus />
 
       <div className="mt-2 flex gap-2">
-        {onCancel && (
+        {onClose && (
           <Button
             type="button"
             variant="outline"
             className="flex-1"
-            onClick={onCancel}
+            onClick={onClose}
           >
             Cancel
           </Button>

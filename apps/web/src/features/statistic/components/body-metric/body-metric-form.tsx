@@ -16,14 +16,12 @@ import { Button } from '@/components/atoms/Button';
 import { CreateBodyMetricDocument } from '@/lib/graphql/__generated__/graphql';
 
 interface BodyMetricFormProps {
-  onSuccess?: () => void;
-  onCancel?: () => void;
+  onClose?: () => void;
   showDate?: boolean;
 }
 
 export const BodyMetricForm = ({
-  onSuccess,
-  onCancel,
+  onClose,
   showDate = false,
 }: BodyMetricFormProps) => {
   const [createBodyMetric, { loading }] = useMutation(
@@ -55,7 +53,7 @@ export const BodyMetricForm = ({
       });
 
       form.reset();
-      onSuccess?.();
+      onClose?.();
     } catch (error) {
       setServerErrors(error, setError);
     }
@@ -81,12 +79,12 @@ export const BodyMetricForm = ({
       )}
 
       <div className="mt-2 flex gap-2">
-        {onCancel && (
+        {onClose && (
           <Button
             type="button"
             variant="outline"
             className="flex-1"
-            onClick={onCancel}
+            onClick={onClose}
           >
             Cancel
           </Button>
