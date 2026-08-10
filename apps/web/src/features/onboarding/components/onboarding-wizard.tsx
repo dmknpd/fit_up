@@ -21,7 +21,7 @@ import {
   onboardingSchema,
   STEP_FIELDS,
   type OnboardingFormValues,
-} from '@/lib/schemas/onboarding';
+} from '@/lib/schemas/user/onboarding';
 
 const STEPS = [StepUsername, StepBasicInfo, StepBodyMetrics] as const;
 

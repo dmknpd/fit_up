@@ -7,7 +7,7 @@ import { useMutation } from '@apollo/client/react';
 import {
   bodyMetricSchema,
   type BodyMetricFormValues,
-} from '@/lib/schemas/body-metric';
+} from '@/lib/schemas/user/body-metric';
 import { setServerErrors } from '@/lib/errors/field-errors';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';

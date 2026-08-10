@@ -45,7 +45,12 @@ export class ProfileService {
   ) {
     const client = db ?? this.prisma;
     const existing = await client.userProfile.findFirst({
-      where: { username },
+      where: {
+        username: {
+          equals: username,
+          mode: 'insensitive',
+        },
+      },
     });
 
     if (existing) {

@@ -12,11 +12,13 @@ import {
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { Sex } from '../../prisma/generated/enums';
+import { Trim } from '../../../common/transform/string.transform';
 
 @InputType()
 export class CreateProfileInput {
   @Field()
   @IsString()
+  @Trim()
   @MinLength(3)
   @MaxLength(30)
   username!: string;

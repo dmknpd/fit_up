@@ -24,7 +24,7 @@ model UserBodyMetric {
   weightKg       Int      @map("weight_kg")
   createdAt      DateTime @default(now()) @map("created_at")
 
-  user UserProfile @relation(fields: [userId], references: [id])
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
   @@map("user_body_metrics")
