@@ -58,8 +58,10 @@ type ExerciseType {
 }
 
 type MuscleGroup {
+  createdAt: DateTime!
   id: String!
   name: String!
+  updatedAt: DateTime!
 }
 
 type Mutation {

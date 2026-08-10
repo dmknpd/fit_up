@@ -7,4 +7,10 @@ export class MuscleGroup {
 
   @Field()
   name!: string;
+
+  @Field()
+  createdAt!: Date;
+
+  @Field()
+  updatedAt!: Date;
 }
