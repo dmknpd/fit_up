@@ -1,8 +1,10 @@
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { formatGraphQLError } from '../common/utils/format-graphql-error';
+import { PrismaExceptionFilter } from '../common/filter/prisma-exception.filter';
 import { join } from 'path';
 
 import { AuthModule } from './auth/auth.module';
@@ -25,6 +27,6 @@ import { UserModule } from './user/user.module';
     ExercisesModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [{ provide: APP_FILTER, useClass: PrismaExceptionFilter }],
 })
 export class AppModule {}
