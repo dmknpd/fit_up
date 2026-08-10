@@ -6,6 +6,7 @@ import { formatGraphQLError } from '../common/utils/format-graphql-error';
 import { join } from 'path';
 
 import { AuthModule } from './auth/auth.module';
+import { ExercisesModule } from './exercises/exercises.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { UserModule } from './user/user.module';
 
@@ -21,6 +22,7 @@ import { UserModule } from './user/user.module';
     }),
     AuthModule,
     UserModule,
+    ExercisesModule,
   ],
   controllers: [],
   providers: [],

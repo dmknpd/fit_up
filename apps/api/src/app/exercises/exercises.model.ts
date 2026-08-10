@@ -1,0 +1,37 @@
+import { Field, ObjectType } from '@nestjs/graphql';
+import { ExerciseType } from './exercise-type/exercise-type.model';
+import { Equipment } from './equipment/equipment.model';
+import { MuscleGroup } from './muscle-group/muscle-group.model';
+
+@ObjectType()
+export class Exercise {
+  @Field()
+  id!: string;
+
+  @Field()
+  name!: string;
+
+  @Field({ nullable: true })
+  description?: string;
+
+  @Field({ nullable: true })
+  iconUrl?: string;
+
+  @Field({ nullable: true })
+  videoUrl?: string;
+
+  @Field(() => ExerciseType)
+  type!: ExerciseType;
+
+  @Field(() => Equipment)
+  equipment!: Equipment;
+
+  @Field(() => [MuscleGroup])
+  muscleGroups!: MuscleGroup[];
+
+  @Field()
+  createdAt!: Date;
+
+  @Field()
+  updatedAt!: Date;
+}

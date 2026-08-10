@@ -1,0 +1,17 @@
+import { UseGuards } from '@nestjs/common';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { GqlAuthGuard } from '../../auth/gql-auth.guard';
+import { Equipment } from './equipment.model';
+import { CreateEquipmentInput } from './equipment.input';
+import { EquipmentService } from './equipment.service';
+
+@Resolver(() => Equipment)
+@UseGuards(GqlAuthGuard)
+export class EquipmentResolver {
+  constructor(private readonly equipmentService: EquipmentService) {}
+
+  @Mutation(() => Equipment)
+  createEquipment(@Args('input') input: CreateEquipmentInput) {
+    return this.equipmentService.create(input);
+  }
+}

@@ -26,13 +26,47 @@ input CreateBodyMetricInput {
   weightKg: Float!
 }
 
+input CreateEquipmentInput {
+  name: String!
+}
+
+input CreateExerciseTypeInput {
+  name: String!
+}
+
+input CreateMuscleGroupInput {
+  name: String!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
 
+type Equipment {
+  createdAt: DateTime!
+  id: String!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type ExerciseType {
+  createdAt: DateTime!
+  id: String!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type MuscleGroup {
+  id: String!
+  name: String!
+}
+
 type Mutation {
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
+  createEquipment(input: CreateEquipmentInput!): Equipment!
+  createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
+  createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
   onboard(input: OnboardInput!): Profile!
 }
 
