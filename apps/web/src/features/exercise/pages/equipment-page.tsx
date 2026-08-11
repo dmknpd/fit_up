@@ -1,6 +1,10 @@
+import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PreloadQuery } from '@/lib/apollo/server';
+import { EquipmentsDocument } from '@/lib/graphql/__generated__/graphql';
 import { EquipmentTable } from '../components/equipment/equipment-table';
 import { EquipmentModal } from '../components/equipment/equipment-modal';
+import { DataTableSkeleton } from '@/components/molecules/DataTable';
 
 export default function EquipmentPage() {
   return (
@@ -9,7 +13,11 @@ export default function EquipmentPage() {
       description="Manage exercise equipment"
       actions={<EquipmentModal />}
     >
-      <EquipmentTable />
+      <PreloadQuery query={EquipmentsDocument}>
+        <Suspense fallback={<DataTableSkeleton />}>
+          <EquipmentTable />
+        </Suspense>
+      </PreloadQuery>
     </PageWrapper>
   );
 }

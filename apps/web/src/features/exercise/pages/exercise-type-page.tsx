@@ -1,6 +1,10 @@
+import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PreloadQuery } from '@/lib/apollo/server';
+import { ExerciseTypesDocument } from '@/lib/graphql/__generated__/graphql';
 import { ExerciseTypeTable } from '../components/exercise-type/exercise-type-table';
 import { ExerciseTypeModal } from '../components/exercise-type/exercise-type-modal';
+import { DataTableSkeleton } from '@/components/molecules/DataTable';
 
 export default function ExerciseTypePage() {
   return (
@@ -9,7 +13,11 @@ export default function ExerciseTypePage() {
       description="Manage exercise types and categories"
       actions={<ExerciseTypeModal />}
     >
-      <ExerciseTypeTable />
+      <PreloadQuery query={ExerciseTypesDocument}>
+        <Suspense fallback={<DataTableSkeleton />}>
+          <ExerciseTypeTable />
+        </Suspense>
+      </PreloadQuery>
     </PageWrapper>
   );
 }

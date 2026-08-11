@@ -15,7 +15,7 @@ export function PageWrapper({
   children,
 }: PageWrapperProps) {
   return (
-    <div className="space-y-6 py-4">
+    <div className="space-y-4 py-4">
       <PageHeader title={title} description={description} actions={actions} />
       {children}
     </div>

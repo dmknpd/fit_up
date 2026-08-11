@@ -1,15 +1,13 @@
 'use client';
 
-import { useQuery } from '@apollo/client/react';
+import { useSuspenseQuery } from '@apollo/client/react';
 
 import { EquipmentsDocument } from '@/lib/graphql/__generated__/graphql';
 import { formatDate } from '@/lib/utils';
 import {
   DataTable,
-  DataTableSkeleton,
   type DataTableFeatures,
 } from '@/components/molecules/DataTable';
-import { ErrorBanner } from '@/components/atoms/ErrorBanner';
 
 import type { EquipmentsQuery } from '@/lib/graphql/__generated__/graphql';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -30,10 +28,7 @@ const columns: ColumnDef<DataTableFeatures, Row>[] = [
 ];
 
 export const EquipmentTable = () => {
-  const { data, loading, error } = useQuery(EquipmentsDocument);
+  const { data } = useSuspenseQuery(EquipmentsDocument);
 
-  if (loading) return <DataTableSkeleton />;
-  if (error) return <ErrorBanner message="Failed to load." />;
-
-  return <DataTable columns={columns} data={data?.equipments ?? []} />;
+  return <DataTable columns={columns} data={data.equipments} />;
 };

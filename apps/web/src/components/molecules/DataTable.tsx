@@ -71,9 +71,22 @@ export function DataTable<TData extends RowData>({
 }
 
 export const DataTableSkeleton = ({ rows = 5 }: { rows?: number }) => (
-  <div className="flex flex-col gap-2">
-    {Array.from({ length: rows }).map((_, i) => (
-      <Skeleton key={i} className="h-10 w-full" />
-    ))}
-  </div>
+  <Table>
+    <TableHeader>
+      <TableRow>
+        <TableHead>
+          <Skeleton className="h-5" />
+        </TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      {Array.from({ length: rows }).map((_, i) => (
+        <TableRow key={i}>
+          <TableCell>
+            <Skeleton className="h-5" />
+          </TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  </Table>
 );

@@ -1,15 +1,13 @@
 'use client';
 
-import { useQuery } from '@apollo/client/react';
+import { useSuspenseQuery } from '@apollo/client/react';
 
 import { ExerciseTypesDocument } from '@/lib/graphql/__generated__/graphql';
 import { formatDate } from '@/lib/utils';
 import {
   DataTable,
-  DataTableSkeleton,
   type DataTableFeatures,
 } from '@/components/molecules/DataTable';
-import { ErrorBanner } from '@/components/atoms/ErrorBanner';
 
 import type { ExerciseTypesQuery } from '@/lib/graphql/__generated__/graphql';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -30,10 +28,7 @@ const columns: ColumnDef<DataTableFeatures, Row>[] = [
 ];
 
 export const ExerciseTypeTable = () => {
-  const { data, loading, error } = useQuery(ExerciseTypesDocument);
+  const { data } = useSuspenseQuery(ExerciseTypesDocument);
 
-  if (loading) return <DataTableSkeleton />;
-  if (error) return <ErrorBanner message="Failed to load." />;
-
-  return <DataTable columns={columns} data={data?.exerciseTypes ?? []} />;
+  return <DataTable columns={columns} data={data.exerciseTypes} />;
 };
