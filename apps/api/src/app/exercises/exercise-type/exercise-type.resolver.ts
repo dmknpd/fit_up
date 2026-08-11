@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { ExerciseType } from './exercise-type.model';
 import { CreateExerciseTypeInput } from './exercise-type.input';
@@ -9,6 +9,11 @@ import { ExerciseTypeService } from './exercise-type.service';
 @UseGuards(GqlAuthGuard)
 export class ExerciseTypeResolver {
   constructor(private readonly exerciseTypeService: ExerciseTypeService) {}
+
+  @Query(() => [ExerciseType])
+  exerciseTypes() {
+    return this.exerciseTypeService.findMany();
+  }
 
   @Mutation(() => ExerciseType)
   createExerciseType(@Args('input') input: CreateExerciseTypeInput) {

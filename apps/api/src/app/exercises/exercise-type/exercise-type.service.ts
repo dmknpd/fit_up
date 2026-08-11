@@ -10,6 +10,10 @@ export class ExerciseTypeService {
     return this.prisma.exerciseType.create({ data: input });
   }
 
+  async findMany() {
+    return this.prisma.exerciseType.findMany({ orderBy: { name: 'asc' } });
+  }
+
   async delete(id: string) {
     return this.prisma.exerciseType.delete({ where: { id } });
   }

@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { MuscleGroup } from './muscle-group.model';
 import { CreateMuscleGroupInput } from './muscle-group.input';
@@ -9,6 +9,11 @@ import { MuscleGroupService } from './muscle-group.service';
 @UseGuards(GqlAuthGuard)
 export class MuscleGroupResolver {
   constructor(private readonly muscleGroupService: MuscleGroupService) {}
+
+  @Query(() => [MuscleGroup])
+  muscleGroups() {
+    return this.muscleGroupService.findMany();
+  }
 
   @Mutation(() => MuscleGroup)
   createMuscleGroup(@Args('input') input: CreateMuscleGroupInput) {

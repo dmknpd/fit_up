@@ -1,0 +1,5 @@
+query MuscleGroups {
+  muscleGroups {
+    ...MuscleGroupFields
+  }
+}

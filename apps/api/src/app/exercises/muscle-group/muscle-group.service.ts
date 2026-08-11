@@ -10,6 +10,10 @@ export class MuscleGroupService {
     return this.prisma.muscleGroup.create({ data: input });
   }
 
+  async findMany() {
+    return this.prisma.muscleGroup.findMany({ orderBy: { name: 'asc' } });
+  }
+
   async delete(id: string) {
     return this.prisma.muscleGroup.delete({ where: { id } });
   }

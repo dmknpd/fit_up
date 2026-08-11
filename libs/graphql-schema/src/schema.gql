@@ -97,7 +97,10 @@ type Profile {
 
 type Query {
   checkUsername(username: String!): Boolean!
+  equipments: [Equipment!]!
+  exerciseTypes: [ExerciseType!]!
   me: Profile
+  muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
 }
 

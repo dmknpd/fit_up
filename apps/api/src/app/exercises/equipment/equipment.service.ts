@@ -10,6 +10,10 @@ export class EquipmentService {
     return this.prisma.equipment.create({ data: input });
   }
 
+  async findMany() {
+    return this.prisma.equipment.findMany({ orderBy: { name: 'asc' } });
+  }
+
   async delete(id: string) {
     return this.prisma.equipment.delete({ where: { id } });
   }

@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { Equipment } from './equipment.model';
 import { CreateEquipmentInput } from './equipment.input';
@@ -9,6 +9,11 @@ import { EquipmentService } from './equipment.service';
 @UseGuards(GqlAuthGuard)
 export class EquipmentResolver {
   constructor(private readonly equipmentService: EquipmentService) {}
+
+  @Query(() => [Equipment])
+  equipments() {
+    return this.equipmentService.findMany();
+  }
 
   @Mutation(() => Equipment)
   createEquipment(@Args('input') input: CreateEquipmentInput) {
