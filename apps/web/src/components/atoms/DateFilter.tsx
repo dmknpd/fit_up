@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { format } from 'date-fns';
 import { ChevronDownIcon, XIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import {
@@ -11,6 +10,7 @@ import {
 } from '@/components/ui/popover';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/atoms/Button';
+import { formatDate } from '@/lib/utils';
 
 export interface DateFilterValue {
   from?: string;
@@ -47,9 +47,7 @@ export function DateFilter({ value, onChange, label }: DateFilterProps) {
               data-empty={!value.from}
               className="bg-mint-50 text-sm justify-between gap-2 text-left font-normal data-[empty=true]:text-muted-foreground"
             >
-              {value.from
-                ? format(new Date(value.from), 'dd.MM.yyyy')
-                : 'From date'}
+              {value.from ? formatDate(value.from) : 'From date'}
               <ChevronDownIcon className="h-3.5 w-3.5" />
             </Button>
           }
@@ -75,7 +73,7 @@ export function DateFilter({ value, onChange, label }: DateFilterProps) {
               data-empty={!value.to}
               className="bg-mint-50 text-sm justify-between gap-2 text-left font-normal data-[empty=true]:text-muted-foreground"
             >
-              {value.to ? format(new Date(value.to), 'dd.MM.yyyy') : 'To date'}
+              {value.to ? formatDate(value.to) : 'To date'}
               <ChevronDownIcon className="h-3.5 w-3.5" />
             </Button>
           }

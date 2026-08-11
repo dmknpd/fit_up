@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { format } from 'date-fns';
 import { ChevronDownIcon } from 'lucide-react';
 import {
   useFormContext,
@@ -19,6 +18,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Field, FieldLabel, FieldError } from '@/components/ui/field';
+import { formatDate } from '@/lib/utils';
 
 interface FormDatePickerProps {
   name: string;
@@ -64,7 +64,7 @@ export const FormDatePicker = ({
                     className="w-[212px] justify-between text-left font-normal data-[empty=true]:text-muted-foreground"
                   >
                     {dateValue ? (
-                      format(dateValue, ' dd.MM.yyyy')
+                      formatDate(dateValue)
                     ) : (
                       <span>Pick a date</span>
                     )}
