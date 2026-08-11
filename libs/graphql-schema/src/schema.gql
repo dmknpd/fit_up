@@ -69,6 +69,9 @@ type Mutation {
   createEquipment(input: CreateEquipmentInput!): Equipment!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
+  deleteEquipment(id: String!): Equipment!
+  deleteExerciseType(id: String!): ExerciseType!
+  deleteMuscleGroup(id: String!): MuscleGroup!
   onboard(input: OnboardInput!): Profile!
 }
 

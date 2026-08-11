@@ -14,4 +14,9 @@ export class ExerciseTypeResolver {
   createExerciseType(@Args('input') input: CreateExerciseTypeInput) {
     return this.exerciseTypeService.create(input);
   }
+
+  @Mutation(() => ExerciseType)
+  deleteExerciseType(@Args('id') id: string) {
+    return this.exerciseTypeService.delete(id);
+  }
 }

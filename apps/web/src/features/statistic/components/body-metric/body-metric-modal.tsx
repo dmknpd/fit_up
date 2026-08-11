@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { PlusIcon } from 'lucide-react';
 
-import { Modal } from '@/components/ui/modal';
+import { Modal } from '@/components/molecules/Modal';
 import { BodyMetricForm } from './body-metric-form';
 import { Button } from '@/components/atoms/Button';
 

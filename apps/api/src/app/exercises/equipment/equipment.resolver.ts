@@ -14,4 +14,9 @@ export class EquipmentResolver {
   createEquipment(@Args('input') input: CreateEquipmentInput) {
     return this.equipmentService.create(input);
   }
+
+  @Mutation(() => Equipment)
+  deleteEquipment(@Args('id') id: string) {
+    return this.equipmentService.delete(id);
+  }
 }

@@ -1,4 +1,4 @@
-import { Modal } from '@/components/ui/modal';
+import { Modal } from '@/components/molecules/Modal';
 import { MuscleGroupForm } from './muscle-group-form';
 
 interface MuscleGroupModalProps {

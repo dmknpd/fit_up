@@ -3,3 +3,9 @@ mutation CreateEquipment($input: CreateEquipmentInput!) {
     ...EquipmentFields
   }
 }
+
+mutation DeleteEquipment($id: String!) {
+  deleteEquipment(id: $id) {
+    ...EquipmentFields
+  }
+}

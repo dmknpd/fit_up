@@ -9,4 +9,8 @@ export class ExerciseTypeService {
   async create(input: CreateExerciseTypeInput) {
     return this.prisma.exerciseType.create({ data: input });
   }
+
+  async delete(id: string) {
+    return this.prisma.exerciseType.delete({ where: { id } });
+  }
 }

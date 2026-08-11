@@ -14,4 +14,9 @@ export class MuscleGroupResolver {
   createMuscleGroup(@Args('input') input: CreateMuscleGroupInput) {
     return this.muscleGroupService.create(input);
   }
+
+  @Mutation(() => MuscleGroup)
+  deleteMuscleGroup(@Args('id') id: string) {
+    return this.muscleGroupService.delete(id);
+  }
 }

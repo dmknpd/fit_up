@@ -9,4 +9,8 @@ export class MuscleGroupService {
   async create(input: CreateMuscleGroupInput) {
     return this.prisma.muscleGroup.create({ data: input });
   }
+
+  async delete(id: string) {
+    return this.prisma.muscleGroup.delete({ where: { id } });
+  }
 }

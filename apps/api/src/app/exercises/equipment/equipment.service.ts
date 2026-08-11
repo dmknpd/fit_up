@@ -9,4 +9,8 @@ export class EquipmentService {
   async create(input: CreateEquipmentInput) {
     return this.prisma.equipment.create({ data: input });
   }
+
+  async delete(id: string) {
+    return this.prisma.equipment.delete({ where: { id } });
+  }
 }
