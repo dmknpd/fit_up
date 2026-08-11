@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
 import {
-  DumbbellIcon,
   ToolboxIcon,
-  PlusIcon,
   BicepsFlexedIcon,
   ActivityIcon,
+  type LucideIcon,
+  MoreVerticalIcon,
 } from 'lucide-react';
 
 import {
@@ -18,81 +18,43 @@ import {
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/atoms/Button';
-import { MuscleGroupModal } from './muscle-group/muscle-group-modal';
-import { ExerciseTypeModal } from './exercise-type/exercise-type-modal';
-import { EquipmentModal } from './equipment/equipment-modal';
+import { ROUTES } from '@/lib/routes';
 
-type ModalType = 'muscle-group' | 'exercise-type' | 'equipment' | null;
+const referenceLinks: { label: string; href: string; icon: LucideIcon }[] = [
+  { label: 'Equipment', href: ROUTES.EQUIPMENT, icon: ToolboxIcon },
+  { label: 'Exercise Types', href: ROUTES.EXERCISE_TYPES, icon: ActivityIcon },
+  {
+    label: 'Muscle Groups',
+    href: ROUTES.MUSCLE_GROUPS,
+    icon: BicepsFlexedIcon,
+  },
+];
 
 export const ActionMenu = () => {
-  const [openModal, setOpenModal] = useState<ModalType>(null);
-
-  const handleClose = () => setOpenModal(null);
-
-  const handleOpenChange = (open: boolean) => {
-    if (!open) handleClose();
-  };
-
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button>
-              <PlusIcon data-icon="inline-start" />
-              Add
-            </Button>
-          }
-        />
-        <DropdownMenuContent className="min-w-44">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Create</DropdownMenuLabel>
-            <DropdownMenuItem className="cursor-pointer gap-4">
-              <DumbbellIcon />
-              Add Exercise
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Manage</DropdownMenuLabel>
-            <DropdownMenuItem
-              className="cursor-pointer gap-4"
-              onClick={() => setOpenModal('muscle-group')}
-            >
-              <BicepsFlexedIcon />
-              Add Muscle Group
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className="cursor-pointer gap-4"
-              onClick={() => setOpenModal('exercise-type')}
-            >
-              <ActivityIcon />
-              Add Exercise Type
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className="cursor-pointer gap-4"
-              onClick={() => setOpenModal('equipment')}
-            >
-              <ToolboxIcon />
-              Add Equipment
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <MuscleGroupModal
-        open={openModal === 'muscle-group'}
-        onOpenChange={handleOpenChange}
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button variant="ghost" size="icon">
+            <MoreVerticalIcon />
+          </Button>
+        }
       />
-
-      <ExerciseTypeModal
-        open={openModal === 'exercise-type'}
-        onOpenChange={handleOpenChange}
-      />
-
-      <EquipmentModal
-        open={openModal === 'equipment'}
-        onOpenChange={handleOpenChange}
-      />
-    </>
+      <DropdownMenuContent className="min-w-44">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Reference Data</DropdownMenuLabel>
+          {referenceLinks.map(({ label, href, icon: Icon }) => (
+            <DropdownMenuItem
+              key={href}
+              className="cursor-pointer gap-4"
+              render={<Link href={href} />}
+            >
+              <Icon />
+              {label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };

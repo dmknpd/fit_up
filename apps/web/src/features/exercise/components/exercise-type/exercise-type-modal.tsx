@@ -1,19 +1,29 @@
+'use client';
+
+import { useState } from 'react';
+import { PlusIcon } from 'lucide-react';
+
 import { Modal } from '@/components/molecules/Modal';
 import { ExerciseTypeForm } from './exercise-type-form';
+import { Button } from '@/components/atoms/Button';
 
-interface ExerciseTypeModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
+export const ExerciseTypeModal = () => {
+  const [open, setOpen] = useState(false);
 
-export const ExerciseTypeModal = ({
-  open,
-  onOpenChange,
-}: ExerciseTypeModalProps) => {
-  const close = () => onOpenChange(false);
+  const close = () => setOpen(false);
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Add Exercise Type">
+    <Modal
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button>
+          <PlusIcon />
+          Add Exercise Type
+        </Button>
+      }
+      title="Add Exercise Type"
+    >
       <ExerciseTypeForm onClose={close} />
     </Modal>
   );

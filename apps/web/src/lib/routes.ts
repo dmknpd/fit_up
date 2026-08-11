@@ -11,6 +11,9 @@ export const ROUTES = {
   ONBOARDING: '/onboarding',
   STATISTIC: '/statistic',
   EXERCISES: '/exercises',
+  EQUIPMENT: '/exercises/equipment',
+  EXERCISE_TYPES: '/exercises/types',
+  MUSCLE_GROUPS: '/exercises/muscle-groups',
 } as const;
 
 export const GUEST_ONLY = [

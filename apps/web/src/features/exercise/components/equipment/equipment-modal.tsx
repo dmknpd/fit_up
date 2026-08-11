@@ -1,16 +1,29 @@
+'use client';
+
+import { useState } from 'react';
+import { PlusIcon } from 'lucide-react';
+
 import { Modal } from '@/components/molecules/Modal';
 import { EquipmentForm } from './equipment-form';
+import { Button } from '@/components/atoms/Button';
 
-interface EquipmentModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
+export const EquipmentModal = () => {
+  const [open, setOpen] = useState(false);
 
-export const EquipmentModal = ({ open, onOpenChange }: EquipmentModalProps) => {
-  const close = () => onOpenChange(false);
+  const close = () => setOpen(false);
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title="Add Equipment">
+    <Modal
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button>
+          <PlusIcon />
+          Add Equipment
+        </Button>
+      }
+      title="Add Equipment"
+    >
       <EquipmentForm onClose={close} />
     </Modal>
   );
