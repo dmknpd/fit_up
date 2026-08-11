@@ -1,7 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { PlusIcon } from 'lucide-react';
+import {
+  DumbbellIcon,
+  ToolboxIcon,
+  PlusIcon,
+  BicepsFlexedIcon,
+  ActivityIcon,
+} from 'lucide-react';
 
 import {
   DropdownMenu,
@@ -9,6 +15,7 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/atoms/Button';
 import { MuscleGroupModal } from './muscle-group/muscle-group-modal';
@@ -37,15 +44,35 @@ export const ActionMenu = () => {
             </Button>
           }
         />
-        <DropdownMenuContent className="w-full">
+        <DropdownMenuContent className="min-w-44">
           <DropdownMenuGroup>
-            <DropdownMenuItem onClick={() => setOpenModal('muscle-group')}>
+            <DropdownMenuLabel>Create</DropdownMenuLabel>
+            <DropdownMenuItem className="cursor-pointer gap-4">
+              <DumbbellIcon />
+              Add Exercise
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Manage</DropdownMenuLabel>
+            <DropdownMenuItem
+              className="cursor-pointer gap-4"
+              onClick={() => setOpenModal('muscle-group')}
+            >
+              <BicepsFlexedIcon />
               Add Muscle Group
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setOpenModal('exercise-type')}>
+            <DropdownMenuItem
+              className="cursor-pointer gap-4"
+              onClick={() => setOpenModal('exercise-type')}
+            >
+              <ActivityIcon />
               Add Exercise Type
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setOpenModal('equipment')}>
+            <DropdownMenuItem
+              className="cursor-pointer gap-4"
+              onClick={() => setOpenModal('equipment')}
+            >
+              <ToolboxIcon />
               Add Equipment
             </DropdownMenuItem>
           </DropdownMenuGroup>
