@@ -5,6 +5,8 @@ import { ReactElement, type ReactNode } from 'react';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -14,7 +16,9 @@ import { cn } from '@/lib/utils';
 interface ModalProps {
   trigger?: ReactElement;
   title: string;
-  children: ReactNode;
+  children?: ReactNode;
+  description?: ReactNode;
+  footer?: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   className?: string;
@@ -24,6 +28,8 @@ export const Modal = ({
   trigger,
   title,
   children,
+  description,
+  footer,
   open,
   onOpenChange,
   className,
@@ -39,8 +45,10 @@ export const Modal = ({
           <DialogTitle className="text-xl font-semibold text-center">
             {title}
           </DialogTitle>
+          {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
         {children}
+        {footer && <DialogFooter>{footer}</DialogFooter>}
       </DialogContent>
     </Dialog>
   );
