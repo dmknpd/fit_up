@@ -5,13 +5,19 @@ import { EquipmentsDocument } from '@/lib/graphql/__generated__/graphql';
 import { EquipmentTable } from '../components/equipment/equipment-table';
 import { EquipmentModal } from '../components/equipment/equipment-modal';
 import { DataTableSkeleton } from '@/components/molecules/DataTable';
+import { ActionMenu } from '../components/action-menu';
 
 export default function EquipmentPage() {
   return (
     <PageWrapper
       title="Equipment"
       description="Manage exercise equipment"
-      actions={<EquipmentModal />}
+      actions={
+        <>
+          <EquipmentModal />
+          <ActionMenu />
+        </>
+      }
     >
       <PreloadQuery query={EquipmentsDocument}>
         <Suspense fallback={<DataTableSkeleton />}>
