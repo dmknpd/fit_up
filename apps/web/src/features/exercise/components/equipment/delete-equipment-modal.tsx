@@ -4,6 +4,7 @@ import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { DeleteEquipmentDocument } from '@/lib/graphql/__generated__/graphql';
+import { removeFromCache } from '@/lib/apollo/cache';
 
 interface DeleteEquipmentModalProps {
   open: boolean;
@@ -20,6 +21,9 @@ export const DeleteEquipmentModal = ({
   item,
 }: DeleteEquipmentModalProps) => {
   const [deleteEquipment, { loading }] = useMutation(DeleteEquipmentDocument, {
+    update(cache) {
+      removeFromCache(cache, 'equipments', item.id);
+    },
     onCompleted: () => {
       toast.add({
         title: 'Equipment deleted',

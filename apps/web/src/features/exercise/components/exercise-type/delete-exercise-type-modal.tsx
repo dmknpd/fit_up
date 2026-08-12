@@ -4,6 +4,7 @@ import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { DeleteExerciseTypeDocument } from '@/lib/graphql/__generated__/graphql';
+import { removeFromCache } from '@/lib/apollo/cache';
 
 interface DeleteExerciseTypeModalProps {
   open: boolean;
@@ -22,6 +23,9 @@ export const DeleteExerciseTypeModal = ({
   const [deleteExerciseType, { loading }] = useMutation(
     DeleteExerciseTypeDocument,
     {
+      update(cache) {
+        removeFromCache(cache, 'exerciseTypes', item.id);
+      },
       onCompleted: () => {
         toast.add({
           title: 'Exercise type deleted',

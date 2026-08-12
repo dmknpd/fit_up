@@ -12,14 +12,27 @@ import { setServerErrors } from '@/lib/errors/field-errors';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
-import { CreateEquipmentDocument } from '@/lib/graphql/__generated__/graphql';
+import {
+  CreateEquipmentDocument,
+  EquipmentFieldsFragmentDoc,
+} from '@/lib/graphql/__generated__/graphql';
+import { appendToCache } from '@/lib/apollo/cache';
 
 interface EquipmentFormProps {
   onClose?: () => void;
 }
 
 export const EquipmentForm = ({ onClose }: EquipmentFormProps) => {
-  const [createEquipment, { loading }] = useMutation(CreateEquipmentDocument);
+  const [createEquipment, { loading }] = useMutation(CreateEquipmentDocument, {
+    update(cache, { data }) {
+      appendToCache(
+        cache,
+        'equipments',
+        data?.createEquipment,
+        EquipmentFieldsFragmentDoc,
+      );
+    },
+  });
 
   const form = useForm<EquipmentFormValues>({
     resolver: zodResolver(equipmentSchema),

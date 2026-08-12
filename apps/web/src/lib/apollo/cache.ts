@@ -1,0 +1,43 @@
+import type { ApolloCache, DocumentNode } from '@apollo/client';
+
+export function appendToCache<T>(
+  cache: ApolloCache,
+  fieldName: string,
+  data: T,
+  fragment: DocumentNode,
+) {
+  if (!data) return;
+
+  const reference = cache.writeFragment({
+    data,
+    fragment,
+  });
+
+  cache.modify({
+    fields: {
+      [fieldName](existing) {
+        const refs = Array.isArray(existing) ? existing : [];
+
+        return [...refs, reference];
+      },
+    },
+  });
+}
+
+export function removeFromCache(
+  cache: ApolloCache,
+  fieldName: string,
+  id: string,
+) {
+  cache.modify({
+    fields: {
+      [fieldName](existingRefs, { readField }) {
+        if (!Array.isArray(existingRefs)) {
+          return existingRefs;
+        }
+
+        return existingRefs.filter((ref) => readField('id', ref) !== id);
+      },
+    },
+  });
+}

@@ -12,7 +12,11 @@ import { setServerErrors } from '@/lib/errors/field-errors';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
-import { CreateExerciseTypeDocument } from '@/lib/graphql/__generated__/graphql';
+import {
+  CreateExerciseTypeDocument,
+  ExerciseTypeFieldsFragmentDoc,
+} from '@/lib/graphql/__generated__/graphql';
+import { appendToCache } from '@/lib/apollo/cache';
 
 interface ExerciseTypeFormProps {
   onClose?: () => void;
@@ -21,6 +25,16 @@ interface ExerciseTypeFormProps {
 export const ExerciseTypeForm = ({ onClose }: ExerciseTypeFormProps) => {
   const [createExerciseType, { loading }] = useMutation(
     CreateExerciseTypeDocument,
+    {
+      update(cache, { data }) {
+        appendToCache(
+          cache,
+          'exerciseTypes',
+          data?.createExerciseType,
+          ExerciseTypeFieldsFragmentDoc,
+        );
+      },
+    },
   );
 
   const form = useForm<ExerciseTypeFormValues>({

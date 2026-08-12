@@ -12,7 +12,11 @@ import { setServerErrors } from '@/lib/errors/field-errors';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
-import { CreateMuscleGroupDocument } from '@/lib/graphql/__generated__/graphql';
+import {
+  CreateMuscleGroupDocument,
+  MuscleGroupFieldsFragmentDoc,
+} from '@/lib/graphql/__generated__/graphql';
+import { appendToCache } from '@/lib/apollo/cache';
 
 interface MuscleGroupFormProps {
   onClose?: () => void;
@@ -21,6 +25,16 @@ interface MuscleGroupFormProps {
 export const MuscleGroupForm = ({ onClose }: MuscleGroupFormProps) => {
   const [createMuscleGroup, { loading }] = useMutation(
     CreateMuscleGroupDocument,
+    {
+      update(cache, { data }) {
+        appendToCache(
+          cache,
+          'muscleGroups',
+          data?.createMuscleGroup,
+          MuscleGroupFieldsFragmentDoc,
+        );
+      },
+    },
   );
 
   const form = useForm<MuscleGroupFormValues>({

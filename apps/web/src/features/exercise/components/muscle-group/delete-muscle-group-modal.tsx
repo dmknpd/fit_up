@@ -4,6 +4,7 @@ import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { DeleteMuscleGroupDocument } from '@/lib/graphql/__generated__/graphql';
+import { removeFromCache } from '@/lib/apollo/cache';
 
 interface DeleteMuscleGroupModalProps {
   open: boolean;
@@ -22,6 +23,9 @@ export const DeleteMuscleGroupModal = ({
   const [deleteMuscleGroup, { loading }] = useMutation(
     DeleteMuscleGroupDocument,
     {
+      update(cache) {
+        removeFromCache(cache, 'muscleGroups', item.id);
+      },
       onCompleted: () => {
         toast.add({
           title: 'Muscle group deleted',
