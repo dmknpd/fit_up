@@ -25,18 +25,10 @@ export const DeleteEquipmentModal = ({
       removeFromCache(cache, 'equipments', item.id);
     },
     onCompleted: () => {
-      toast.add({
-        title: 'Equipment deleted',
-        description: `"${item.name}" has been deleted.`,
-        type: 'success',
-      });
+      toast.success(`Equipment "${item.name}" deleted`);
     },
     onError: () => {
-      toast.add({
-        title: 'Failed to delete',
-        description: 'Something went wrong. Please try again.',
-        type: 'error',
-      });
+      toast.error('Failed to delete');
     },
   });
 

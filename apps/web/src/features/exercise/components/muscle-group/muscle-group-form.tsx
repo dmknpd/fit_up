@@ -9,6 +9,7 @@ import {
   type MuscleGroupFormValues,
 } from '@/lib/schemas/exercise';
 import { setServerErrors } from '@/lib/errors/field-errors';
+import { toast } from '@/components/ui/toast';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
@@ -34,6 +35,17 @@ export const MuscleGroupForm = ({ onClose }: MuscleGroupFormProps) => {
           MuscleGroupFieldsFragmentDoc,
         );
       },
+      onCompleted: (data) => {
+        toast.success(
+          `Muscle group "${data?.createMuscleGroup?.name}" created`,
+        );
+        onClose?.();
+      },
+      onError: (error) => {
+        if (!setServerErrors(error, setError)) {
+          toast.error('Failed to create muscle group');
+        }
+      },
     },
   );
 
@@ -46,21 +58,14 @@ export const MuscleGroupForm = ({ onClose }: MuscleGroupFormProps) => {
 
   const { setError } = form;
 
-  const onSubmit = async (data: MuscleGroupFormValues) => {
-    try {
-      await createMuscleGroup({
-        variables: {
-          input: {
-            name: data.name,
-          },
+  const onSubmit = (data: MuscleGroupFormValues) => {
+    createMuscleGroup({
+      variables: {
+        input: {
+          name: data.name,
         },
-      });
-
-      form.reset();
-      onClose?.();
-    } catch (error) {
-      setServerErrors(error, setError);
-    }
+      },
+    });
   };
 
   return (

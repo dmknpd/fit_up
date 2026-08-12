@@ -9,6 +9,7 @@ import {
   type EquipmentFormValues,
 } from '@/lib/schemas/exercise';
 import { setServerErrors } from '@/lib/errors/field-errors';
+import { toast } from '@/components/ui/toast';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
@@ -32,6 +33,15 @@ export const EquipmentForm = ({ onClose }: EquipmentFormProps) => {
         EquipmentFieldsFragmentDoc,
       );
     },
+    onCompleted: (data) => {
+      toast.success(`Equipment "${data?.createEquipment?.name}" created`);
+      onClose?.();
+    },
+    onError: (error) => {
+      if (!setServerErrors(error, setError)) {
+        toast.error('Failed to create equipment');
+      }
+    },
   });
 
   const form = useForm<EquipmentFormValues>({
@@ -43,21 +53,14 @@ export const EquipmentForm = ({ onClose }: EquipmentFormProps) => {
 
   const { setError } = form;
 
-  const onSubmit = async (data: EquipmentFormValues) => {
-    try {
-      await createEquipment({
-        variables: {
-          input: {
-            name: data.name,
-          },
+  const onSubmit = (data: EquipmentFormValues) => {
+    createEquipment({
+      variables: {
+        input: {
+          name: data.name,
         },
-      });
-
-      form.reset();
-      onClose?.();
-    } catch (error) {
-      setServerErrors(error, setError);
-    }
+      },
+    });
   };
 
   return (

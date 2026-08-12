@@ -27,18 +27,10 @@ export const DeleteExerciseTypeModal = ({
         removeFromCache(cache, 'exerciseTypes', item.id);
       },
       onCompleted: () => {
-        toast.add({
-          title: 'Exercise type deleted',
-          description: `"${item.name}" has been deleted.`,
-          type: 'success',
-        });
+        toast.success(`Exercise type "${item.name}" deleted`);
       },
       onError: () => {
-        toast.add({
-          title: 'Failed to delete',
-          description: 'Something went wrong. Please try again.',
-          type: 'error',
-        });
+        toast.error('Failed to delete');
       },
     },
   );

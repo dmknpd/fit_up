@@ -23,8 +23,8 @@ function hasFields(extensions: unknown): extensions is GraphQLExtension {
 export function setServerErrors<T extends FieldValues>(
   error: unknown,
   setError: UseFormSetError<T>,
-): void {
-  if (!CombinedGraphQLErrors.is(error)) return;
+): boolean {
+  if (!CombinedGraphQLErrors.is(error)) return false;
 
   for (const gqlError of error.errors) {
     if (!hasFields(gqlError.extensions)) continue;
@@ -43,8 +43,8 @@ export function setServerErrors<T extends FieldValues>(
               : String(message),
       });
     }
-    return;
+    return true;
   }
 
-  console.error('Unhandled server error:', error);
+  return false;
 }

@@ -9,6 +9,7 @@ import {
   type ExerciseTypeFormValues,
 } from '@/lib/schemas/exercise';
 import { setServerErrors } from '@/lib/errors/field-errors';
+import { toast } from '@/components/ui/toast';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
@@ -34,6 +35,17 @@ export const ExerciseTypeForm = ({ onClose }: ExerciseTypeFormProps) => {
           ExerciseTypeFieldsFragmentDoc,
         );
       },
+      onCompleted: (data) => {
+        toast.success(
+          `Exercise type "${data?.createExerciseType?.name}" created`,
+        );
+        onClose?.();
+      },
+      onError: (error) => {
+        if (!setServerErrors(error, setError)) {
+          toast.error('Failed to create exercise type');
+        }
+      },
     },
   );
 
@@ -46,21 +58,14 @@ export const ExerciseTypeForm = ({ onClose }: ExerciseTypeFormProps) => {
 
   const { setError } = form;
 
-  const onSubmit = async (data: ExerciseTypeFormValues) => {
-    try {
-      await createExerciseType({
-        variables: {
-          input: {
-            name: data.name,
-          },
+  const onSubmit = (data: ExerciseTypeFormValues) => {
+    createExerciseType({
+      variables: {
+        input: {
+          name: data.name,
         },
-      });
-
-      form.reset();
-      onClose?.();
-    } catch (error) {
-      setServerErrors(error, setError);
-    }
+      },
+    });
   };
 
   return (

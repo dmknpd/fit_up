@@ -27,18 +27,10 @@ export const DeleteMuscleGroupModal = ({
         removeFromCache(cache, 'muscleGroups', item.id);
       },
       onCompleted: () => {
-        toast.add({
-          title: 'Muscle group deleted',
-          description: `"${item.name}" has been deleted.`,
-          type: 'success',
-        });
+        toast.success(`Muscle group "${item.name}" deleted`);
       },
       onError: () => {
-        toast.add({
-          title: 'Failed to delete',
-          description: 'Something went wrong. Please try again.',
-          type: 'error',
-        });
+        toast.error('Failed to delete');
       },
     },
   );
