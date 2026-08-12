@@ -45,7 +45,11 @@ export const Modal = ({
           <DialogTitle className="text-xl font-semibold text-center">
             {title}
           </DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
+          {description && (
+            <DialogDescription className="text-base text-foreground">
+              {description}
+            </DialogDescription>
+          )}
         </DialogHeader>
         {children}
         {footer && <DialogFooter>{footer}</DialogFooter>}

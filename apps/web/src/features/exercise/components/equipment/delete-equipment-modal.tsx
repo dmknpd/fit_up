@@ -32,8 +32,8 @@ export const DeleteEquipmentModal = ({
     },
   });
 
-  const handleConfirm = () => {
-    deleteEquipment({ variables: { id: item.id } });
+  const handleConfirm = async () => {
+    await deleteEquipment({ variables: { id: item.id } });
   };
 
   return (
@@ -44,8 +44,7 @@ export const DeleteEquipmentModal = ({
       description={
         <>
           Are you sure you want to delete{' '}
-          <span className="font-medium text-foreground">{item.name}</span>? This
-          action cannot be undone.
+          <span className="font-bold">{item.name}</span>?
         </>
       }
       onConfirm={handleConfirm}

@@ -41,20 +41,25 @@ export const ConfirmModal = ({
       title={title}
       description={description}
       className={className}
-      footer={
-        <>
-          <Button
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={loading}
-          >
-            {cancelLabel}
-          </Button>
-          <Button variant={variant} onClick={handleConfirm} isLoading={loading}>
-            {confirmLabel}
-          </Button>
-        </>
-      }
-    />
+    >
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          onClick={() => onOpenChange(false)}
+          disabled={loading}
+          className="flex-1"
+        >
+          {cancelLabel}
+        </Button>
+        <Button
+          variant={variant}
+          onClick={handleConfirm}
+          isLoading={loading}
+          className="flex-1"
+        >
+          {confirmLabel}
+        </Button>
+      </div>
+    </Modal>
   );
 };

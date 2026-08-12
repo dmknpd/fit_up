@@ -92,7 +92,7 @@
   --accent: var(--mint-200);
   --accent-foreground: var(--mint-950);
 
-  --destructive: oklch(0.627 0.194 14.96);
+  --destructive: oklch(55.324% 0.18977 17.246);
   --border: var(--mint-400);
   --input: var(--mint-300);
   --ring: var(--mint-400);
