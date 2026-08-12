@@ -76,7 +76,7 @@ export const MuscleGroupForm = ({ onClose }: MuscleGroupFormProps) => {
         {onClose && (
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             className="flex-1"
             onClick={onClose}
           >

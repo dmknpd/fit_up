@@ -20,7 +20,7 @@ export function OAuthButton({ label, icon, signIn }: OAuthButtonProps) {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="secondary"
       isLoading={isPending}
 
       onClick={handleSignIn}

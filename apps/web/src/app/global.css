@@ -83,7 +83,7 @@
   --primary: var(--mint-600);
   --primary-foreground: oklch(0.985 0.005 162);
 
-  --secondary: var(--mint-100);
+  --secondary: var(--mint-200);
   --secondary-foreground: var(--mint-900);
 
   --muted: var(--mint-100);

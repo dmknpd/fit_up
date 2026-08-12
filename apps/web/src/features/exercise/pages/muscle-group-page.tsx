@@ -3,7 +3,7 @@ import { PageWrapper } from '@/components/molecules/PageWrapper';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { MuscleGroupsDocument } from '@/lib/graphql/__generated__/graphql';
 import { MuscleGroupTable } from '../components/muscle-group/muscle-group-table';
-import { MuscleGroupModal } from '../components/muscle-group/muscle-group-modal';
+import { CreateMuscleGroupModal } from '../components/muscle-group/create-muscle-group-modal';
 import { DataTableSkeleton } from '@/components/molecules/DataTable';
 import { ActionMenu } from '../components/action-menu';
 
@@ -14,7 +14,7 @@ export default function MuscleGroupPage() {
       description="Manage muscle groups"
       actions={
         <>
-          <MuscleGroupModal />
+          <CreateMuscleGroupModal />
           <ActionMenu />
         </>
       }

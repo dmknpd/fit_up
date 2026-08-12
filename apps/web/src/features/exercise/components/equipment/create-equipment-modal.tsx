@@ -7,7 +7,7 @@ import { Modal } from '@/components/molecules/Modal';
 import { EquipmentForm } from './equipment-form';
 import { Button } from '@/components/atoms/Button';
 
-export const EquipmentModal = () => {
+export const CreateEquipmentModal = () => {
   const [open, setOpen] = useState(false);
 
   const close = () => setOpen(false);

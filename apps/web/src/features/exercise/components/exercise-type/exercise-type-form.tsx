@@ -76,7 +76,7 @@ export const ExerciseTypeForm = ({ onClose }: ExerciseTypeFormProps) => {
         {onClose && (
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             className="flex-1"
             onClick={onClose}
           >

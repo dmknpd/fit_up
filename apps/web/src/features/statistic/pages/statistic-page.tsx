@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { MyBodyMetricsDocument } from '@/lib/graphql/__generated__/graphql';
-import { BodyMetricModal } from '../components/body-metric/body-metric-modal';
+import { CreateBodyMetricModal } from '../components/body-metric/create-body-metric-modal';
 import {
   StatisticContent,
   StatisticContentSkeleton,
@@ -13,7 +13,7 @@ export default function StatisticPage() {
     <PageWrapper
       title="Statistic"
       description="Track your body metrics over time"
-      actions={<BodyMetricModal />}
+      actions={<CreateBodyMetricModal />}
     >
       <PreloadQuery query={MyBodyMetricsDocument} variables={{ filter: {} }}>
         <Suspense fallback={<StatisticContentSkeleton />}>

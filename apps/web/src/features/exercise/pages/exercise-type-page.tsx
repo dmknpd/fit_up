@@ -3,7 +3,7 @@ import { PageWrapper } from '@/components/molecules/PageWrapper';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { ExerciseTypesDocument } from '@/lib/graphql/__generated__/graphql';
 import { ExerciseTypeTable } from '../components/exercise-type/exercise-type-table';
-import { ExerciseTypeModal } from '../components/exercise-type/exercise-type-modal';
+import { CreateExerciseTypeModal } from '../components/exercise-type/create-exercise-type-modal';
 import { DataTableSkeleton } from '@/components/molecules/DataTable';
 import { ActionMenu } from '../components/action-menu';
 
@@ -14,7 +14,7 @@ export default function ExerciseTypePage() {
       description="Manage exercise types and categories"
       actions={
         <>
-          <ExerciseTypeModal />
+          <CreateExerciseTypeModal />
           <ActionMenu />
         </>
       }

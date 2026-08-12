@@ -1,6 +1,6 @@
 import { PageWrapper } from '@/components/molecules/PageWrapper';
 import { ActionMenu } from '../components/action-menu';
-import { ExerciseModal } from '../components/exercise-modal';
+import { CreateExerciseModal } from '../components/create-exercise-modal';
 
 export default function ExercisesPage() {
   return (
@@ -9,7 +9,7 @@ export default function ExercisesPage() {
       description="Explore exercises with detailed guides and variations"
       actions={
         <>
-          <ExerciseModal />
+          <CreateExerciseModal />
           <ActionMenu />
         </>
       }

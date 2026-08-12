@@ -43,7 +43,7 @@ export function Stepper({
         ) : (
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             onClick={back}
             isLoading={isSubmitLoading}
           >

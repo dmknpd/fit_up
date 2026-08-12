@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { PlusIcon } from 'lucide-react';
 
 import { Modal } from '@/components/molecules/Modal';
-import { BodyMetricForm } from './body-metric-form';
+import { ExerciseForm } from './exercise-form';
 import { Button } from '@/components/atoms/Button';
 
-export const BodyMetricModal = () => {
+export const CreateExerciseModal = () => {
   const [open, setOpen] = useState(false);
 
   const close = () => setOpen(false);
@@ -19,12 +19,12 @@ export const BodyMetricModal = () => {
       trigger={
         <Button>
           <PlusIcon />
-          Log Weight
+          Add Exercise
         </Button>
       }
-      title="Log Weight"
+      title="Add Exercise"
     >
-      <BodyMetricForm onClose={close} showDate />
+      <ExerciseForm onClose={close} />
     </Modal>
   );
 };

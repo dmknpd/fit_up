@@ -44,7 +44,7 @@ export const ConfirmModal = ({
     >
       <div className="flex gap-2">
         <Button
-          variant="outline"
+          variant="secondary"
           onClick={() => onOpenChange(false)}
           disabled={loading}
           className="flex-1"

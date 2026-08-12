@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { PlusIcon } from 'lucide-react';
 
 import { Modal } from '@/components/molecules/Modal';
-import { ExerciseForm } from './exercise-form';
+import { MuscleGroupForm } from './muscle-group-form';
 import { Button } from '@/components/atoms/Button';
 
-export const ExerciseModal = () => {
+export const CreateMuscleGroupModal = () => {
   const [open, setOpen] = useState(false);
 
   const close = () => setOpen(false);
@@ -19,12 +19,12 @@ export const ExerciseModal = () => {
       trigger={
         <Button>
           <PlusIcon />
-          Add Exercise
+          Add Muscle Group
         </Button>
       }
-      title="Add Exercise"
+      title="Add Muscle Group"
     >
-      <ExerciseForm onClose={close} />
+      <MuscleGroupForm onClose={close} />
     </Modal>
   );
 };
