@@ -26,3 +26,20 @@ export const muscleGroupSchema = z.object({
 });
 
 export type MuscleGroupFormValues = z.infer<typeof muscleGroupSchema>;
+
+export const exerciseSchema = z.object({
+  name: z
+    .string()
+    .min(1, 'Name is required')
+    .max(100, 'Name must be less than 200 characters'),
+  description: z.string().optional(),
+  iconUrl: z.url('Must be a valid URL').optional(),
+  videoUrl: z.url('Must be a valid URL').optional(),
+  typeId: z.string().min(1, 'Exercise type is required'),
+  equipmentId: z.string().min(1, 'Equipment is required'),
+  muscleGroupIds: z
+    .array(z.string())
+    .min(1, 'At least one muscle group is required'),
+});
+
+export type ExerciseFormValues = z.infer<typeof exerciseSchema>;

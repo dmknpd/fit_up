@@ -12,7 +12,7 @@ export class CreateExerciseInput {
   @Field()
   @IsString()
   @MinLength(1)
-  @MaxLength(200)
+  @MaxLength(100)
   name!: string;
 
   @Field({ nullable: true })
