@@ -1,0 +1,18 @@
+fragment ExerciseFields on Exercise {
+  id
+  name
+  description
+  iconUrl
+  videoUrl
+  type {
+    ...ExerciseTypeFields
+  }
+  equipment {
+    ...EquipmentFields
+  }
+  muscleGroups {
+    ...MuscleGroupFields
+  }
+  createdAt
+  updatedAt
+}

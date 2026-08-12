@@ -1,0 +1,11 @@
+mutation CreateExercise($input: CreateExerciseInput!) {
+  createExercise(input: $input) {
+    ...ExerciseFields
+  }
+}
+
+mutation DeleteExercise($id: String!) {
+  deleteExercise(id: $id) {
+    ...ExerciseFields
+  }
+}

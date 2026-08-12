@@ -38,8 +38,7 @@ export class CreateExerciseInput {
   @IsUUID()
   equipmentId!: string;
 
-  @Field(() => [String], { nullable: true })
-  @IsOptional()
+  @Field(() => [String])
   @IsUUID('4', { each: true })
-  muscleGroupIds?: string[];
+  muscleGroupIds!: string[];
 }

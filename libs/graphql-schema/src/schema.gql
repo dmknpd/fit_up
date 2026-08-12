@@ -30,6 +30,16 @@ input CreateEquipmentInput {
   name: String!
 }
 
+input CreateExerciseInput {
+  description: String
+  equipmentId: String!
+  iconUrl: String
+  muscleGroupIds: [String!]!
+  name: String!
+  typeId: String!
+  videoUrl: String
+}
+
 input CreateExerciseTypeInput {
   name: String!
 }
@@ -50,6 +60,19 @@ type Equipment {
   updatedAt: DateTime!
 }
 
+type Exercise {
+  createdAt: DateTime!
+  description: String
+  equipment: Equipment!
+  iconUrl: String
+  id: String!
+  muscleGroups: [MuscleGroup!]!
+  name: String!
+  type: ExerciseType!
+  updatedAt: DateTime!
+  videoUrl: String
+}
+
 type ExerciseType {
   createdAt: DateTime!
   id: String!
@@ -67,9 +90,11 @@ type MuscleGroup {
 type Mutation {
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
   createEquipment(input: CreateEquipmentInput!): Equipment!
+  createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
   deleteEquipment(id: String!): Equipment!
+  deleteExercise(id: String!): Exercise!
   deleteExerciseType(id: String!): ExerciseType!
   deleteMuscleGroup(id: String!): MuscleGroup!
   onboard(input: OnboardInput!): Profile!
