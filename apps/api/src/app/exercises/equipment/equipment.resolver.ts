@@ -2,7 +2,7 @@ import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { Equipment } from './equipment.model';
-import { CreateEquipmentInput } from './equipment.input';
+import { CreateEquipmentInput, UpdateEquipmentInput } from './equipment.input';
 import { EquipmentService } from './equipment.service';
 
 @Resolver(() => Equipment)
@@ -23,5 +23,10 @@ export class EquipmentResolver {
   @Mutation(() => Equipment)
   deleteEquipment(@Args('id') id: string) {
     return this.equipmentService.delete(id);
+  }
+
+  @Mutation(() => Equipment)
+  updateEquipment(@Args('input') input: UpdateEquipmentInput) {
+    return this.equipmentService.update(input);
   }
 }

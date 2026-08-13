@@ -1,4 +1,4 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, ID, InputType } from '@nestjs/graphql';
 import {
   IsString,
   IsOptional,
@@ -6,11 +6,14 @@ import {
   MinLength,
   MaxLength,
 } from 'class-validator';
+import { LowerCase, Trim } from '../../common/transform/string.transform';
 
 @InputType()
 export class CreateExerciseInput {
   @Field()
   @IsString()
+  @Trim()
+  @LowerCase()
   @MinLength(1)
   @MaxLength(100)
   name!: string;
@@ -18,6 +21,7 @@ export class CreateExerciseInput {
   @Field({ nullable: true })
   @IsOptional()
   @IsString()
+  @Trim()
   description?: string;
 
   @Field({ nullable: true })
@@ -41,4 +45,51 @@ export class CreateExerciseInput {
   @Field(() => [String])
   @IsUUID('4', { each: true })
   muscleGroupIds!: string[];
+}
+
+@InputType()
+export class UpdateExerciseInput {
+  @Field(() => ID)
+  @IsUUID()
+  id!: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @Trim()
+  @LowerCase()
+  @MinLength(1)
+  @MaxLength(100)
+  name?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @Trim()
+  description?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  iconUrl?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  videoUrl?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsUUID()
+  typeId?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsUUID()
+  equipmentId?: string;
+
+  @Field(() => [String], { nullable: true })
+  @IsOptional()
+  @IsUUID('4', { each: true })
+  muscleGroupIds?: string[];
 }

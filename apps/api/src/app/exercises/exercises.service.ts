@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateExerciseInput } from './exercises.input';
+import { CreateExerciseInput, UpdateExerciseInput } from './exercises.input';
 import { Prisma } from '../prisma/generated/client';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
 
@@ -42,7 +42,9 @@ export class ExercisesService {
     return this.flattenMuscleGroups(exercise);
   }
 
-  async findPaginated({ page, limit }: PaginationArgs) {
+  async findPaginated(input: PaginationArgs) {
+    const { page, limit } = input;
+
     const skip = (page - 1) * limit;
 
     const [items, totalCount] = await Promise.all([
@@ -66,6 +68,45 @@ export class ExercisesService {
   async delete(id: string) {
     const exercise = await this.prisma.exercise.delete({
       where: { id },
+      include: exerciseInclude,
+    });
+
+    return this.flattenMuscleGroups(exercise);
+  }
+
+  async update(input: UpdateExerciseInput) {
+    const { id, typeId, equipmentId, muscleGroupIds, ...data } = input;
+
+    const updateData: Prisma.ExerciseUpdateInput = {
+      ...data,
+    };
+
+    if (typeId) {
+      updateData.type = {
+        connect: { id: typeId },
+      };
+    }
+
+    if (equipmentId) {
+      updateData.equipment = {
+        connect: { id: equipmentId },
+      };
+    }
+
+    if (muscleGroupIds) {
+      updateData.muscleGroups = {
+        deleteMany: {},
+        create: muscleGroupIds.map((muscleGroupId) => ({
+          muscleGroup: {
+            connect: { id: muscleGroupId },
+          },
+        })),
+      };
+    }
+
+    const exercise = await this.prisma.exercise.update({
+      where: { id },
+      data: updateData,
       include: exerciseInclude,
     });
 

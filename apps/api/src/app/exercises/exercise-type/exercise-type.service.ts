@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CreateExerciseTypeInput } from './exercise-type.input';
+import {
+  CreateExerciseTypeInput,
+  UpdateExerciseTypeInput,
+} from './exercise-type.input';
 
 @Injectable()
 export class ExerciseTypeService {
@@ -16,5 +19,14 @@ export class ExerciseTypeService {
 
   async delete(id: string) {
     return this.prisma.exerciseType.delete({ where: { id } });
+  }
+
+  async update(input: UpdateExerciseTypeInput) {
+    const { id, name } = input;
+
+    return this.prisma.exerciseType.update({
+      where: { id },
+      data: { name },
+    });
   }
 }

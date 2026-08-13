@@ -12,3 +12,17 @@ export class CreateExerciseTypeInput {
   @MaxLength(100)
   name!: string;
 }
+
+@InputType()
+export class UpdateExerciseTypeInput {
+  @Field()
+  id!: string;
+
+  @Field()
+  @IsString()
+  @Trim()
+  @LowerCase()
+  @MinLength(1)
+  @MaxLength(100)
+  name!: string;
+}

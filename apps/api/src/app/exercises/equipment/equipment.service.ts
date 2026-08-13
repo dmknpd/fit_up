@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CreateEquipmentInput } from './equipment.input';
+import { CreateEquipmentInput, UpdateEquipmentInput } from './equipment.input';
 
 @Injectable()
 export class EquipmentService {
@@ -16,5 +16,14 @@ export class EquipmentService {
 
   async delete(id: string) {
     return this.prisma.equipment.delete({ where: { id } });
+  }
+
+  async update(input: UpdateEquipmentInput) {
+    const { id, name } = input;
+
+    return this.prisma.equipment.update({
+      where: { id },
+      data: { name },
+    });
   }
 }

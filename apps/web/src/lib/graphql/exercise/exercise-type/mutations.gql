@@ -9,3 +9,9 @@ mutation DeleteExerciseType($id: String!) {
     ...ExerciseTypeFields
   }
 }
+
+mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {
+  updateExerciseType(input: $input) {
+    ...ExerciseTypeFields
+  }
+}

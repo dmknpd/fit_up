@@ -2,7 +2,10 @@ import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { MuscleGroup } from './muscle-group.model';
-import { CreateMuscleGroupInput } from './muscle-group.input';
+import {
+  CreateMuscleGroupInput,
+  UpdateMuscleGroupInput,
+} from './muscle-group.input';
 import { MuscleGroupService } from './muscle-group.service';
 
 @Resolver(() => MuscleGroup)
@@ -23,5 +26,10 @@ export class MuscleGroupResolver {
   @Mutation(() => MuscleGroup)
   deleteMuscleGroup(@Args('id') id: string) {
     return this.muscleGroupService.delete(id);
+  }
+
+  @Mutation(() => MuscleGroup)
+  updateMuscleGroup(@Args('input') input: UpdateMuscleGroupInput) {
+    return this.muscleGroupService.update(input);
   }
 }

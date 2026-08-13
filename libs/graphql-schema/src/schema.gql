@@ -103,6 +103,10 @@ type Mutation {
   deleteExerciseType(id: String!): ExerciseType!
   deleteMuscleGroup(id: String!): MuscleGroup!
   onboard(input: OnboardInput!): Profile!
+  updateEquipment(input: UpdateEquipmentInput!): Equipment!
+  updateExercise(input: UpdateExerciseInput!): Exercise!
+  updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
+  updateMuscleGroup(input: UpdateMuscleGroupInput!): MuscleGroup!
 }
 
 input OnboardInput {
@@ -145,4 +149,30 @@ type Query {
 enum Sex {
   female
   male
+}
+
+input UpdateEquipmentInput {
+  id: String!
+  name: String!
+}
+
+input UpdateExerciseInput {
+  description: String
+  equipmentId: String
+  iconUrl: String
+  id: ID!
+  muscleGroupIds: [String!]
+  name: String
+  typeId: String
+  videoUrl: String
+}
+
+input UpdateExerciseTypeInput {
+  id: String!
+  name: String!
+}
+
+input UpdateMuscleGroupInput {
+  id: String!
+  name: String!
 }

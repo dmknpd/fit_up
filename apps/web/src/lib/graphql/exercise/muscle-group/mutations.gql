@@ -9,3 +9,9 @@ mutation DeleteMuscleGroup($id: String!) {
     ...MuscleGroupFields
   }
 }
+
+mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {
+  updateMuscleGroup(input: $input) {
+    ...MuscleGroupFields
+  }
+}

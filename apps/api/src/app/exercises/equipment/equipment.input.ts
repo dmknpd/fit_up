@@ -12,3 +12,17 @@ export class CreateEquipmentInput {
   @MaxLength(100)
   name!: string;
 }
+
+@InputType()
+export class UpdateEquipmentInput {
+  @Field()
+  id!: string;
+
+  @Field()
+  @IsString()
+  @Trim()
+  @LowerCase()
+  @MinLength(1)
+  @MaxLength(100)
+  name!: string;
+}

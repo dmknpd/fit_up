@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CreateMuscleGroupInput } from './muscle-group.input';
+import {
+  CreateMuscleGroupInput,
+  UpdateMuscleGroupInput,
+} from './muscle-group.input';
 
 @Injectable()
 export class MuscleGroupService {
@@ -16,5 +19,14 @@ export class MuscleGroupService {
 
   async delete(id: string) {
     return this.prisma.muscleGroup.delete({ where: { id } });
+  }
+
+  async update(input: UpdateMuscleGroupInput) {
+    const { id, name } = input;
+
+    return this.prisma.muscleGroup.update({
+      where: { id },
+      data: { name },
+    });
   }
 }

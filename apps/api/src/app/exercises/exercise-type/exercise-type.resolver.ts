@@ -2,7 +2,10 @@ import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { ExerciseType } from './exercise-type.model';
-import { CreateExerciseTypeInput } from './exercise-type.input';
+import {
+  CreateExerciseTypeInput,
+  UpdateExerciseTypeInput,
+} from './exercise-type.input';
 import { ExerciseTypeService } from './exercise-type.service';
 
 @Resolver(() => ExerciseType)
@@ -23,5 +26,10 @@ export class ExerciseTypeResolver {
   @Mutation(() => ExerciseType)
   deleteExerciseType(@Args('id') id: string) {
     return this.exerciseTypeService.delete(id);
+  }
+
+  @Mutation(() => ExerciseType)
+  updateExerciseType(@Args('input') input: UpdateExerciseTypeInput) {
+    return this.exerciseTypeService.update(input);
   }
 }
