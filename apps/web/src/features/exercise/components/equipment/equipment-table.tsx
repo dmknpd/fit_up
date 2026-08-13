@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useSuspenseQuery } from '@apollo/client/react';
-import { TrashIcon } from 'lucide-react';
+import { PencilIcon, TrashIcon } from 'lucide-react';
 
 import { EquipmentsDocument } from '@/lib/graphql/__generated__/graphql';
 import { formatDate } from '@/lib/utils';
@@ -12,6 +12,7 @@ import {
 } from '@/components/molecules/DataTable';
 import { Button } from '@/components/atoms/Button';
 import { DeleteEquipmentModal } from './delete-equipment-modal';
+import { UpdateEquipmentModal } from './update-equipment-modal';
 
 import type { EquipmentsQuery } from '@/lib/graphql/__generated__/graphql';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -21,6 +22,7 @@ type Row = EquipmentsQuery['equipments'][number];
 export const EquipmentTable = () => {
   const { data } = useSuspenseQuery(EquipmentsDocument);
   const [deleteItem, setDeleteItem] = useState<Row | null>(null);
+  const [editItem, setEditItem] = useState<Row | null>(null);
 
   const columns: ColumnDef<DataTableFeatures, Row>[] = [
     {
@@ -37,13 +39,22 @@ export const EquipmentTable = () => {
       id: 'actions',
       header: 'Actions',
       cell: (info) => (
-        <Button
-          variant="destructive"
-          size="icon"
-          onClick={() => setDeleteItem(info.row.original)}
-        >
-          <TrashIcon />
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            size="icon"
+            onClick={() => setEditItem(info.row.original)}
+          >
+            <PencilIcon />
+          </Button>
+          <Button
+            variant="destructive"
+            size="icon"
+            onClick={() => setDeleteItem(info.row.original)}
+          >
+            <TrashIcon />
+          </Button>
+        </div>
       ),
     },
   ];
@@ -51,6 +62,15 @@ export const EquipmentTable = () => {
   return (
     <>
       <DataTable columns={columns} data={data.equipments} />
+      {editItem && (
+        <UpdateEquipmentModal
+          open={!!editItem}
+          onOpenChange={(open) => {
+            if (!open) setEditItem(null);
+          }}
+          equipment={editItem}
+        />
+      )}
       {deleteItem && (
         <DeleteEquipmentModal
           open={!!deleteItem}

@@ -15,52 +15,90 @@ import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
 import {
   CreateEquipmentDocument,
+  UpdateEquipmentDocument,
   EquipmentFieldsFragmentDoc,
 } from '@/lib/graphql/__generated__/graphql';
-import { appendToCache } from '@/lib/apollo/cache';
+import { appendToCache, updateInCache } from '@/lib/apollo/cache';
 
 interface EquipmentFormProps {
+  equipment?: { id: string; name: string };
   onClose?: () => void;
 }
 
-export const EquipmentForm = ({ onClose }: EquipmentFormProps) => {
-  const [createEquipment, { loading }] = useMutation(CreateEquipmentDocument, {
-    update(cache, { data }) {
-      appendToCache(
-        cache,
-        'equipments',
-        data?.createEquipment,
-        EquipmentFieldsFragmentDoc,
-      );
+export const EquipmentForm = ({ equipment, onClose }: EquipmentFormProps) => {
+  const isEdit = !!equipment;
+
+  const [createEquipment, { loading: createLoading }] = useMutation(
+    CreateEquipmentDocument,
+    {
+      update(cache, { data }) {
+        appendToCache(
+          cache,
+          'equipments',
+          data?.createEquipment,
+          EquipmentFieldsFragmentDoc,
+        );
+      },
+      onCompleted: (data) => {
+        toast.success(`Equipment "${data?.createEquipment?.name}" created`);
+        onClose?.();
+      },
+      onError: (error) => {
+        if (!setServerErrors(error, setError)) {
+          toast.error('Failed to create equipment');
+        }
+      },
     },
-    onCompleted: (data) => {
-      toast.success(`Equipment "${data?.createEquipment?.name}" created`);
-      onClose?.();
+  );
+
+  const [updateEquipment, { loading: updateLoading }] = useMutation(
+    UpdateEquipmentDocument,
+    {
+      update(cache, { data }) {
+        updateInCache(cache, data?.updateEquipment, EquipmentFieldsFragmentDoc);
+      },
+      onCompleted: (data) => {
+        toast.success(`Equipment "${data?.updateEquipment?.name}" updated`);
+        onClose?.();
+      },
+      onError: (error) => {
+        if (!setServerErrors(error, setError)) {
+          toast.error('Failed to update equipment');
+        }
+      },
     },
-    onError: (error) => {
-      if (!setServerErrors(error, setError)) {
-        toast.error('Failed to create equipment');
-      }
-    },
-  });
+  );
+
+  const loading = isEdit ? updateLoading : createLoading;
 
   const form = useForm<EquipmentFormValues>({
     resolver: zodResolver(equipmentSchema),
     defaultValues: {
-      name: '',
+      name: equipment?.name ?? '',
     },
   });
 
   const { setError } = form;
 
   const onSubmit = (data: EquipmentFormValues) => {
-    createEquipment({
-      variables: {
-        input: {
-          name: data.name,
+    if (isEdit) {
+      updateEquipment({
+        variables: {
+          input: {
+            id: equipment.id,
+            name: data.name,
+          },
         },
-      },
-    });
+      });
+    } else {
+      createEquipment({
+        variables: {
+          input: {
+            name: data.name,
+          },
+        },
+      });
+    }
   };
 
   return (

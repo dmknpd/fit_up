@@ -15,16 +15,23 @@ import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
 import {
   CreateExerciseTypeDocument,
+  UpdateExerciseTypeDocument,
   ExerciseTypeFieldsFragmentDoc,
 } from '@/lib/graphql/__generated__/graphql';
-import { appendToCache } from '@/lib/apollo/cache';
+import { appendToCache, updateInCache } from '@/lib/apollo/cache';
 
 interface ExerciseTypeFormProps {
+  exerciseType?: { id: string; name: string };
   onClose?: () => void;
 }
 
-export const ExerciseTypeForm = ({ onClose }: ExerciseTypeFormProps) => {
-  const [createExerciseType, { loading }] = useMutation(
+export const ExerciseTypeForm = ({
+  exerciseType,
+  onClose,
+}: ExerciseTypeFormProps) => {
+  const isEdit = !!exerciseType;
+
+  const [createExerciseType, { loading: createLoading }] = useMutation(
     CreateExerciseTypeDocument,
     {
       update(cache, { data }) {
@@ -49,23 +56,60 @@ export const ExerciseTypeForm = ({ onClose }: ExerciseTypeFormProps) => {
     },
   );
 
+  const [updateExerciseType, { loading: updateLoading }] = useMutation(
+    UpdateExerciseTypeDocument,
+    {
+      update(cache, { data }) {
+        updateInCache(
+          cache,
+          data?.updateExerciseType,
+          ExerciseTypeFieldsFragmentDoc,
+        );
+      },
+      onCompleted: (data) => {
+        toast.success(
+          `Exercise type "${data?.updateExerciseType?.name}" updated`,
+        );
+        onClose?.();
+      },
+      onError: (error) => {
+        if (!setServerErrors(error, setError)) {
+          toast.error('Failed to update exercise type');
+        }
+      },
+    },
+  );
+
+  const loading = isEdit ? updateLoading : createLoading;
+
   const form = useForm<ExerciseTypeFormValues>({
     resolver: zodResolver(exerciseTypeSchema),
     defaultValues: {
-      name: '',
+      name: exerciseType?.name ?? '',
     },
   });
 
   const { setError } = form;
 
   const onSubmit = (data: ExerciseTypeFormValues) => {
-    createExerciseType({
-      variables: {
-        input: {
-          name: data.name,
+    if (isEdit) {
+      updateExerciseType({
+        variables: {
+          input: {
+            id: exerciseType.id,
+            name: data.name,
+          },
         },
-      },
-    });
+      });
+    } else {
+      createExerciseType({
+        variables: {
+          input: {
+            name: data.name,
+          },
+        },
+      });
+    }
   };
 
   return (

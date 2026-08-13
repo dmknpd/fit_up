@@ -50,7 +50,8 @@ export class CreateExerciseInput {
 @InputType()
 export class UpdateExerciseInput {
   @Field(() => ID)
-  @IsUUID()
+  @IsString()
+  @IsUUID('4')
   id!: string;
 
   @Field({ nullable: true })

@@ -26,6 +26,16 @@ export function appendToCache<T>(
   });
 }
 
+export function updateInCache<T>(
+  cache: ApolloCache,
+  data: T,
+  fragment: DocumentNode,
+  fragmentName?: string,
+) {
+  if (!data) return;
+  cache.writeFragment({ data, fragment, fragmentName });
+}
+
 export function removeFromCache(
   cache: ApolloCache,
   fieldName: string,

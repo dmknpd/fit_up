@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useSuspenseQuery } from '@apollo/client/react';
-import { TrashIcon } from 'lucide-react';
+import { PencilIcon, TrashIcon } from 'lucide-react';
 
 import { ExerciseTypesDocument } from '@/lib/graphql/__generated__/graphql';
 import { formatDate } from '@/lib/utils';
@@ -12,6 +12,7 @@ import {
 } from '@/components/molecules/DataTable';
 import { Button } from '@/components/atoms/Button';
 import { DeleteExerciseTypeModal } from './delete-exercise-type-modal';
+import { UpdateExerciseTypeModal } from './update-exercise-type-modal';
 
 import type { ExerciseTypesQuery } from '@/lib/graphql/__generated__/graphql';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -21,6 +22,7 @@ type Row = ExerciseTypesQuery['exerciseTypes'][number];
 export const ExerciseTypeTable = () => {
   const { data } = useSuspenseQuery(ExerciseTypesDocument);
   const [deleteItem, setDeleteItem] = useState<Row | null>(null);
+  const [editItem, setEditItem] = useState<Row | null>(null);
 
   const columns: ColumnDef<DataTableFeatures, Row>[] = [
     {
@@ -37,13 +39,22 @@ export const ExerciseTypeTable = () => {
       id: 'actions',
       header: 'Actions',
       cell: (info) => (
-        <Button
-          variant="destructive"
-          size="icon"
-          onClick={() => setDeleteItem(info.row.original)}
-        >
-          <TrashIcon />
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            size="icon"
+            onClick={() => setEditItem(info.row.original)}
+          >
+            <PencilIcon />
+          </Button>
+          <Button
+            variant="destructive"
+            size="icon"
+            onClick={() => setDeleteItem(info.row.original)}
+          >
+            <TrashIcon />
+          </Button>
+        </div>
       ),
     },
   ];
@@ -51,6 +62,15 @@ export const ExerciseTypeTable = () => {
   return (
     <>
       <DataTable columns={columns} data={data.exerciseTypes} />
+      {editItem && (
+        <UpdateExerciseTypeModal
+          open={!!editItem}
+          onOpenChange={(open) => {
+            if (!open) setEditItem(null);
+          }}
+          exerciseType={editItem}
+        />
+      )}
       {deleteItem && (
         <DeleteExerciseTypeModal
           open={!!deleteItem}

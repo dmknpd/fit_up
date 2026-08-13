@@ -15,16 +15,23 @@ import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
 import {
   CreateMuscleGroupDocument,
+  UpdateMuscleGroupDocument,
   MuscleGroupFieldsFragmentDoc,
 } from '@/lib/graphql/__generated__/graphql';
-import { appendToCache } from '@/lib/apollo/cache';
+import { appendToCache, updateInCache } from '@/lib/apollo/cache';
 
 interface MuscleGroupFormProps {
+  muscleGroup?: { id: string; name: string };
   onClose?: () => void;
 }
 
-export const MuscleGroupForm = ({ onClose }: MuscleGroupFormProps) => {
-  const [createMuscleGroup, { loading }] = useMutation(
+export const MuscleGroupForm = ({
+  muscleGroup,
+  onClose,
+}: MuscleGroupFormProps) => {
+  const isEdit = !!muscleGroup;
+
+  const [createMuscleGroup, { loading: createLoading }] = useMutation(
     CreateMuscleGroupDocument,
     {
       update(cache, { data }) {
@@ -49,23 +56,60 @@ export const MuscleGroupForm = ({ onClose }: MuscleGroupFormProps) => {
     },
   );
 
+  const [updateMuscleGroup, { loading: updateLoading }] = useMutation(
+    UpdateMuscleGroupDocument,
+    {
+      update(cache, { data }) {
+        updateInCache(
+          cache,
+          data?.updateMuscleGroup,
+          MuscleGroupFieldsFragmentDoc,
+        );
+      },
+      onCompleted: (data) => {
+        toast.success(
+          `Muscle group "${data?.updateMuscleGroup?.name}" updated`,
+        );
+        onClose?.();
+      },
+      onError: (error) => {
+        if (!setServerErrors(error, setError)) {
+          toast.error('Failed to update muscle group');
+        }
+      },
+    },
+  );
+
+  const loading = isEdit ? updateLoading : createLoading;
+
   const form = useForm<MuscleGroupFormValues>({
     resolver: zodResolver(muscleGroupSchema),
     defaultValues: {
-      name: '',
+      name: muscleGroup?.name ?? '',
     },
   });
 
   const { setError } = form;
 
   const onSubmit = (data: MuscleGroupFormValues) => {
-    createMuscleGroup({
-      variables: {
-        input: {
-          name: data.name,
+    if (isEdit) {
+      updateMuscleGroup({
+        variables: {
+          input: {
+            id: muscleGroup.id,
+            name: data.name,
+          },
         },
-      },
-    });
+      });
+    } else {
+      createMuscleGroup({
+        variables: {
+          input: {
+            name: data.name,
+          },
+        },
+      });
+    }
   };
 
   return (
