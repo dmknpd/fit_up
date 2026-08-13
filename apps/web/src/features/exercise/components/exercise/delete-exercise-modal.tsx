@@ -1,0 +1,55 @@
+'use client';
+
+import { useMutation } from '@apollo/client/react';
+import { ConfirmModal } from '@/components/molecules/ConfirmModal';
+import { toast } from '@/components/ui/toast';
+import {
+  DeleteExerciseDocument,
+  ExercisesDocument,
+} from '@/lib/graphql/__generated__/graphql';
+
+interface DeleteExerciseModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  item: {
+    id: string;
+    name: string;
+  };
+}
+
+export const DeleteExerciseModal = ({
+  open,
+  onOpenChange,
+  item,
+}: DeleteExerciseModalProps) => {
+  const [deleteExercise, { loading }] = useMutation(DeleteExerciseDocument, {
+    refetchQueries: [ExercisesDocument],
+    onCompleted: () => {
+      toast.success(`Exercise "${item.name}" deleted`);
+    },
+    onError: () => {
+      toast.error('Failed to delete');
+    },
+  });
+
+  const handleConfirm = async () => {
+    await deleteExercise({ variables: { id: item.id } });
+  };
+
+  return (
+    <ConfirmModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Delete Exercise"
+      description={
+        <>
+          Are you sure you want to delete{' '}
+          <span className="font-medium text-foreground">{item.name}</span>?
+        </>
+      }
+      onConfirm={handleConfirm}
+      loading={loading}
+      variant="destructive"
+    />
+  );
+};

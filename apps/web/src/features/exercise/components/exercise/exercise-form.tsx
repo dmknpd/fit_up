@@ -14,9 +14,9 @@ import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { FormTextarea } from '@/components/atoms/FormTextarea';
 import { Button } from '@/components/atoms/Button';
-import { EquipmentSelect } from './equipment/equipment-select';
-import { ExerciseTypeSelect } from './exercise-type/exercise-type-select';
-import { MuscleGroupSelect } from './muscle-group/muscle-group-select';
+import { EquipmentSelect } from '../equipment/equipment-select';
+import { ExerciseTypeSelect } from '../exercise-type/exercise-type-select';
+import { MuscleGroupSelect } from '../muscle-group/muscle-group-select';
 import {
   CreateExerciseDocument,
   ExerciseFieldsFragmentDoc,
