@@ -1,6 +1,13 @@
+import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PreloadQuery } from '@/lib/apollo/server';
+import { ExercisesDocument } from '@/lib/graphql/__generated__/graphql';
+import {
+  ExerciseList,
+  ExerciseListSkeleton,
+} from '../components/exercise/exercise-list';
+import { CreateExerciseModal } from '../components/exercise/create-exercise-modal';
 import { ActionMenu } from '../components/action-menu';
-import { CreateExerciseModal } from '../components/create-exercise-modal';
 
 export default function ExercisesPage() {
   return (
@@ -14,7 +21,14 @@ export default function ExercisesPage() {
         </>
       }
     >
-      <div></div>
+      <PreloadQuery
+        query={ExercisesDocument}
+        variables={{ page: 1, limit: 10 }}
+      >
+        <Suspense fallback={<ExerciseListSkeleton />}>
+          <ExerciseList />
+        </Suspense>
+      </PreloadQuery>
     </PageWrapper>
   );
 }

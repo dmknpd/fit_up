@@ -1,0 +1,81 @@
+import { ImageIcon, TrashIcon } from 'lucide-react';
+import Link from 'next/link';
+
+import { Button } from '@/components/atoms/Button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+
+import type { ExercisesQuery } from '@/lib/graphql/__generated__/graphql';
+
+export type ExerciseListItemData = ExercisesQuery['exercises']['items'][number];
+
+type ExerciseListItemProps = {
+  item: ExerciseListItemData;
+  onDelete: (item: ExerciseListItemData) => void;
+};
+
+export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {
+  const meta = [item.type.name, item.equipment.name]
+    .filter(Boolean)
+    .join(' · ');
+
+  return (
+    <li>
+      <Link href={`/exercises/${item.id}`} className="block h-full">
+        <Card className="h-full cursor-pointer gap-0 py-0 transition-transform hover:scale-[1.02]">
+          <div className="relative aspect-16/10 w-full bg-muted">
+            {item.iconUrl ? (
+              <img
+                src={item.iconUrl}
+                alt={`${item.name} image`}
+                className="size-full object-cover"
+              />
+            ) : (
+              <div className="flex size-full items-center justify-center text-muted-foreground">
+                <ImageIcon className="size-10 opacity-40" aria-hidden />
+              </div>
+            )}
+          </div>
+
+          <CardHeader className="pt-(--card-spacing)">
+            <CardTitle className="line-clamp-2 capitalize">
+              {item.name}
+            </CardTitle>
+            <CardDescription className="line-clamp-2 mb-2">
+              {meta}
+            </CardDescription>
+            <CardAction>
+              <Button
+                variant="destructive"
+                size="icon"
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onDelete(item);
+                }}
+                aria-label={`Delete ${item.name}`}
+              >
+                <TrashIcon />
+              </Button>
+            </CardAction>
+          </CardHeader>
+
+          <CardContent className="flex flex-wrap gap-1.5 pb-(--card-spacing)">
+            {item.muscleGroups.map((mg) => (
+              <Badge key={mg.id} variant="secondary">
+                {mg.name}
+              </Badge>
+            ))}
+          </CardContent>
+        </Card>
+      </Link>
+    </li>
+  );
+}
