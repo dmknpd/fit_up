@@ -33,8 +33,8 @@ export const exerciseSchema = z.object({
     .min(1, 'Name is required')
     .max(100, 'Name must be less than 200 characters'),
   description: z.string().optional(),
-  iconUrl: z.url('Must be a valid URL').optional(),
-  videoUrl: z.url('Must be a valid URL').optional(),
+  iconUrl: z.url('Must be a valid URL').or(z.literal('')),
+  videoUrl: z.url('Must be a valid URL').or(z.literal('')),
   typeId: z.string().min(1, 'Exercise type is required'),
   equipmentId: z.string().min(1, 'Equipment is required'),
   muscleGroupIds: z

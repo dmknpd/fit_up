@@ -35,6 +35,7 @@ export const ExerciseForm = ({ onClose }: ExerciseFormProps) => {
         'exercises',
         data?.createExercise,
         ExerciseFieldsFragmentDoc,
+        'ExerciseFields',
       );
     },
     onCompleted: (data) => {

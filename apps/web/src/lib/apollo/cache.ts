@@ -5,12 +5,14 @@ export function appendToCache<T>(
   fieldName: string,
   data: T,
   fragment: DocumentNode,
+  fragmentName?: string,
 ) {
   if (!data) return;
 
   const reference = cache.writeFragment({
     data,
     fragment,
+    fragmentName,
   });
 
   cache.modify({

@@ -1,6 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateExerciseInput } from './exercises.input';
+import { Prisma } from '../prisma/generated/client';
+
+const exerciseInclude = {
+  type: true,
+  equipment: true,
+  muscleGroups: {
+    include: {
+      muscleGroup: true,
+    },
+  },
+} satisfies Prisma.ExerciseInclude;
+
+type ExerciseWithRelations = Prisma.ExerciseGetPayload<{
+  include: typeof exerciseInclude;
+}>;
 
 @Injectable()
 export class ExercisesService {
@@ -9,7 +24,7 @@ export class ExercisesService {
   async create(input: CreateExerciseInput) {
     const { typeId, equipmentId, muscleGroupIds, ...data } = input;
 
-    return this.prisma.exercise.create({
+    const exercise = await this.prisma.exercise.create({
       data: {
         ...data,
         type: { connect: { id: typeId } },
@@ -20,22 +35,25 @@ export class ExercisesService {
           })),
         },
       },
-      include: {
-        type: true,
-        equipment: true,
-        muscleGroups: { include: { muscleGroup: true } },
-      },
+      include: exerciseInclude,
     });
+
+    return this.flattenMuscleGroups(exercise);
   }
 
   async delete(id: string) {
-    return this.prisma.exercise.delete({
+    const exercise = await this.prisma.exercise.delete({
       where: { id },
-      include: {
-        type: true,
-        equipment: true,
-        muscleGroups: { include: { muscleGroup: true } },
-      },
+      include: exerciseInclude,
     });
+
+    return this.flattenMuscleGroups(exercise);
+  }
+
+  private flattenMuscleGroups(exercise: ExerciseWithRelations) {
+    return {
+      ...exercise,
+      muscleGroups: exercise.muscleGroups.map(({ muscleGroup }) => muscleGroup),
+    };
   }
 }
