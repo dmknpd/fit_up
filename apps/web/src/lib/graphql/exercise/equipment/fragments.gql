@@ -4,3 +4,8 @@ fragment EquipmentFields on Equipment {
   createdAt
   updatedAt
 }
+
+fragment EquipmentBasic on Equipment {
+  id
+  name
+}

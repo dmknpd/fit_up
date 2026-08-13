@@ -2,6 +2,7 @@ import { Field, ObjectType } from '@nestjs/graphql';
 import { ExerciseType } from './exercise-type/exercise-type.model';
 import { Equipment } from './equipment/equipment.model';
 import { MuscleGroup } from './muscle-group/muscle-group.model';
+import { Pagination } from '../../common/graphql/pagination.model';
 
 @ObjectType()
 export class Exercise {
@@ -34,4 +35,13 @@ export class Exercise {
 
   @Field()
   updatedAt!: Date;
+}
+
+@ObjectType()
+export class ExercisesPage {
+  @Field(() => [Exercise])
+  items!: Exercise[];
+
+  @Field(() => Pagination)
+  pagination!: Pagination;
 }

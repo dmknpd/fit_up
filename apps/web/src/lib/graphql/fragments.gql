@@ -1,0 +1,6 @@
+fragment PaginationFields on Pagination {
+  page
+  limit
+  totalCount
+  totalPages
+}

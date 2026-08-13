@@ -4,3 +4,8 @@ fragment ExerciseTypeFields on ExerciseType {
   createdAt
   updatedAt
 }
+
+fragment ExerciseTypeBasic on ExerciseType {
+  id
+  name
+}

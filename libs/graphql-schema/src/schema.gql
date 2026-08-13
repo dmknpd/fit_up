@@ -80,6 +80,11 @@ type ExerciseType {
   updatedAt: DateTime!
 }
 
+type ExercisesPage {
+  items: [Exercise!]!
+  pagination: Pagination!
+}
+
 type MuscleGroup {
   createdAt: DateTime!
   id: String!
@@ -109,6 +114,13 @@ input OnboardInput {
   weightKg: Float!
 }
 
+type Pagination {
+  limit: Int!
+  page: Int!
+  totalCount: Int!
+  totalPages: Int!
+}
+
 type Profile {
   avatarUrl: String
   birthday: DateTime!
@@ -124,6 +136,7 @@ type Query {
   checkUsername(username: String!): Boolean!
   equipments: [Equipment!]!
   exerciseTypes: [ExerciseType!]!
+  exercises(limit: Int! = 10, page: Int! = 1): ExercisesPage!
   me: Profile
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!

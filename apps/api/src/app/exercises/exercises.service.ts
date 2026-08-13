@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateExerciseInput } from './exercises.input';
 import { Prisma } from '../prisma/generated/client';
+import { PaginationArgs } from '../../common/graphql/pagination.args';
 
 const exerciseInclude = {
   type: true,
@@ -39,6 +40,27 @@ export class ExercisesService {
     });
 
     return this.flattenMuscleGroups(exercise);
+  }
+
+  async findPaginated({ page, limit }: PaginationArgs) {
+    const skip = (page - 1) * limit;
+
+    const [items, totalCount] = await Promise.all([
+      this.prisma.exercise.findMany({
+        skip,
+        take: limit,
+        include: exerciseInclude,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.exercise.count(),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / limit);
+
+    return {
+      items: items.map((exercise) => this.flattenMuscleGroups(exercise)),
+      pagination: { page, limit, totalCount, totalPages },
+    };
   }
 
   async delete(id: string) {

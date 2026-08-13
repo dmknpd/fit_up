@@ -4,3 +4,8 @@ fragment MuscleGroupFields on MuscleGroup {
   createdAt
   updatedAt
 }
+
+fragment MuscleGroupBasic on MuscleGroup {
+  id
+  name
+}

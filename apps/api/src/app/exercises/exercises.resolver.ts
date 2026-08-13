@@ -1,14 +1,20 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { GqlAuthGuard } from '../auth/gql-auth.guard';
 import { CreateExerciseInput } from './exercises.input';
-import { Exercise } from './exercises.model';
+import { Exercise, ExercisesPage } from './exercises.model';
 import { ExercisesService } from './exercises.service';
 
 @Resolver(() => Exercise)
 @UseGuards(GqlAuthGuard)
 export class ExercisesResolver {
   constructor(private readonly exercisesService: ExercisesService) {}
+
+  @Query(() => ExercisesPage)
+  async exercises(@Args() pagination: PaginationArgs) {
+    return this.exercisesService.findPaginated(pagination);
+  }
 
   @Mutation(() => Exercise)
   async createExercise(@Args('input') input: CreateExerciseInput) {

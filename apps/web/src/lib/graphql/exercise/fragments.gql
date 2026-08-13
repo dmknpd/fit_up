@@ -5,13 +5,13 @@ fragment ExerciseFields on Exercise {
   iconUrl
   videoUrl
   type {
-    ...ExerciseTypeFields
+    ...ExerciseTypeBasic
   }
   equipment {
-    ...EquipmentFields
+    ...EquipmentBasic
   }
   muscleGroups {
-    ...MuscleGroupFields
+    ...MuscleGroupBasic
   }
   createdAt
   updatedAt
