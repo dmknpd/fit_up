@@ -23,7 +23,7 @@ export default function ExercisesPage() {
     >
       <PreloadQuery
         query={ExercisesDocument}
-        variables={{ page: 1, limit: 10 }}
+        variables={{ page: 1, limit: 12 }}
       >
         <Suspense fallback={<ExerciseListSkeleton />}>
           <ExerciseList />

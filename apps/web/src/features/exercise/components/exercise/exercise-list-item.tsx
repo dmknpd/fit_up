@@ -30,7 +30,7 @@ export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {
     <li>
       <Link href={`/exercises/${item.id}`} className="block h-full">
         <Card className="h-full cursor-pointer gap-0 py-0 transition-transform hover:scale-[1.02]">
-          <div className="relative aspect-16/10 w-full bg-muted">
+          <div className="relative h-84 w-full bg-muted">
             {item.iconUrl ? (
               <img
                 src={item.iconUrl}

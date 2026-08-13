@@ -13,7 +13,7 @@ import {
 } from './exercise-list-item';
 import { DeleteExerciseModal } from './delete-exercise-modal';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 12;
 
 export const ExerciseList = () => {
   const [page, setPage] = useState(1);
@@ -26,21 +26,21 @@ export const ExerciseList = () => {
 
   const { items, pagination } = data.exercises;
 
+  if (items.length === 0) {
+    return <EmptyBanner title="No exercises yet." />;
+  }
+
   return (
     <div className="flex flex-col gap-4">
-      {items.length === 0 ? (
-        <EmptyBanner title="No exercises yet." />
-      ) : (
-        <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => (
-            <ExerciseListItem
-              key={item.id}
-              item={item}
-              onDelete={setDeleteItem}
-            />
-          ))}
-        </ul>
-      )}
+      <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <ExerciseListItem
+            key={item.id}
+            item={item}
+            onDelete={setDeleteItem}
+          />
+        ))}
+      </ul>
 
       <Pagination
         page={page}
@@ -69,14 +69,15 @@ export function ExerciseListSkeleton({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <li key={i}>
           <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
-            <Skeleton className="aspect-16/10 w-full rounded-none" />
-            <div className="flex flex-col gap-2 p-3">
+            <Skeleton className="h-84 w-full rounded-none" />
+            <div className="flex flex-col gap-1 px-4 pt-4">
               <Skeleton className="h-5 w-3/5" />
               <Skeleton className="h-4 w-full" />
-              <div className="flex gap-1.5 pt-1">
-                <Skeleton className="h-4 w-18 rounded-4xl" />
-                <Skeleton className="h-4 w-18 rounded-4xl" />
-              </div>
+              <Skeleton className="h-4 w-4/5" />
+            </div>
+            <div className="flex flex-wrap gap-1.5 px-4 pb-4 pt-2">
+              <Skeleton className="h-4 w-18 rounded-4xl" />
+              <Skeleton className="h-4 w-18 rounded-4xl" />
             </div>
           </div>
         </li>

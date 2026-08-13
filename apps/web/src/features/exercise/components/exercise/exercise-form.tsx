@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@apollo/client/react';
@@ -17,37 +18,33 @@ import { Button } from '@/components/atoms/Button';
 import { EquipmentSelect } from '../equipment/equipment-select';
 import { ExerciseTypeSelect } from '../exercise-type/exercise-type-select';
 import { MuscleGroupSelect } from '../muscle-group/muscle-group-select';
+import { ImageUpload } from '../image-upload';
+import {
+  uploadExerciseImage,
+  deleteExerciseImage,
+} from '@/lib/supabase/storage';
 import {
   CreateExerciseDocument,
-  ExerciseFieldsFragmentDoc,
+  ExercisesDocument,
 } from '@/lib/graphql/__generated__/graphql';
-import { appendToCache } from '@/lib/apollo/cache';
 
 interface ExerciseFormProps {
   onClose?: () => void;
 }
 
 export const ExerciseForm = ({ onClose }: ExerciseFormProps) => {
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+
   const [createExercise, { loading }] = useMutation(CreateExerciseDocument, {
-    update(cache, { data }) {
-      appendToCache(
-        cache,
-        'exercises',
-        data?.createExercise,
-        ExerciseFieldsFragmentDoc,
-        'ExerciseFields',
-      );
-    },
+    refetchQueries: [ExercisesDocument],
     onCompleted: (data) => {
       toast.success(`Exercise "${data?.createExercise?.name}" created`);
       onClose?.();
     },
-    onError: (error) => {
-      if (!setServerErrors(error, setError)) {
-        toast.error('Failed to create exercise');
-      }
-    },
   });
+
+  const isSubmitting = loading || uploading;
 
   const form = useForm<ExerciseFormValues>({
     resolver: zodResolver(exerciseSchema),
@@ -64,20 +61,51 @@ export const ExerciseForm = ({ onClose }: ExerciseFormProps) => {
 
   const { setError } = form;
 
-  const onSubmit = (data: ExerciseFormValues) => {
-    createExercise({
-      variables: {
-        input: {
-          name: data.name,
-          description: data.description || undefined,
-          iconUrl: data.iconUrl || undefined,
-          videoUrl: data.videoUrl || undefined,
-          typeId: data.typeId,
-          equipmentId: data.equipmentId,
-          muscleGroupIds: data.muscleGroupIds,
+  const onSubmit = async (data: ExerciseFormValues) => {
+    let uploadedPath: string | null = null;
+
+    try {
+      setUploading(true);
+
+      let iconUrl: string | undefined;
+
+      // Upload image if file selected
+      if (imageFile) {
+        const result = await uploadExerciseImage(imageFile);
+
+        iconUrl = result.url;
+        uploadedPath = result.path;
+      }
+
+      await createExercise({
+        variables: {
+          input: {
+            name: data.name,
+            description: data.description || undefined,
+            iconUrl: iconUrl,
+            videoUrl: data.videoUrl || undefined,
+            typeId: data.typeId,
+            equipmentId: data.equipmentId,
+            muscleGroupIds: data.muscleGroupIds,
+          },
         },
-      },
-    });
+      });
+    } catch (error) {
+      // Rollback: delete uploaded image if exercise creation failed
+      if (uploadedPath) {
+        try {
+          await deleteExerciseImage(uploadedPath);
+        } catch {
+          console.error('Failed to rollback uploaded image');
+        }
+      }
+
+      if (!setServerErrors(error, setError)) {
+        toast.error('Failed to create exercise');
+      }
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -97,11 +125,7 @@ export const ExerciseForm = ({ onClose }: ExerciseFormProps) => {
 
       <MuscleGroupSelect name="muscleGroupIds" />
 
-      <FormInput
-        name="iconUrl"
-        label="Icon URL"
-        placeholder="https://example.com/icon.png"
-      />
+      <ImageUpload onChange={setImageFile} disabled={isSubmitting} />
 
       <FormInput
         name="videoUrl"
@@ -120,7 +144,7 @@ export const ExerciseForm = ({ onClose }: ExerciseFormProps) => {
             Cancel
           </Button>
         )}
-        <Button type="submit" isLoading={loading} className="flex-1">
+        <Button type="submit" isLoading={isSubmitting} className="flex-1">
           Save
         </Button>
       </div>

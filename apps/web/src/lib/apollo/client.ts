@@ -34,7 +34,7 @@ export function makeClient() {
       for (const err of error.errors) {
         if (err.extensions?.code === 'UNAUTHENTICATED') {
           if (!isServer) {
-            window.location.href = ROUTES.LOGIN;
+            window.location.href = ROUTES.LANDING;
           }
           return;
         }

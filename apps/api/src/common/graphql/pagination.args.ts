@@ -7,7 +7,7 @@ export class PaginationArgs {
   @Min(1)
   page!: number;
 
-  @Field(() => Int, { defaultValue: 10 })
+  @Field(() => Int, { defaultValue: 12 })
   @Min(1)
   limit!: number;
 }
