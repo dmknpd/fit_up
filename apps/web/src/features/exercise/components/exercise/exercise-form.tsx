@@ -130,7 +130,7 @@ export const ExerciseForm = ({ onClose }: ExerciseFormProps) => {
       <FormInput
         name="videoUrl"
         label="Video URL"
-        placeholder="https://example.com/video.mp4"
+        placeholder="https://www.youtube.com/watch?v=..."
       />
 
       <div className="mt-2 flex gap-2">

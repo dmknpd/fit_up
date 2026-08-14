@@ -16,6 +16,11 @@ export class ExercisesResolver {
     return this.exercisesService.findPaginated(pagination);
   }
 
+  @Query(() => Exercise)
+  async exercise(@Args('id') id: string) {
+    return this.exercisesService.findOne(id);
+  }
+
   @Mutation(() => Exercise)
   async createExercise(@Args('input') input: CreateExerciseInput) {
     return this.exercisesService.create(input);

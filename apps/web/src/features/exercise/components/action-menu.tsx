@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ToolboxIcon,
   BicepsFlexedIcon,
   ActivityIcon,
   LayoutListIcon,
   type LucideIcon,
   MoreVerticalIcon,
+  Dumbbell,
 } from 'lucide-react';
 
 import {
@@ -36,7 +36,7 @@ const groups: {
   {
     label: 'Reference Data',
     links: [
-      { label: 'Equipment', href: ROUTES.EQUIPMENT, icon: ToolboxIcon },
+      { label: 'Equipment', href: ROUTES.EQUIPMENT, icon: Dumbbell },
       {
         label: 'Exercise Types',
         href: ROUTES.EXERCISE_TYPES,

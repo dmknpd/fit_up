@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateExerciseInput, UpdateExerciseInput } from './exercises.input';
 import { Prisma } from '../prisma/generated/client';
@@ -63,6 +63,19 @@ export class ExercisesService {
       items: items.map((exercise) => this.flattenMuscleGroups(exercise)),
       pagination: { page, limit, totalCount, totalPages },
     };
+  }
+
+  async findOne(id: string) {
+    const exercise = await this.prisma.exercise.findUnique({
+      where: { id },
+      include: exerciseInclude,
+    });
+
+    if (!exercise) {
+      throw new NotFoundException(`Exercise with id "${id}" not found`);
+    }
+
+    return this.flattenMuscleGroups(exercise);
   }
 
   async delete(id: string) {

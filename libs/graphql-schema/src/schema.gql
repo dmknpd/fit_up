@@ -139,6 +139,7 @@ type Profile {
 type Query {
   checkUsername(username: String!): Boolean!
   equipments: [Equipment!]!
+  exercise(id: String!): Exercise!
   exerciseTypes: [ExerciseType!]!
   exercises(limit: Int! = 12, page: Int! = 1): ExercisesPage!
   me: Profile
