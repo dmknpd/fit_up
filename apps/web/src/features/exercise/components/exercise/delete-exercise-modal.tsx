@@ -15,17 +15,20 @@ interface DeleteExerciseModalProps {
     id: string;
     name: string;
   };
+  onDeleted?: () => void;
 }
 
 export const DeleteExerciseModal = ({
   open,
   onOpenChange,
   item,
+  onDeleted,
 }: DeleteExerciseModalProps) => {
   const [deleteExercise, { loading }] = useMutation(DeleteExerciseDocument, {
     refetchQueries: [ExercisesDocument],
     onCompleted: () => {
       toast.success(`Exercise "${item.name}" deleted`);
+      onDeleted?.();
     },
     onError: () => {
       toast.error('Failed to delete');

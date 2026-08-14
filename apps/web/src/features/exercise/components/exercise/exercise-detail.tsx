@@ -1,24 +1,32 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import {
   ActivityIcon,
   BicepsFlexedIcon,
   CalendarDays,
   Dumbbell,
   ImageIcon,
+  TrashIcon,
 } from 'lucide-react';
 import { useSuspenseQuery } from '@apollo/client/react';
 
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/atoms/Button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { ExerciseDocument } from '@/lib/graphql/__generated__/graphql';
+import { ROUTES } from '@/lib/routes';
 import { formatDate } from '@/lib/utils';
 import { toYouTubeEmbedUrl } from '@/lib/utils/youtube';
+import { DeleteExerciseModal } from './delete-exercise-modal';
 
 export function ExerciseDetail({ id }: { id: string }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
   const { data } = useSuspenseQuery(ExerciseDocument, {
     variables: { id },
   });
@@ -51,9 +59,19 @@ export function ExerciseDetail({ id }: { id: string }) {
 
       <div className="flex flex-col gap-4">
         <div className="space-y-2">
-          <h2 className="text-2xl font-bold capitalize tracking-tight">
-            {exercise.name}
-          </h2>
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="text-2xl font-bold capitalize tracking-tight">
+              {exercise.name}
+            </h2>
+            <Button
+              variant="destructive"
+              size="icon"
+              onClick={() => setOpen(true)}
+              aria-label={`Delete ${exercise.name}`}
+            >
+              <TrashIcon />
+            </Button>
+          </div>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-3.5" />
@@ -111,6 +129,13 @@ export function ExerciseDetail({ id }: { id: string }) {
           </div>
         </InfoBlock>
       </div>
+
+      <DeleteExerciseModal
+        open={open}
+        onOpenChange={setOpen}
+        item={{ id: exercise.id, name: exercise.name }}
+        onDeleted={() => router.push(ROUTES.EXERCISES)}
+      />
     </div>
   );
 }
