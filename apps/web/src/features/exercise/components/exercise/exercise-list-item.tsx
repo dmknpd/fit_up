@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { useIsAdmin } from '@/lib/auth/auth-context';
 
 import type { ExercisesQuery } from '@/lib/graphql/__generated__/graphql';
 
@@ -23,6 +24,7 @@ type ExerciseListItemProps = {
 };
 
 export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {
+  const isAdmin = useIsAdmin();
   const meta = [item.type.name, item.equipment.name]
     .filter(Boolean)
     .join(' · ');
@@ -54,20 +56,22 @@ export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {
             <CardDescription className="line-clamp-2 mb-2">
               {meta}
             </CardDescription>
-            <CardAction>
-              <Button
-                variant="destructive"
-                size="icon"
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  onDelete(item);
-                }}
-                aria-label={`Delete ${item.name}`}
-              >
-                <TrashIcon />
-              </Button>
-            </CardAction>
+            {isAdmin && (
+              <CardAction>
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onDelete(item);
+                  }}
+                  aria-label={`Delete ${item.name}`}
+                >
+                  <TrashIcon />
+                </Button>
+              </CardAction>
+            )}
           </CardHeader>
 
           <CardContent className="flex flex-wrap gap-1.5 pb-(--card-spacing)">

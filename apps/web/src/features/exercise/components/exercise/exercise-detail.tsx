@@ -20,6 +20,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { ExerciseDocument } from '@/lib/graphql/__generated__/graphql';
+import { useIsAdmin } from '@/lib/auth/auth-context';
 import { ROUTES } from '@/lib/routes';
 import { formatDate } from '@/lib/utils';
 import { toYouTubeEmbedUrl } from '@/lib/utils/youtube';
@@ -28,6 +29,7 @@ import { UpdateExerciseModal } from './update-exercise-modal';
 
 export function ExerciseDetail({ id }: { id: string }) {
   const router = useRouter();
+  const isAdmin = useIsAdmin();
   const [open, setOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const { data } = useSuspenseQuery(ExerciseDocument, {
@@ -66,24 +68,26 @@ export function ExerciseDetail({ id }: { id: string }) {
             <h2 className="text-2xl font-bold capitalize tracking-tight">
               {exercise.name}
             </h2>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setEditOpen(true)}
-                aria-label={`Edit ${exercise.name}`}
-              >
-                <PencilIcon />
-              </Button>
-              <Button
-                variant="destructive"
-                size="icon"
-                onClick={() => setOpen(true)}
-                aria-label={`Delete ${exercise.name}`}
-              >
-                <TrashIcon />
-              </Button>
-            </div>
+            {isAdmin && (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setEditOpen(true)}
+                  aria-label={`Edit ${exercise.name}`}
+                >
+                  <PencilIcon />
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  onClick={() => setOpen(true)}
+                  aria-label={`Delete ${exercise.name}`}
+                >
+                  <TrashIcon />
+                </Button>
+              </div>
+            )}
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
