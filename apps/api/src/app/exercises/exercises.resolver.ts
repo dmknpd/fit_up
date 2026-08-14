@@ -1,6 +1,7 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
+import { GqlAdminGuard } from '../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../auth/gql-auth.guard';
 import { CreateExerciseInput, UpdateExerciseInput } from './exercises.input';
 import { Exercise, ExercisesPage } from './exercises.model';
@@ -22,16 +23,19 @@ export class ExercisesResolver {
   }
 
   @Mutation(() => Exercise)
+  @UseGuards(GqlAdminGuard)
   async createExercise(@Args('input') input: CreateExerciseInput) {
     return this.exercisesService.create(input);
   }
 
   @Mutation(() => Exercise)
+  @UseGuards(GqlAdminGuard)
   async deleteExercise(@Args('id') id: string) {
     return this.exercisesService.delete(id);
   }
 
   @Mutation(() => Exercise)
+  @UseGuards(GqlAdminGuard)
   async updateExercise(@Args('input') input: UpdateExerciseInput) {
     return this.exercisesService.update(input);
   }

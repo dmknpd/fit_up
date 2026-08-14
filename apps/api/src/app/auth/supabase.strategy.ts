@@ -1,10 +1,16 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { createRemoteJWKSet, JWTPayload, jwtVerify } from 'jose';
 import { Strategy } from 'passport-custom';
 import type { Request } from 'express';
 import type { JwtUser } from './auth.types';
+
+type SupabaseJWTPayload = JWTPayload & {
+  app_metadata?: {
+    role?: string;
+  };
+};
 
 @Injectable()
 export class SupabaseStrategy extends PassportStrategy(Strategy, 'supabase') {
@@ -33,9 +39,18 @@ export class SupabaseStrategy extends PassportStrategy(Strategy, 'supabase') {
     }
 
     try {
-      const { payload } = await jwtVerify(token, this.JWKS);
+      const { payload } = await jwtVerify<SupabaseJWTPayload>(token, this.JWKS);
 
-      return { id: payload.sub!, email: payload.email as string };
+      const role =
+        typeof payload.app_metadata?.role === 'string'
+          ? payload.app_metadata.role
+          : null;
+
+      return {
+        id: payload.sub!,
+        email: payload.email as string,
+        role,
+      };
     } catch {
       throw new UnauthorizedException('Invalid or expired token');
     }

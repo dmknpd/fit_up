@@ -1,5 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { ExerciseType } from './exercise-type.model';
 import {
@@ -19,16 +20,19 @@ export class ExerciseTypeResolver {
   }
 
   @Mutation(() => ExerciseType)
+  @UseGuards(GqlAdminGuard)
   createExerciseType(@Args('input') input: CreateExerciseTypeInput) {
     return this.exerciseTypeService.create(input);
   }
 
   @Mutation(() => ExerciseType)
+  @UseGuards(GqlAdminGuard)
   deleteExerciseType(@Args('id') id: string) {
     return this.exerciseTypeService.delete(id);
   }
 
   @Mutation(() => ExerciseType)
+  @UseGuards(GqlAdminGuard)
   updateExerciseType(@Args('input') input: UpdateExerciseTypeInput) {
     return this.exerciseTypeService.update(input);
   }
