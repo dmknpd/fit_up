@@ -1,4 +1,5 @@
 import { ImageIcon, TrashIcon } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { Button } from '@/components/atoms/Button';
@@ -32,9 +33,11 @@ export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {
         <Card className="h-full cursor-pointer gap-0 py-0 transition-transform hover:scale-[1.02]">
           <div className="relative h-84 w-full bg-muted">
             {item.iconUrl ? (
-              <img
+              <Image
                 src={item.iconUrl}
                 alt={`${item.name} image`}
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 className="size-full object-cover"
               />
             ) : (
