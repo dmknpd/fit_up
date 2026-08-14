@@ -23,39 +23,69 @@ import {
   uploadExerciseImage,
   deleteExerciseImage,
 } from '@/lib/supabase/storage';
+import { updateInCache } from '@/lib/apollo/cache';
 import {
   CreateExerciseDocument,
+  UpdateExerciseDocument,
   ExercisesDocument,
+  ExerciseFieldsFragmentDoc,
+  type ExerciseFieldsFragment,
 } from '@/lib/graphql/__generated__/graphql';
 
 interface ExerciseFormProps {
+  exercise?: ExerciseFieldsFragment;
   onClose?: () => void;
 }
 
-export const ExerciseForm = ({ onClose }: ExerciseFormProps) => {
+export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
+  const isEdit = !!exercise;
+
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  const [createExercise, { loading }] = useMutation(CreateExerciseDocument, {
-    refetchQueries: [ExercisesDocument],
-    onCompleted: (data) => {
-      toast.success(`Exercise "${data?.createExercise?.name}" created`);
-      onClose?.();
+  const [createExercise, { loading: createLoading }] = useMutation(
+    CreateExerciseDocument,
+    {
+      refetchQueries: [ExercisesDocument],
+      onCompleted: (data) => {
+        toast.success(`Exercise "${data?.createExercise?.name}" created`);
+        onClose?.();
+      },
     },
-  });
+  );
+
+  const [updateExercise, { loading: updateLoading }] = useMutation(
+    UpdateExerciseDocument,
+    {
+      update(cache, { data }) {
+        updateInCache(
+          cache,
+          data?.updateExercise,
+          ExerciseFieldsFragmentDoc,
+          'ExerciseFields',
+        );
+      },
+      onCompleted: (data) => {
+        toast.success(`Exercise "${data?.updateExercise?.name}" updated`);
+        onClose?.();
+      },
+    },
+  );
+
+  const loading = isEdit ? updateLoading : createLoading;
 
   const isSubmitting = loading || uploading;
 
   const form = useForm<ExerciseFormValues>({
     resolver: zodResolver(exerciseSchema),
     defaultValues: {
-      name: '',
-      description: '',
-      iconUrl: '',
-      videoUrl: '',
-      typeId: '',
-      equipmentId: '',
-      muscleGroupIds: [],
+      name: exercise?.name ?? '',
+      description: exercise?.description ?? '',
+      iconUrl: exercise?.iconUrl ?? '',
+      videoUrl: exercise?.videoUrl ?? '',
+      typeId: exercise?.type.id ?? '',
+      equipmentId: exercise?.equipment.id ?? '',
+      muscleGroupIds: exercise?.muscleGroups.map((mg) => mg.id) ?? [],
     },
   });
 
@@ -77,19 +107,36 @@ export const ExerciseForm = ({ onClose }: ExerciseFormProps) => {
         uploadedPath = result.path;
       }
 
-      await createExercise({
-        variables: {
-          input: {
-            name: data.name,
-            description: data.description || undefined,
-            iconUrl: iconUrl,
-            videoUrl: data.videoUrl || undefined,
-            typeId: data.typeId,
-            equipmentId: data.equipmentId,
-            muscleGroupIds: data.muscleGroupIds,
+      if (isEdit) {
+        await updateExercise({
+          variables: {
+            input: {
+              id: exercise.id,
+              name: data.name,
+              description: data.description || undefined,
+              iconUrl: imageFile ? iconUrl : undefined,
+              videoUrl: data.videoUrl || undefined,
+              typeId: data.typeId,
+              equipmentId: data.equipmentId,
+              muscleGroupIds: data.muscleGroupIds,
+            },
           },
-        },
-      });
+        });
+      } else {
+        await createExercise({
+          variables: {
+            input: {
+              name: data.name,
+              description: data.description || undefined,
+              iconUrl: iconUrl,
+              videoUrl: data.videoUrl || undefined,
+              typeId: data.typeId,
+              equipmentId: data.equipmentId,
+              muscleGroupIds: data.muscleGroupIds,
+            },
+          },
+        });
+      }
     } catch (error) {
       // Rollback: delete uploaded image if exercise creation failed
       if (uploadedPath) {

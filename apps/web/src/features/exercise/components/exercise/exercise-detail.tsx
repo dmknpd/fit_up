@@ -9,6 +9,7 @@ import {
   CalendarDays,
   Dumbbell,
   ImageIcon,
+  PencilIcon,
   TrashIcon,
 } from 'lucide-react';
 import { useSuspenseQuery } from '@apollo/client/react';
@@ -23,10 +24,12 @@ import { ROUTES } from '@/lib/routes';
 import { formatDate } from '@/lib/utils';
 import { toYouTubeEmbedUrl } from '@/lib/utils/youtube';
 import { DeleteExerciseModal } from './delete-exercise-modal';
+import { UpdateExerciseModal } from './update-exercise-modal';
 
 export function ExerciseDetail({ id }: { id: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const { data } = useSuspenseQuery(ExerciseDocument, {
     variables: { id },
   });
@@ -63,14 +66,24 @@ export function ExerciseDetail({ id }: { id: string }) {
             <h2 className="text-2xl font-bold capitalize tracking-tight">
               {exercise.name}
             </h2>
-            <Button
-              variant="destructive"
-              size="icon"
-              onClick={() => setOpen(true)}
-              aria-label={`Delete ${exercise.name}`}
-            >
-              <TrashIcon />
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setEditOpen(true)}
+                aria-label={`Edit ${exercise.name}`}
+              >
+                <PencilIcon />
+              </Button>
+              <Button
+                variant="destructive"
+                size="icon"
+                onClick={() => setOpen(true)}
+                aria-label={`Delete ${exercise.name}`}
+              >
+                <TrashIcon />
+              </Button>
+            </div>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
@@ -133,8 +146,14 @@ export function ExerciseDetail({ id }: { id: string }) {
       <DeleteExerciseModal
         open={open}
         onOpenChange={setOpen}
-        exercise={{ id: exercise.id, name: exercise.name }}
+        exercise={exercise}
         onDeleted={() => router.push(ROUTES.EXERCISES)}
+      />
+
+      <UpdateExerciseModal
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        exercise={exercise}
       />
     </div>
   );
