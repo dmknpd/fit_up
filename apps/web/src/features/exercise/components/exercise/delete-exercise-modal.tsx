@@ -11,7 +11,7 @@ import {
 interface DeleteExerciseModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  item: {
+  exercise: {
     id: string;
     name: string;
   };
@@ -21,13 +21,13 @@ interface DeleteExerciseModalProps {
 export const DeleteExerciseModal = ({
   open,
   onOpenChange,
-  item,
+  exercise,
   onDeleted,
 }: DeleteExerciseModalProps) => {
   const [deleteExercise, { loading }] = useMutation(DeleteExerciseDocument, {
     refetchQueries: [ExercisesDocument],
     onCompleted: () => {
-      toast.success(`Exercise "${item.name}" deleted`);
+      toast.success(`Exercise "${exercise.name}" deleted`);
       onDeleted?.();
     },
     onError: () => {
@@ -36,7 +36,7 @@ export const DeleteExerciseModal = ({
   });
 
   const handleConfirm = async () => {
-    await deleteExercise({ variables: { id: item.id } });
+    await deleteExercise({ variables: { id: exercise.id } });
   };
 
   return (
@@ -47,7 +47,7 @@ export const DeleteExerciseModal = ({
       description={
         <>
           Are you sure you want to delete{' '}
-          <span className="font-medium text-foreground">{item.name}</span>?
+          <span className="font-medium text-foreground">{exercise.name}</span>?
         </>
       }
       onConfirm={handleConfirm}

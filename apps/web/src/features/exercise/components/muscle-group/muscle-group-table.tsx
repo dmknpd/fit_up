@@ -77,7 +77,7 @@ export const MuscleGroupTable = () => {
           onOpenChange={(open) => {
             if (!open) setDeleteItem(null);
           }}
-          item={deleteItem}
+          muscleGroup={deleteItem}
         />
       )}
     </>

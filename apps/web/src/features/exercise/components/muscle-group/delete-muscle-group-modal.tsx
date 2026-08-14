@@ -9,7 +9,7 @@ import { removeFromCache } from '@/lib/apollo/cache';
 interface DeleteMuscleGroupModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  item: {
+  muscleGroup: {
     id: string;
     name: string;
   };
@@ -18,16 +18,16 @@ interface DeleteMuscleGroupModalProps {
 export const DeleteMuscleGroupModal = ({
   open,
   onOpenChange,
-  item,
+  muscleGroup,
 }: DeleteMuscleGroupModalProps) => {
   const [deleteMuscleGroup, { loading }] = useMutation(
     DeleteMuscleGroupDocument,
     {
       update(cache) {
-        removeFromCache(cache, 'muscleGroups', item.id);
+        removeFromCache(cache, 'muscleGroups', muscleGroup.id);
       },
       onCompleted: () => {
-        toast.success(`Muscle group "${item.name}" deleted`);
+        toast.success(`Muscle group "${muscleGroup.name}" deleted`);
       },
       onError: () => {
         toast.error('Failed to delete');
@@ -36,7 +36,7 @@ export const DeleteMuscleGroupModal = ({
   );
 
   const handleConfirm = async () => {
-    await deleteMuscleGroup({ variables: { id: item.id } });
+    await deleteMuscleGroup({ variables: { id: muscleGroup.id } });
   };
 
   return (
@@ -47,7 +47,10 @@ export const DeleteMuscleGroupModal = ({
       description={
         <>
           Are you sure you want to delete{' '}
-          <span className="font-medium text-foreground">{item.name}</span>?
+          <span className="font-medium text-foreground">
+            {muscleGroup.name}
+          </span>
+          ?
         </>
       }
       onConfirm={handleConfirm}

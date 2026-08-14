@@ -77,7 +77,7 @@ export const ExerciseTypeTable = () => {
           onOpenChange={(open) => {
             if (!open) setDeleteItem(null);
           }}
-          item={deleteItem}
+          exerciseType={deleteItem}
         />
       )}
     </>

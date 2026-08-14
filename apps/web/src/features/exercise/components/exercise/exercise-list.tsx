@@ -56,7 +56,7 @@ export const ExerciseList = () => {
           onOpenChange={(open) => {
             if (!open) setDeleteItem(null);
           }}
-          item={deleteItem}
+          exercise={deleteItem}
         />
       )}
     </div>

@@ -9,7 +9,7 @@ import { removeFromCache } from '@/lib/apollo/cache';
 interface DeleteExerciseTypeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  item: {
+  exerciseType: {
     id: string;
     name: string;
   };
@@ -18,16 +18,16 @@ interface DeleteExerciseTypeModalProps {
 export const DeleteExerciseTypeModal = ({
   open,
   onOpenChange,
-  item,
+  exerciseType,
 }: DeleteExerciseTypeModalProps) => {
   const [deleteExerciseType, { loading }] = useMutation(
     DeleteExerciseTypeDocument,
     {
       update(cache) {
-        removeFromCache(cache, 'exerciseTypes', item.id);
+        removeFromCache(cache, 'exerciseTypes', exerciseType.id);
       },
       onCompleted: () => {
-        toast.success(`Exercise type "${item.name}" deleted`);
+        toast.success(`Exercise type "${exerciseType.name}" deleted`);
       },
       onError: () => {
         toast.error('Failed to delete');
@@ -36,7 +36,7 @@ export const DeleteExerciseTypeModal = ({
   );
 
   const handleConfirm = async () => {
-    await deleteExerciseType({ variables: { id: item.id } });
+    await deleteExerciseType({ variables: { id: exerciseType.id } });
   };
 
   return (
@@ -47,7 +47,10 @@ export const DeleteExerciseTypeModal = ({
       description={
         <>
           Are you sure you want to delete{' '}
-          <span className="font-medium text-foreground">{item.name}</span>?
+          <span className="font-medium text-foreground">
+            {exerciseType.name}
+          </span>
+          ?
         </>
       }
       onConfirm={handleConfirm}

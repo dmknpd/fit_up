@@ -133,7 +133,7 @@ export function ExerciseDetail({ id }: { id: string }) {
       <DeleteExerciseModal
         open={open}
         onOpenChange={setOpen}
-        item={{ id: exercise.id, name: exercise.name }}
+        exercise={{ id: exercise.id, name: exercise.name }}
         onDeleted={() => router.push(ROUTES.EXERCISES)}
       />
     </div>

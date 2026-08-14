@@ -77,7 +77,7 @@ export const EquipmentTable = () => {
           onOpenChange={(open) => {
             if (!open) setDeleteItem(null);
           }}
-          item={deleteItem}
+          equipment={deleteItem}
         />
       )}
     </>

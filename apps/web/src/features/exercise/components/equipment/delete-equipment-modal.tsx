@@ -9,7 +9,7 @@ import { removeFromCache } from '@/lib/apollo/cache';
 interface DeleteEquipmentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  item: {
+  equipment: {
     id: string;
     name: string;
   };
@@ -18,14 +18,14 @@ interface DeleteEquipmentModalProps {
 export const DeleteEquipmentModal = ({
   open,
   onOpenChange,
-  item,
+  equipment,
 }: DeleteEquipmentModalProps) => {
   const [deleteEquipment, { loading }] = useMutation(DeleteEquipmentDocument, {
     update(cache) {
-      removeFromCache(cache, 'equipments', item.id);
+      removeFromCache(cache, 'equipments', equipment.id);
     },
     onCompleted: () => {
-      toast.success(`Equipment "${item.name}" deleted`);
+      toast.success(`Equipment "${equipment.name}" deleted`);
     },
     onError: () => {
       toast.error('Failed to delete');
@@ -33,7 +33,7 @@ export const DeleteEquipmentModal = ({
   });
 
   const handleConfirm = async () => {
-    await deleteEquipment({ variables: { id: item.id } });
+    await deleteEquipment({ variables: { id: equipment.id } });
   };
 
   return (
@@ -44,7 +44,7 @@ export const DeleteEquipmentModal = ({
       description={
         <>
           Are you sure you want to delete{' '}
-          <span className="font-bold">{item.name}</span>?
+          <span className="font-bold">{equipment.name}</span>?
         </>
       }
       onConfirm={handleConfirm}
