@@ -13,7 +13,10 @@ import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { FormDatePicker } from '@/components/atoms/FormDatePicker';
 import { Button } from '@/components/atoms/Button';
-import { CreateBodyMetricDocument } from '@/lib/graphql/__generated__/graphql';
+import {
+  CreateBodyMetricDocument,
+  MyBodyMetricsDocument,
+} from '@/lib/graphql/__generated__/graphql';
 
 interface BodyMetricFormProps {
   onClose?: () => void;
@@ -27,7 +30,7 @@ export const BodyMetricForm = ({
   const [createBodyMetric, { loading }] = useMutation(
     CreateBodyMetricDocument,
     {
-      refetchQueries: ['MyBodyMetrics'],
+      refetchQueries: [MyBodyMetricsDocument],
     },
   );
 

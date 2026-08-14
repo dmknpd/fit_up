@@ -38,7 +38,7 @@ export const Modal = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger render={trigger} />}
       <DialogContent
-        className={cn('bg-mint-50 p-6 sm:max-w-md', className)}
+        className={cn('bg-mint-50 p-6 sm:max-w-lg', className)}
         showCloseButton={false}
       >
         <DialogHeader>
