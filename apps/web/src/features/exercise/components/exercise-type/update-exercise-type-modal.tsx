@@ -2,14 +2,12 @@
 
 import { Modal } from '@/components/molecules/Modal';
 import { ExerciseTypeForm } from './exercise-type-form';
+import type { ExerciseTypeFieldsFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface UpdateExerciseTypeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  exerciseType: {
-    id: string;
-    name: string;
-  };
+  exerciseType: ExerciseTypeFieldsFragment;
 }
 
 export const UpdateExerciseTypeModal = ({

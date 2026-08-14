@@ -6,15 +6,13 @@ import { toast } from '@/components/ui/toast';
 import {
   DeleteExerciseDocument,
   ExercisesDocument,
+  type ExerciseFieldsFragment,
 } from '@/lib/graphql/__generated__/graphql';
 
 interface DeleteExerciseModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  exercise: {
-    id: string;
-    name: string;
-  };
+  exercise: ExerciseFieldsFragment;
   onDeleted?: () => void;
 }
 

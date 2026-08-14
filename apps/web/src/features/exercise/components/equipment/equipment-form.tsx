@@ -17,11 +17,12 @@ import {
   CreateEquipmentDocument,
   UpdateEquipmentDocument,
   EquipmentFieldsFragmentDoc,
+  type EquipmentFieldsFragment,
 } from '@/lib/graphql/__generated__/graphql';
 import { appendToCache, updateInCache } from '@/lib/apollo/cache';
 
 interface EquipmentFormProps {
-  equipment?: { id: string; name: string };
+  equipment?: EquipmentFieldsFragment;
   onClose?: () => void;
 }
 

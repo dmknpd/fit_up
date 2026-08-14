@@ -5,14 +5,12 @@ import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { DeleteMuscleGroupDocument } from '@/lib/graphql/__generated__/graphql';
 import { removeFromCache } from '@/lib/apollo/cache';
+import type { MuscleGroupFieldsFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface DeleteMuscleGroupModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  muscleGroup: {
-    id: string;
-    name: string;
-  };
+  muscleGroup: MuscleGroupFieldsFragment;
 }
 
 export const DeleteMuscleGroupModal = ({

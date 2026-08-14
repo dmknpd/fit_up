@@ -5,14 +5,12 @@ import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { DeleteExerciseTypeDocument } from '@/lib/graphql/__generated__/graphql';
 import { removeFromCache } from '@/lib/apollo/cache';
+import type { ExerciseTypeFieldsFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface DeleteExerciseTypeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  exerciseType: {
-    id: string;
-    name: string;
-  };
+  exerciseType: ExerciseTypeFieldsFragment;
 }
 
 export const DeleteExerciseTypeModal = ({

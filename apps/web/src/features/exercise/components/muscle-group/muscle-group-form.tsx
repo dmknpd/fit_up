@@ -17,11 +17,12 @@ import {
   CreateMuscleGroupDocument,
   UpdateMuscleGroupDocument,
   MuscleGroupFieldsFragmentDoc,
+  type MuscleGroupFieldsFragment,
 } from '@/lib/graphql/__generated__/graphql';
 import { appendToCache, updateInCache } from '@/lib/apollo/cache';
 
 interface MuscleGroupFormProps {
-  muscleGroup?: { id: string; name: string };
+  muscleGroup?: MuscleGroupFieldsFragment;
   onClose?: () => void;
 }
 

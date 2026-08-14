@@ -17,11 +17,12 @@ import {
   CreateExerciseTypeDocument,
   UpdateExerciseTypeDocument,
   ExerciseTypeFieldsFragmentDoc,
+  type ExerciseTypeFieldsFragment,
 } from '@/lib/graphql/__generated__/graphql';
 import { appendToCache, updateInCache } from '@/lib/apollo/cache';
 
 interface ExerciseTypeFormProps {
-  exerciseType?: { id: string; name: string };
+  exerciseType?: ExerciseTypeFieldsFragment;
   onClose?: () => void;
 }
 

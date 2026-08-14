@@ -5,14 +5,12 @@ import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { DeleteEquipmentDocument } from '@/lib/graphql/__generated__/graphql';
 import { removeFromCache } from '@/lib/apollo/cache';
+import type { EquipmentFieldsFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface DeleteEquipmentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  equipment: {
-    id: string;
-    name: string;
-  };
+  equipment: EquipmentFieldsFragment;
 }
 
 export const DeleteEquipmentModal = ({
