@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useIsAdmin } from '@/lib/auth/auth-context';
+import { getExerciseImageUrl } from '@/lib/supabase/storage';
 
 import type { ExercisesQuery } from '@/lib/graphql/__generated__/graphql';
 
@@ -29,14 +30,16 @@ export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {
     .filter(Boolean)
     .join(' · ');
 
+  const iconUrl = getExerciseImageUrl(item.iconPath);
+
   return (
     <li>
       <Link href={`/exercises/${item.id}`} className="block h-full">
         <Card className="h-full cursor-pointer gap-0 py-0 transition-transform hover:scale-[1.02]">
           <div className="relative h-84 w-full bg-muted">
-            {item.iconUrl ? (
+            {iconUrl ? (
               <Image
-                src={item.iconUrl}
+                src={iconUrl}
                 alt={`${item.name} image`}
                 fill
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

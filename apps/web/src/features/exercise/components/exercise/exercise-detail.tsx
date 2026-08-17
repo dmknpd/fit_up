@@ -21,6 +21,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 import { ExerciseDocument } from '@/lib/graphql/__generated__/graphql';
 import { useIsAdmin } from '@/lib/auth/auth-context';
+import { getExerciseImageUrl } from '@/lib/supabase/storage';
 import { ROUTES } from '@/lib/routes';
 import { formatDate } from '@/lib/utils';
 import { toYouTubeEmbedUrl } from '@/lib/utils/youtube';
@@ -41,13 +42,15 @@ export function ExerciseDetail({ id }: { id: string }) {
     ? toYouTubeEmbedUrl(exercise.videoUrl)
     : null;
 
+  const iconUrl = getExerciseImageUrl(exercise.iconPath);
+
   return (
     <div className="grid gap-6">
       <div className="flex flex-col gap-4">
         <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10">
-          {exercise.iconUrl ? (
+          {iconUrl ? (
             <Image
-              src={exercise.iconUrl}
+              src={iconUrl}
               alt={`${exercise.name} image`}
               fill
               sizes="(min-width: 1024px) 45vw, 100vw"

@@ -2,7 +2,7 @@ fragment ExerciseFields on Exercise {
   id
   name
   description
-  iconUrl
+  iconPath
   videoUrl
   type {
     ...ExerciseTypeBasic

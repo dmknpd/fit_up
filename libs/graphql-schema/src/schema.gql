@@ -33,7 +33,7 @@ input CreateEquipmentInput {
 input CreateExerciseInput {
   description: String
   equipmentId: String!
-  iconUrl: String
+  iconPath: String
   muscleGroupIds: [String!]!
   name: String!
   typeId: String!
@@ -64,7 +64,7 @@ type Exercise {
   createdAt: DateTime!
   description: String
   equipment: Equipment!
-  iconUrl: String
+  iconPath: String
   id: String!
   muscleGroups: [MuscleGroup!]!
   name: String!
@@ -160,7 +160,7 @@ input UpdateEquipmentInput {
 input UpdateExerciseInput {
   description: String
   equipmentId: String
-  iconUrl: String
+  iconPath: String
   id: ID!
   muscleGroupIds: [String!]
   name: String

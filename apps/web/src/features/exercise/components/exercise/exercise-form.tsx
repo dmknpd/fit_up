@@ -81,7 +81,7 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
     defaultValues: {
       name: exercise?.name ?? '',
       description: exercise?.description ?? '',
-      iconUrl: exercise?.iconUrl ?? '',
+      iconPath: exercise?.iconPath ?? '',
       videoUrl: exercise?.videoUrl ?? '',
       typeId: exercise?.type.id ?? '',
       equipmentId: exercise?.equipment.id ?? '',
@@ -92,19 +92,16 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
   const { setError } = form;
 
   const onSubmit = async (data: ExerciseFormValues) => {
-    let uploadedPath: string | null = null;
+    let uploadedPath: string | undefined;
 
     try {
       setUploading(true);
 
-      let iconUrl: string | undefined;
-
       // Upload image if file selected
       if (imageFile) {
-        const result = await uploadExerciseImage(imageFile);
+        const path = await uploadExerciseImage(imageFile);
 
-        iconUrl = result.url;
-        uploadedPath = result.path;
+        uploadedPath = path;
       }
 
       if (isEdit) {
@@ -114,7 +111,7 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
               id: exercise.id,
               name: data.name,
               description: data.description || undefined,
-              iconUrl: imageFile ? iconUrl : undefined,
+              iconPath: uploadedPath,
               videoUrl: data.videoUrl || undefined,
               typeId: data.typeId,
               equipmentId: data.equipmentId,
@@ -128,7 +125,7 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
             input: {
               name: data.name,
               description: data.description || undefined,
-              iconUrl: iconUrl,
+              iconPath: uploadedPath,
               videoUrl: data.videoUrl || undefined,
               typeId: data.typeId,
               equipmentId: data.equipmentId,

@@ -4,9 +4,7 @@ import { createSupabaseBrowserClient } from './client';
 const BUCKET = getEnvOrThrow('NEXT_PUBLIC_S3_BUCKET_NAME');
 const FOLDER = getEnvOrThrow('NEXT_PUBLIC_S3_BUCKET_FOLDER');
 
-export async function uploadExerciseImage(
-  file: File,
-): Promise<{ url: string; path: string }> {
+export async function uploadExerciseImage(file: File): Promise<string> {
   const supabase = createSupabaseBrowserClient();
 
   const ext = file.name.split('.').pop() || 'png';
@@ -20,9 +18,7 @@ export async function uploadExerciseImage(
     throw new Error(`Upload failed: ${error.message}`);
   }
 
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-
-  return { url: data.publicUrl, path };
+  return path;
 }
 
 export async function deleteExerciseImage(path: string): Promise<void> {
@@ -33,4 +29,19 @@ export async function deleteExerciseImage(path: string): Promise<void> {
   if (error) {
     throw new Error(`Delete failed: ${error.message}`);
   }
+}
+
+/**
+ * Builds the public URL for an exercise icon from its storage path.
+ * Returns `null` when no path is available (e.g. placeholder fallback).
+ */
+export function getExerciseImageUrl(
+  path: string | null | undefined,
+): string | null {
+  if (!path) return null;
+
+  const supabase = createSupabaseBrowserClient();
+  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+
+  return data.publicUrl;
 }

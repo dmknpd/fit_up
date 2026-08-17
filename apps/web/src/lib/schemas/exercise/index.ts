@@ -34,7 +34,7 @@ export const exerciseSchema = z.object({
     .min(1, 'Name is required')
     .max(100, 'Name must be less than 100 characters'),
   description: z.string().optional(),
-  iconUrl: z.url('Must be a valid URL').or(z.literal('')),
+  iconPath: z.string(),
   videoUrl: z
     .url('Must be a valid URL')
     .or(z.literal(''))

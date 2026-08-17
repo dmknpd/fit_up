@@ -16,7 +16,7 @@ export class Exercise {
   description?: string;
 
   @Field({ nullable: true })
-  iconUrl?: string;
+  iconPath?: string;
 
   @Field({ nullable: true })
   videoUrl?: string;
