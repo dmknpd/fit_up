@@ -18,8 +18,8 @@ export class ExercisesResolver {
   }
 
   @Query(() => Exercise)
-  async exercise(@Args('id') id: string) {
-    return this.exercisesService.findOne(id);
+  async exercise(@Args('slug') slug: string) {
+    return this.exercisesService.findOneBySlug(slug);
   }
 
   @Mutation(() => Exercise)

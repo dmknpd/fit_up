@@ -9,8 +9,8 @@ query Exercises($page: Int, $limit: Int) {
   }
 }
 
-query Exercise($id: String!) {
-  exercise(id: $id) {
+query Exercise($slug: String!) {
+  exercise(slug: $slug) {
     ...ExerciseFields
   }
 }

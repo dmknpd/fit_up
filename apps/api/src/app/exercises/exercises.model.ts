@@ -10,6 +10,9 @@ export class Exercise {
   id!: string;
 
   @Field()
+  slug!: string;
+
+  @Field()
   name!: string;
 
   @Field({ nullable: true })

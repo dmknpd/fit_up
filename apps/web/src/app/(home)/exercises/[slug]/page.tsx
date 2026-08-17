@@ -3,9 +3,9 @@ import ExerciseDetailPage from '@/features/exercise/pages/exercise-detail-page';
 export default async function Page({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { id } = await params;
+  const { slug } = await params;
 
-  return <ExerciseDetailPage id={id} />;
+  return <ExerciseDetailPage slug={slug} />;
 }

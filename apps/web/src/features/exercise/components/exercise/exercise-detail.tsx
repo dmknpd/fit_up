@@ -28,13 +28,13 @@ import { toYouTubeEmbedUrl } from '@/lib/utils/youtube';
 import { DeleteExerciseModal } from './delete-exercise-modal';
 import { UpdateExerciseModal } from './update-exercise-modal';
 
-export function ExerciseDetail({ id }: { id: string }) {
+export function ExerciseDetail({ slug }: { slug: string }) {
   const router = useRouter();
   const isAdmin = useIsAdmin();
   const [open, setOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const { data } = useSuspenseQuery(ExerciseDocument, {
-    variables: { id },
+    variables: { slug },
   });
 
   const exercise = data.exercise;

@@ -9,12 +9,12 @@ import {
   ExerciseDetailSkeleton,
 } from '../components/exercise/exercise-detail';
 
-export default function ExerciseDetailPage({ id }: { id: string }) {
+export default function ExerciseDetailPage({ slug }: { slug: string }) {
   return (
     <PageWrapper title="Exercise" actions={<BackButton />}>
-      <PreloadQuery query={ExerciseDocument} variables={{ id }}>
+      <PreloadQuery query={ExerciseDocument} variables={{ slug }}>
         <Suspense fallback={<ExerciseDetailSkeleton />}>
-          <ExerciseDetail id={id} />
+          <ExerciseDetail slug={slug} />
         </Suspense>
       </PreloadQuery>
     </PageWrapper>

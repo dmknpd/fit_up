@@ -68,6 +68,7 @@ type Exercise {
   id: String!
   muscleGroups: [MuscleGroup!]!
   name: String!
+  slug: String!
   type: ExerciseType!
   updatedAt: DateTime!
   videoUrl: String
@@ -139,7 +140,7 @@ type Profile {
 type Query {
   checkUsername(username: String!): Boolean!
   equipments: [Equipment!]!
-  exercise(id: String!): Exercise!
+  exercise(slug: String!): Exercise!
   exerciseTypes: [ExerciseType!]!
   exercises(limit: Int! = 12, page: Int! = 1): ExercisesPage!
   me: Profile

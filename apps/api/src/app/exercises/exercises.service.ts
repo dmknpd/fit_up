@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateExerciseInput, UpdateExerciseInput } from './exercises.input';
 import { Prisma } from '../prisma/generated/client';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
+import { slugify } from '../../common/utils';
 
 const exerciseInclude = {
   type: true,
@@ -25,9 +26,12 @@ export class ExercisesService {
   async create(input: CreateExerciseInput) {
     const { typeId, equipmentId, muscleGroupIds, ...data } = input;
 
+    const slug = slugify(data.name);
+
     const exercise = await this.prisma.exercise.create({
       data: {
         ...data,
+        slug,
         type: { connect: { id: typeId } },
         equipment: { connect: { id: equipmentId } },
         muscleGroups: {
@@ -73,6 +77,19 @@ export class ExercisesService {
 
     if (!exercise) {
       throw new NotFoundException(`Exercise with id "${id}" not found`);
+    }
+
+    return this.flattenMuscleGroups(exercise);
+  }
+
+  async findOneBySlug(slug: string) {
+    const exercise = await this.prisma.exercise.findUnique({
+      where: { slug },
+      include: exerciseInclude,
+    });
+
+    if (!exercise) {
+      throw new NotFoundException(`Exercise with slug "${slug}" not found`);
     }
 
     return this.flattenMuscleGroups(exercise);

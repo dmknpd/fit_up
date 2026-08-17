@@ -1,5 +1,6 @@
 fragment ExerciseFields on Exercise {
   id
+  slug
   name
   description
   iconPath
