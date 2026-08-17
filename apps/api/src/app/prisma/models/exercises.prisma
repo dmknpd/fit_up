@@ -34,9 +34,10 @@
 
 model Exercise {
   id          String     @id @default(uuid()) @db.Uuid
-  name        String
+  name        String     @unique
+  slug        String     @unique @map("slug")
   description String?
-  iconUrl     String?    @map("icon_url")
+  iconPath    String?    @map("icon_path")
   videoUrl    String?    @map("video_url")
   typeId      String     @map("type_id") @db.Uuid
   equipmentId String     @map("equipment_id") @db.Uuid
