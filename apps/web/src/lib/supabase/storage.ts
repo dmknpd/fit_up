@@ -31,10 +31,6 @@ export async function deleteExerciseImage(path: string): Promise<void> {
   }
 }
 
-/**
- * Builds the public URL for an exercise icon from its storage path.
- * Returns `null` when no path is available (e.g. placeholder fallback).
- */
 export function getExerciseImageUrl(
   path: string | null | undefined,
 ): string | null {

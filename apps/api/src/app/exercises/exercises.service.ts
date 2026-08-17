@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
 import { CreateExerciseInput, UpdateExerciseInput } from './exercises.input';
 import { Prisma } from '../prisma/generated/client';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
@@ -21,7 +22,10 @@ type ExerciseWithRelations = Prisma.ExerciseGetPayload<{
 
 @Injectable()
 export class ExercisesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
 
   async create(input: CreateExerciseInput) {
     const { typeId, equipmentId, muscleGroupIds, ...data } = input;
@@ -101,11 +105,27 @@ export class ExercisesService {
       include: exerciseInclude,
     });
 
+    if (exercise.iconPath) {
+      await this.storage.removeFile(exercise.iconPath);
+    }
+
     return this.flattenMuscleGroups(exercise);
   }
 
   async update(input: UpdateExerciseInput) {
     const { id, typeId, equipmentId, muscleGroupIds, ...data } = input;
+
+    const newIconPath = data.iconPath;
+    let oldIconPath: string | null | undefined;
+
+    if (newIconPath) {
+      const previousExercise = await this.prisma.exercise.findUnique({
+        where: { id },
+        select: { iconPath: true },
+      });
+
+      oldIconPath = previousExercise?.iconPath;
+    }
 
     const updateData: Prisma.ExerciseUpdateInput = {
       ...data,
@@ -139,6 +159,11 @@ export class ExercisesService {
       data: updateData,
       include: exerciseInclude,
     });
+
+    // Best-effort: drop the previous icon once it's been replaced.
+    if (newIconPath && oldIconPath && newIconPath !== oldIconPath) {
+      await this.storage.removeFile(oldIconPath);
+    }
 
     return this.flattenMuscleGroups(exercise);
   }
