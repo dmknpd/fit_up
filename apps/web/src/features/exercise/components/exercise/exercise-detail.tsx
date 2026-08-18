@@ -12,6 +12,7 @@ import {
   PencilIcon,
   TrashIcon,
 } from 'lucide-react';
+import { gql } from '@apollo/client';
 import { useSuspenseQuery } from '@apollo/client/react';
 
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +20,6 @@ import { Button } from '@/components/atoms/Button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { ExerciseDocument } from '@/lib/graphql/__generated__/graphql';
 import { useIsAdmin } from '@/lib/auth/auth-context';
 import { getExerciseImageUrl } from '@/lib/supabase/storage';
 import { ROUTES } from '@/lib/routes';
@@ -27,13 +27,42 @@ import { formatDate } from '@/lib/utils';
 import { toYouTubeEmbedUrl } from '@/lib/utils/youtube';
 import { DeleteExerciseModal } from './delete-exercise-modal';
 import { UpdateExerciseModal } from './update-exercise-modal';
+import { GetExerciseDocument } from '@/lib/graphql/__generated__/graphql';
+
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    fragment ExerciseDetail_exercise on Exercise {
+      id
+      slug
+      name
+      description
+      iconPath
+      videoUrl
+      type {
+        id
+        name
+      }
+      equipment {
+        id
+        name
+      }
+      muscleGroups {
+        id
+        name
+      }
+      createdAt
+      updatedAt
+    }
+  `;
+}
 
 export function ExerciseDetail({ slug }: { slug: string }) {
   const router = useRouter();
   const isAdmin = useIsAdmin();
   const [open, setOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const { data } = useSuspenseQuery(ExerciseDocument, {
+  const { data } = useSuspenseQuery(GetExerciseDocument, {
     variables: { slug },
   });
 

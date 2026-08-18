@@ -1,5 +1,0 @@
-query Equipments {
-  equipments {
-    ...EquipmentFields
-  }
-}

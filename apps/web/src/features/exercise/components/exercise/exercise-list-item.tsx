@@ -1,6 +1,7 @@
 import { ImageIcon, TrashIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { gql } from '@apollo/client';
 
 import { Button } from '@/components/atoms/Button';
 import { Badge } from '@/components/ui/badge';
@@ -14,14 +15,35 @@ import {
 } from '@/components/ui/card';
 import { useIsAdmin } from '@/lib/auth/auth-context';
 import { getExerciseImageUrl } from '@/lib/supabase/storage';
+import type { ExerciseListItem_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
 
-import type { ExercisesQuery } from '@/lib/graphql/__generated__/graphql';
-
-export type ExerciseListItemData = ExercisesQuery['exercises']['items'][number];
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    fragment ExerciseListItem_exercise on Exercise {
+      id
+      slug
+      name
+      iconPath
+      type {
+        id
+        name
+      }
+      equipment {
+        id
+        name
+      }
+      muscleGroups {
+        id
+        name
+      }
+    }
+  `;
+}
 
 type ExerciseListItemProps = {
-  item: ExerciseListItemData;
-  onDelete: (item: ExerciseListItemData) => void;
+  item: ExerciseListItem_ExerciseFragment;
+  onDelete: (item: ExerciseListItem_ExerciseFragment) => void;
 };
 
 export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {

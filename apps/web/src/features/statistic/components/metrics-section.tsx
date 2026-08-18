@@ -1,10 +1,10 @@
 import { EmptyBanner } from '@/components/atoms/EmptyBanner';
 import { WeightChart } from './weight-chart';
 import { StatGrid } from './stat-grid';
-import type { MyBodyMetricsQuery } from '@/lib/graphql/__generated__/graphql';
+import type { StatisticContent_BodyMetricDataFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface MetricsSectionProps {
-  data: MyBodyMetricsQuery['myBodyMetrics'];
+  data: StatisticContent_BodyMetricDataFragment[];
 }
 
 export function MetricsSection({ data }: MetricsSectionProps) {

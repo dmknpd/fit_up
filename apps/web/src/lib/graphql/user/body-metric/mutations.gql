@@ -1,5 +1,0 @@
-mutation CreateBodyMetric($input: CreateBodyMetricInput!) {
-  createBodyMetric(input: $input) {
-    ...BodyMetricFields
-  }
-}

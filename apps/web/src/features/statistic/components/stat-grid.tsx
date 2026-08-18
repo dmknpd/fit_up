@@ -2,11 +2,15 @@
 
 import { useMemo } from 'react';
 import { Separator } from '@/components/ui/separator';
-import type { BodyMetricDataFieldsFragment } from '@/lib/graphql/__generated__/graphql';
+import type { StatisticContent_BodyMetricDataFragment } from '@/lib/graphql/__generated__/graphql';
 import { StatCard } from './stat-card';
 import { DeltaBadge } from './delta/delta-badge';
 
-export function StatGrid({ data }: { data: BodyMetricDataFieldsFragment[] }) {
+interface StatGridProps {
+  data: StatisticContent_BodyMetricDataFragment[];
+}
+
+export function StatGrid({ data }: StatGridProps) {
   const stats = useMemo(() => {
     // API returns data sorted by createdAt desc already
     const latest = data[0];

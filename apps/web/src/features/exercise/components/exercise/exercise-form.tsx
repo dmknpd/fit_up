@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 
 import {
@@ -27,13 +28,51 @@ import { updateInCache } from '@/lib/apollo/cache';
 import {
   CreateExerciseDocument,
   UpdateExerciseDocument,
-  ExercisesDocument,
-  ExerciseFieldsFragmentDoc,
-  type ExerciseFieldsFragment,
+  GetExercisesDocument,
+  ExerciseForm_ExerciseFragmentDoc,
+  type ExerciseForm_ExerciseFragment,
 } from '@/lib/graphql/__generated__/graphql';
 
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    fragment ExerciseForm_exercise on Exercise {
+      id
+      name
+      description
+      iconPath
+      videoUrl
+      type {
+        id
+      }
+      equipment {
+        id
+      }
+      muscleGroups {
+        id
+      }
+    }
+  `;
+
+  gql`
+    mutation CreateExercise($input: CreateExerciseInput!) {
+      createExercise(input: $input) {
+        ...ExerciseForm_exercise
+      }
+    }
+  `;
+
+  gql`
+    mutation UpdateExercise($input: UpdateExerciseInput!) {
+      updateExercise(input: $input) {
+        ...ExerciseForm_exercise
+      }
+    }
+  `;
+}
+
 interface ExerciseFormProps {
-  exercise?: ExerciseFieldsFragment;
+  exercise?: ExerciseForm_ExerciseFragment;
   onClose?: () => void;
 }
 
@@ -46,7 +85,7 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
   const [createExercise, { loading: createLoading }] = useMutation(
     CreateExerciseDocument,
     {
-      refetchQueries: [ExercisesDocument],
+      refetchQueries: [GetExercisesDocument],
       onCompleted: (data) => {
         toast.success(`Exercise "${data?.createExercise?.name}" created`);
         onClose?.();
@@ -61,8 +100,8 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
         updateInCache(
           cache,
           data?.updateExercise,
-          ExerciseFieldsFragmentDoc,
-          'ExerciseFields',
+          ExerciseForm_ExerciseFragmentDoc,
+          'ExerciseForm_exercise',
         );
       },
       onCompleted: (data) => {

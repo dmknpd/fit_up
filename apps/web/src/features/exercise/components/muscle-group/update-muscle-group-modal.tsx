@@ -2,12 +2,12 @@
 
 import { Modal } from '@/components/molecules/Modal';
 import { MuscleGroupForm } from './muscle-group-form';
-import type { MuscleGroupFieldsFragment } from '@/lib/graphql/__generated__/graphql';
+import type { MuscleGroupForm_MuscleGroupFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface UpdateMuscleGroupModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  muscleGroup: MuscleGroupFieldsFragment;
+  muscleGroup: MuscleGroupForm_MuscleGroupFragment;
 }
 
 export const UpdateMuscleGroupModal = ({

@@ -1,16 +1,30 @@
 'use client';
 
+import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
-import { DeleteEquipmentDocument } from '@/lib/graphql/__generated__/graphql';
 import { removeFromCache } from '@/lib/apollo/cache';
-import type { EquipmentFieldsFragment } from '@/lib/graphql/__generated__/graphql';
+import {
+  DeleteEquipmentDocument,
+  type EquipmentTable_EquipmentFragment,
+} from '@/lib/graphql/__generated__/graphql';
+
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    mutation DeleteEquipment($id: String!) {
+      deleteEquipment(id: $id) {
+        id
+      }
+    }
+  `;
+}
 
 interface DeleteEquipmentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  equipment: EquipmentFieldsFragment;
+  equipment: EquipmentTable_EquipmentFragment;
 }
 
 export const DeleteEquipmentModal = ({

@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { gql } from '@apollo/client';
 import { useSuspenseQuery } from '@apollo/client/react';
 import { PencilIcon, TrashIcon } from 'lucide-react';
 
-import { MuscleGroupsDocument } from '@/lib/graphql/__generated__/graphql';
 import { formatDate } from '@/lib/utils';
 import {
   DataTable,
@@ -13,14 +13,29 @@ import {
 import { Button } from '@/components/atoms/Button';
 import { DeleteMuscleGroupModal } from './delete-muscle-group-modal';
 import { UpdateMuscleGroupModal } from './update-muscle-group-modal';
+import {
+  GetMuscleGroupsDocument,
+  type MuscleGroupTable_MuscleGroupFragment,
+} from '@/lib/graphql/__generated__/graphql';
 
-import type { MuscleGroupsQuery } from '@/lib/graphql/__generated__/graphql';
 import type { ColumnDef } from '@tanstack/react-table';
 
-type Row = MuscleGroupsQuery['muscleGroups'][number];
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    fragment MuscleGroupTable_muscleGroup on MuscleGroup {
+      id
+      name
+      createdAt
+      updatedAt
+    }
+  `;
+}
+
+type Row = MuscleGroupTable_MuscleGroupFragment;
 
 export const MuscleGroupTable = () => {
-  const { data } = useSuspenseQuery(MuscleGroupsDocument);
+  const { data } = useSuspenseQuery(GetMuscleGroupsDocument);
   const [deleteItem, setDeleteItem] = useState<Row | null>(null);
   const [editItem, setEditItem] = useState<Row | null>(null);
 

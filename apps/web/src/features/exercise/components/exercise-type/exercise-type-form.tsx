@@ -2,6 +2,7 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 
 import {
@@ -13,16 +14,42 @@ import { toast } from '@/components/ui/toast';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
+import { appendToCache, updateInCache } from '@/lib/apollo/cache';
 import {
   CreateExerciseTypeDocument,
   UpdateExerciseTypeDocument,
-  ExerciseTypeFieldsFragmentDoc,
-  type ExerciseTypeFieldsFragment,
+  ExerciseTypeForm_ExerciseTypeFragmentDoc,
+  type ExerciseTypeForm_ExerciseTypeFragment,
 } from '@/lib/graphql/__generated__/graphql';
-import { appendToCache, updateInCache } from '@/lib/apollo/cache';
+
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    fragment ExerciseTypeForm_exerciseType on ExerciseType {
+      id
+      name
+    }
+  `;
+
+  gql`
+    mutation CreateExerciseType($input: CreateExerciseTypeInput!) {
+      createExerciseType(input: $input) {
+        ...ExerciseTypeForm_exerciseType
+      }
+    }
+  `;
+
+  gql`
+    mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {
+      updateExerciseType(input: $input) {
+        ...ExerciseTypeForm_exerciseType
+      }
+    }
+  `;
+}
 
 interface ExerciseTypeFormProps {
-  exerciseType?: ExerciseTypeFieldsFragment;
+  exerciseType?: ExerciseTypeForm_ExerciseTypeFragment;
   onClose?: () => void;
 }
 
@@ -40,7 +67,7 @@ export const ExerciseTypeForm = ({
           cache,
           'exerciseTypes',
           data?.createExerciseType,
-          ExerciseTypeFieldsFragmentDoc,
+          ExerciseTypeForm_ExerciseTypeFragmentDoc,
         );
       },
       onCompleted: (data) => {
@@ -64,7 +91,7 @@ export const ExerciseTypeForm = ({
         updateInCache(
           cache,
           data?.updateExerciseType,
-          ExerciseTypeFieldsFragmentDoc,
+          ExerciseTypeForm_ExerciseTypeFragmentDoc,
         );
       },
       onCompleted: (data) => {

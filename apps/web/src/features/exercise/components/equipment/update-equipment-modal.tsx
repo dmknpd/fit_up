@@ -2,12 +2,12 @@
 
 import { Modal } from '@/components/molecules/Modal';
 import { EquipmentForm } from './equipment-form';
-import type { EquipmentFieldsFragment } from '@/lib/graphql/__generated__/graphql';
+import type { EquipmentForm_EquipmentFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface UpdateEquipmentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  equipment: EquipmentFieldsFragment;
+  equipment: EquipmentForm_EquipmentFragment;
 }
 
 export const UpdateEquipmentModal = ({

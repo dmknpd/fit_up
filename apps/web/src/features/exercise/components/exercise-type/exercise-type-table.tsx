@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { gql } from '@apollo/client';
 import { useSuspenseQuery } from '@apollo/client/react';
 import { PencilIcon, TrashIcon } from 'lucide-react';
 
-import { ExerciseTypesDocument } from '@/lib/graphql/__generated__/graphql';
 import { formatDate } from '@/lib/utils';
 import {
   DataTable,
@@ -13,14 +13,29 @@ import {
 import { Button } from '@/components/atoms/Button';
 import { DeleteExerciseTypeModal } from './delete-exercise-type-modal';
 import { UpdateExerciseTypeModal } from './update-exercise-type-modal';
+import {
+  GetExerciseTypesDocument,
+  type ExerciseTypeTable_ExerciseTypeFragment,
+} from '@/lib/graphql/__generated__/graphql';
 
-import type { ExerciseTypesQuery } from '@/lib/graphql/__generated__/graphql';
 import type { ColumnDef } from '@tanstack/react-table';
 
-type Row = ExerciseTypesQuery['exerciseTypes'][number];
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    fragment ExerciseTypeTable_exerciseType on ExerciseType {
+      id
+      name
+      createdAt
+      updatedAt
+    }
+  `;
+}
+
+type Row = ExerciseTypeTable_ExerciseTypeFragment;
 
 export const ExerciseTypeTable = () => {
-  const { data } = useSuspenseQuery(ExerciseTypesDocument);
+  const { data } = useSuspenseQuery(GetExerciseTypesDocument);
   const [deleteItem, setDeleteItem] = useState<Row | null>(null);
   const [editItem, setEditItem] = useState<Row | null>(null);
 

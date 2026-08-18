@@ -1,18 +1,30 @@
 'use client';
 
+import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import {
   DeleteExerciseDocument,
-  ExercisesDocument,
-  type ExerciseFieldsFragment,
+  GetExercisesDocument,
+  type ExerciseListItem_ExerciseFragment,
 } from '@/lib/graphql/__generated__/graphql';
+
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    mutation DeleteExercise($id: String!) {
+      deleteExercise(id: $id) {
+        id
+      }
+    }
+  `;
+}
 
 interface DeleteExerciseModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  exercise: ExerciseFieldsFragment;
+  exercise: ExerciseListItem_ExerciseFragment;
   onDeleted?: () => void;
 }
 
@@ -23,7 +35,7 @@ export const DeleteExerciseModal = ({
   onDeleted,
 }: DeleteExerciseModalProps) => {
   const [deleteExercise, { loading }] = useMutation(DeleteExerciseDocument, {
-    refetchQueries: [ExercisesDocument],
+    refetchQueries: [GetExercisesDocument],
     onCompleted: () => {
       toast.success(`Exercise "${exercise.name}" deleted`);
       onDeleted?.();

@@ -3,26 +3,24 @@
 import { startTransition, useState } from 'react';
 import { useSuspenseQuery } from '@apollo/client/react';
 
-import { ExercisesDocument } from '@/lib/graphql/__generated__/graphql';
 import { EmptyBanner } from '@/components/atoms/EmptyBanner';
 import { Pagination } from '@/components/molecules/Pagination';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   ExerciseListItem,
-  type ExerciseListItemData,
 } from './exercise-list-item';
 import { DeleteExerciseModal } from './delete-exercise-modal';
+import { GetExercisesDocument, type ExerciseListItem_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
 
 const PAGE_SIZE = 12;
 
 export const ExerciseList = () => {
   const [page, setPage] = useState(1);
-  const { data } = useSuspenseQuery(ExercisesDocument, {
+  const { data } = useSuspenseQuery(GetExercisesDocument, {
     variables: { page, limit: PAGE_SIZE },
   });
-  const [deleteItem, setDeleteItem] = useState<ExerciseListItemData | null>(
-    null,
-  );
+  const [deleteItem, setDeleteItem] =
+    useState<ExerciseListItem_ExerciseFragment | null>(null);
 
   const { items, pagination } = data.exercises;
 

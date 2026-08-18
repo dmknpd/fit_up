@@ -1,10 +1,22 @@
 'use client';
 
+import { gql } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
-
-import { EquipmentsDocument } from '@/lib/graphql/__generated__/graphql';
 import { FormSelect, type SelectItem } from '@/components/atoms/FormSelect';
 import type { RegisterOptions } from 'react-hook-form';
+import { GetEquipmentOptionsDocument } from '@/lib/graphql/__generated__/graphql';
+
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    query GetEquipmentOptions {
+      equipments {
+        id
+        name
+      }
+    }
+  `;
+}
 
 interface EquipmentSelectProps {
   name: string;
@@ -15,7 +27,7 @@ export const EquipmentSelect = ({
   name,
   registerOptions,
 }: EquipmentSelectProps) => {
-  const { data, loading } = useQuery(EquipmentsDocument);
+  const { data, loading } = useQuery(GetEquipmentOptionsDocument);
 
   const items: SelectItem[] = (data?.equipments ?? []).map((e) => ({
     label: e.name,

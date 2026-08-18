@@ -1,16 +1,30 @@
 'use client';
 
+import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
-import { DeleteExerciseTypeDocument } from '@/lib/graphql/__generated__/graphql';
 import { removeFromCache } from '@/lib/apollo/cache';
-import type { ExerciseTypeFieldsFragment } from '@/lib/graphql/__generated__/graphql';
+import {
+  DeleteExerciseTypeDocument,
+  type ExerciseTypeTable_ExerciseTypeFragment,
+} from '@/lib/graphql/__generated__/graphql';
+
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    mutation DeleteExerciseType($id: String!) {
+      deleteExerciseType(id: $id) {
+        id
+      }
+    }
+  `;
+}
 
 interface DeleteExerciseTypeModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  exerciseType: ExerciseTypeFieldsFragment;
+  exerciseType: ExerciseTypeTable_ExerciseTypeFragment;
 }
 
 export const DeleteExerciseTypeModal = ({

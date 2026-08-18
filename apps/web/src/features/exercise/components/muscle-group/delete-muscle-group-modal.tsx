@@ -1,16 +1,30 @@
 'use client';
 
+import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
-import { DeleteMuscleGroupDocument } from '@/lib/graphql/__generated__/graphql';
 import { removeFromCache } from '@/lib/apollo/cache';
-import type { MuscleGroupFieldsFragment } from '@/lib/graphql/__generated__/graphql';
+import {
+  DeleteMuscleGroupDocument,
+  type MuscleGroupTable_MuscleGroupFragment,
+} from '@/lib/graphql/__generated__/graphql';
+
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    mutation DeleteMuscleGroup($id: String!) {
+      deleteMuscleGroup(id: $id) {
+        id
+      }
+    }
+  `;
+}
 
 interface DeleteMuscleGroupModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  muscleGroup: MuscleGroupFieldsFragment;
+  muscleGroup: MuscleGroupTable_MuscleGroupFragment;
 }
 
 export const DeleteMuscleGroupModal = ({

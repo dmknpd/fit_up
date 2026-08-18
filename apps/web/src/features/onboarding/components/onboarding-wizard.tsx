@@ -2,17 +2,14 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useLazyQuery } from '@apollo/client/react';
+import { gql } from '@apollo/client';
+import { useLazyQuery, useMutation } from '@apollo/client/react';
 import { useRouter } from 'next/navigation';
 import { StepUsername } from './step-username';
 import { StepBodyMetrics } from './step-body-metrics';
 import { StepBasicInfo } from './step-basic-info';
 import { setServerErrors } from '@/lib/errors/field-errors';
 import { useStepper } from '../hooks/use-stepper';
-import {
-  OnboardDocument,
-  CheckUsernameDocument,
-} from '@/lib/graphql/__generated__/graphql';
 import { Form } from '@/components/ui/form';
 import { Card } from '@/components/molecules/Card';
 import { Stepper } from '@/components/molecules/Stepper';
@@ -22,6 +19,38 @@ import {
   STEP_FIELDS,
   type OnboardingFormValues,
 } from '@/lib/schemas/user/onboarding';
+import {
+  OnboardDocument,
+  CheckUsernameDocument,
+} from '@/lib/graphql/__generated__/graphql';
+
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    fragment Onboard_profile on Profile {
+      id
+      username
+      avatarUrl
+      heightCm
+      birthday
+      createdAt
+    }
+  `;
+
+  gql`
+    query CheckUsername($username: String!) {
+      checkUsername(username: $username)
+    }
+  `;
+
+  gql`
+    mutation Onboard($input: OnboardInput!) {
+      onboard(input: $input) {
+        ...Onboard_profile
+      }
+    }
+  `;
+}
 
 const STEPS = [StepUsername, StepBasicInfo, StepBodyMetrics] as const;
 

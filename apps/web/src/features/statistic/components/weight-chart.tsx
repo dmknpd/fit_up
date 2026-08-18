@@ -8,7 +8,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
-import type { BodyMetricDataFieldsFragment } from '@/lib/graphql/__generated__/graphql';
+import type { StatisticContent_BodyMetricDataFragment } from '@/lib/graphql/__generated__/graphql';
 
 const chartConfig = {
   weightKg: {
@@ -22,11 +22,11 @@ type ChartDataPoint = {
   weightKg: number;
 };
 
-export function WeightChart({
-  data,
-}: {
-  data: BodyMetricDataFieldsFragment[];
-}) {
+interface WeightChartProps {
+  data: StatisticContent_BodyMetricDataFragment[];
+}
+
+export function WeightChart({ data }: WeightChartProps) {
   const chartData = useMemo<ChartDataPoint[]>(() => {
     return [...data]
       .sort(

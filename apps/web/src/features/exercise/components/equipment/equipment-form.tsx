@@ -2,6 +2,7 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 
 import {
@@ -13,16 +14,42 @@ import { toast } from '@/components/ui/toast';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
+import { appendToCache, updateInCache } from '@/lib/apollo/cache';
 import {
   CreateEquipmentDocument,
   UpdateEquipmentDocument,
-  EquipmentFieldsFragmentDoc,
-  type EquipmentFieldsFragment,
+  EquipmentForm_EquipmentFragmentDoc,
+  type EquipmentForm_EquipmentFragment,
 } from '@/lib/graphql/__generated__/graphql';
-import { appendToCache, updateInCache } from '@/lib/apollo/cache';
+
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    fragment EquipmentForm_equipment on Equipment {
+      id
+      name
+    }
+  `;
+
+  gql`
+    mutation CreateEquipment($input: CreateEquipmentInput!) {
+      createEquipment(input: $input) {
+        ...EquipmentForm_equipment
+      }
+    }
+  `;
+
+  gql`
+    mutation UpdateEquipment($input: UpdateEquipmentInput!) {
+      updateEquipment(input: $input) {
+        ...EquipmentForm_equipment
+      }
+    }
+  `;
+}
 
 interface EquipmentFormProps {
-  equipment?: EquipmentFieldsFragment;
+  equipment?: EquipmentForm_EquipmentFragment;
   onClose?: () => void;
 }
 
@@ -37,7 +64,7 @@ export const EquipmentForm = ({ equipment, onClose }: EquipmentFormProps) => {
           cache,
           'equipments',
           data?.createEquipment,
-          EquipmentFieldsFragmentDoc,
+          EquipmentForm_EquipmentFragmentDoc,
         );
       },
       onCompleted: (data) => {
@@ -56,7 +83,11 @@ export const EquipmentForm = ({ equipment, onClose }: EquipmentFormProps) => {
     UpdateEquipmentDocument,
     {
       update(cache, { data }) {
-        updateInCache(cache, data?.updateEquipment, EquipmentFieldsFragmentDoc);
+        updateInCache(
+          cache,
+          data?.updateEquipment,
+          EquipmentForm_EquipmentFragmentDoc,
+        );
       },
       onCompleted: (data) => {
         toast.success(`Equipment "${data?.updateEquipment?.name}" updated`);

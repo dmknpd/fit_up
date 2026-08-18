@@ -1,9 +1,0 @@
-query Me {
-  me {
-    ...ProfileFields
-  }
-}
-
-query CheckUsername($username: String!) {
-  checkUsername(username: $username)
-}

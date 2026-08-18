@@ -1,5 +1,0 @@
-query ExerciseTypes {
-  exerciseTypes {
-    ...ExerciseTypeFields
-  }
-}

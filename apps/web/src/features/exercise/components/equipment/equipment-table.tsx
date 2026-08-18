@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { gql } from '@apollo/client';
 import { useSuspenseQuery } from '@apollo/client/react';
 import { PencilIcon, TrashIcon } from 'lucide-react';
 
-import { EquipmentsDocument } from '@/lib/graphql/__generated__/graphql';
 import { formatDate } from '@/lib/utils';
 import {
   DataTable,
@@ -13,14 +13,29 @@ import {
 import { Button } from '@/components/atoms/Button';
 import { DeleteEquipmentModal } from './delete-equipment-modal';
 import { UpdateEquipmentModal } from './update-equipment-modal';
+import {
+  GetEquipmentsDocument,
+  type EquipmentTable_EquipmentFragment,
+} from '@/lib/graphql/__generated__/graphql';
 
-import type { EquipmentsQuery } from '@/lib/graphql/__generated__/graphql';
 import type { ColumnDef } from '@tanstack/react-table';
 
-type Row = EquipmentsQuery['equipments'][number];
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    fragment EquipmentTable_equipment on Equipment {
+      id
+      name
+      createdAt
+      updatedAt
+    }
+  `;
+}
+
+type Row = EquipmentTable_EquipmentFragment;
 
 export const EquipmentTable = () => {
-  const { data } = useSuspenseQuery(EquipmentsDocument);
+  const { data } = useSuspenseQuery(GetEquipmentsDocument);
   const [deleteItem, setDeleteItem] = useState<Row | null>(null);
   const [editItem, setEditItem] = useState<Row | null>(null);
 

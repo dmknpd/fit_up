@@ -2,6 +2,7 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 
 import {
@@ -13,16 +14,42 @@ import { toast } from '@/components/ui/toast';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
+import { appendToCache, updateInCache } from '@/lib/apollo/cache';
 import {
   CreateMuscleGroupDocument,
   UpdateMuscleGroupDocument,
-  MuscleGroupFieldsFragmentDoc,
-  type MuscleGroupFieldsFragment,
+  MuscleGroupForm_MuscleGroupFragmentDoc,
+  type MuscleGroupForm_MuscleGroupFragment,
 } from '@/lib/graphql/__generated__/graphql';
-import { appendToCache, updateInCache } from '@/lib/apollo/cache';
+
+// eslint-disable-next-line no-constant-condition
+if (false) {
+  gql`
+    fragment MuscleGroupForm_muscleGroup on MuscleGroup {
+      id
+      name
+    }
+  `;
+
+  gql`
+    mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {
+      createMuscleGroup(input: $input) {
+        ...MuscleGroupForm_muscleGroup
+      }
+    }
+  `;
+
+  gql`
+    mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {
+      updateMuscleGroup(input: $input) {
+        ...MuscleGroupForm_muscleGroup
+      }
+    }
+  `;
+}
 
 interface MuscleGroupFormProps {
-  muscleGroup?: MuscleGroupFieldsFragment;
+  muscleGroup?: MuscleGroupForm_MuscleGroupFragment;
   onClose?: () => void;
 }
 
@@ -40,7 +67,7 @@ export const MuscleGroupForm = ({
           cache,
           'muscleGroups',
           data?.createMuscleGroup,
-          MuscleGroupFieldsFragmentDoc,
+          MuscleGroupForm_MuscleGroupFragmentDoc,
         );
       },
       onCompleted: (data) => {
@@ -64,7 +91,7 @@ export const MuscleGroupForm = ({
         updateInCache(
           cache,
           data?.updateMuscleGroup,
-          MuscleGroupFieldsFragmentDoc,
+          MuscleGroupForm_MuscleGroupFragmentDoc,
         );
       },
       onCompleted: (data) => {
