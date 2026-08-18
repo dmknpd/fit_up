@@ -1,23 +1,11 @@
 import { Suspense } from 'react';
-import { gql } from '@apollo/client';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { DataTableSkeleton } from '@/components/molecules/DataTable';
 import { ActionMenu } from '../components/action-menu';
-import { MuscleGroupTable } from '../components/muscle-group/muscle-group-table';
-import { CreateMuscleGroupModal } from '../components/muscle-group/create-muscle-group-modal';
-import { GetMuscleGroupsDocument } from '@/lib/graphql/__generated__/graphql';
-
-// eslint-disable-next-line no-constant-condition
-if (false) {
-  gql`
-    query GetMuscleGroups {
-      muscleGroups {
-        ...MuscleGroupTable_muscleGroup
-      }
-    }
-  `;
-}
+import { CreateMuscleGroupModal } from '../components/muscle-group/modals/create-muscle-group-modal';
+import { GetMuscleGroupsQuery } from '../components/muscle-group/table/muscle-group-table.queries';
+import { MuscleGroupTable } from '../components/muscle-group/table/muscle-group-table';
 
 export default function MuscleGroupPage() {
   return (
@@ -31,7 +19,7 @@ export default function MuscleGroupPage() {
         </>
       }
     >
-      <PreloadQuery query={GetMuscleGroupsDocument}>
+      <PreloadQuery query={GetMuscleGroupsQuery}>
         <Suspense fallback={<DataTableSkeleton />}>
           <MuscleGroupTable />
         </Suspense>

@@ -14,35 +14,35 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n    mutation DeleteEquipment($id: String!) {\n      deleteEquipment(id: $id) {\n        id\n      }\n    }\n  ": typeof types.DeleteEquipmentDocument,
-    "\n    fragment EquipmentForm_equipment on Equipment {\n      id\n      name\n    }\n  ": typeof types.EquipmentForm_EquipmentFragmentDoc,
-    "\n    mutation CreateEquipment($input: CreateEquipmentInput!) {\n      createEquipment(input: $input) {\n        ...EquipmentForm_equipment\n      }\n    }\n  ": typeof types.CreateEquipmentDocument,
-    "\n    mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n      updateEquipment(input: $input) {\n        ...EquipmentForm_equipment\n      }\n    }\n  ": typeof types.UpdateEquipmentDocument,
-    "\n    query GetEquipmentOptions {\n      equipments {\n        id\n        name\n      }\n    }\n  ": typeof types.GetEquipmentOptionsDocument,
-    "\n    fragment EquipmentTable_equipment on Equipment {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  ": typeof types.EquipmentTable_EquipmentFragmentDoc,
-    "\n    mutation DeleteExerciseType($id: String!) {\n      deleteExerciseType(id: $id) {\n        id\n      }\n    }\n  ": typeof types.DeleteExerciseTypeDocument,
-    "\n    fragment ExerciseTypeForm_exerciseType on ExerciseType {\n      id\n      name\n    }\n  ": typeof types.ExerciseTypeForm_ExerciseTypeFragmentDoc,
-    "\n    mutation CreateExerciseType($input: CreateExerciseTypeInput!) {\n      createExerciseType(input: $input) {\n        ...ExerciseTypeForm_exerciseType\n      }\n    }\n  ": typeof types.CreateExerciseTypeDocument,
-    "\n    mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {\n      updateExerciseType(input: $input) {\n        ...ExerciseTypeForm_exerciseType\n      }\n    }\n  ": typeof types.UpdateExerciseTypeDocument,
-    "\n    query GetExerciseTypeOptions {\n      exerciseTypes {\n        id\n        name\n      }\n    }\n  ": typeof types.GetExerciseTypeOptionsDocument,
-    "\n    fragment ExerciseTypeTable_exerciseType on ExerciseType {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  ": typeof types.ExerciseTypeTable_ExerciseTypeFragmentDoc,
-    "\n    mutation DeleteExercise($id: String!) {\n      deleteExercise(id: $id) {\n        id\n      }\n    }\n  ": typeof types.DeleteExerciseDocument,
-    "\n    fragment ExerciseDetail_exercise on Exercise {\n      id\n      slug\n      name\n      description\n      iconPath\n      videoUrl\n      type {\n        id\n        name\n      }\n      equipment {\n        id\n        name\n      }\n      muscleGroups {\n        id\n        name\n      }\n      createdAt\n      updatedAt\n    }\n  ": typeof types.ExerciseDetail_ExerciseFragmentDoc,
-    "\n    fragment ExerciseForm_exercise on Exercise {\n      id\n      name\n      description\n      iconPath\n      videoUrl\n      type {\n        id\n      }\n      equipment {\n        id\n      }\n      muscleGroups {\n        id\n      }\n    }\n  ": typeof types.ExerciseForm_ExerciseFragmentDoc,
-    "\n    mutation CreateExercise($input: CreateExerciseInput!) {\n      createExercise(input: $input) {\n        ...ExerciseForm_exercise\n      }\n    }\n  ": typeof types.CreateExerciseDocument,
-    "\n    mutation UpdateExercise($input: UpdateExerciseInput!) {\n      updateExercise(input: $input) {\n        ...ExerciseForm_exercise\n      }\n    }\n  ": typeof types.UpdateExerciseDocument,
-    "\n    fragment ExerciseListItem_exercise on Exercise {\n      id\n      slug\n      name\n      iconPath\n      type {\n        id\n        name\n      }\n      equipment {\n        id\n        name\n      }\n      muscleGroups {\n        id\n        name\n      }\n    }\n  ": typeof types.ExerciseListItem_ExerciseFragmentDoc,
-    "\n    mutation DeleteMuscleGroup($id: String!) {\n      deleteMuscleGroup(id: $id) {\n        id\n      }\n    }\n  ": typeof types.DeleteMuscleGroupDocument,
-    "\n    fragment MuscleGroupForm_muscleGroup on MuscleGroup {\n      id\n      name\n    }\n  ": typeof types.MuscleGroupForm_MuscleGroupFragmentDoc,
-    "\n    mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {\n      createMuscleGroup(input: $input) {\n        ...MuscleGroupForm_muscleGroup\n      }\n    }\n  ": typeof types.CreateMuscleGroupDocument,
-    "\n    mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {\n      updateMuscleGroup(input: $input) {\n        ...MuscleGroupForm_muscleGroup\n      }\n    }\n  ": typeof types.UpdateMuscleGroupDocument,
-    "\n    query GetMuscleGroupOptions {\n      muscleGroups {\n        id\n        name\n      }\n    }\n  ": typeof types.GetMuscleGroupOptionsDocument,
-    "\n    fragment MuscleGroupTable_muscleGroup on MuscleGroup {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  ": typeof types.MuscleGroupTable_MuscleGroupFragmentDoc,
-    "\n    query GetEquipments {\n      equipments {\n        ...EquipmentTable_equipment\n      }\n    }\n  ": typeof types.GetEquipmentsDocument,
-    "\n    query GetExercise($slug: String!) {\n      exercise(slug: $slug) {\n        ...ExerciseDetail_exercise\n      }\n    }\n  ": typeof types.GetExerciseDocument,
-    "\n    query GetExerciseTypes {\n      exerciseTypes {\n        ...ExerciseTypeTable_exerciseType\n      }\n    }\n  ": typeof types.GetExerciseTypesDocument,
-    "\n    query GetExercises($page: Int, $limit: Int) {\n      exercises(page: $page, limit: $limit) {\n        items {\n          ...ExerciseListItem_exercise\n        }\n        pagination {\n          page\n          limit\n          totalCount\n          totalPages\n        }\n      }\n    }\n  ": typeof types.GetExercisesDocument,
-    "\n    query GetMuscleGroups {\n      muscleGroups {\n        ...MuscleGroupTable_muscleGroup\n      }\n    }\n  ": typeof types.GetMuscleGroupsDocument,
+    "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": typeof types.EquipmentForm_EquipmentFragmentDoc,
+    "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.CreateEquipmentDocument,
+    "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.UpdateEquipmentDocument,
+    "\n  query GetEquipmentOptions {\n    equipments {\n      id\n      name\n    }\n  }\n": typeof types.GetEquipmentOptionsDocument,
+    "\n  mutation DeleteEquipment($id: String!) {\n    deleteEquipment(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteEquipmentDocument,
+    "\n  fragment EquipmentTable_Equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": typeof types.EquipmentTable_EquipmentFragmentDoc,
+    "\n  query Equipments {\n    equipments {\n      ...EquipmentTable_Equipment\n    }\n  }\n": typeof types.EquipmentsDocument,
+    "\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n  }\n": typeof types.ExerciseTypeForm_ExerciseTypeFragmentDoc,
+    "\n  mutation CreateExerciseType($input: CreateExerciseTypeInput!) {\n    createExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n": typeof types.CreateExerciseTypeDocument,
+    "\n  mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {\n    updateExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n": typeof types.UpdateExerciseTypeDocument,
+    "\n  query GetExerciseTypeOptions {\n    exerciseTypes {\n      id\n      name\n    }\n  }\n": typeof types.GetExerciseTypeOptionsDocument,
+    "\n  mutation DeleteExerciseType($id: String!) {\n    deleteExerciseType(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteExerciseTypeDocument,
+    "\n  fragment ExerciseTypeTable_ExerciseType on ExerciseType {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": typeof types.ExerciseTypeTable_ExerciseTypeFragmentDoc,
+    "\n  query ExerciseTypes {\n    exerciseTypes {\n      ...ExerciseTypeTable_ExerciseType\n    }\n  }\n": typeof types.ExerciseTypesDocument,
+    "\n  fragment ExerciseDetail_Exercise on Exercise {\n    id\n    slug\n    name\n    description\n    iconPath\n    videoUrl\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n    createdAt\n    updatedAt\n  }\n": typeof types.ExerciseDetail_ExerciseFragmentDoc,
+    "\n  query Exercise($slug: String!) {\n    exercise(slug: $slug) {\n      ...ExerciseDetail_Exercise\n    }\n  }\n": typeof types.ExerciseDocument,
+    "\n  fragment ExerciseForm_Exercise on Exercise {\n    id\n    name\n    description\n    iconPath\n    videoUrl\n    type {\n      id\n    }\n    equipment {\n      id\n    }\n    muscleGroups {\n      id\n    }\n  }\n": typeof types.ExerciseForm_ExerciseFragmentDoc,
+    "\n  mutation CreateExercise($input: CreateExerciseInput!) {\n    createExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n": typeof types.CreateExerciseDocument,
+    "\n  mutation UpdateExercise($input: UpdateExerciseInput!) {\n    updateExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n": typeof types.UpdateExerciseDocument,
+    "\n  fragment ExerciseListItem_Exercise on Exercise {\n    id\n    slug\n    name\n    iconPath\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n  }\n": typeof types.ExerciseListItem_ExerciseFragmentDoc,
+    "\n  query Exercises($page: Int, $limit: Int) {\n    exercises(page: $page, limit: $limit) {\n      items {\n        ...ExerciseListItem_Exercise\n      }\n      pagination {\n        page\n        limit\n        totalCount\n        totalPages\n      }\n    }\n  }\n": typeof types.ExercisesDocument,
+    "\n  mutation DeleteExercise($id: String!) {\n    deleteExercise(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteExerciseDocument,
+    "\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n  }\n": typeof types.MuscleGroupForm_MuscleGroupFragmentDoc,
+    "\n  mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {\n    createMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n": typeof types.CreateMuscleGroupDocument,
+    "\n  mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {\n    updateMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n": typeof types.UpdateMuscleGroupDocument,
+    "\n  query GetMuscleGroupOptions {\n    muscleGroups {\n      id\n      name\n    }\n  }\n": typeof types.GetMuscleGroupOptionsDocument,
+    "\n  mutation DeleteMuscleGroup($id: String!) {\n    deleteMuscleGroup(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteMuscleGroupDocument,
+    "\n  fragment MuscleGroupTable_MuscleGroup on MuscleGroup {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": typeof types.MuscleGroupTable_MuscleGroupFragmentDoc,
+    "\n  query MuscleGroups {\n    muscleGroups {\n      ...MuscleGroupTable_MuscleGroup\n    }\n  }\n": typeof types.MuscleGroupsDocument,
     "\n    fragment Onboard_profile on Profile {\n      id\n      username\n      avatarUrl\n      heightCm\n      birthday\n      createdAt\n    }\n  ": typeof types.Onboard_ProfileFragmentDoc,
     "\n    query CheckUsername($username: String!) {\n      checkUsername(username: $username)\n    }\n  ": typeof types.CheckUsernameDocument,
     "\n    mutation Onboard($input: OnboardInput!) {\n      onboard(input: $input) {\n        ...Onboard_profile\n      }\n    }\n  ": typeof types.OnboardDocument,
@@ -53,35 +53,35 @@ type Documents = {
     "\n    query GetMe {\n      me {\n        ...Guard_me\n      }\n    }\n  ": typeof types.GetMeDocument,
 };
 const documents: Documents = {
-    "\n    mutation DeleteEquipment($id: String!) {\n      deleteEquipment(id: $id) {\n        id\n      }\n    }\n  ": types.DeleteEquipmentDocument,
-    "\n    fragment EquipmentForm_equipment on Equipment {\n      id\n      name\n    }\n  ": types.EquipmentForm_EquipmentFragmentDoc,
-    "\n    mutation CreateEquipment($input: CreateEquipmentInput!) {\n      createEquipment(input: $input) {\n        ...EquipmentForm_equipment\n      }\n    }\n  ": types.CreateEquipmentDocument,
-    "\n    mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n      updateEquipment(input: $input) {\n        ...EquipmentForm_equipment\n      }\n    }\n  ": types.UpdateEquipmentDocument,
-    "\n    query GetEquipmentOptions {\n      equipments {\n        id\n        name\n      }\n    }\n  ": types.GetEquipmentOptionsDocument,
-    "\n    fragment EquipmentTable_equipment on Equipment {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  ": types.EquipmentTable_EquipmentFragmentDoc,
-    "\n    mutation DeleteExerciseType($id: String!) {\n      deleteExerciseType(id: $id) {\n        id\n      }\n    }\n  ": types.DeleteExerciseTypeDocument,
-    "\n    fragment ExerciseTypeForm_exerciseType on ExerciseType {\n      id\n      name\n    }\n  ": types.ExerciseTypeForm_ExerciseTypeFragmentDoc,
-    "\n    mutation CreateExerciseType($input: CreateExerciseTypeInput!) {\n      createExerciseType(input: $input) {\n        ...ExerciseTypeForm_exerciseType\n      }\n    }\n  ": types.CreateExerciseTypeDocument,
-    "\n    mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {\n      updateExerciseType(input: $input) {\n        ...ExerciseTypeForm_exerciseType\n      }\n    }\n  ": types.UpdateExerciseTypeDocument,
-    "\n    query GetExerciseTypeOptions {\n      exerciseTypes {\n        id\n        name\n      }\n    }\n  ": types.GetExerciseTypeOptionsDocument,
-    "\n    fragment ExerciseTypeTable_exerciseType on ExerciseType {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  ": types.ExerciseTypeTable_ExerciseTypeFragmentDoc,
-    "\n    mutation DeleteExercise($id: String!) {\n      deleteExercise(id: $id) {\n        id\n      }\n    }\n  ": types.DeleteExerciseDocument,
-    "\n    fragment ExerciseDetail_exercise on Exercise {\n      id\n      slug\n      name\n      description\n      iconPath\n      videoUrl\n      type {\n        id\n        name\n      }\n      equipment {\n        id\n        name\n      }\n      muscleGroups {\n        id\n        name\n      }\n      createdAt\n      updatedAt\n    }\n  ": types.ExerciseDetail_ExerciseFragmentDoc,
-    "\n    fragment ExerciseForm_exercise on Exercise {\n      id\n      name\n      description\n      iconPath\n      videoUrl\n      type {\n        id\n      }\n      equipment {\n        id\n      }\n      muscleGroups {\n        id\n      }\n    }\n  ": types.ExerciseForm_ExerciseFragmentDoc,
-    "\n    mutation CreateExercise($input: CreateExerciseInput!) {\n      createExercise(input: $input) {\n        ...ExerciseForm_exercise\n      }\n    }\n  ": types.CreateExerciseDocument,
-    "\n    mutation UpdateExercise($input: UpdateExerciseInput!) {\n      updateExercise(input: $input) {\n        ...ExerciseForm_exercise\n      }\n    }\n  ": types.UpdateExerciseDocument,
-    "\n    fragment ExerciseListItem_exercise on Exercise {\n      id\n      slug\n      name\n      iconPath\n      type {\n        id\n        name\n      }\n      equipment {\n        id\n        name\n      }\n      muscleGroups {\n        id\n        name\n      }\n    }\n  ": types.ExerciseListItem_ExerciseFragmentDoc,
-    "\n    mutation DeleteMuscleGroup($id: String!) {\n      deleteMuscleGroup(id: $id) {\n        id\n      }\n    }\n  ": types.DeleteMuscleGroupDocument,
-    "\n    fragment MuscleGroupForm_muscleGroup on MuscleGroup {\n      id\n      name\n    }\n  ": types.MuscleGroupForm_MuscleGroupFragmentDoc,
-    "\n    mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {\n      createMuscleGroup(input: $input) {\n        ...MuscleGroupForm_muscleGroup\n      }\n    }\n  ": types.CreateMuscleGroupDocument,
-    "\n    mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {\n      updateMuscleGroup(input: $input) {\n        ...MuscleGroupForm_muscleGroup\n      }\n    }\n  ": types.UpdateMuscleGroupDocument,
-    "\n    query GetMuscleGroupOptions {\n      muscleGroups {\n        id\n        name\n      }\n    }\n  ": types.GetMuscleGroupOptionsDocument,
-    "\n    fragment MuscleGroupTable_muscleGroup on MuscleGroup {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  ": types.MuscleGroupTable_MuscleGroupFragmentDoc,
-    "\n    query GetEquipments {\n      equipments {\n        ...EquipmentTable_equipment\n      }\n    }\n  ": types.GetEquipmentsDocument,
-    "\n    query GetExercise($slug: String!) {\n      exercise(slug: $slug) {\n        ...ExerciseDetail_exercise\n      }\n    }\n  ": types.GetExerciseDocument,
-    "\n    query GetExerciseTypes {\n      exerciseTypes {\n        ...ExerciseTypeTable_exerciseType\n      }\n    }\n  ": types.GetExerciseTypesDocument,
-    "\n    query GetExercises($page: Int, $limit: Int) {\n      exercises(page: $page, limit: $limit) {\n        items {\n          ...ExerciseListItem_exercise\n        }\n        pagination {\n          page\n          limit\n          totalCount\n          totalPages\n        }\n      }\n    }\n  ": types.GetExercisesDocument,
-    "\n    query GetMuscleGroups {\n      muscleGroups {\n        ...MuscleGroupTable_muscleGroup\n      }\n    }\n  ": types.GetMuscleGroupsDocument,
+    "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": types.EquipmentForm_EquipmentFragmentDoc,
+    "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.CreateEquipmentDocument,
+    "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.UpdateEquipmentDocument,
+    "\n  query GetEquipmentOptions {\n    equipments {\n      id\n      name\n    }\n  }\n": types.GetEquipmentOptionsDocument,
+    "\n  mutation DeleteEquipment($id: String!) {\n    deleteEquipment(id: $id) {\n      id\n    }\n  }\n": types.DeleteEquipmentDocument,
+    "\n  fragment EquipmentTable_Equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": types.EquipmentTable_EquipmentFragmentDoc,
+    "\n  query Equipments {\n    equipments {\n      ...EquipmentTable_Equipment\n    }\n  }\n": types.EquipmentsDocument,
+    "\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n  }\n": types.ExerciseTypeForm_ExerciseTypeFragmentDoc,
+    "\n  mutation CreateExerciseType($input: CreateExerciseTypeInput!) {\n    createExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n": types.CreateExerciseTypeDocument,
+    "\n  mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {\n    updateExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n": types.UpdateExerciseTypeDocument,
+    "\n  query GetExerciseTypeOptions {\n    exerciseTypes {\n      id\n      name\n    }\n  }\n": types.GetExerciseTypeOptionsDocument,
+    "\n  mutation DeleteExerciseType($id: String!) {\n    deleteExerciseType(id: $id) {\n      id\n    }\n  }\n": types.DeleteExerciseTypeDocument,
+    "\n  fragment ExerciseTypeTable_ExerciseType on ExerciseType {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": types.ExerciseTypeTable_ExerciseTypeFragmentDoc,
+    "\n  query ExerciseTypes {\n    exerciseTypes {\n      ...ExerciseTypeTable_ExerciseType\n    }\n  }\n": types.ExerciseTypesDocument,
+    "\n  fragment ExerciseDetail_Exercise on Exercise {\n    id\n    slug\n    name\n    description\n    iconPath\n    videoUrl\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n    createdAt\n    updatedAt\n  }\n": types.ExerciseDetail_ExerciseFragmentDoc,
+    "\n  query Exercise($slug: String!) {\n    exercise(slug: $slug) {\n      ...ExerciseDetail_Exercise\n    }\n  }\n": types.ExerciseDocument,
+    "\n  fragment ExerciseForm_Exercise on Exercise {\n    id\n    name\n    description\n    iconPath\n    videoUrl\n    type {\n      id\n    }\n    equipment {\n      id\n    }\n    muscleGroups {\n      id\n    }\n  }\n": types.ExerciseForm_ExerciseFragmentDoc,
+    "\n  mutation CreateExercise($input: CreateExerciseInput!) {\n    createExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n": types.CreateExerciseDocument,
+    "\n  mutation UpdateExercise($input: UpdateExerciseInput!) {\n    updateExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n": types.UpdateExerciseDocument,
+    "\n  fragment ExerciseListItem_Exercise on Exercise {\n    id\n    slug\n    name\n    iconPath\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n  }\n": types.ExerciseListItem_ExerciseFragmentDoc,
+    "\n  query Exercises($page: Int, $limit: Int) {\n    exercises(page: $page, limit: $limit) {\n      items {\n        ...ExerciseListItem_Exercise\n      }\n      pagination {\n        page\n        limit\n        totalCount\n        totalPages\n      }\n    }\n  }\n": types.ExercisesDocument,
+    "\n  mutation DeleteExercise($id: String!) {\n    deleteExercise(id: $id) {\n      id\n    }\n  }\n": types.DeleteExerciseDocument,
+    "\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n  }\n": types.MuscleGroupForm_MuscleGroupFragmentDoc,
+    "\n  mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {\n    createMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n": types.CreateMuscleGroupDocument,
+    "\n  mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {\n    updateMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n": types.UpdateMuscleGroupDocument,
+    "\n  query GetMuscleGroupOptions {\n    muscleGroups {\n      id\n      name\n    }\n  }\n": types.GetMuscleGroupOptionsDocument,
+    "\n  mutation DeleteMuscleGroup($id: String!) {\n    deleteMuscleGroup(id: $id) {\n      id\n    }\n  }\n": types.DeleteMuscleGroupDocument,
+    "\n  fragment MuscleGroupTable_MuscleGroup on MuscleGroup {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": types.MuscleGroupTable_MuscleGroupFragmentDoc,
+    "\n  query MuscleGroups {\n    muscleGroups {\n      ...MuscleGroupTable_MuscleGroup\n    }\n  }\n": types.MuscleGroupsDocument,
     "\n    fragment Onboard_profile on Profile {\n      id\n      username\n      avatarUrl\n      heightCm\n      birthday\n      createdAt\n    }\n  ": types.Onboard_ProfileFragmentDoc,
     "\n    query CheckUsername($username: String!) {\n      checkUsername(username: $username)\n    }\n  ": types.CheckUsernameDocument,
     "\n    mutation Onboard($input: OnboardInput!) {\n      onboard(input: $input) {\n        ...Onboard_profile\n      }\n    }\n  ": types.OnboardDocument,
@@ -109,119 +109,119 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation DeleteEquipment($id: String!) {\n      deleteEquipment(id: $id) {\n        id\n      }\n    }\n  "): (typeof documents)["\n    mutation DeleteEquipment($id: String!) {\n      deleteEquipment(id: $id) {\n        id\n      }\n    }\n  "];
+export function graphql(source: "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n"): (typeof documents)["\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    fragment EquipmentForm_equipment on Equipment {\n      id\n      name\n    }\n  "): (typeof documents)["\n    fragment EquipmentForm_equipment on Equipment {\n      id\n      name\n    }\n  "];
+export function graphql(source: "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n"): (typeof documents)["\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation CreateEquipment($input: CreateEquipmentInput!) {\n      createEquipment(input: $input) {\n        ...EquipmentForm_equipment\n      }\n    }\n  "): (typeof documents)["\n    mutation CreateEquipment($input: CreateEquipmentInput!) {\n      createEquipment(input: $input) {\n        ...EquipmentForm_equipment\n      }\n    }\n  "];
+export function graphql(source: "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n      updateEquipment(input: $input) {\n        ...EquipmentForm_equipment\n      }\n    }\n  "): (typeof documents)["\n    mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n      updateEquipment(input: $input) {\n        ...EquipmentForm_equipment\n      }\n    }\n  "];
+export function graphql(source: "\n  query GetEquipmentOptions {\n    equipments {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  query GetEquipmentOptions {\n    equipments {\n      id\n      name\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query GetEquipmentOptions {\n      equipments {\n        id\n        name\n      }\n    }\n  "): (typeof documents)["\n    query GetEquipmentOptions {\n      equipments {\n        id\n        name\n      }\n    }\n  "];
+export function graphql(source: "\n  mutation DeleteEquipment($id: String!) {\n    deleteEquipment(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteEquipment($id: String!) {\n    deleteEquipment(id: $id) {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    fragment EquipmentTable_equipment on Equipment {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  "): (typeof documents)["\n    fragment EquipmentTable_equipment on Equipment {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  "];
+export function graphql(source: "\n  fragment EquipmentTable_Equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment EquipmentTable_Equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation DeleteExerciseType($id: String!) {\n      deleteExerciseType(id: $id) {\n        id\n      }\n    }\n  "): (typeof documents)["\n    mutation DeleteExerciseType($id: String!) {\n      deleteExerciseType(id: $id) {\n        id\n      }\n    }\n  "];
+export function graphql(source: "\n  query Equipments {\n    equipments {\n      ...EquipmentTable_Equipment\n    }\n  }\n"): (typeof documents)["\n  query Equipments {\n    equipments {\n      ...EquipmentTable_Equipment\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    fragment ExerciseTypeForm_exerciseType on ExerciseType {\n      id\n      name\n    }\n  "): (typeof documents)["\n    fragment ExerciseTypeForm_exerciseType on ExerciseType {\n      id\n      name\n    }\n  "];
+export function graphql(source: "\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n  }\n"): (typeof documents)["\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation CreateExerciseType($input: CreateExerciseTypeInput!) {\n      createExerciseType(input: $input) {\n        ...ExerciseTypeForm_exerciseType\n      }\n    }\n  "): (typeof documents)["\n    mutation CreateExerciseType($input: CreateExerciseTypeInput!) {\n      createExerciseType(input: $input) {\n        ...ExerciseTypeForm_exerciseType\n      }\n    }\n  "];
+export function graphql(source: "\n  mutation CreateExerciseType($input: CreateExerciseTypeInput!) {\n    createExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n"): (typeof documents)["\n  mutation CreateExerciseType($input: CreateExerciseTypeInput!) {\n    createExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {\n      updateExerciseType(input: $input) {\n        ...ExerciseTypeForm_exerciseType\n      }\n    }\n  "): (typeof documents)["\n    mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {\n      updateExerciseType(input: $input) {\n        ...ExerciseTypeForm_exerciseType\n      }\n    }\n  "];
+export function graphql(source: "\n  mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {\n    updateExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {\n    updateExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query GetExerciseTypeOptions {\n      exerciseTypes {\n        id\n        name\n      }\n    }\n  "): (typeof documents)["\n    query GetExerciseTypeOptions {\n      exerciseTypes {\n        id\n        name\n      }\n    }\n  "];
+export function graphql(source: "\n  query GetExerciseTypeOptions {\n    exerciseTypes {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  query GetExerciseTypeOptions {\n    exerciseTypes {\n      id\n      name\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    fragment ExerciseTypeTable_exerciseType on ExerciseType {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  "): (typeof documents)["\n    fragment ExerciseTypeTable_exerciseType on ExerciseType {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  "];
+export function graphql(source: "\n  mutation DeleteExerciseType($id: String!) {\n    deleteExerciseType(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteExerciseType($id: String!) {\n    deleteExerciseType(id: $id) {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation DeleteExercise($id: String!) {\n      deleteExercise(id: $id) {\n        id\n      }\n    }\n  "): (typeof documents)["\n    mutation DeleteExercise($id: String!) {\n      deleteExercise(id: $id) {\n        id\n      }\n    }\n  "];
+export function graphql(source: "\n  fragment ExerciseTypeTable_ExerciseType on ExerciseType {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment ExerciseTypeTable_ExerciseType on ExerciseType {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    fragment ExerciseDetail_exercise on Exercise {\n      id\n      slug\n      name\n      description\n      iconPath\n      videoUrl\n      type {\n        id\n        name\n      }\n      equipment {\n        id\n        name\n      }\n      muscleGroups {\n        id\n        name\n      }\n      createdAt\n      updatedAt\n    }\n  "): (typeof documents)["\n    fragment ExerciseDetail_exercise on Exercise {\n      id\n      slug\n      name\n      description\n      iconPath\n      videoUrl\n      type {\n        id\n        name\n      }\n      equipment {\n        id\n        name\n      }\n      muscleGroups {\n        id\n        name\n      }\n      createdAt\n      updatedAt\n    }\n  "];
+export function graphql(source: "\n  query ExerciseTypes {\n    exerciseTypes {\n      ...ExerciseTypeTable_ExerciseType\n    }\n  }\n"): (typeof documents)["\n  query ExerciseTypes {\n    exerciseTypes {\n      ...ExerciseTypeTable_ExerciseType\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    fragment ExerciseForm_exercise on Exercise {\n      id\n      name\n      description\n      iconPath\n      videoUrl\n      type {\n        id\n      }\n      equipment {\n        id\n      }\n      muscleGroups {\n        id\n      }\n    }\n  "): (typeof documents)["\n    fragment ExerciseForm_exercise on Exercise {\n      id\n      name\n      description\n      iconPath\n      videoUrl\n      type {\n        id\n      }\n      equipment {\n        id\n      }\n      muscleGroups {\n        id\n      }\n    }\n  "];
+export function graphql(source: "\n  fragment ExerciseDetail_Exercise on Exercise {\n    id\n    slug\n    name\n    description\n    iconPath\n    videoUrl\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment ExerciseDetail_Exercise on Exercise {\n    id\n    slug\n    name\n    description\n    iconPath\n    videoUrl\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n    createdAt\n    updatedAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation CreateExercise($input: CreateExerciseInput!) {\n      createExercise(input: $input) {\n        ...ExerciseForm_exercise\n      }\n    }\n  "): (typeof documents)["\n    mutation CreateExercise($input: CreateExerciseInput!) {\n      createExercise(input: $input) {\n        ...ExerciseForm_exercise\n      }\n    }\n  "];
+export function graphql(source: "\n  query Exercise($slug: String!) {\n    exercise(slug: $slug) {\n      ...ExerciseDetail_Exercise\n    }\n  }\n"): (typeof documents)["\n  query Exercise($slug: String!) {\n    exercise(slug: $slug) {\n      ...ExerciseDetail_Exercise\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation UpdateExercise($input: UpdateExerciseInput!) {\n      updateExercise(input: $input) {\n        ...ExerciseForm_exercise\n      }\n    }\n  "): (typeof documents)["\n    mutation UpdateExercise($input: UpdateExerciseInput!) {\n      updateExercise(input: $input) {\n        ...ExerciseForm_exercise\n      }\n    }\n  "];
+export function graphql(source: "\n  fragment ExerciseForm_Exercise on Exercise {\n    id\n    name\n    description\n    iconPath\n    videoUrl\n    type {\n      id\n    }\n    equipment {\n      id\n    }\n    muscleGroups {\n      id\n    }\n  }\n"): (typeof documents)["\n  fragment ExerciseForm_Exercise on Exercise {\n    id\n    name\n    description\n    iconPath\n    videoUrl\n    type {\n      id\n    }\n    equipment {\n      id\n    }\n    muscleGroups {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    fragment ExerciseListItem_exercise on Exercise {\n      id\n      slug\n      name\n      iconPath\n      type {\n        id\n        name\n      }\n      equipment {\n        id\n        name\n      }\n      muscleGroups {\n        id\n        name\n      }\n    }\n  "): (typeof documents)["\n    fragment ExerciseListItem_exercise on Exercise {\n      id\n      slug\n      name\n      iconPath\n      type {\n        id\n        name\n      }\n      equipment {\n        id\n        name\n      }\n      muscleGroups {\n        id\n        name\n      }\n    }\n  "];
+export function graphql(source: "\n  mutation CreateExercise($input: CreateExerciseInput!) {\n    createExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n"): (typeof documents)["\n  mutation CreateExercise($input: CreateExerciseInput!) {\n    createExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation DeleteMuscleGroup($id: String!) {\n      deleteMuscleGroup(id: $id) {\n        id\n      }\n    }\n  "): (typeof documents)["\n    mutation DeleteMuscleGroup($id: String!) {\n      deleteMuscleGroup(id: $id) {\n        id\n      }\n    }\n  "];
+export function graphql(source: "\n  mutation UpdateExercise($input: UpdateExerciseInput!) {\n    updateExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateExercise($input: UpdateExerciseInput!) {\n    updateExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    fragment MuscleGroupForm_muscleGroup on MuscleGroup {\n      id\n      name\n    }\n  "): (typeof documents)["\n    fragment MuscleGroupForm_muscleGroup on MuscleGroup {\n      id\n      name\n    }\n  "];
+export function graphql(source: "\n  fragment ExerciseListItem_Exercise on Exercise {\n    id\n    slug\n    name\n    iconPath\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  fragment ExerciseListItem_Exercise on Exercise {\n    id\n    slug\n    name\n    iconPath\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {\n      createMuscleGroup(input: $input) {\n        ...MuscleGroupForm_muscleGroup\n      }\n    }\n  "): (typeof documents)["\n    mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {\n      createMuscleGroup(input: $input) {\n        ...MuscleGroupForm_muscleGroup\n      }\n    }\n  "];
+export function graphql(source: "\n  query Exercises($page: Int, $limit: Int) {\n    exercises(page: $page, limit: $limit) {\n      items {\n        ...ExerciseListItem_Exercise\n      }\n      pagination {\n        page\n        limit\n        totalCount\n        totalPages\n      }\n    }\n  }\n"): (typeof documents)["\n  query Exercises($page: Int, $limit: Int) {\n    exercises(page: $page, limit: $limit) {\n      items {\n        ...ExerciseListItem_Exercise\n      }\n      pagination {\n        page\n        limit\n        totalCount\n        totalPages\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {\n      updateMuscleGroup(input: $input) {\n        ...MuscleGroupForm_muscleGroup\n      }\n    }\n  "): (typeof documents)["\n    mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {\n      updateMuscleGroup(input: $input) {\n        ...MuscleGroupForm_muscleGroup\n      }\n    }\n  "];
+export function graphql(source: "\n  mutation DeleteExercise($id: String!) {\n    deleteExercise(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteExercise($id: String!) {\n    deleteExercise(id: $id) {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query GetMuscleGroupOptions {\n      muscleGroups {\n        id\n        name\n      }\n    }\n  "): (typeof documents)["\n    query GetMuscleGroupOptions {\n      muscleGroups {\n        id\n        name\n      }\n    }\n  "];
+export function graphql(source: "\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n  }\n"): (typeof documents)["\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    fragment MuscleGroupTable_muscleGroup on MuscleGroup {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  "): (typeof documents)["\n    fragment MuscleGroupTable_muscleGroup on MuscleGroup {\n      id\n      name\n      createdAt\n      updatedAt\n    }\n  "];
+export function graphql(source: "\n  mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {\n    createMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n"): (typeof documents)["\n  mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {\n    createMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query GetEquipments {\n      equipments {\n        ...EquipmentTable_equipment\n      }\n    }\n  "): (typeof documents)["\n    query GetEquipments {\n      equipments {\n        ...EquipmentTable_equipment\n      }\n    }\n  "];
+export function graphql(source: "\n  mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {\n    updateMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {\n    updateMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query GetExercise($slug: String!) {\n      exercise(slug: $slug) {\n        ...ExerciseDetail_exercise\n      }\n    }\n  "): (typeof documents)["\n    query GetExercise($slug: String!) {\n      exercise(slug: $slug) {\n        ...ExerciseDetail_exercise\n      }\n    }\n  "];
+export function graphql(source: "\n  query GetMuscleGroupOptions {\n    muscleGroups {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  query GetMuscleGroupOptions {\n    muscleGroups {\n      id\n      name\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query GetExerciseTypes {\n      exerciseTypes {\n        ...ExerciseTypeTable_exerciseType\n      }\n    }\n  "): (typeof documents)["\n    query GetExerciseTypes {\n      exerciseTypes {\n        ...ExerciseTypeTable_exerciseType\n      }\n    }\n  "];
+export function graphql(source: "\n  mutation DeleteMuscleGroup($id: String!) {\n    deleteMuscleGroup(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteMuscleGroup($id: String!) {\n    deleteMuscleGroup(id: $id) {\n      id\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query GetExercises($page: Int, $limit: Int) {\n      exercises(page: $page, limit: $limit) {\n        items {\n          ...ExerciseListItem_exercise\n        }\n        pagination {\n          page\n          limit\n          totalCount\n          totalPages\n        }\n      }\n    }\n  "): (typeof documents)["\n    query GetExercises($page: Int, $limit: Int) {\n      exercises(page: $page, limit: $limit) {\n        items {\n          ...ExerciseListItem_exercise\n        }\n        pagination {\n          page\n          limit\n          totalCount\n          totalPages\n        }\n      }\n    }\n  "];
+export function graphql(source: "\n  fragment MuscleGroupTable_MuscleGroup on MuscleGroup {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment MuscleGroupTable_MuscleGroup on MuscleGroup {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n    query GetMuscleGroups {\n      muscleGroups {\n        ...MuscleGroupTable_muscleGroup\n      }\n    }\n  "): (typeof documents)["\n    query GetMuscleGroups {\n      muscleGroups {\n        ...MuscleGroupTable_muscleGroup\n      }\n    }\n  "];
+export function graphql(source: "\n  query MuscleGroups {\n    muscleGroups {\n      ...MuscleGroupTable_MuscleGroup\n    }\n  }\n"): (typeof documents)["\n  query MuscleGroups {\n    muscleGroups {\n      ...MuscleGroupTable_MuscleGroup\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
