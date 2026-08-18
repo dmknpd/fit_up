@@ -15,9 +15,7 @@ export interface StepperControls {
 
 interface UseStepperConfig<T extends Record<string, unknown>> {
   form: UseFormReturn<T>;
-  /** Fields to validate on each step, in order. stepFields[0] = fields for step 0. */
   stepFields: readonly (keyof T)[][];
-  /** Optional async check before advancing. Return false to stay on current step. */
   onBeforeNext?: (step: number) => Promise<boolean>;
 }
 

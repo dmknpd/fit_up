@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { gql } from '@apollo/client';
 import { useSuspenseQuery } from '@apollo/client/react';
 import {
   DateFilter,
@@ -11,26 +10,13 @@ import { PageContent } from '@/components/molecules/PageContent';
 import { MetricsSection } from './metrics-section';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
-import { GetMyBodyMetricsDocument } from '@/lib/graphql/__generated__/graphql';
-
-// eslint-disable-next-line no-constant-condition
-if (false) {
-  gql`
-    fragment StatisticContent_bodyMetricData on BodyMetricData {
-      id
-      weightKg
-      bmi
-      bodyFatPercent
-      createdAt
-    }
-  `;
-}
+import { GetMyBodyMetricsQuery } from './statistic-content.queries';
 
 export function StatisticContent() {
   const [filter, setFilter] = useState<DateFilterValue>({});
   const [isPending, startTransition] = useTransition();
 
-  const { data } = useSuspenseQuery(GetMyBodyMetricsDocument, {
+  const { data } = useSuspenseQuery(GetMyBodyMetricsQuery, {
     variables: { filter },
   });
 

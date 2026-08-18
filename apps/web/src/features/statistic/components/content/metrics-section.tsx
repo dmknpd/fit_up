@@ -1,6 +1,6 @@
 import { EmptyBanner } from '@/components/atoms/EmptyBanner';
 import { WeightChart } from './weight-chart';
-import { StatGrid } from './stat-grid';
+import { StatGrid } from '../stat-grid';
 import type { StatisticContent_BodyMetricDataFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface MetricsSectionProps {

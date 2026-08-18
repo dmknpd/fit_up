@@ -2,7 +2,6 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 
 import {
@@ -14,23 +13,8 @@ import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { FormDatePicker } from '@/components/atoms/FormDatePicker';
 import { Button } from '@/components/atoms/Button';
-import {
-  CreateBodyMetricDocument,
-  GetMyBodyMetricsDocument,
-} from '@/lib/graphql/__generated__/graphql';
-
-// eslint-disable-next-line no-constant-condition
-if (false) {
-  gql`
-    mutation CreateBodyMetric($input: CreateBodyMetricInput!) {
-      createBodyMetric(input: $input) {
-        id
-        weightKg
-        createdAt
-      }
-    }
-  `;
-}
+import { GetMyBodyMetricsQuery } from '../content/statistic-content.queries';
+import { CreateBodyMetricMutation } from './body-metric-form.queries';
 
 interface BodyMetricFormProps {
   onClose?: () => void;
@@ -42,9 +26,9 @@ export const BodyMetricForm = ({
   showDate = false,
 }: BodyMetricFormProps) => {
   const [createBodyMetric, { loading }] = useMutation(
-    CreateBodyMetricDocument,
+    CreateBodyMetricMutation,
     {
-      refetchQueries: [GetMyBodyMetricsDocument],
+      refetchQueries: [GetMyBodyMetricsQuery],
     },
   );
 

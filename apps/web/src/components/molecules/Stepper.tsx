@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { Button } from '@/components/atoms/Button';
-import type { StepperControls } from '@/features/onboarding/hooks/use-stepper';
+import type { StepperControls } from '@/hooks/use-stepper';
 
 export interface StepperProps {
   stepper: StepperControls;

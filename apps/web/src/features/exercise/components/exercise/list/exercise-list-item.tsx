@@ -14,15 +14,12 @@ import {
 } from '@/components/ui/card';
 import { useIsAdmin } from '@/lib/auth/auth-context';
 import { getExerciseImageUrl } from '@/lib/supabase/storage';
-import type { ExerciseListItem_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
-import { ExerciseListItem_Exercise } from './exercise-list-item.queries';
+import { ExerciseListItem_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
 
 type ExerciseListItemProps = {
   item: ExerciseListItem_ExerciseFragment;
   onDelete: (item: ExerciseListItem_ExerciseFragment) => void;
 };
-
-void ExerciseListItem_Exercise;
 
 export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {
   const isAdmin = useIsAdmin();
