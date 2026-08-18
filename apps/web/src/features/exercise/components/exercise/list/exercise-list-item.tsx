@@ -43,6 +43,7 @@ export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {
                 alt={`${item.name} image`}
                 fill
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                loading="eager"
                 className="size-full object-cover"
               />
             ) : (
