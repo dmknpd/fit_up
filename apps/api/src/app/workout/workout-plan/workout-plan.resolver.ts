@@ -1,8 +1,9 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
-import { WorkoutPlan } from './workout-plan.model';
+import { WorkoutPlan, WorkoutPlansPage } from './workout-plan.model';
 import { CreateWorkoutPlanInput } from './workout-plan.input';
 import { WorkoutPlanService } from './workout-plan.service';
 
@@ -10,6 +11,16 @@ import { WorkoutPlanService } from './workout-plan.service';
 @UseGuards(GqlAuthGuard)
 export class WorkoutPlanResolver {
   constructor(private readonly workoutPlanService: WorkoutPlanService) {}
+
+  @Query(() => WorkoutPlansPage)
+  workoutPlans(@Args() pagination: PaginationArgs) {
+    return this.workoutPlanService.findPaginated(pagination);
+  }
+
+  @Query(() => WorkoutPlan)
+  workoutPlan(@Args('id') id: string) {
+    return this.workoutPlanService.findOne(id);
+  }
 
   @Mutation(() => WorkoutPlan)
   @UseGuards(GqlAdminGuard)

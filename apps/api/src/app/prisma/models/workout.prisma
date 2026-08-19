@@ -2,6 +2,7 @@ model WorkoutPlan {
   id          String   @id @default(uuid()) @db.Uuid
   title       String
   description String?
+  imagePath   String?  @map("image_path")
   xpReward    Int      @map("xp_reward")
   createdAt   DateTime @default(now()) @map("created_at")
 

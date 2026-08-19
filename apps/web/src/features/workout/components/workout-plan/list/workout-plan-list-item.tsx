@@ -1,0 +1,63 @@
+import { DumbbellIcon } from 'lucide-react';
+import Image from 'next/image';
+
+import { Badge } from '@/components/ui/badge';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { getExerciseImageUrl } from '@/lib/supabase/storage';
+import type { WorkoutPlanListItem_WorkoutPlanFragment } from '@/lib/graphql/__generated__/graphql';
+
+type WorkoutPlanListItemProps = {
+  item: WorkoutPlanListItem_WorkoutPlanFragment;
+};
+
+export function WorkoutPlanListItem({ item }: WorkoutPlanListItemProps) {
+  const iconUrl = getExerciseImageUrl(item.imagePath);
+  const exerciseCount = item.exercises.length;
+
+  return (
+    <li>
+      <Card className="h-full gap-0 py-0">
+        <div className="relative h-84 w-full bg-muted">
+          {iconUrl ? (
+            <Image
+              src={iconUrl}
+              alt={`${item.title} image`}
+              fill
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              loading="eager"
+              className="size-full object-cover"
+            />
+          ) : (
+            <div className="flex size-full items-center justify-center text-muted-foreground">
+              <DumbbellIcon className="size-10 opacity-40" aria-hidden />
+            </div>
+          )}
+        </div>
+
+        <CardHeader className="pt-(--card-spacing)">
+          <CardTitle className="line-clamp-2 capitalize">
+            {item.title}
+          </CardTitle>
+          <CardDescription className="line-clamp-2 mb-2">
+            {exerciseCount} {exerciseCount === 1 ? 'exercise' : 'exercises'} ·{' '}
+            {item.xpReward} XP
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="flex flex-wrap gap-1.5 pb-(--card-spacing)">
+          {item.exercises.map((planExercise) => (
+            <Badge key={planExercise.id} variant="secondary">
+              {planExercise.exercise.name}
+            </Badge>
+          ))}
+        </CardContent>
+      </Card>
+    </li>
+  );
+}

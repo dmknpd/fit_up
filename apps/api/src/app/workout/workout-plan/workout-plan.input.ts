@@ -1,4 +1,4 @@
-import { Field, ID, InputType } from '@nestjs/graphql';
+import { Field, InputType } from '@nestjs/graphql';
 import {
   ArrayMinSize,
   IsArray,
@@ -25,6 +25,11 @@ export class CreateWorkoutPlanInput {
   @IsString()
   @Trim()
   description?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  imagePath?: string;
 
   @Field()
   @IsInt()

@@ -60,6 +60,7 @@ input CreateWorkoutPlanExerciseInput {
 input CreateWorkoutPlanInput {
   description: String
   exercises: [CreateWorkoutPlanExerciseInput!]!
+  imagePath: String
   title: String!
   xpReward: Float!
 }
@@ -203,6 +204,7 @@ type WorkoutPlan {
   description: String
   exercises: [WorkoutPlanExercise!]!
   id: ID!
+  imagePath: String
   title: String!
   xpReward: Float!
 }

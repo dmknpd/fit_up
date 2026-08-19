@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../prisma/generated/client';
+import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { CreateWorkoutPlanInput } from './workout-plan.input';
 
 export const workoutPlanInclude = {
@@ -36,6 +37,42 @@ export class WorkoutPlanService {
       },
       include: workoutPlanInclude,
     });
+
+    return plan;
+  }
+
+  async findPaginated(input: PaginationArgs) {
+    const { page, limit } = input;
+
+    const skip = (page - 1) * limit;
+
+    const [items, totalCount] = await Promise.all([
+      this.prisma.workoutPlan.findMany({
+        skip,
+        take: limit,
+        include: workoutPlanInclude,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.workoutPlan.count(),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / limit);
+
+    return {
+      items,
+      pagination: { page, limit, totalCount, totalPages },
+    };
+  }
+
+  async findOne(id: string) {
+    const plan = await this.prisma.workoutPlan.findUnique({
+      where: { id },
+      include: workoutPlanInclude,
+    });
+
+    if (!plan) {
+      throw new NotFoundException(`WorkoutPlan with id "${id}" not found`);
+    }
 
     return plan;
   }
