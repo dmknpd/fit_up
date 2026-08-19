@@ -21,7 +21,7 @@ export class UserService {
         profile,
         tx,
       );
-      await this.bodyMetricService.create(userId, { weightKg }, tx);
+      await this.bodyMetricService.upsert(userId, { weightKg }, tx);
 
       return createdProfile;
     });

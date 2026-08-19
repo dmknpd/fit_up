@@ -26,14 +26,88 @@ input CreateBodyMetricInput {
   weightKg: Float!
 }
 
+input CreateEquipmentInput {
+  name: String!
+}
+
+input CreateExerciseInput {
+  description: String
+  equipmentId: String!
+  iconPath: String
+  muscleGroupIds: [String!]!
+  name: String!
+  typeId: String!
+  videoUrl: String
+}
+
+input CreateExerciseTypeInput {
+  name: String!
+}
+
+input CreateMuscleGroupInput {
+  name: String!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
 
+type Equipment {
+  createdAt: DateTime!
+  id: String!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type Exercise {
+  createdAt: DateTime!
+  description: String
+  equipment: Equipment!
+  iconPath: String
+  id: String!
+  muscleGroups: [MuscleGroup!]!
+  name: String!
+  slug: String!
+  type: ExerciseType!
+  updatedAt: DateTime!
+  videoUrl: String
+}
+
+type ExerciseType {
+  createdAt: DateTime!
+  id: String!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type ExercisesPage {
+  items: [Exercise!]!
+  pagination: Pagination!
+}
+
+type MuscleGroup {
+  createdAt: DateTime!
+  id: String!
+  name: String!
+  updatedAt: DateTime!
+}
+
 type Mutation {
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
+  createEquipment(input: CreateEquipmentInput!): Equipment!
+  createExercise(input: CreateExerciseInput!): Exercise!
+  createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
+  createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
+  deleteEquipment(id: String!): Equipment!
+  deleteExercise(id: String!): Exercise!
+  deleteExerciseType(id: String!): ExerciseType!
+  deleteMuscleGroup(id: String!): MuscleGroup!
   onboard(input: OnboardInput!): Profile!
+  updateEquipment(input: UpdateEquipmentInput!): Equipment!
+  updateExercise(input: UpdateExerciseInput!): Exercise!
+  updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
+  updateMuscleGroup(input: UpdateMuscleGroupInput!): MuscleGroup!
 }
 
 input OnboardInput {
@@ -43,6 +117,13 @@ input OnboardInput {
   sex: Sex!
   username: String!
   weightKg: Float!
+}
+
+type Pagination {
+  limit: Int!
+  page: Int!
+  totalCount: Int!
+  totalPages: Int!
 }
 
 type Profile {
@@ -58,11 +139,42 @@ type Profile {
 
 type Query {
   checkUsername(username: String!): Boolean!
+  equipments: [Equipment!]!
+  exercise(slug: String!): Exercise!
+  exerciseTypes: [ExerciseType!]!
+  exercises(limit: Int! = 12, page: Int! = 1): ExercisesPage!
   me: Profile
+  muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
 }
 
 enum Sex {
   female
   male
+}
+
+input UpdateEquipmentInput {
+  id: String!
+  name: String!
+}
+
+input UpdateExerciseInput {
+  description: String
+  equipmentId: String
+  iconPath: String
+  id: ID!
+  muscleGroupIds: [String!]
+  name: String
+  typeId: String
+  videoUrl: String
+}
+
+input UpdateExerciseTypeInput {
+  id: String!
+  name: String!
+}
+
+input UpdateMuscleGroupInput {
+  id: String!
+  name: String!
 }

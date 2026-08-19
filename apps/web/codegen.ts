@@ -3,21 +3,19 @@ import type { CodegenConfig } from '@graphql-codegen/cli';
 const config: CodegenConfig = {
   overwrite: true,
   schema: '../../libs/graphql-schema/src/schema.gql',
-  documents: ['src/lib/graphql/**/*.gql'],
+  documents: ['src/**/*.{ts,tsx}'],
   ignoreNoDocuments: true,
   generates: {
-    'src/lib/graphql/__generated__/graphql.ts': {
-      plugins: ['typescript-operations', 'typed-document-node'],
+    'src/lib/graphql/__generated__/': {
+      preset: 'client',
       config: {
-        avoidOptionals: {
-          inputValue: false,
-        },
-        defaultScalarType: 'unknown',
         scalars: {
           DateTime: 'string',
         },
-        nonOptionalTypename: true,
-        skipTypeNameForRoot: true,
+      },
+      presetConfig: {
+        useTypeImports: true,
+        fragmentMasking: false,
       },
     },
   },

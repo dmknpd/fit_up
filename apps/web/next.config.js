@@ -1,8 +1,15 @@
 //@ts-check
 
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseHost = supabaseUrl
+  ? new URL(supabaseUrl).hostname
+  : '*.supabase.co';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Next.js options go here
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: supabaseHost }],
+  },
   // See: https://nextjs.org/docs/app/api-reference/config/next-config-js
 };
 

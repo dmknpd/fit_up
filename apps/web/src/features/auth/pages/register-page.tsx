@@ -8,11 +8,13 @@ export default function RegisterPage() {
     <Card title="Register" className="w-full max-w-lg">
       <RegisterForm />
 
-      <p className="text-center text-sm mt-6">
+      <p className="text-center text-sm mt-2">
         Already have an account? <NavLink href="/login">Login</NavLink>
       </p>
 
-      <OAuthProviders />
+      <div className="mt-2">
+        <OAuthProviders />
+      </div>
     </Card>
   );
 }

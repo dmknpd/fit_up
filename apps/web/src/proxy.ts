@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
 
   // Everything not in guest list is protected
   if (!GUEST_ONLY.includes(pathname) && !isAuthenticated) {
-    return NextResponse.redirect(new URL(ROUTES.LOGIN, request.url));
+    return NextResponse.redirect(new URL(ROUTES.LANDING, request.url));
   }
 
   if (GUEST_ONLY.includes(pathname) && isAuthenticated) {

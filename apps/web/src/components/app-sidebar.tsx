@@ -17,8 +17,8 @@ import {
   BarChart3,
   Dumbbell,
   Home,
+  LayoutList,
   LogOut,
-  Ruler,
   Swords,
   User2,
 } from 'lucide-react';
@@ -31,6 +31,7 @@ const navItems = [
   { label: 'Train', href: '/train', icon: Dumbbell },
   { label: 'Quests', href: '/quests', icon: Swords },
   { label: 'Statistic', href: ROUTES.STATISTIC, icon: BarChart3 },
+  { label: 'Exercises', href: ROUTES.EXERCISES, icon: LayoutList },
   { label: 'Profile', href: '/profile', icon: User2 },
 ];
 
@@ -59,7 +60,10 @@ export function AppSidebar() {
               {navItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
-                    isActive={pathname === item.href}
+                    isActive={
+                      pathname === item.href ||
+                      pathname.startsWith(item.href + '/')
+                    }
                     tooltip={item.label}
                     size="lg"
                     render={<Link href={item.href} />}

@@ -1,0 +1,35 @@
+import { Suspense } from 'react';
+import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PreloadQuery } from '@/lib/apollo/server';
+import { AdminOnly } from '@/lib/auth/auth-context';
+import { ActionMenu } from '../components/action-menu';
+import {
+  ExerciseList,
+  ExerciseListSkeleton,
+} from '../components/exercise/list/exercise-list';
+import { CreateExerciseModal } from '../components/exercise/modals/create-exercise-modal';
+import { GetExercisesQuery } from '../components/exercise/list/exercise-list.queries';
+
+export default function ExercisesPage() {
+  return (
+    <PageWrapper
+      title="Exercises"
+      description="Explore exercises with detailed guides and variations"
+      actions={
+        <AdminOnly>
+          <CreateExerciseModal />
+          <ActionMenu />
+        </AdminOnly>
+      }
+    >
+      <PreloadQuery
+        query={GetExercisesQuery}
+        variables={{ page: 1, limit: 12 }}
+      >
+        <Suspense fallback={<ExerciseListSkeleton />}>
+          <ExerciseList />
+        </Suspense>
+      </PreloadQuery>
+    </PageWrapper>
+  );
+}

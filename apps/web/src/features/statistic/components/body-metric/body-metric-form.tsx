@@ -7,29 +7,28 @@ import { useMutation } from '@apollo/client/react';
 import {
   bodyMetricSchema,
   type BodyMetricFormValues,
-} from '@/lib/schemas/body-metric';
+} from '@/lib/schemas/user/body-metric';
 import { setServerErrors } from '@/lib/errors/field-errors';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { FormDatePicker } from '@/components/atoms/FormDatePicker';
 import { Button } from '@/components/atoms/Button';
-import { CreateBodyMetricDocument } from '@/lib/graphql/__generated__/graphql';
+import { GetMyBodyMetricsQuery } from '../content/statistic-content.queries';
+import { CreateBodyMetricMutation } from './body-metric-form.queries';
 
 interface BodyMetricFormProps {
-  onSuccess?: () => void;
-  onCancel?: () => void;
+  onClose?: () => void;
   showDate?: boolean;
 }
 
 export const BodyMetricForm = ({
-  onSuccess,
-  onCancel,
+  onClose,
   showDate = false,
 }: BodyMetricFormProps) => {
   const [createBodyMetric, { loading }] = useMutation(
-    CreateBodyMetricDocument,
+    CreateBodyMetricMutation,
     {
-      refetchQueries: ['MyBodyMetrics'],
+      refetchQueries: [GetMyBodyMetricsQuery],
     },
   );
 
@@ -41,10 +40,7 @@ export const BodyMetricForm = ({
     },
   });
 
-  const {
-    formState: { errors },
-    setError,
-  } = form;
+  const { setError } = form;
 
   const onSubmit = async (data: BodyMetricFormValues) => {
     try {
@@ -58,7 +54,7 @@ export const BodyMetricForm = ({
       });
 
       form.reset();
-      onSuccess?.();
+      onClose?.();
     } catch (error) {
       setServerErrors(error, setError);
     }
@@ -83,19 +79,13 @@ export const BodyMetricForm = ({
         />
       )}
 
-      {errors.root && (
-        <p className="text-sm font-medium text-destructive text-center">
-          {errors.root.message}
-        </p>
-      )}
-
       <div className="mt-2 flex gap-2">
-        {onCancel && (
+        {onClose && (
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             className="flex-1"
-            onClick={onCancel}
+            onClick={onClose}
           >
             Cancel
           </Button>

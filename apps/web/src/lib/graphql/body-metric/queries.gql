@@ -1,5 +1,0 @@
-query MyBodyMetrics($filter: BodyMetricFilter) {
-  myBodyMetrics(filter: $filter) {
-    ...BodyMetricDataFields
-  }
-}

@@ -2,17 +2,13 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useLazyQuery } from '@apollo/client/react';
+import { useLazyQuery, useMutation } from '@apollo/client/react';
 import { useRouter } from 'next/navigation';
 import { StepUsername } from './step-username';
 import { StepBodyMetrics } from './step-body-metrics';
 import { StepBasicInfo } from './step-basic-info';
 import { setServerErrors } from '@/lib/errors/field-errors';
-import { useStepper } from '../hooks/use-stepper';
-import {
-  OnboardDocument,
-  CheckUsernameDocument,
-} from '@/lib/graphql/__generated__/graphql';
+import { useStepper } from '../../../hooks/use-stepper';
 import { Form } from '@/components/ui/form';
 import { Card } from '@/components/molecules/Card';
 import { Stepper } from '@/components/molecules/Stepper';
@@ -21,15 +17,18 @@ import {
   onboardingSchema,
   STEP_FIELDS,
   type OnboardingFormValues,
-} from '@/lib/schemas/onboarding';
+} from '@/lib/schemas/user/onboarding';
+import {
+  CheckUsernameQuery,
+  OnboardMutation,
+} from './onboarding-wizard.queries';
 
 const STEPS = [StepUsername, StepBasicInfo, StepBodyMetrics] as const;
 
 export function OnboardingWizard() {
-  const [onboard, { loading }] = useMutation(OnboardDocument);
-  const [checkUsername, { loading: checkingUsername }] = useLazyQuery(
-    CheckUsernameDocument,
-  );
+  const [onboard, { loading }] = useMutation(OnboardMutation);
+  const [checkUsername, { loading: checkingUsername }] =
+    useLazyQuery(CheckUsernameQuery);
   const router = useRouter();
 
   const form = useForm<OnboardingFormValues>({

@@ -1,0 +1,97 @@
+// enum ExerciseTypeEnum {
+//   strength
+//   endurance
+//   cardio
+//   mobility
+//   flexibility
+//   balance
+//   power
+// }
+
+// enum EquipmentEnum {
+//   bodyweight
+//   pull_up_bar
+//   parallel_bars
+//   barbell
+//   dumbbell
+//   machine
+// }
+
+// enum MuscleGroupEnum {
+//   chest
+//   back
+//   shoulders
+//   biceps
+//   triceps
+//   forearms
+//   quadriceps
+//   hamstrings
+//   glutes
+//   calves
+//   abs
+//   lower_back
+// }
+
+model Exercise {
+  id          String     @id @default(uuid()) @db.Uuid
+  name        String     @unique
+  slug        String     @unique @map("slug")
+  description String?
+  iconPath    String?    @map("icon_path")
+  videoUrl    String?    @map("video_url")
+  typeId      String     @map("type_id") @db.Uuid
+  equipmentId String     @map("equipment_id") @db.Uuid
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  type        ExerciseType @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  equipment   Equipment    @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+
+  muscleGroups ExerciseMuscleGroup[]
+
+  @@map("exercises")
+}
+
+model ExerciseType {
+  id          String     @id @default(uuid()) @db.Uuid
+  name        String     @unique
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  exercises   Exercise[]
+
+  @@map("exercise_types")
+}
+
+model Equipment {
+  id          String     @id @default(uuid()) @db.Uuid
+  name        String     @unique
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  exercises   Exercise[]
+
+  @@map("equipment")
+}
+
+model ExerciseMuscleGroup {
+  exerciseId    String       @map("exercise_id") @db.Uuid
+  muscleGroupId String       @map("muscle_group_id") @db.Uuid
+
+  exercise      Exercise     @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  muscleGroup   MuscleGroup  @relation(fields: [muscleGroupId], references: [id], onDelete: Cascade)
+
+  @@id([exerciseId, muscleGroupId])
+  @@map("exercise_muscle_groups")
+}
+
+model MuscleGroup {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  exercises ExerciseMuscleGroup[]
+
+  @@map("muscle_groups")
+}

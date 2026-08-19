@@ -1,0 +1,31 @@
+enum Sex {
+  male
+  female
+}
+
+model UserProfile {
+  id          String   @id @db.Uuid
+  username    String   @unique
+  avatarUrl   String?  @map("avatar_url")
+  heightCm    Int      @map("height_cm")
+  sex         Sex
+  birthday    DateTime @db.Date
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  metrics     UserBodyMetric[]
+
+  @@map("user_profiles")
+}
+
+model UserBodyMetric {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  weightKg       Int      @map("weight_kg")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("user_body_metrics")
+}

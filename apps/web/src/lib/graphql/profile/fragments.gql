@@ -1,8 +1,0 @@
-fragment ProfileFields on Profile {
-  id
-  username
-  avatarUrl
-  heightCm
-  birthday
-  createdAt
-}

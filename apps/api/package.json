@@ -62,10 +62,24 @@
           "cwd": "apps/api"
         }
       },
-      "prisma-migrate": {
+      "prisma-migrate-generate": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "npx prisma migrate dev --create-only",
+          "cwd": "apps/api"
+        }
+      },
+      "prisma-migrate-run": {
         "executor": "nx:run-commands",
         "options": {
           "command": "npx prisma migrate dev",
+          "cwd": "apps/api"
+        }
+      },
+      "prisma-validate": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "npx prisma validate",
           "cwd": "apps/api"
         }
       },
@@ -104,6 +118,7 @@
     "@org/graphql-schema": "^0.0.1",
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
+    "@supabase/supabase-js": "^2.111.0",
     "date-fns": "^4.4.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",

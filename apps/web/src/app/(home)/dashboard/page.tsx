@@ -1,8 +1,15 @@
 import { requireProfile } from '@/lib/auth/guards';
 import { logout } from '@/features/auth/actions/auth';
+import { createSupabaseClient } from '@/lib/supabase/server';
 
 export default async function Page() {
   const profile = await requireProfile();
+
+  const supabase = await createSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  console.log('role: ', user?.app_metadata?.role);
 
   return (
     <div className="flex flex-col items-center gap-4">

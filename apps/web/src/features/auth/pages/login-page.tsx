@@ -8,11 +8,11 @@ export default function LoginPage() {
     <Card title="Login" className="w-full max-w-lg">
       <LoginForm />
 
-      <p className="text-center text-sm mt-6">
+      <p className="text-center text-sm mt-2">
         Don&apos;t have an account? <NavLink href="/register">Register</NavLink>
       </p>
 
-      <div className="mt-6">
+      <div className="mt-2">
         <OAuthProviders />
       </div>
     </Card>
