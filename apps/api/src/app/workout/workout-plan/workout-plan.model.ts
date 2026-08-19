@@ -1,4 +1,5 @@
 import { Field, ID, ObjectType } from '@nestjs/graphql';
+import { WorkoutPlanExercise } from './workout-plan-exercise/workout-plan-exercise.model';
 
 @ObjectType()
 export class WorkoutPlan {
@@ -16,4 +17,7 @@ export class WorkoutPlan {
 
   @Field()
   createdAt!: Date;
+
+  @Field(() => [WorkoutPlanExercise])
+  exercises!: WorkoutPlanExercise[];
 }

@@ -1,4 +1,5 @@
 import { Field, ID, ObjectType } from '@nestjs/graphql';
+import { Exercise } from '../../../exercises/exercises.model';
 
 @ObjectType()
 export class WorkoutPlanExercise {
@@ -8,8 +9,8 @@ export class WorkoutPlanExercise {
   @Field()
   workoutPlanId!: string;
 
-  @Field()
-  exerciseId!: string;
+  @Field(() => Exercise)
+  exercise!: Exercise;
 
   @Field()
   targetSets!: number;

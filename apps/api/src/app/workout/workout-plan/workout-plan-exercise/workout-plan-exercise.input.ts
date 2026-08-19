@@ -5,10 +5,6 @@ import { IsInt, IsOptional, IsUUID, Min } from 'class-validator';
 export class CreateWorkoutPlanExerciseInput {
   @Field()
   @IsUUID()
-  workoutPlanId!: string;
-
-  @Field()
-  @IsUUID()
   exerciseId!: string;
 
   @Field()

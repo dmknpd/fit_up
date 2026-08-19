@@ -48,6 +48,22 @@ input CreateMuscleGroupInput {
   name: String!
 }
 
+input CreateWorkoutPlanExerciseInput {
+  exerciseId: String!
+  orderIndex: Float!
+  restSeconds: Float
+  targetDurationSeconds: Float
+  targetReps: Float
+  targetSets: Float!
+}
+
+input CreateWorkoutPlanInput {
+  description: String
+  exercises: [CreateWorkoutPlanExerciseInput!]!
+  title: String!
+  xpReward: Float!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -99,6 +115,7 @@ type Mutation {
   createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
+  createWorkoutPlan(input: CreateWorkoutPlanInput!): WorkoutPlan!
   deleteEquipment(id: String!): Equipment!
   deleteExercise(id: String!): Exercise!
   deleteExerciseType(id: String!): ExerciseType!
@@ -177,4 +194,24 @@ input UpdateExerciseTypeInput {
 input UpdateMuscleGroupInput {
   id: String!
   name: String!
+}
+
+type WorkoutPlan {
+  createdAt: DateTime!
+  description: String
+  exercises: [WorkoutPlanExercise!]!
+  id: ID!
+  title: String!
+  xpReward: Float!
+}
+
+type WorkoutPlanExercise {
+  exercise: Exercise!
+  id: ID!
+  orderIndex: Float!
+  restSeconds: Float
+  targetDurationSeconds: Float
+  targetReps: Float
+  targetSets: Float!
+  workoutPlanId: String!
 }
