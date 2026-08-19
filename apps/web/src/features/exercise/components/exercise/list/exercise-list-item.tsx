@@ -27,7 +27,7 @@ export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {
     .filter(Boolean)
     .join(' · ');
 
-  const iconUrl = getExerciseImageUrl(item.iconPath);
+  const iconUrl = getExerciseImageUrl(item.imagePath);
 
   return (
     <li>

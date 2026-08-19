@@ -95,8 +95,8 @@ export class ExercisesService {
       include: exerciseInclude,
     });
 
-    if (exercise.iconPath) {
-      await this.storage.removeFile(exercise.iconPath);
+    if (exercise.imagePath) {
+      await this.storage.removeFile(exercise.imagePath);
     }
 
     return exercise;
@@ -105,16 +105,16 @@ export class ExercisesService {
   async update(input: UpdateExerciseInput) {
     const { id, typeId, equipmentId, muscleGroupIds, ...data } = input;
 
-    const newIconPath = data.iconPath;
-    let oldIconPath: string | null | undefined;
+    const newImagePath = data.imagePath;
+    let oldImagePath: string | null | undefined;
 
-    if (newIconPath) {
+    if (newImagePath) {
       const previousExercise = await this.prisma.exercise.findUnique({
         where: { id },
-        select: { iconPath: true },
+        select: { imagePath: true },
       });
 
-      oldIconPath = previousExercise?.iconPath;
+      oldImagePath = previousExercise?.imagePath;
     }
 
     const updateData: Prisma.ExerciseUpdateInput = {
@@ -145,9 +145,9 @@ export class ExercisesService {
       include: exerciseInclude,
     });
 
-    // Best-effort: drop the previous icon once it's been replaced.
-    if (newIconPath && oldIconPath && newIconPath !== oldIconPath) {
-      await this.storage.removeFile(oldIconPath);
+    // Best-effort: drop the previous image once it's been replaced.
+    if (newImagePath && oldImagePath && newImagePath !== oldImagePath) {
+      await this.storage.removeFile(oldImagePath);
     }
 
     return exercise;

@@ -19,7 +19,7 @@ export class Exercise {
   description?: string;
 
   @Field({ nullable: true })
-  iconPath?: string;
+  imagePath?: string;
 
   @Field({ nullable: true })
   videoUrl?: string;

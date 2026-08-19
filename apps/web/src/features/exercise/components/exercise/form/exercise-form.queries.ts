@@ -5,7 +5,7 @@ export const ExerciseForm_Exercise = graphql(`
     id
     name
     description
-    iconPath
+    imagePath
     videoUrl
     type {
       id

@@ -5,7 +5,7 @@ export const ExerciseListItem_Exercise = graphql(`
     id
     slug
     name
-    iconPath
+    imagePath
     type {
       id
       name
@@ -28,10 +28,7 @@ export const GetExercisesQuery = graphql(`
         ...ExerciseListItem_Exercise
       }
       pagination {
-        page
-        limit
-        totalCount
-        totalPages
+        ...Pagination
       }
     }
   }

@@ -42,7 +42,7 @@ export function ExerciseDetail({ slug }: { slug: string }) {
     ? toYouTubeEmbedUrl(exercise.videoUrl)
     : null;
 
-  const iconUrl = getExerciseImageUrl(exercise.iconPath);
+  const iconUrl = getExerciseImageUrl(exercise.imagePath);
 
   return (
     <div className="grid gap-6">

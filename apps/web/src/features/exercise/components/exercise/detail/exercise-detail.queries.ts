@@ -6,7 +6,7 @@ export const ExerciseDetail_Exercise = graphql(`
     slug
     name
     description
-    iconPath
+    imagePath
     videoUrl
     type {
       id

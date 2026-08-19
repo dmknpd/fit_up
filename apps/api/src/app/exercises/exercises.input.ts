@@ -27,7 +27,7 @@ export class CreateExerciseInput {
   @Field({ nullable: true })
   @IsOptional()
   @IsString()
-  iconPath?: string;
+  imagePath?: string;
 
   @Field({ nullable: true })
   @IsOptional()
@@ -72,7 +72,7 @@ export class UpdateExerciseInput {
   @Field({ nullable: true })
   @IsOptional()
   @IsString()
-  iconPath?: string;
+  imagePath?: string;
 
   @Field({ nullable: true })
   @IsOptional()

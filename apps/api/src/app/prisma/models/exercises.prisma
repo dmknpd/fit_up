@@ -37,7 +37,7 @@ model Exercise {
   name        String     @unique
   slug        String     @unique @map("slug")
   description String?
-  iconPath    String?    @map("icon_path")
+  imagePath   String?    @map("image_path")
   videoUrl    String?    @map("video_url")
   typeId      String     @map("type_id") @db.Uuid
   equipmentId String     @map("equipment_id") @db.Uuid

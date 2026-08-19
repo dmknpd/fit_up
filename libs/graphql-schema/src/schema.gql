@@ -33,7 +33,7 @@ input CreateEquipmentInput {
 input CreateExerciseInput {
   description: String
   equipmentId: String!
-  iconPath: String
+  imagePath: String
   muscleGroupIds: [String!]!
   name: String!
   typeId: String!
@@ -80,8 +80,8 @@ type Exercise {
   createdAt: DateTime!
   description: String
   equipment: Equipment!
-  iconPath: String
   id: String!
+  imagePath: String
   muscleGroups: [MuscleGroup!]!
   name: String!
   slug: String!
@@ -163,6 +163,8 @@ type Query {
   me: Profile
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
+  workoutPlan(id: String!): WorkoutPlan!
+  workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
 }
 
 enum Sex {
@@ -178,8 +180,8 @@ input UpdateEquipmentInput {
 input UpdateExerciseInput {
   description: String
   equipmentId: String
-  iconPath: String
   id: ID!
+  imagePath: String
   muscleGroupIds: [String!]
   name: String
   typeId: String
@@ -214,4 +216,9 @@ type WorkoutPlanExercise {
   targetReps: Float
   targetSets: Float!
   workoutPlanId: String!
+}
+
+type WorkoutPlansPage {
+  items: [WorkoutPlan!]!
+  pagination: Pagination!
 }

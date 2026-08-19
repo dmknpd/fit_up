@@ -5,7 +5,7 @@ export const ExerciseListItem_Exercise = graphql(`
     id
     slug
     name
-    iconPath
+    imagePath
     type {
       id
       name

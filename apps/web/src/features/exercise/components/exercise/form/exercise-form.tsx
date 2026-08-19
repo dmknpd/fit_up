@@ -81,7 +81,7 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
     defaultValues: {
       name: exercise?.name ?? '',
       description: exercise?.description ?? '',
-      iconPath: exercise?.iconPath ?? '',
+      imagePath: exercise?.imagePath ?? '',
       videoUrl: exercise?.videoUrl ?? '',
       typeId: exercise?.type.id ?? '',
       equipmentId: exercise?.equipment.id ?? '',
@@ -111,7 +111,7 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
               id: exercise.id,
               name: data.name,
               description: data.description || undefined,
-              iconPath: uploadedPath,
+              imagePath: uploadedPath,
               videoUrl: data.videoUrl || undefined,
               typeId: data.typeId,
               equipmentId: data.equipmentId,
@@ -125,7 +125,7 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
             input: {
               name: data.name,
               description: data.description || undefined,
-              iconPath: uploadedPath,
+              imagePath: uploadedPath,
               videoUrl: data.videoUrl || undefined,
               typeId: data.typeId,
               equipmentId: data.equipmentId,
