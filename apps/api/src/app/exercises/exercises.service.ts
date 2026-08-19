@@ -9,16 +9,8 @@ import { slugify } from '../../common/utils';
 const exerciseInclude = {
   type: true,
   equipment: true,
-  muscleGroups: {
-    include: {
-      muscleGroup: true,
-    },
-  },
+  muscleGroups: true,
 } satisfies Prisma.ExerciseInclude;
-
-type ExerciseWithRelations = Prisma.ExerciseGetPayload<{
-  include: typeof exerciseInclude;
-}>;
 
 @Injectable()
 export class ExercisesService {
@@ -39,15 +31,13 @@ export class ExercisesService {
         type: { connect: { id: typeId } },
         equipment: { connect: { id: equipmentId } },
         muscleGroups: {
-          create: muscleGroupIds.map((muscleGroupId) => ({
-            muscleGroup: { connect: { id: muscleGroupId } },
-          })),
+          connect: muscleGroupIds.map((id) => ({ id })),
         },
       },
       include: exerciseInclude,
     });
 
-    return this.flattenMuscleGroups(exercise);
+    return exercise;
   }
 
   async findPaginated(input: PaginationArgs) {
@@ -68,7 +58,7 @@ export class ExercisesService {
     const totalPages = Math.ceil(totalCount / limit);
 
     return {
-      items: items.map((exercise) => this.flattenMuscleGroups(exercise)),
+      items,
       pagination: { page, limit, totalCount, totalPages },
     };
   }
@@ -83,7 +73,7 @@ export class ExercisesService {
       throw new NotFoundException(`Exercise with id "${id}" not found`);
     }
 
-    return this.flattenMuscleGroups(exercise);
+    return exercise;
   }
 
   async findOneBySlug(slug: string) {
@@ -96,7 +86,7 @@ export class ExercisesService {
       throw new NotFoundException(`Exercise with slug "${slug}" not found`);
     }
 
-    return this.flattenMuscleGroups(exercise);
+    return exercise;
   }
 
   async delete(id: string) {
@@ -109,7 +99,7 @@ export class ExercisesService {
       await this.storage.removeFile(exercise.iconPath);
     }
 
-    return this.flattenMuscleGroups(exercise);
+    return exercise;
   }
 
   async update(input: UpdateExerciseInput) {
@@ -145,12 +135,7 @@ export class ExercisesService {
 
     if (muscleGroupIds) {
       updateData.muscleGroups = {
-        deleteMany: {},
-        create: muscleGroupIds.map((muscleGroupId) => ({
-          muscleGroup: {
-            connect: { id: muscleGroupId },
-          },
-        })),
+        set: muscleGroupIds.map((id) => ({ id })),
       };
     }
 
@@ -165,13 +150,6 @@ export class ExercisesService {
       await this.storage.removeFile(oldIconPath);
     }
 
-    return this.flattenMuscleGroups(exercise);
-  }
-
-  private flattenMuscleGroups(exercise: ExerciseWithRelations) {
-    return {
-      ...exercise,
-      muscleGroups: exercise.muscleGroups.map(({ muscleGroup }) => muscleGroup),
-    };
+    return exercise;
   }
 }
