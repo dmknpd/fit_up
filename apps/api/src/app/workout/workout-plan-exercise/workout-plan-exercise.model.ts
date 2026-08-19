@@ -1,0 +1,28 @@
+import { Field, ID, ObjectType } from '@nestjs/graphql';
+
+@ObjectType()
+export class WorkoutPlanExercise {
+  @Field(() => ID)
+  id!: string;
+
+  @Field()
+  workoutPlanId!: string;
+
+  @Field()
+  exerciseId!: string;
+
+  @Field()
+  targetSets!: number;
+
+  @Field({ nullable: true })
+  targetReps?: number;
+
+  @Field({ nullable: true })
+  targetDurationSeconds?: number;
+
+  @Field({ nullable: true })
+  restSeconds?: number;
+
+  @Field()
+  orderIndex!: number;
+}

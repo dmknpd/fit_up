@@ -12,6 +12,7 @@ import { StorageModule } from './storage/storage.module';
 import { ExercisesModule } from './exercises/exercises.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { UserModule } from './user/user.module';
+import { WorkoutModule } from './workout/workout.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { UserModule } from './user/user.module';
     StorageModule,
     UserModule,
     ExercisesModule,
+    WorkoutModule,
   ],
   controllers: [],
   providers: [{ provide: APP_FILTER, useClass: PrismaExceptionFilter }],
