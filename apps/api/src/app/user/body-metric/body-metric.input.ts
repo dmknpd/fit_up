@@ -1,11 +1,11 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, Float, InputType } from '@nestjs/graphql';
 import { Transform } from 'class-transformer';
-import { IsInt, Min, Max, IsOptional, IsDate } from 'class-validator';
+import { IsNumber, Min, Max, IsOptional, IsDate } from 'class-validator';
 
 @InputType()
 export class CreateBodyMetricInput {
-  @Field()
-  @IsInt()
+  @Field(() => Float)
+  @IsNumber()
   @Min(1)
   @Max(300)
   weightKg!: number;

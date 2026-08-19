@@ -46,13 +46,18 @@ export class BodyMetricService {
   }
 
   async findMany(userId: string, filter?: BodyMetricFilter) {
-    return this.prisma.userBodyMetric.findMany({
+    const metrics = await this.prisma.userBodyMetric.findMany({
       where: {
         userId,
         ...dateRangeFilter(filter),
       },
       orderBy: { createdAt: 'desc' },
     });
+
+    return metrics.map((metric) => ({
+      ...metric,
+      weightKg: metric.weightKg.toNumber(),
+    }));
   }
 
   async update(
