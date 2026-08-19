@@ -91,6 +91,11 @@ type Exercise {
   videoUrl: String
 }
 
+type ExerciseOption {
+  id: String!
+  name: String!
+}
+
 type ExerciseType {
   createdAt: DateTime!
   id: String!
@@ -159,6 +164,7 @@ type Query {
   checkUsername(username: String!): Boolean!
   equipments: [Equipment!]!
   exercise(slug: String!): Exercise!
+  exerciseOptions: [ExerciseOption!]!
   exerciseTypes: [ExerciseType!]!
   exercises(limit: Int! = 12, page: Int! = 1): ExercisesPage!
   me: Profile

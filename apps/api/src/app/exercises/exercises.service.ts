@@ -63,6 +63,13 @@ export class ExercisesService {
     };
   }
 
+  async findOptions() {
+    return this.prisma.exercise.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
   async findOne(id: string) {
     const exercise = await this.prisma.exercise.findUnique({
       where: { id },

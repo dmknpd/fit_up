@@ -48,3 +48,12 @@ export class ExercisesPage {
   @Field(() => Pagination)
   pagination!: Pagination;
 }
+
+@ObjectType()
+export class ExerciseOption {
+  @Field()
+  id!: string;
+
+  @Field()
+  name!: string;
+}

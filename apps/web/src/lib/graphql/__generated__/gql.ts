@@ -33,6 +33,7 @@ type Documents = {
     "\n  fragment ExerciseForm_Exercise on Exercise {\n    id\n    name\n    description\n    imagePath\n    videoUrl\n    type {\n      id\n    }\n    equipment {\n      id\n    }\n    muscleGroups {\n      id\n    }\n  }\n": typeof types.ExerciseForm_ExerciseFragmentDoc,
     "\n  mutation CreateExercise($input: CreateExerciseInput!) {\n    createExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n": typeof types.CreateExerciseDocument,
     "\n  mutation UpdateExercise($input: UpdateExerciseInput!) {\n    updateExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n": typeof types.UpdateExerciseDocument,
+    "\n  query GetExerciseOptions {\n    exerciseOptions {\n      id\n      name\n    }\n  }\n": typeof types.GetExerciseOptionsDocument,
     "\n  fragment ExerciseListItem_Exercise on Exercise {\n    id\n    slug\n    name\n    imagePath\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n  }\n": typeof types.ExerciseListItem_ExerciseFragmentDoc,
     "\n  query Exercises($page: Int, $limit: Int) {\n    exercises(page: $page, limit: $limit) {\n      items {\n        ...ExerciseListItem_Exercise\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.ExercisesDocument,
     "\n  mutation DeleteExercise($id: String!) {\n    deleteExercise(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteExerciseDocument,
@@ -75,6 +76,7 @@ const documents: Documents = {
     "\n  fragment ExerciseForm_Exercise on Exercise {\n    id\n    name\n    description\n    imagePath\n    videoUrl\n    type {\n      id\n    }\n    equipment {\n      id\n    }\n    muscleGroups {\n      id\n    }\n  }\n": types.ExerciseForm_ExerciseFragmentDoc,
     "\n  mutation CreateExercise($input: CreateExerciseInput!) {\n    createExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n": types.CreateExerciseDocument,
     "\n  mutation UpdateExercise($input: UpdateExerciseInput!) {\n    updateExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n": types.UpdateExerciseDocument,
+    "\n  query GetExerciseOptions {\n    exerciseOptions {\n      id\n      name\n    }\n  }\n": types.GetExerciseOptionsDocument,
     "\n  fragment ExerciseListItem_Exercise on Exercise {\n    id\n    slug\n    name\n    imagePath\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n  }\n": types.ExerciseListItem_ExerciseFragmentDoc,
     "\n  query Exercises($page: Int, $limit: Int) {\n    exercises(page: $page, limit: $limit) {\n      items {\n        ...ExerciseListItem_Exercise\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.ExercisesDocument,
     "\n  mutation DeleteExercise($id: String!) {\n    deleteExercise(id: $id) {\n      id\n    }\n  }\n": types.DeleteExerciseDocument,
@@ -188,6 +190,10 @@ export function graphql(source: "\n  mutation CreateExercise($input: CreateExerc
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateExercise($input: UpdateExerciseInput!) {\n    updateExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateExercise($input: UpdateExerciseInput!) {\n    updateExercise(input: $input) {\n      ...ExerciseForm_Exercise\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query GetExerciseOptions {\n    exerciseOptions {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  query GetExerciseOptions {\n    exerciseOptions {\n      id\n      name\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

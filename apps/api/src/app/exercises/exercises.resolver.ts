@@ -4,7 +4,7 @@ import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { GqlAdminGuard } from '../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../auth/gql-auth.guard';
 import { CreateExerciseInput, UpdateExerciseInput } from './exercises.input';
-import { Exercise, ExercisesPage } from './exercises.model';
+import { Exercise, ExerciseOption, ExercisesPage } from './exercises.model';
 import { ExercisesService } from './exercises.service';
 
 @Resolver(() => Exercise)
@@ -20,6 +20,11 @@ export class ExercisesResolver {
   @Query(() => Exercise)
   async exercise(@Args('slug') slug: string) {
     return this.exercisesService.findOneBySlug(slug);
+  }
+
+  @Query(() => [ExerciseOption])
+  async exerciseOptions() {
+    return this.exercisesService.findOptions();
   }
 
   @Mutation(() => Exercise)
