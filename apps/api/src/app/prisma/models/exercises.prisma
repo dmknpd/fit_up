@@ -49,6 +49,9 @@ model Exercise {
 
   muscleGroups ExerciseMuscleGroup[]
 
+  workoutPlanExercises WorkoutPlanExercise[]
+  workoutLogs          WorkoutSessionLog[]
+
   @@map("exercises")
 }
 
