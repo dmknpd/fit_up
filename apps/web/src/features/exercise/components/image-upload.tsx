@@ -19,6 +19,7 @@ interface ImageUploadProps {
   disabled?: boolean;
   accept?: string;
   maxSize?: number;
+  initialSrc?: string;
   ref?: Ref<ImageUploadHandle>;
 }
 
@@ -51,23 +52,27 @@ export const ImageUpload = ({
   disabled,
   accept = DEFAULT_ACCEPT,
   maxSize = DEFAULT_MAX_SIZE,
+  initialSrc,
   ref,
 }: ImageUploadProps) => {
   const acceptedTypes = parseAccept(accept);
   const maxSizeMB = maxSize / (1024 * 1024);
 
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | undefined>(undefined);
   const [fileName, setFileName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isDragActive, setIsDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const imageSrc = preview ?? initialSrc;
+  const hasImage = !!imageSrc;
 
   useImperativeHandle(
     ref,
     () => ({
       clear() {
         if (preview) URL.revokeObjectURL(preview);
-        setPreview(null);
+        setPreview(undefined);
         setFileName(null);
         setError(null);
       },
@@ -155,7 +160,7 @@ export const ImageUpload = ({
             : 'border-border hover:border-mint-500',
           disabled && 'opacity-50 cursor-not-allowed',
           error && 'border-destructive bg-destructive/10',
-          preview && 'border-mint-500 bg-mint-100',
+          hasImage && 'border-mint-500 bg-mint-100',
         )}
       >
         <input
@@ -167,10 +172,10 @@ export const ImageUpload = ({
           className="hidden"
         />
 
-        {preview ? (
+        {hasImage ? (
           <img
-            src={preview}
-            alt="Preview"
+            src={imageSrc}
+            alt={preview ? 'Preview' : 'Image'}
             className="max-h-full max-w-full object-contain"
           />
         ) : (

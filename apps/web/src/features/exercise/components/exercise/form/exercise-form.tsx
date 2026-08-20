@@ -20,7 +20,11 @@ import { EquipmentSelect } from '../../equipment/form/equipment-select';
 import { ExerciseTypeSelect } from '../../exercise-type/form/exercise-type-select';
 import { MuscleGroupSelect } from '../../muscle-group/form/muscle-group-select';
 import { ImageUpload, type ImageUploadHandle } from '../../image-upload';
-import { uploadExerciseImage, deleteImage } from '@/lib/supabase/storage';
+import {
+  uploadExerciseImage,
+  deleteImage,
+  getExerciseImageUrl,
+} from '@/lib/supabase/storage';
 import { updateInCache } from '@/lib/apollo/cache';
 import type { ExerciseForm_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
@@ -70,12 +74,15 @@ export const ExerciseForm = ({ exercise }: ExerciseFormProps) => {
       onCompleted: (data) => {
         if (!data?.updateExercise) return;
         toast.success(`Exercise "${data.updateExercise.name}" updated`);
-        router.push(`${ROUTES.EXERCISES}/${data.updateExercise.slug}`);
+        router.push(ROUTES.EXERCISE(data.updateExercise.slug));
       },
     },
   );
 
   const loading = isEdit ? updateLoading : createLoading;
+  const initialImageUrl = isEdit
+    ? (getExerciseImageUrl(exercise?.imagePath) ?? undefined)
+    : undefined;
 
   const isSubmitting = loading || uploading;
 
@@ -181,6 +188,7 @@ export const ExerciseForm = ({ exercise }: ExerciseFormProps) => {
       <ImageUpload
         ref={imageUploadRef}
         onChange={setImageFile}
+        initialSrc={initialImageUrl}
         disabled={isSubmitting}
       />
 
