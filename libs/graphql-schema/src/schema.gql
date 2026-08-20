@@ -208,11 +208,11 @@ input UpdateMuscleGroupInput {
 
 input UpdateWorkoutPlanInput {
   description: String
-  exercises: [CreateWorkoutPlanExerciseInput!]
+  exercises: [CreateWorkoutPlanExerciseInput!]!
   id: ID!
   imagePath: String
-  title: String
-  xpReward: Float
+  title: String!
+  xpReward: Float!
 }
 
 type WorkoutPlan {

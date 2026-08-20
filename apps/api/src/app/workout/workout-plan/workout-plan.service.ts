@@ -68,15 +68,13 @@ export class WorkoutPlanService {
         where: { id },
         data: {
           ...data,
-          ...(exercises && {
-            exercises: {
-              deleteMany: {},
-              create: exercises.map(({ exerciseId, ...exerciseData }) => ({
-                exercise: { connect: { id: exerciseId } },
-                ...exerciseData,
-              })),
-            },
-          }),
+          exercises: {
+            deleteMany: {},
+            create: exercises.map(({ exerciseId, ...exerciseData }) => ({
+              exercise: { connect: { id: exerciseId } },
+              ...exerciseData,
+            })),
+          },
         },
         include: workoutPlanInclude,
       }),

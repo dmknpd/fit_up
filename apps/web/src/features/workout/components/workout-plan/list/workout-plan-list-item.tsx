@@ -1,23 +1,30 @@
-import { DumbbellIcon } from 'lucide-react';
+import { DumbbellIcon, PencilIcon } from 'lucide-react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/atoms/Button';
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { getExerciseImageUrl } from '@/lib/supabase/storage';
+import { useIsAdmin } from '@/lib/auth/auth-context';
+import { getWorkoutPlanImageUrl } from '@/lib/supabase/storage';
 import type { WorkoutPlanListItem_WorkoutPlanFragment } from '@/lib/graphql/__generated__/graphql';
+import { ROUTES } from '@/lib/routes';
 
 type WorkoutPlanListItemProps = {
   item: WorkoutPlanListItem_WorkoutPlanFragment;
 };
 
 export function WorkoutPlanListItem({ item }: WorkoutPlanListItemProps) {
-  const iconUrl = getExerciseImageUrl(item.imagePath);
+  const router = useRouter();
+  const isAdmin = useIsAdmin();
+  const iconUrl = getWorkoutPlanImageUrl(item.imagePath);
   const exerciseCount = item.exercises.length;
 
   return (
@@ -48,6 +55,18 @@ export function WorkoutPlanListItem({ item }: WorkoutPlanListItemProps) {
             {exerciseCount} {exerciseCount === 1 ? 'exercise' : 'exercises'} ·{' '}
             {item.xpReward} XP
           </CardDescription>
+          {isAdmin && (
+            <CardAction>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label={`Edit ${item.title}`}
+                onClick={() => router.push(ROUTES.WORKOUT_EDIT(item.id))}
+              >
+                <PencilIcon />
+              </Button>
+            </CardAction>
+          )}
         </CardHeader>
 
         <CardContent className="flex flex-wrap gap-1.5 pb-(--card-spacing)">

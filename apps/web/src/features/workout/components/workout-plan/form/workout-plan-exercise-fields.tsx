@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from 'lucide-react';
+import { useFormContext, useWatch } from 'react-hook-form';
 
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
@@ -33,6 +34,14 @@ export const WorkoutPlanExerciseFields = ({
   onMoveDown,
   onRemove,
 }: WorkoutPlanExerciseFieldsProps) => {
+  const { control } = useFormContext();
+  const exerciseId = useWatch({
+    control,
+    name: `exercises.${index}.exerciseId`,
+  });
+
+  const fieldsDisabled = disabled || !exerciseId;
+
   return (
     <li className="flex flex-wrap items-start gap-2 rounded-lg border border-border p-3">
       <ExerciseSelect
@@ -46,6 +55,7 @@ export const WorkoutPlanExerciseFields = ({
         type="number"
         min={1}
         className="w-22"
+        disabled={fieldsDisabled}
         registerOptions={optionalNumberRegister}
       />
 
@@ -55,6 +65,7 @@ export const WorkoutPlanExerciseFields = ({
         type="number"
         min={1}
         className="w-22"
+        disabled={fieldsDisabled}
         registerOptions={optionalNumberRegister}
       />
 
@@ -64,6 +75,7 @@ export const WorkoutPlanExerciseFields = ({
         type="number"
         min={1}
         className="w-22"
+        disabled={fieldsDisabled}
         registerOptions={optionalNumberRegister}
       />
 
@@ -73,6 +85,7 @@ export const WorkoutPlanExerciseFields = ({
         type="number"
         min={1}
         className="w-22"
+        disabled={fieldsDisabled}
         registerOptions={optionalNumberRegister}
       />
 

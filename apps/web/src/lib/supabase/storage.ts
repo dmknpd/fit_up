@@ -50,3 +50,14 @@ export function getExerciseImageUrl(
 
   return data.publicUrl;
 }
+
+export function getWorkoutPlanImageUrl(
+  path: string | null | undefined,
+): string | null {
+  if (!path) return null;
+
+  const supabase = createSupabaseBrowserClient();
+  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
+
+  return data.publicUrl;
+}

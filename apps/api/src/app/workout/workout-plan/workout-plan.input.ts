@@ -52,12 +52,11 @@ export class UpdateWorkoutPlanInput {
   @IsUUID()
   id!: string;
 
-  @Field({ nullable: true })
-  @IsOptional()
+  @Field()
   @IsString()
   @Trim()
   @LowerCase()
-  title?: string;
+  title!: string;
 
   @Field({ nullable: true })
   @IsOptional()
@@ -70,17 +69,15 @@ export class UpdateWorkoutPlanInput {
   @IsString()
   imagePath?: string;
 
-  @Field({ nullable: true })
-  @IsOptional()
+  @Field()
   @IsInt()
   @Min(0)
-  xpReward?: number;
+  xpReward!: number;
 
-  @Field(() => [CreateWorkoutPlanExerciseInput], { nullable: true })
-  @IsOptional()
+  @Field(() => [CreateWorkoutPlanExerciseInput])
   @IsArray()
   @ArrayMinSize(1)
   @ValidateNested({ each: true })
   @Type(() => CreateWorkoutPlanExerciseInput)
-  exercises?: CreateWorkoutPlanExerciseInput[];
+  exercises!: CreateWorkoutPlanExerciseInput[];
 }

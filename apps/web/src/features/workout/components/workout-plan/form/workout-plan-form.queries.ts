@@ -4,12 +4,43 @@ export const WorkoutPlanForm_WorkoutPlan = graphql(`
   fragment WorkoutPlanForm_WorkoutPlan on WorkoutPlan {
     id
     title
+    description
+    imagePath
+    xpReward
+    exercises {
+      id
+      exercise {
+        id
+        name
+      }
+      targetSets
+      targetReps
+      targetDurationSeconds
+      restSeconds
+      orderIndex
+    }
   }
 `);
 
 export const CreateWorkoutPlanMutation = graphql(`
   mutation CreateWorkoutPlan($input: CreateWorkoutPlanInput!) {
     createWorkoutPlan(input: $input) {
+      ...WorkoutPlanForm_WorkoutPlan
+    }
+  }
+`);
+
+export const UpdateWorkoutPlanMutation = graphql(`
+  mutation UpdateWorkoutPlan($input: UpdateWorkoutPlanInput!) {
+    updateWorkoutPlan(input: $input) {
+      ...WorkoutPlanForm_WorkoutPlan
+    }
+  }
+`);
+
+export const GetWorkoutPlanQuery = graphql(`
+  query WorkoutPlan($id: String!) {
+    workoutPlan(id: $id) {
       ...WorkoutPlanForm_WorkoutPlan
     }
   }
