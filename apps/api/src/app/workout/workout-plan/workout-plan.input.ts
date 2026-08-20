@@ -1,10 +1,11 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, ID, InputType } from '@nestjs/graphql';
 import {
   ArrayMinSize,
   IsArray,
   IsInt,
   IsOptional,
   IsString,
+  IsUUID,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -42,4 +43,44 @@ export class CreateWorkoutPlanInput {
   @ValidateNested({ each: true })
   @Type(() => CreateWorkoutPlanExerciseInput)
   exercises!: CreateWorkoutPlanExerciseInput[];
+}
+
+@InputType()
+export class UpdateWorkoutPlanInput {
+  @Field(() => ID)
+  @IsString()
+  @IsUUID()
+  id!: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @Trim()
+  @LowerCase()
+  title?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @Trim()
+  description?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  imagePath?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  xpReward?: number;
+
+  @Field(() => [CreateWorkoutPlanExerciseInput], { nullable: true })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() => CreateWorkoutPlanExerciseInput)
+  exercises?: CreateWorkoutPlanExerciseInput[];
 }

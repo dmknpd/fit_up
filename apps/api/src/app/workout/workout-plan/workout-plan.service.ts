@@ -1,8 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../prisma/generated/client';
+import { StorageService } from '../../storage/storage.service';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
-import { CreateWorkoutPlanInput } from './workout-plan.input';
+import {
+  CreateWorkoutPlanInput,
+  UpdateWorkoutPlanInput,
+} from './workout-plan.input';
 
 export const workoutPlanInclude = {
   exercises: {
@@ -20,7 +24,10 @@ export const workoutPlanInclude = {
 
 @Injectable()
 export class WorkoutPlanService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
 
   async create(input: CreateWorkoutPlanInput) {
     const { exercises, ...planData } = input;
@@ -37,6 +44,48 @@ export class WorkoutPlanService {
       },
       include: workoutPlanInclude,
     });
+
+    return plan;
+  }
+
+  async update(input: UpdateWorkoutPlanInput) {
+    const { id, exercises, ...data } = input;
+
+    const previousPlan = await this.prisma.workoutPlan.findUnique({
+      where: { id },
+      select: { imagePath: true },
+    });
+
+    if (!previousPlan) {
+      throw new NotFoundException(`WorkoutPlan with id "${id}" not found`);
+    }
+
+    const newImagePath = data.imagePath;
+    const oldImagePath = previousPlan.imagePath;
+
+    const plan = await this.prisma.$transaction((tx) =>
+      tx.workoutPlan.update({
+        where: { id },
+        data: {
+          ...data,
+          ...(exercises && {
+            exercises: {
+              deleteMany: {},
+              create: exercises.map(({ exerciseId, ...exerciseData }) => ({
+                exercise: { connect: { id: exerciseId } },
+                ...exerciseData,
+              })),
+            },
+          }),
+        },
+        include: workoutPlanInclude,
+      }),
+    );
+
+    // Best-effort: drop the previous image once it's been replaced.
+    if (newImagePath && oldImagePath && newImagePath !== oldImagePath) {
+      await this.storage.removeFile(oldImagePath);
+    }
 
     return plan;
   }

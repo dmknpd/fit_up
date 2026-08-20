@@ -4,7 +4,10 @@ import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { WorkoutPlan, WorkoutPlansPage } from './workout-plan.model';
-import { CreateWorkoutPlanInput } from './workout-plan.input';
+import {
+  CreateWorkoutPlanInput,
+  UpdateWorkoutPlanInput,
+} from './workout-plan.input';
 import { WorkoutPlanService } from './workout-plan.service';
 
 @Resolver(() => WorkoutPlan)
@@ -26,5 +29,11 @@ export class WorkoutPlanResolver {
   @UseGuards(GqlAdminGuard)
   createWorkoutPlan(@Args('input') input: CreateWorkoutPlanInput) {
     return this.workoutPlanService.create(input);
+  }
+
+  @Mutation(() => WorkoutPlan)
+  @UseGuards(GqlAdminGuard)
+  updateWorkoutPlan(@Args('input') input: UpdateWorkoutPlanInput) {
+    return this.workoutPlanService.update(input);
   }
 }

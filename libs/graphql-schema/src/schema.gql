@@ -131,6 +131,7 @@ type Mutation {
   updateExercise(input: UpdateExerciseInput!): Exercise!
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
   updateMuscleGroup(input: UpdateMuscleGroupInput!): MuscleGroup!
+  updateWorkoutPlan(input: UpdateWorkoutPlanInput!): WorkoutPlan!
 }
 
 input OnboardInput {
@@ -203,6 +204,15 @@ input UpdateExerciseTypeInput {
 input UpdateMuscleGroupInput {
   id: String!
   name: String!
+}
+
+input UpdateWorkoutPlanInput {
+  description: String
+  exercises: [CreateWorkoutPlanExerciseInput!]
+  id: ID!
+  imagePath: String
+  title: String
+  xpReward: Float
 }
 
 type WorkoutPlan {
