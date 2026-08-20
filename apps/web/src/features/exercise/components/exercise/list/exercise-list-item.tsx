@@ -1,6 +1,7 @@
-import { ImageIcon, TrashIcon } from 'lucide-react';
+import { ImageIcon, PencilIcon, TrashIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 import { Button } from '@/components/atoms/Button';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +27,7 @@ export function ExerciseListItem({
   exercise,
   onDelete,
 }: ExerciseListItemProps) {
+  const router = useRouter();
   const isAdmin = useIsAdmin();
   const meta = [exercise.type.name, exercise.equipment.name]
     .filter(Boolean)
@@ -63,6 +65,18 @@ export function ExerciseListItem({
             </CardDescription>
             {isAdmin && (
               <CardAction>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label={`Edit ${exercise.name}`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    router.push(ROUTES.EXERCISE_EDIT(exercise.slug));
+                  }}
+                >
+                  <PencilIcon />
+                </Button>
                 <Button
                   variant="destructive"
                   size="icon"
