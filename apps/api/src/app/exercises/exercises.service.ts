@@ -124,8 +124,11 @@ export class ExercisesService {
       oldImagePath = previousExercise?.imagePath;
     }
 
+    const slug = slugify(data.name);
+
     const updateData: Prisma.ExerciseUpdateInput = {
       ...data,
+      slug,
       type: { connect: { id: typeId } },
       equipment: { connect: { id: equipmentId } },
       muscleGroups: {
