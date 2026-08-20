@@ -126,25 +126,12 @@ export class ExercisesService {
 
     const updateData: Prisma.ExerciseUpdateInput = {
       ...data,
-    };
-
-    if (typeId) {
-      updateData.type = {
-        connect: { id: typeId },
-      };
-    }
-
-    if (equipmentId) {
-      updateData.equipment = {
-        connect: { id: equipmentId },
-      };
-    }
-
-    if (muscleGroupIds) {
-      updateData.muscleGroups = {
+      type: { connect: { id: typeId } },
+      equipment: { connect: { id: equipmentId } },
+      muscleGroups: {
         set: muscleGroupIds.map((id) => ({ id })),
-      };
-    }
+      },
+    };
 
     const exercise = await this.prisma.exercise.update({
       where: { id },

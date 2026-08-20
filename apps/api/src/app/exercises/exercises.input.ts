@@ -54,14 +54,13 @@ export class UpdateExerciseInput {
   @IsUUID('4')
   id!: string;
 
-  @Field({ nullable: true })
-  @IsOptional()
+  @Field()
   @IsString()
   @Trim()
   @LowerCase()
   @MinLength(1)
   @MaxLength(100)
-  name?: string;
+  name!: string;
 
   @Field({ nullable: true })
   @IsOptional()
@@ -79,18 +78,15 @@ export class UpdateExerciseInput {
   @IsString()
   videoUrl?: string;
 
-  @Field({ nullable: true })
-  @IsOptional()
+  @Field()
   @IsUUID()
-  typeId?: string;
+  typeId!: string;
 
-  @Field({ nullable: true })
-  @IsOptional()
+  @Field()
   @IsUUID()
-  equipmentId?: string;
+  equipmentId!: string;
 
-  @Field(() => [String], { nullable: true })
-  @IsOptional()
+  @Field(() => [String])
   @IsUUID('4', { each: true })
-  muscleGroupIds?: string[];
+  muscleGroupIds!: string[];
 }

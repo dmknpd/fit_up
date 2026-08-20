@@ -187,12 +187,12 @@ input UpdateEquipmentInput {
 
 input UpdateExerciseInput {
   description: String
-  equipmentId: String
+  equipmentId: String!
   id: ID!
   imagePath: String
-  muscleGroupIds: [String!]
-  name: String
-  typeId: String
+  muscleGroupIds: [String!]!
+  name: String!
+  typeId: String!
   videoUrl: String
 }
 

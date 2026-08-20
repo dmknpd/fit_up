@@ -73,12 +73,12 @@ export type UpdateEquipmentInput = {
 
 export type UpdateExerciseInput = {
   description?: string | null | undefined;
-  equipmentId?: string | null | undefined;
+  equipmentId: string;
   id: string | number;
   imagePath?: string | null | undefined;
-  muscleGroupIds?: Array<string> | null | undefined;
-  name?: string | null | undefined;
-  typeId?: string | null | undefined;
+  muscleGroupIds: Array<string>;
+  name: string;
+  typeId: string;
   videoUrl?: string | null | undefined;
 };
 

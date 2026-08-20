@@ -100,6 +100,9 @@ export const ExerciseForm = ({ exercise }: ExerciseFormProps) => {
   });
 
   const { setError, reset } = form;
+  const { isDirty } = form.formState;
+  const hasImageChange = !!imageFile;
+  const canSave = isDirty || hasImageChange;
 
   const handleCancel = () => {
     reset();
@@ -126,9 +129,9 @@ export const ExerciseForm = ({ exercise }: ExerciseFormProps) => {
             input: {
               id: exercise.id,
               name: data.name,
-              description: data.description || undefined,
+              description: data.description,
               imagePath: uploadedPath,
-              videoUrl: data.videoUrl || undefined,
+              videoUrl: data.videoUrl,
               typeId: data.typeId,
               equipmentId: data.equipmentId,
               muscleGroupIds: data.muscleGroupIds,
@@ -140,9 +143,9 @@ export const ExerciseForm = ({ exercise }: ExerciseFormProps) => {
           variables: {
             input: {
               name: data.name,
-              description: data.description || undefined,
+              description: data.description,
               imagePath: uploadedPath,
-              videoUrl: data.videoUrl || undefined,
+              videoUrl: data.videoUrl,
               typeId: data.typeId,
               equipmentId: data.equipmentId,
               muscleGroupIds: data.muscleGroupIds,
@@ -207,7 +210,12 @@ export const ExerciseForm = ({ exercise }: ExerciseFormProps) => {
         >
           Cancel
         </Button>
-        <Button type="submit" isLoading={isSubmitting} className="flex-1">
+        <Button
+          type="submit"
+          isLoading={isSubmitting}
+          disabled={!canSave}
+          className="flex-1"
+        >
           Save
         </Button>
       </div>
