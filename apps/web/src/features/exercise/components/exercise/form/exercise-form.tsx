@@ -19,7 +19,10 @@ import { Button } from '@/components/atoms/Button';
 import { EquipmentSelect } from '../../equipment/form/equipment-select';
 import { ExerciseTypeSelect } from '../../exercise-type/form/exercise-type-select';
 import { MuscleGroupSelect } from '../../muscle-group/form/muscle-group-select';
-import { ImageUpload, type ImageUploadHandle } from '../../image-upload';
+import {
+  ImageUpload,
+  type ImageUploadHandle,
+} from '../../../../../components/molecules/ImageUpload';
 import {
   uploadExerciseImage,
   deleteImage,

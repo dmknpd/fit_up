@@ -21,7 +21,7 @@ import { WorkoutPlanExerciseList } from './workout-plan-exercise-list';
 import {
   ImageUpload,
   type ImageUploadHandle,
-} from '@/features/exercise/components/image-upload';
+} from '@/components/molecules/ImageUpload';
 import {
   deleteImage,
   uploadWorkoutPlanImage,
