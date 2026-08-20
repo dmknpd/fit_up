@@ -7,6 +7,7 @@ import {
   CreateWorkoutPlanInput,
   UpdateWorkoutPlanInput,
 } from './workout-plan.input';
+import { slugify } from '../../../common/utils';
 
 export const workoutPlanInclude = {
   exercises: {
@@ -32,9 +33,12 @@ export class WorkoutPlanService {
   async create(input: CreateWorkoutPlanInput) {
     const { exercises, ...planData } = input;
 
+    const slug = slugify(planData.title);
+
     const plan = await this.prisma.workoutPlan.create({
       data: {
         ...planData,
+        slug,
         exercises: {
           create: exercises.map(({ exerciseId, ...data }) => ({
             exercise: { connect: { id: exerciseId } },
@@ -63,22 +67,23 @@ export class WorkoutPlanService {
     const newImagePath = data.imagePath;
     const oldImagePath = previousPlan.imagePath;
 
-    const plan = await this.prisma.$transaction((tx) =>
-      tx.workoutPlan.update({
-        where: { id },
-        data: {
-          ...data,
-          exercises: {
-            deleteMany: {},
-            create: exercises.map(({ exerciseId, ...exerciseData }) => ({
-              exercise: { connect: { id: exerciseId } },
-              ...exerciseData,
-            })),
-          },
+    const slug = slugify(data.title);
+
+    const plan = await this.prisma.workoutPlan.update({
+      where: { id },
+      data: {
+        ...data,
+        slug,
+        exercises: {
+          deleteMany: {},
+          create: exercises.map(({ exerciseId, ...exerciseData }) => ({
+            exercise: { connect: { id: exerciseId } },
+            ...exerciseData,
+          })),
         },
-        include: workoutPlanInclude,
-      }),
-    );
+      },
+      include: workoutPlanInclude,
+    });
 
     // Best-effort: drop the previous image once it's been replaced.
     if (newImagePath && oldImagePath && newImagePath !== oldImagePath) {
@@ -119,6 +124,19 @@ export class WorkoutPlanService {
 
     if (!plan) {
       throw new NotFoundException(`WorkoutPlan with id "${id}" not found`);
+    }
+
+    return plan;
+  }
+
+  async findOneBySlug(slug: string) {
+    const plan = await this.prisma.workoutPlan.findUnique({
+      where: { slug },
+      include: workoutPlanInclude,
+    });
+
+    if (!plan) {
+      throw new NotFoundException(`WorkoutPlan with slug "${slug}" not found`);
     }
 
     return plan;

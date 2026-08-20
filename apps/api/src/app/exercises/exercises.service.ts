@@ -126,19 +126,17 @@ export class ExercisesService {
 
     const slug = slugify(data.name);
 
-    const updateData: Prisma.ExerciseUpdateInput = {
-      ...data,
-      slug,
-      type: { connect: { id: typeId } },
-      equipment: { connect: { id: equipmentId } },
-      muscleGroups: {
-        set: muscleGroupIds.map((id) => ({ id })),
-      },
-    };
-
     const exercise = await this.prisma.exercise.update({
       where: { id },
-      data: updateData,
+      data: {
+        ...data,
+        slug,
+        type: { connect: { id: typeId } },
+        equipment: { connect: { id: equipmentId } },
+        muscleGroups: {
+          set: muscleGroupIds.map((id) => ({ id })),
+        },
+      },
       include: exerciseInclude,
     });
 

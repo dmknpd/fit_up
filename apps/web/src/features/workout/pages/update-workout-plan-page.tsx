@@ -10,13 +10,13 @@ import {
   UpdateWorkoutPlanFormSkeleton,
 } from '../components/workout-plan/form/update-workout-plan-form';
 
-export default function UpdateWorkoutPlanPage({ id }: { id: string }) {
+export default function UpdateWorkoutPlanPage({ slug }: { slug: string }) {
   return (
     <PageWrapper title="Edit Workout Plan" actions={<BackButton />}>
       <FormCard>
-        <PreloadQuery query={GetWorkoutPlanQuery} variables={{ id }}>
+        <PreloadQuery query={GetWorkoutPlanQuery} variables={{ slug }}>
           <Suspense fallback={<UpdateWorkoutPlanFormSkeleton />}>
-            <UpdateWorkoutPlanForm id={id} />
+            <UpdateWorkoutPlanForm slug={slug} />
           </Suspense>
         </PreloadQuery>
       </FormCard>

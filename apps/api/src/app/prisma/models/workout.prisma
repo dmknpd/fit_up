@@ -1,6 +1,7 @@
 model WorkoutPlan {
   id          String   @id @default(uuid()) @db.Uuid
-  title       String
+  title       String   @unique
+  slug        String   @unique
   description String?
   imagePath   String?  @map("image_path")
   xpReward    Int      @map("xp_reward")

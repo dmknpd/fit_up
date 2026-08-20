@@ -8,6 +8,9 @@ export class WorkoutPlan {
   id!: string;
 
   @Field()
+  slug!: string;
+
+  @Field()
   title!: string;
 
   @Field({ nullable: true })

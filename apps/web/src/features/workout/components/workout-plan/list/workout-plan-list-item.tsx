@@ -61,7 +61,7 @@ export function WorkoutPlanListItem({ item }: WorkoutPlanListItemProps) {
                 variant="outline"
                 size="icon"
                 aria-label={`Edit ${item.title}`}
-                onClick={() => router.push(ROUTES.WORKOUT_EDIT(item.id))}
+                onClick={() => router.push(ROUTES.WORKOUT_EDIT(item.slug))}
               >
                 <PencilIcon />
               </Button>

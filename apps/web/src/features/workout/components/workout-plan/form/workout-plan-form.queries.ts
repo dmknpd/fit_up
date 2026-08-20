@@ -39,8 +39,8 @@ export const UpdateWorkoutPlanMutation = graphql(`
 `);
 
 export const GetWorkoutPlanQuery = graphql(`
-  query WorkoutPlan($id: String!) {
-    workoutPlan(id: $id) {
+  query WorkoutPlan($slug: String!) {
+    workoutPlan(slug: $slug) {
       ...WorkoutPlanForm_WorkoutPlan
     }
   }

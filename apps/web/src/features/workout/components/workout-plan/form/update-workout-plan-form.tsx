@@ -6,9 +6,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { GetWorkoutPlanQuery } from './workout-plan-form.queries';
 import { WorkoutPlanForm } from './workout-plan-form';
 
-export function UpdateWorkoutPlanForm({ id }: { id: string }) {
+export function UpdateWorkoutPlanForm({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(GetWorkoutPlanQuery, {
-    variables: { id },
+    variables: { slug },
   });
 
   return <WorkoutPlanForm plan={data.workoutPlan} />;

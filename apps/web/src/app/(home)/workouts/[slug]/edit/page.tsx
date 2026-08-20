@@ -3,9 +3,9 @@ import UpdateWorkoutPlanPage from '@/features/workout/pages/update-workout-plan-
 export default async function Page({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { id } = await params;
+  const { slug } = await params;
 
-  return <UpdateWorkoutPlanPage id={id} />;
+  return <UpdateWorkoutPlanPage slug={slug} />;
 }

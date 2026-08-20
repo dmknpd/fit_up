@@ -21,8 +21,8 @@ export class WorkoutPlanResolver {
   }
 
   @Query(() => WorkoutPlan)
-  workoutPlan(@Args('id') id: string) {
-    return this.workoutPlanService.findOne(id);
+  workoutPlan(@Args('slug') slug: string) {
+    return this.workoutPlanService.findOneBySlug(slug);
   }
 
   @Mutation(() => WorkoutPlan)
