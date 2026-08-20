@@ -163,10 +163,9 @@ export const WorkoutPlanForm = () => {
       />
 
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-foreground">Exercises</span>
+        <div className="text-base font-medium text-foreground">Exercises</div>
         <Button
           type="button"
-          size="sm"
           onClick={handleAddExercise}
           disabled={isSubmitting}
         >
@@ -185,7 +184,7 @@ export const WorkoutPlanForm = () => {
       <div className="mt-2 flex gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           className="flex-1"
           onClick={handleCancel}
           disabled={isSubmitting}

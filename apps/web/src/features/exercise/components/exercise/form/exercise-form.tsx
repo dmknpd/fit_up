@@ -193,7 +193,7 @@ export const ExerciseForm = ({ exercise }: ExerciseFormProps) => {
       <div className="mt-2 flex gap-2">
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           className="flex-1"
           onClick={handleCancel}
         >

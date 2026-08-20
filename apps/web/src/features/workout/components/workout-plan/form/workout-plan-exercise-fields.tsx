@@ -79,7 +79,7 @@ export const WorkoutPlanExerciseFields = ({
       <div className="ml-auto flex gap-1">
         <Button
           type="button"
-          variant="ghost"
+          variant="secondary"
           size="icon"
           aria-label="Move up"
           disabled={isFirst || disabled}
@@ -89,7 +89,7 @@ export const WorkoutPlanExerciseFields = ({
         </Button>
         <Button
           type="button"
-          variant="ghost"
+          variant="secondary"
           size="icon"
           aria-label="Move down"
           disabled={isLast || disabled}
