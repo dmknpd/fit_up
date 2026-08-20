@@ -33,7 +33,7 @@ export const ExerciseList = () => {
         {items.map((item) => (
           <ExerciseListItem
             key={item.id}
-            item={item}
+            exercise={item}
             onDelete={setDeleteItem}
           />
         ))}

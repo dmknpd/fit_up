@@ -28,7 +28,7 @@ import { NavLink } from './atoms/NavLink';
 
 const navItems = [
   { label: 'Dashboard', href: ROUTES.HOME, icon: Home },
-  { label: 'Workout', href: '/workout', icon: Dumbbell },
+  { label: 'Workout', href: ROUTES.WORKOUT, icon: Dumbbell },
   { label: 'Quests', href: '/quests', icon: Swords },
   { label: 'Statistic', href: ROUTES.STATISTIC, icon: BarChart3 },
   { label: 'Exercises', href: ROUTES.EXERCISES, icon: LayoutList },

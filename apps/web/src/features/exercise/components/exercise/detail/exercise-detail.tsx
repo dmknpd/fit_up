@@ -16,6 +16,7 @@ import { useSuspenseQuery } from '@apollo/client/react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/atoms/Button';
+import { NavLink } from '@/components/atoms/NavLink';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -25,14 +26,12 @@ import { ROUTES } from '@/lib/routes';
 import { formatDate } from '@/lib/utils';
 import { toYouTubeEmbedUrl } from '@/lib/utils/youtube';
 import { DeleteExerciseModal } from '../modals/delete-exercise-modal';
-import { UpdateExerciseModal } from '../modals/update-exercise-modal';
 import { GetExerciseQuery } from './exercise-detail.queries';
 
 export function ExerciseDetail({ slug }: { slug: string }) {
   const router = useRouter();
   const isAdmin = useIsAdmin();
   const [open, setOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
   const { data } = useSuspenseQuery(GetExerciseQuery, {
     variables: { slug },
   });
@@ -73,14 +72,15 @@ export function ExerciseDetail({ slug }: { slug: string }) {
             </h2>
             {isAdmin && (
               <div className="flex items-center gap-2">
-                <Button
+                <NavLink
+                  asButton
+                  href={ROUTES.EXERCISE_EDIT(exercise.slug)}
                   variant="outline"
                   size="icon"
-                  onClick={() => setEditOpen(true)}
                   aria-label={`Edit ${exercise.name}`}
                 >
                   <PencilIcon />
-                </Button>
+                </NavLink>
                 <Button
                   variant="destructive"
                   size="icon"
@@ -155,12 +155,6 @@ export function ExerciseDetail({ slug }: { slug: string }) {
         onOpenChange={setOpen}
         exercise={exercise}
         onDeleted={() => router.push(ROUTES.EXERCISES)}
-      />
-
-      <UpdateExerciseModal
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        exercise={exercise}
       />
     </div>
   );

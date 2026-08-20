@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@apollo/client/react';
@@ -18,13 +19,14 @@ import { Button } from '@/components/atoms/Button';
 import { EquipmentSelect } from '../../equipment/form/equipment-select';
 import { ExerciseTypeSelect } from '../../exercise-type/form/exercise-type-select';
 import { MuscleGroupSelect } from '../../muscle-group/form/muscle-group-select';
-import { ImageUpload } from '../../image-upload';
+import { ImageUpload, type ImageUploadHandle } from '../../image-upload';
 import {
   uploadExerciseImage,
   deleteExerciseImage,
 } from '@/lib/supabase/storage';
 import { updateInCache } from '@/lib/apollo/cache';
 import type { ExerciseForm_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
+import { ROUTES } from '@/lib/routes';
 import { GetExercisesQuery } from '../list/exercise-list.queries';
 import {
   CreateExerciseMutation,
@@ -34,22 +36,25 @@ import {
 
 interface ExerciseFormProps {
   exercise?: ExerciseForm_ExerciseFragment;
-  onClose?: () => void;
 }
 
-export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
+export const ExerciseForm = ({ exercise }: ExerciseFormProps) => {
+  const router = useRouter();
+
   const isEdit = !!exercise;
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const imageUploadRef = useRef<ImageUploadHandle>(null);
 
   const [createExercise, { loading: createLoading }] = useMutation(
     CreateExerciseMutation,
     {
       refetchQueries: [GetExercisesQuery],
       onCompleted: (data) => {
-        toast.success(`Exercise "${data?.createExercise?.name}" created`);
-        onClose?.();
+        if (!data?.createExercise) return;
+        toast.success(`Exercise "${data.createExercise.name}" created`);
+        router.push(`${ROUTES.EXERCISES}/${data.createExercise.slug}`);
       },
     },
   );
@@ -66,8 +71,9 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
         );
       },
       onCompleted: (data) => {
-        toast.success(`Exercise "${data?.updateExercise?.name}" updated`);
-        onClose?.();
+        if (!data?.updateExercise) return;
+        toast.success(`Exercise "${data.updateExercise.name}" updated`);
+        router.push(`${ROUTES.EXERCISES}/${data.updateExercise.slug}`);
       },
     },
   );
@@ -89,7 +95,13 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
     },
   });
 
-  const { setError } = form;
+  const { setError, reset } = form;
+
+  const handleCancel = () => {
+    reset();
+    setImageFile(null);
+    imageUploadRef.current?.clear();
+  };
 
   const onSubmit = async (data: ExerciseFormValues) => {
     let uploadedPath: string | undefined;
@@ -169,7 +181,11 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
 
       <MuscleGroupSelect name="muscleGroupIds" />
 
-      <ImageUpload onChange={setImageFile} disabled={isSubmitting} />
+      <ImageUpload
+        ref={imageUploadRef}
+        onChange={setImageFile}
+        disabled={isSubmitting}
+      />
 
       <FormInput
         name="videoUrl"
@@ -178,16 +194,14 @@ export const ExerciseForm = ({ exercise, onClose }: ExerciseFormProps) => {
       />
 
       <div className="mt-2 flex gap-2">
-        {onClose && (
-          <Button
-            type="button"
-            variant="secondary"
-            className="flex-1"
-            onClick={onClose}
-          >
-            Cancel
-          </Button>
-        )}
+        <Button
+          type="button"
+          variant="outline"
+          className="flex-1"
+          onClick={handleCancel}
+        >
+          Cancel
+        </Button>
         <Button type="submit" isLoading={isSubmitting} className="flex-1">
           Save
         </Button>

@@ -1,13 +1,25 @@
 'use client';
 
-import { useState, useRef, type DragEvent, type ChangeEvent } from 'react';
+import {
+  useState,
+  useRef,
+  useImperativeHandle,
+  type Ref,
+  type DragEvent,
+  type ChangeEvent,
+} from 'react';
 import { cn } from '@/lib/utils';
+
+export interface ImageUploadHandle {
+  clear: () => void;
+}
 
 interface ImageUploadProps {
   onChange: (file: File | null) => void;
   disabled?: boolean;
   accept?: string;
   maxSize?: number;
+  ref?: Ref<ImageUploadHandle>;
 }
 
 const DEFAULT_ACCEPT = 'image/jpeg,image/png,image/webp';
@@ -39,6 +51,7 @@ export const ImageUpload = ({
   disabled,
   accept = DEFAULT_ACCEPT,
   maxSize = DEFAULT_MAX_SIZE,
+  ref,
 }: ImageUploadProps) => {
   const acceptedTypes = parseAccept(accept);
   const maxSizeMB = maxSize / (1024 * 1024);
@@ -48,6 +61,19 @@ export const ImageUpload = ({
   const [error, setError] = useState<string | null>(null);
   const [isDragActive, setIsDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      clear() {
+        if (preview) URL.revokeObjectURL(preview);
+        setPreview(null);
+        setFileName(null);
+        setError(null);
+      },
+    }),
+    [preview],
+  );
 
   const validateFile = (file: File): string | null => {
     if (!acceptedTypes.includes(file.type)) {

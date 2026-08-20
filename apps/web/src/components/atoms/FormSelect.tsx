@@ -58,7 +58,7 @@ export const FormSelect = ({
     return (
       <span className="flex flex-wrap gap-1">
         {selected.map((id) => (
-          <Badge key={id} variant="secondary" className="text-xs">
+          <Badge key={id} variant="default" className="text-xs">
             {items.find((item) => item.value === id)?.label ?? id}
           </Badge>
         ))}

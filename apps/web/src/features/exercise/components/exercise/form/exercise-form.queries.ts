@@ -3,6 +3,7 @@ import { graphql } from '@/lib/graphql/__generated__';
 export const ExerciseForm_Exercise = graphql(`
   fragment ExerciseForm_Exercise on Exercise {
     id
+    slug
     name
     description
     imagePath
