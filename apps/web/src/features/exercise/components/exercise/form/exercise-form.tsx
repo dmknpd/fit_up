@@ -20,10 +20,7 @@ import { EquipmentSelect } from '../../equipment/form/equipment-select';
 import { ExerciseTypeSelect } from '../../exercise-type/form/exercise-type-select';
 import { MuscleGroupSelect } from '../../muscle-group/form/muscle-group-select';
 import { ImageUpload, type ImageUploadHandle } from '../../image-upload';
-import {
-  uploadExerciseImage,
-  deleteExerciseImage,
-} from '@/lib/supabase/storage';
+import { uploadExerciseImage, deleteImage } from '@/lib/supabase/storage';
 import { updateInCache } from '@/lib/apollo/cache';
 import type { ExerciseForm_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
@@ -54,7 +51,7 @@ export const ExerciseForm = ({ exercise }: ExerciseFormProps) => {
       onCompleted: (data) => {
         if (!data?.createExercise) return;
         toast.success(`Exercise "${data.createExercise.name}" created`);
-        router.push(`${ROUTES.EXERCISES}/${data.createExercise.slug}`);
+        router.push(ROUTES.EXERCISE(data.createExercise.slug));
       },
     },
   );
@@ -150,7 +147,7 @@ export const ExerciseForm = ({ exercise }: ExerciseFormProps) => {
       // Rollback: delete uploaded image if exercise creation failed
       if (uploadedPath) {
         try {
-          await deleteExerciseImage(uploadedPath);
+          await deleteImage(uploadedPath);
         } catch {
           console.error('Failed to rollback uploaded image');
         }

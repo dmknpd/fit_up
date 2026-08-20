@@ -151,11 +151,11 @@ export const ImageUpload = ({
         className={cn(
           'relative flex flex-col items-center justify-center w-full h-32 px-4 transition border-2 border-dashed rounded-lg cursor-pointer',
           isDragActive
-            ? 'border-primary bg-mint-50'
+            ? 'border-primary bg-mint-100'
             : 'border-border hover:border-mint-500',
           disabled && 'opacity-50 cursor-not-allowed',
           error && 'border-destructive bg-destructive/10',
-          preview && 'border-mint-500 bg-mint-50',
+          preview && 'border-mint-500 bg-mint-100',
         )}
       >
         <input

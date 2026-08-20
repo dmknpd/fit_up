@@ -16,19 +16,23 @@ const GetExerciseOptionsQuery = graphql(`
 
 interface ExerciseSelectProps {
   name: string;
+  excludeIds?: string[];
   registerOptions?: RegisterOptions;
 }
 
 export const ExerciseSelect = ({
   name,
+  excludeIds,
   registerOptions,
 }: ExerciseSelectProps) => {
   const { data, loading } = useQuery(GetExerciseOptionsQuery);
 
-  const items: SelectItem[] = (data?.exerciseOptions ?? []).map((e) => ({
-    label: e.name,
-    value: e.id,
-  }));
+  const items: SelectItem[] = (data?.exerciseOptions ?? [])
+    .filter((e) => !excludeIds?.includes(e.id))
+    .map((e) => ({
+      label: e.name,
+      value: e.id,
+    }));
 
   return (
     <FormSelect

@@ -2,13 +2,14 @@ import { getEnvOrThrow } from '../env';
 import { createSupabaseBrowserClient } from './client';
 
 const BUCKET = getEnvOrThrow('NEXT_PUBLIC_S3_BUCKET_NAME');
-const FOLDER = getEnvOrThrow('NEXT_PUBLIC_S3_BUCKET_FOLDER');
+const EXERCISES_FOLDER = 'exercises';
+const WORKOUTS_FOLDER = 'workouts';
 
-export async function uploadExerciseImage(file: File): Promise<string> {
+async function uploadImage(file: File, folder: string): Promise<string> {
   const supabase = createSupabaseBrowserClient();
 
   const ext = file.name.split('.').pop() || 'png';
-  const path = `${FOLDER}/${crypto.randomUUID()}.${ext}`;
+  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
 
   const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
     upsert: false,
@@ -21,7 +22,7 @@ export async function uploadExerciseImage(file: File): Promise<string> {
   return path;
 }
 
-export async function deleteExerciseImage(path: string): Promise<void> {
+export async function deleteImage(path: string): Promise<void> {
   const supabase = createSupabaseBrowserClient();
 
   const { error } = await supabase.storage.from(BUCKET).remove([path]);
@@ -29,6 +30,14 @@ export async function deleteExerciseImage(path: string): Promise<void> {
   if (error) {
     throw new Error(`Delete failed: ${error.message}`);
   }
+}
+
+export async function uploadExerciseImage(file: File): Promise<string> {
+  return uploadImage(file, EXERCISES_FOLDER);
+}
+
+export async function uploadWorkoutPlanImage(file: File): Promise<string> {
+  return uploadImage(file, WORKOUTS_FOLDER);
 }
 
 export function getExerciseImageUrl(

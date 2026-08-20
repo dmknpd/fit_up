@@ -20,7 +20,10 @@ export const ROUTES = {
   EXERCISE_TYPES: '/exercises/types',
   MUSCLE_GROUPS: '/exercises/muscle-groups',
 
-  WORKOUT: '/workout',
+  WORKOUTS: '/workouts',
+  WORKOUT: (slug: string) => `/workouts/${slug}`,
+  WORKOUT_CREATE: '/workouts/create',
+  WORKOUT_EDIT: (slug: string) => `/workouts/${slug}/edit`,
 } as const;
 
 export const GUEST_ONLY = [
