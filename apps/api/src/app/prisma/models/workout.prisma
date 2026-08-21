@@ -6,6 +6,7 @@ model WorkoutPlan {
   imagePath   String?   @map("image_path")
   xpReward    Int       @map("xp_reward")
   createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
   deletedAt   DateTime? @map("deleted_at")
 
   exercises WorkoutPlanExercise[]

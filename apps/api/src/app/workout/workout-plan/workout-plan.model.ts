@@ -25,6 +25,9 @@ export class WorkoutPlan {
   @Field()
   createdAt!: Date;
 
+  @Field()
+  updatedAt!: Date;
+
   @Field(() => [WorkoutPlanExercise])
   exercises!: WorkoutPlanExercise[];
 }

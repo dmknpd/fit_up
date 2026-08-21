@@ -66,7 +66,7 @@ export const WorkoutPlanForm = ({ plan }: WorkoutPlanFormProps) => {
         if (!data?.createWorkoutPlan) return;
 
         toast.success(`Workout plan "${data.createWorkoutPlan.title}" created`);
-        router.push(ROUTES.WORKOUTS);
+        router.push(ROUTES.WORKOUT(data.createWorkoutPlan.slug));
       },
     },
   );
@@ -86,7 +86,7 @@ export const WorkoutPlanForm = ({ plan }: WorkoutPlanFormProps) => {
         if (!data?.updateWorkoutPlan) return;
 
         toast.success(`Workout plan "${data.updateWorkoutPlan.title}" updated`);
-        router.push(ROUTES.WORKOUTS);
+        router.push(ROUTES.WORKOUT(data.updateWorkoutPlan.slug));
       },
     },
   );

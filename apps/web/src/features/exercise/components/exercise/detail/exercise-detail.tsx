@@ -16,6 +16,8 @@ import { useSuspenseQuery } from '@apollo/client/react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/atoms/Button';
+import { DetailList } from '@/components/atoms/DetailList';
+import { DetailListItem } from '@/components/atoms/DetailListItem';
 import { NavLink } from '@/components/atoms/NavLink';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -46,22 +48,21 @@ export function ExerciseDetail({ slug }: { slug: string }) {
   return (
     <div className="grid gap-6">
       <div className="flex flex-col gap-4">
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10">
-          {iconUrl ? (
-            <Image
-              src={iconUrl}
-              alt={`${exercise.name} image`}
-              fill
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              className="size-full object-cover"
-              priority
-            />
-          ) : (
-            <div className="flex size-full items-center justify-center text-muted-foreground">
-              <ImageIcon className="size-12 opacity-40" aria-hidden />
-            </div>
-          )}
-        </div>
+        {iconUrl ? (
+          <Image
+            src={iconUrl}
+            alt={`${exercise.name} image`}
+            width={1600}
+            height={900}
+            sizes="(min-width: 1024px) 45vw,100vw"
+            className="h-auto max-h-[68vh] w-full rounded-xl object-contain bg-muted ring-1 ring-foreground/10"
+            priority
+          />
+        ) : (
+          <div className="flex aspect-video w-full items-center justify-center rounded-xl bg-muted text-muted-foreground ring-1 ring-foreground/10">
+            <ImageIcon className="size-12 opacity-40" aria-hidden />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-4">
@@ -123,31 +124,36 @@ export function ExerciseDetail({ slug }: { slug: string }) {
 
         <Separator />
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <InfoBlock icon={<ActivityIcon className="size-4" />} label="Type">
+        <DetailList>
+          <DetailListItem
+            icon={<ActivityIcon className="size-4" />}
+            label="Type"
+          >
             <p className="truncate font-medium capitalize">
               {exercise.type.name}
             </p>
-          </InfoBlock>
-          <InfoBlock icon={<Dumbbell className="size-4" />} label="Equipment">
+          </DetailListItem>
+          <DetailListItem
+            icon={<Dumbbell className="size-4" />}
+            label="Equipment"
+          >
             <p className="truncate font-medium capitalize">
               {exercise.equipment.name}
             </p>
-          </InfoBlock>
-        </div>
-
-        <InfoBlock
-          icon={<BicepsFlexedIcon className="size-4" />}
-          label="Muscle groups"
-        >
-          <div className="mt-2 space-x-1">
-            {exercise.muscleGroups.map((mg) => (
-              <Badge key={mg.id} variant="secondary" className="text-sm p-3">
-                {mg.name}
-              </Badge>
-            ))}
-          </div>
-        </InfoBlock>
+          </DetailListItem>
+          <DetailListItem
+            icon={<BicepsFlexedIcon className="size-4" />}
+            label="Muscle groups"
+          >
+            <div className="mt-2 space-x-1">
+              {exercise.muscleGroups.map((mg) => (
+                <Badge key={mg.id} variant="secondary" className="text-sm p-3">
+                  {mg.name}
+                </Badge>
+              ))}
+            </div>
+          </DetailListItem>
+        </DetailList>
       </div>
 
       <DeleteExerciseModal
@@ -160,33 +166,11 @@ export function ExerciseDetail({ slug }: { slug: string }) {
   );
 }
 
-function InfoBlock({
-  icon,
-  label,
-  children,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <p className="text-muted-foreground">{label}</p>
-        {children}
-      </div>
-    </div>
-  );
-}
-
 export function ExerciseDetailSkeleton() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-col gap-4">
-        <Skeleton className="aspect-video w-full rounded-xl" />
+        <Skeleton className="aspect-[16/10] w-full rounded-xl" />
       </div>
 
       <div className="flex flex-col gap-4">

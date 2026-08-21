@@ -224,6 +224,7 @@ type WorkoutPlan {
   imagePath: String
   slug: String!
   title: String!
+  updatedAt: DateTime!
   xpReward: Float!
 }
 

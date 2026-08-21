@@ -4,6 +4,7 @@ export const WorkoutPlanForm_WorkoutPlan = graphql(`
   fragment WorkoutPlanForm_WorkoutPlan on WorkoutPlan {
     id
     title
+    slug
     description
     imagePath
     xpReward

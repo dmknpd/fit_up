@@ -23,7 +23,7 @@ interface ImageUploadProps {
   ref?: Ref<ImageUploadHandle>;
 }
 
-const DEFAULT_ACCEPT = 'image/jpeg,image/png,image/webp';
+const DEFAULT_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';
 const DEFAULT_MAX_SIZE = 5 * 1024 * 1024; // 5MB
 
 const mimeToLabel: Record<string, string> = {

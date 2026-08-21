@@ -26,7 +26,7 @@ export const WorkoutPlanList = () => {
     <div className="flex flex-col gap-4">
       <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <WorkoutPlanListItem key={item.id} item={item} />
+          <WorkoutPlanListItem key={item.id} plan={item} />
         ))}
       </ul>
 
