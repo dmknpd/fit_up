@@ -65,9 +65,7 @@ export function WeightChart({ data }: WeightChartProps) {
         />
         <ChartTooltip
           cursor={{ stroke: 'hsl(var(--muted-foreground))', strokeWidth: 1 }}
-          content={
-            <ChartTooltipContent indicator="line" className="bg-mint-50" />
-          }
+          content={<ChartTooltipContent indicator="line" className="bg-card" />}
         />
         <defs>
           <linearGradient id="weightGradient" x1="0" y1="0" x2="0" y2="1">
