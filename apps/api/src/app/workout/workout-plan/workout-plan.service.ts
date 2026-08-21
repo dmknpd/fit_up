@@ -56,7 +56,7 @@ export class WorkoutPlanService {
     const { id, exercises, ...data } = input;
 
     const previousPlan = await this.prisma.workoutPlan.findUnique({
-      where: { id },
+      where: { id, deletedAt: null },
       select: { imagePath: true },
     });
 
@@ -70,7 +70,7 @@ export class WorkoutPlanService {
     const slug = slugify(data.title);
 
     const plan = await this.prisma.workoutPlan.update({
-      where: { id },
+      where: { id, deletedAt: null },
       data: {
         ...data,
         slug,
@@ -100,12 +100,13 @@ export class WorkoutPlanService {
 
     const [items, totalCount] = await Promise.all([
       this.prisma.workoutPlan.findMany({
+        where: { deletedAt: null },
         skip,
         take: limit,
         include: workoutPlanInclude,
         orderBy: { createdAt: 'desc' },
       }),
-      this.prisma.workoutPlan.count(),
+      this.prisma.workoutPlan.count({ where: { deletedAt: null } }),
     ]);
 
     const totalPages = Math.ceil(totalCount / limit);
@@ -118,7 +119,7 @@ export class WorkoutPlanService {
 
   async findOne(id: string) {
     const plan = await this.prisma.workoutPlan.findUnique({
-      where: { id },
+      where: { id, deletedAt: null },
       include: workoutPlanInclude,
     });
 
@@ -129,9 +130,19 @@ export class WorkoutPlanService {
     return plan;
   }
 
+  async delete(id: string) {
+    const plan = await this.prisma.workoutPlan.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+      include: workoutPlanInclude,
+    });
+
+    return plan;
+  }
+
   async findOneBySlug(slug: string) {
     const plan = await this.prisma.workoutPlan.findUnique({
-      where: { slug },
+      where: { slug, deletedAt: null },
       include: workoutPlanInclude,
     });
 

@@ -1,30 +1,33 @@
 model WorkoutPlan {
-  id          String   @id @default(uuid()) @db.Uuid
-  title       String   @unique
-  slug        String   @unique
+  id          String    @id @default(uuid()) @db.Uuid
+  title       String
+  slug        String
   description String?
-  imagePath   String?  @map("image_path")
-  xpReward    Int      @map("xp_reward")
-  createdAt   DateTime @default(now()) @map("created_at")
+  imagePath   String?   @map("image_path")
+  xpReward    Int       @map("xp_reward")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  deletedAt   DateTime? @map("deleted_at")
 
   exercises WorkoutPlanExercise[]
   sessions  WorkoutSession[]
 
+  @@unique([title], where: raw("deleted_at IS NULL"))
+  @@unique([slug], where: raw("deleted_at IS NULL"))
   @@map("workout_plans")
 }
 
 model WorkoutPlanExercise {
-  id                    String   @id @default(uuid()) @db.Uuid
-  workoutPlanId         String   @map("workout_plan_id") @db.Uuid
-  exerciseId            String   @map("exercise_id") @db.Uuid
-  targetSets            Int      @map("target_sets")
-  targetReps            Int?     @map("target_reps")
-  targetDurationSeconds Int?     @map("target_duration_seconds")
-  restSeconds           Int?     @map("rest_seconds")
-  orderIndex            Int      @map("order_index")
+  id                    String @id @default(uuid()) @db.Uuid
+  workoutPlanId         String @map("workout_plan_id") @db.Uuid
+  exerciseId            String @map("exercise_id") @db.Uuid
+  targetSets            Int    @map("target_sets")
+  targetReps            Int?   @map("target_reps")
+  targetDurationSeconds Int?   @map("target_duration_seconds")
+  restSeconds           Int?   @map("rest_seconds")
+  orderIndex            Int    @map("order_index")
 
   workoutPlan WorkoutPlan @relation(fields: [workoutPlanId], references: [id], onDelete: Cascade)
-  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  exercise    Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
 
   @@unique([workoutPlanId, orderIndex])
   @@map("workout_plan_exercises")
@@ -38,7 +41,7 @@ model WorkoutSession {
   endedAt       DateTime? @map("ended_at")
   xpAwarded     Int       @default(0) @map("xp_awarded")
 
-  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
   workoutPlan WorkoutPlan @relation(fields: [workoutPlanId], references: [id], onDelete: Restrict)
 
   logs WorkoutSessionLog[]
@@ -47,18 +50,18 @@ model WorkoutSession {
 }
 
 model WorkoutSessionLog {
-  id                   String   @id @default(uuid()) @db.Uuid
-  workoutSessionId     String   @map("workout_session_id") @db.Uuid
-  exerciseId           String   @map("exercise_id") @db.Uuid
-  sets                 Int
-  reps                 Int?
-  weight               Decimal?
-  durationSeconds      Int?     @map("duration_seconds")
-  restSeconds          Int?     @map("actual_rest_seconds")
-  loggedAt             DateTime @default(now()) @map("logged_at")
+  id               String   @id @default(uuid()) @db.Uuid
+  workoutSessionId String   @map("workout_session_id") @db.Uuid
+  exerciseId       String   @map("exercise_id") @db.Uuid
+  sets             Int
+  reps             Int?
+  weight           Decimal?
+  durationSeconds  Int?     @map("duration_seconds")
+  restSeconds      Int?     @map("actual_rest_seconds")
+  loggedAt         DateTime @default(now()) @map("logged_at")
 
   workoutSession WorkoutSession @relation(fields: [workoutSessionId], references: [id], onDelete: Cascade)
-  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  exercise       Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
 
   @@map("workout_session_logs")
 }

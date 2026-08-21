@@ -36,4 +36,10 @@ export class WorkoutPlanResolver {
   updateWorkoutPlan(@Args('input') input: UpdateWorkoutPlanInput) {
     return this.workoutPlanService.update(input);
   }
+
+  @Mutation(() => WorkoutPlan)
+  @UseGuards(GqlAdminGuard)
+  async deleteWorkoutPlan(@Args('id') id: string) {
+    return this.workoutPlanService.delete(id);
+  }
 }

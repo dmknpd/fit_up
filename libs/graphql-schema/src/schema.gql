@@ -126,6 +126,7 @@ type Mutation {
   deleteExercise(id: String!): Exercise!
   deleteExerciseType(id: String!): ExerciseType!
   deleteMuscleGroup(id: String!): MuscleGroup!
+  deleteWorkoutPlan(id: String!): WorkoutPlan!
   onboard(input: OnboardInput!): Profile!
   updateEquipment(input: UpdateEquipmentInput!): Equipment!
   updateExercise(input: UpdateExerciseInput!): Exercise!

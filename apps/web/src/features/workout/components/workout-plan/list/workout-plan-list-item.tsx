@@ -1,4 +1,7 @@
-import { DumbbellIcon, PencilIcon } from 'lucide-react';
+'use client';
+
+import { useState } from 'react';
+import { DumbbellIcon, PencilIcon, TrashIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
@@ -16,6 +19,7 @@ import { useIsAdmin } from '@/lib/auth/auth-context';
 import { getWorkoutPlanImageUrl } from '@/lib/supabase/storage';
 import type { WorkoutPlanListItem_WorkoutPlanFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
+import { DeleteWorkoutPlanModal } from '../modals/delete-workout-plan-modal';
 
 type WorkoutPlanListItemProps = {
   item: WorkoutPlanListItem_WorkoutPlanFragment;
@@ -24,6 +28,7 @@ type WorkoutPlanListItemProps = {
 export function WorkoutPlanListItem({ item }: WorkoutPlanListItemProps) {
   const router = useRouter();
   const isAdmin = useIsAdmin();
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const iconUrl = getWorkoutPlanImageUrl(item.imagePath);
   const exerciseCount = item.exercises.length;
 
@@ -65,6 +70,14 @@ export function WorkoutPlanListItem({ item }: WorkoutPlanListItemProps) {
               >
                 <PencilIcon />
               </Button>
+              <Button
+                variant="destructive"
+                size="icon"
+                aria-label={`Delete ${item.title}`}
+                onClick={() => setDeleteOpen(true)}
+              >
+                <TrashIcon />
+              </Button>
             </CardAction>
           )}
         </CardHeader>
@@ -77,6 +90,12 @@ export function WorkoutPlanListItem({ item }: WorkoutPlanListItemProps) {
           ))}
         </CardContent>
       </Card>
+
+      <DeleteWorkoutPlanModal
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        plan={item}
+      />
     </li>
   );
 }

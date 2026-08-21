@@ -16,7 +16,6 @@ export const WorkoutPlanList = () => {
   const { data } = useSuspenseQuery(GetWorkoutPlansQuery, {
     variables: { page, limit: PAGE_SIZE },
   });
-
   const { items, pagination } = data.workoutPlans;
 
   if (items.length === 0) {

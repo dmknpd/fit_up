@@ -47,12 +47,13 @@ export class ExercisesService {
 
     const [items, totalCount] = await Promise.all([
       this.prisma.exercise.findMany({
+        where: { deletedAt: null },
         skip,
         take: limit,
         include: exerciseInclude,
         orderBy: { createdAt: 'desc' },
       }),
-      this.prisma.exercise.count(),
+      this.prisma.exercise.count({ where: { deletedAt: null } }),
     ]);
 
     const totalPages = Math.ceil(totalCount / limit);
@@ -65,6 +66,7 @@ export class ExercisesService {
 
   async findOptions() {
     return this.prisma.exercise.findMany({
+      where: { deletedAt: null },
       select: { id: true, name: true },
       orderBy: { name: 'asc' },
     });
@@ -72,7 +74,7 @@ export class ExercisesService {
 
   async findOne(id: string) {
     const exercise = await this.prisma.exercise.findUnique({
-      where: { id },
+      where: { id, deletedAt: null },
       include: exerciseInclude,
     });
 
@@ -85,7 +87,7 @@ export class ExercisesService {
 
   async findOneBySlug(slug: string) {
     const exercise = await this.prisma.exercise.findUnique({
-      where: { slug },
+      where: { slug, deletedAt: null },
       include: exerciseInclude,
     });
 
@@ -97,14 +99,11 @@ export class ExercisesService {
   }
 
   async delete(id: string) {
-    const exercise = await this.prisma.exercise.delete({
+    const exercise = await this.prisma.exercise.update({
       where: { id },
+      data: { deletedAt: new Date() },
       include: exerciseInclude,
     });
-
-    if (exercise.imagePath) {
-      await this.storage.removeFile(exercise.imagePath);
-    }
 
     return exercise;
   }
@@ -117,7 +116,7 @@ export class ExercisesService {
 
     if (newImagePath) {
       const previousExercise = await this.prisma.exercise.findUnique({
-        where: { id },
+        where: { id, deletedAt: null },
         select: { imagePath: true },
       });
 
@@ -127,7 +126,7 @@ export class ExercisesService {
     const slug = slugify(data.name);
 
     const exercise = await this.prisma.exercise.update({
-      where: { id },
+      where: { id, deletedAt: null },
       data: {
         ...data,
         slug,

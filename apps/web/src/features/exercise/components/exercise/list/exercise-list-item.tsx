@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { ImageIcon, PencilIcon, TrashIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -17,18 +20,16 @@ import { useIsAdmin } from '@/lib/auth/auth-context';
 import { getExerciseImageUrl } from '@/lib/supabase/storage';
 import { ExerciseListItem_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
+import { DeleteExerciseModal } from '../modals/delete-exercise-modal';
 
 type ExerciseListItemProps = {
   exercise: ExerciseListItem_ExerciseFragment;
-  onDelete: (item: ExerciseListItem_ExerciseFragment) => void;
 };
 
-export function ExerciseListItem({
-  exercise,
-  onDelete,
-}: ExerciseListItemProps) {
+export function ExerciseListItem({ exercise }: ExerciseListItemProps) {
   const router = useRouter();
   const isAdmin = useIsAdmin();
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const meta = [exercise.type.name, exercise.equipment.name]
     .filter(Boolean)
     .join(' · ');
@@ -64,7 +65,7 @@ export function ExerciseListItem({
               {meta}
             </CardDescription>
             {isAdmin && (
-              <CardAction>
+              <CardAction className="space-x-1">
                 <Button
                   variant="outline"
                   size="icon"
@@ -83,7 +84,7 @@ export function ExerciseListItem({
                   onClick={(event) => {
                     event.preventDefault();
                     event.stopPropagation();
-                    onDelete(exercise);
+                    setDeleteOpen(true);
                   }}
                   aria-label={`Delete ${exercise.name}`}
                 >
@@ -102,6 +103,12 @@ export function ExerciseListItem({
           </CardContent>
         </Card>
       </Link>
+
+      <DeleteExerciseModal
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        exercise={exercise}
+      />
     </li>
   );
 }
