@@ -5,7 +5,7 @@ import { DumbbellIcon, PencilIcon, TrashIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
-import { Badge } from '@/components/ui/badge';
+import { BadgeGroup } from '@/components/ui/badge-group';
 import { Button } from '@/components/atoms/Button';
 import {
   Card,
@@ -92,12 +92,15 @@ export function WorkoutPlanListItem({ plan }: WorkoutPlanListItemProps) {
             )}
           </CardHeader>
 
-          <CardContent className="flex flex-wrap gap-1.5 pb-(--card-spacing)">
-            {plan.exercises.map((planExercise) => (
-              <Badge key={planExercise.id} variant="secondary">
-                {planExercise.exercise.name}
-              </Badge>
-            ))}
+          <CardContent>
+            <BadgeGroup
+              items={plan.exercises.map((planExercise) => ({
+                id: planExercise.id,
+                name: planExercise.exercise.name,
+              }))}
+              label="exercises"
+              className="pb-(--card-spacing)"
+            />
           </CardContent>
         </Card>
       </Link>
