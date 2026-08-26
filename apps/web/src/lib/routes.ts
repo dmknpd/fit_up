@@ -24,6 +24,7 @@ export const ROUTES = {
   WORKOUT: (slug: string) => `/workouts/${slug}`,
   WORKOUT_CREATE: '/workouts/create',
   WORKOUT_EDIT: (slug: string) => `/workouts/${slug}/edit`,
+  WORKOUT_START: (slug: string) => `/workouts/${slug}/start`,
 } as const;
 
 export const GUEST_ONLY = [

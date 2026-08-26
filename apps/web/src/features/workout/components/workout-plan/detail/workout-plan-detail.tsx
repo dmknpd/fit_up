@@ -140,6 +140,14 @@ export function WorkoutPlanDetail({ slug }: { slug: string }) {
         <ProgramCard exercises={exercises} />
       </div>
 
+      <NavLink
+        className="h-16 w-full sticky bottom-5 text-2xl font-bold"
+        href={ROUTES.WORKOUT_START(plan.slug)}
+        asButton
+      >
+        Start workout
+      </NavLink>
+
       <DeleteWorkoutPlanModal
         open={open}
         onOpenChange={setOpen}
@@ -285,9 +293,11 @@ export function WorkoutPlanDetailSkeleton() {
 
         <div>
           <Skeleton className="h-16 rounded-xl" />
-          <Skeleton className="mt-3 h-10 w-full" />
-          <Skeleton className="mt-2 h-10 w-full" />
         </div>
+      </div>
+
+      <div className="sticky bottom-0 z-10 rounded-t-xl border-t border-border bg-background/90 p-3 shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.2)] backdrop-blur-sm">
+        <Skeleton className="h-14 w-full" />
       </div>
     </div>
   );
