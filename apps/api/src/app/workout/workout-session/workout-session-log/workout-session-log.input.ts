@@ -1,8 +1,8 @@
-import { Field, InputType } from '@nestjs/graphql';
-import { IsInt, IsOptional, IsUUID, Min } from 'class-validator';
+import { Field, Float, ID, InputType } from '@nestjs/graphql';
+import { IsInt, IsNumber, IsOptional, IsUUID, Min } from 'class-validator';
 
 @InputType()
-export class LogWorkoutSessionInput {
+export class LogWorkoutSetInput {
   @Field()
   @IsUUID()
   workoutSessionId!: string;
@@ -11,18 +11,28 @@ export class LogWorkoutSessionInput {
   @IsUUID()
   exerciseId!: string;
 
-  @Field()
+  @Field({ nullable: true })
+  @IsOptional()
   @IsInt()
   @Min(1)
-  sets!: number;
-
-  @Field({ nullable: true })
-  @IsOptional()
-  @IsInt()
   reps?: number;
 
+  @Field(() => Float, { nullable: true })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  weight?: number;
+
   @Field({ nullable: true })
   @IsOptional()
   @IsInt()
+  @Min(0)
   durationSeconds?: number;
+}
+
+@InputType()
+export class ExerciseLastWeightInput {
+  @Field(() => ID)
+  @IsUUID()
+  exerciseId!: string;
 }

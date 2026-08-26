@@ -1,6 +1,87 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { StartWorkoutSessionInput } from './workout-session.input';
 
 @Injectable()
 export class WorkoutSessionService {
-  // Service methods will be implemented later
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(userId: string, input: StartWorkoutSessionInput) {
+    const plan = await this.prisma.workoutPlan.findUnique({
+      where: { id: input.workoutPlanId, deletedAt: null },
+      select: { id: true },
+    });
+
+    if (!plan) {
+      throw new NotFoundException(
+        `WorkoutPlan with id "${input.workoutPlanId}" not found`,
+      );
+    }
+
+    return this.prisma.workoutSession.create({
+      data: {
+        userId,
+        workoutPlanId: input.workoutPlanId,
+      },
+      include: { logs: true },
+    });
+  }
+
+  async findOne(userId: string, id: string) {
+    const session = await this.prisma.workoutSession.findFirst({
+      where: { id, userId },
+      include: {
+        logs: { orderBy: [{ loggedAt: 'asc' }, { setNumber: 'asc' }] },
+      },
+    });
+
+    if (!session) {
+      throw new NotFoundException(`WorkoutSession with id "${id}" not found`);
+    }
+
+    return { ...session, logs: this.serializeLogs(session.logs) };
+  }
+
+  async end(userId: string, id: string) {
+    const session = await this.prisma.workoutSession.findFirst({
+      where: { id, userId },
+      select: { id: true, endedAt: true, workoutPlanId: true },
+    });
+
+    if (!session) {
+      throw new NotFoundException(`WorkoutSession with id "${id}" not found`);
+    }
+
+    if (session.endedAt) {
+      return this.findOne(userId, id);
+    }
+
+    const plan = await this.prisma.workoutPlan.findUnique({
+      where: { id: session.workoutPlanId },
+      select: { xpReward: true },
+    });
+
+    if (!plan) {
+      throw new NotFoundException(
+        `WorkoutPlan with id "${session.workoutPlanId}" not found`,
+      );
+    }
+
+    const updated = await this.prisma.workoutSession.update({
+      where: { id },
+      data: { endedAt: new Date(), xpAwarded: plan?.xpReward },
+      include: {
+        logs: { orderBy: [{ loggedAt: 'asc' }, { setNumber: 'asc' }] },
+      },
+    });
+
+    return { ...updated, logs: this.serializeLogs(updated.logs) };
+  }
+
+  private serializeLogs(logs: { weight: { toNumber(): number } | null }[]) {
+    return logs.map((log) => ({
+      ...log,
+      weight: log.weight ? log.weight.toNumber() : null,
+    }));
+  }
 }

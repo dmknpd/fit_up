@@ -1,4 +1,5 @@
 import { Field, ID, ObjectType } from '@nestjs/graphql';
+import { WorkoutSessionLog } from './workout-session-log/workout-session-log.model';
 
 @ObjectType()
 export class WorkoutSession {
@@ -19,4 +20,7 @@ export class WorkoutSession {
 
   @Field()
   xpAwarded!: number;
+
+  @Field(() => [WorkoutSessionLog])
+  logs!: WorkoutSessionLog[];
 }

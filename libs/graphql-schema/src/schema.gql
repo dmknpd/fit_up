@@ -70,6 +70,10 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+input EndWorkoutSessionInput {
+  id: ID!
+}
+
 type Equipment {
   createdAt: DateTime!
   id: String!
@@ -91,6 +95,10 @@ type Exercise {
   videoUrl: String
 }
 
+input ExerciseLastWeightInput {
+  exerciseId: ID!
+}
+
 type ExerciseOption {
   id: String!
   name: String!
@@ -108,6 +116,14 @@ type ExercisesPage {
   pagination: Pagination!
 }
 
+input LogWorkoutSetInput {
+  durationSeconds: Float
+  exerciseId: String!
+  reps: Float
+  weight: Float
+  workoutSessionId: String!
+}
+
 type MuscleGroup {
   createdAt: DateTime!
   id: String!
@@ -116,6 +132,7 @@ type MuscleGroup {
 }
 
 type Mutation {
+  completeWorkoutSet(input: LogWorkoutSetInput!): WorkoutSessionLog!
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
   createEquipment(input: CreateEquipmentInput!): Equipment!
   createExercise(input: CreateExerciseInput!): Exercise!
@@ -127,7 +144,9 @@ type Mutation {
   deleteExerciseType(id: String!): ExerciseType!
   deleteMuscleGroup(id: String!): MuscleGroup!
   deleteWorkoutPlan(id: String!): WorkoutPlan!
+  endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
   onboard(input: OnboardInput!): Profile!
+  startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
   updateEquipment(input: UpdateEquipmentInput!): Equipment!
   updateExercise(input: UpdateExerciseInput!): Exercise!
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
@@ -172,13 +191,19 @@ type Query {
   me: Profile
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
+  myExerciseLastWeight(exerciseId: ExerciseLastWeightInput!): Float
   workoutPlan(slug: String!): WorkoutPlan!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
+  workoutSession(id: String!): WorkoutSession!
 }
 
 enum Sex {
   female
   male
+}
+
+input StartWorkoutSessionInput {
+  workoutPlanId: String!
 }
 
 input UpdateEquipmentInput {
@@ -242,4 +267,26 @@ type WorkoutPlanExercise {
 type WorkoutPlansPage {
   items: [WorkoutPlan!]!
   pagination: Pagination!
+}
+
+type WorkoutSession {
+  endedAt: DateTime
+  id: ID!
+  logs: [WorkoutSessionLog!]!
+  startedAt: DateTime!
+  userId: String!
+  workoutPlanId: String!
+  xpAwarded: Float!
+}
+
+type WorkoutSessionLog {
+  durationSeconds: Float
+  exerciseId: String!
+  id: ID!
+  loggedAt: DateTime!
+  reps: Float
+  restSeconds: Float
+  setNumber: Float!
+  weight: Float
+  workoutSessionId: String!
 }

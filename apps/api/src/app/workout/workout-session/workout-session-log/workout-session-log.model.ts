@@ -12,7 +12,7 @@ export class WorkoutSessionLog {
   exerciseId!: string;
 
   @Field()
-  sets!: number;
+  setNumber!: number;
 
   @Field({ nullable: true })
   reps?: number;
