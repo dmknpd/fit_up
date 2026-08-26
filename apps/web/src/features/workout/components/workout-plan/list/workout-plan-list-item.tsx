@@ -63,7 +63,7 @@ export function WorkoutPlanListItem({ plan }: WorkoutPlanListItemProps) {
               {plan.xpReward} XP
             </CardDescription>
             {isAdmin && (
-              <CardAction>
+              <CardAction className="space-x-1">
                 <Button
                   variant="outline"
                   size="icon"

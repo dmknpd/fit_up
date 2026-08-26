@@ -1,5 +1,6 @@
 'use client';
 
+import { MotionConfig, motion } from 'motion/react';
 import {
   useFormContext,
   useWatch,
@@ -39,26 +40,35 @@ export const WorkoutPlanExerciseList = ({
       .map((row) => row.exerciseId);
 
   return (
-    <ul className="flex flex-col gap-3">
-      {fields.map((field, index) => {
-        const isFirst = index === 0;
-        const isLast = index === lastIndex;
+    <MotionConfig reducedMotion="user">
+      <ul className="flex flex-col gap-3">
+        {fields.map((field, index) => {
+          const isFirst = index === 0;
+          const isLast = index === lastIndex;
 
-        return (
-          <WorkoutPlanExerciseFields
-            key={field.id}
-            index={index}
-            excludeIds={getExcludedExerciseIds(index)}
-            isFirst={isFirst}
-            isLast={isLast}
-            isOnly={isOnly}
-            disabled={disabled}
-            onMoveUp={() => onMove(index, index - 1)}
-            onMoveDown={() => onMove(index, index + 1)}
-            onRemove={() => onRemove(index)}
-          />
-        );
-      })}
-    </ul>
+          return (
+            <motion.li
+              key={field.id}
+              layout
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+            >
+              <WorkoutPlanExerciseFields
+                index={index}
+                excludeIds={getExcludedExerciseIds(index)}
+                isFirst={isFirst}
+                isLast={isLast}
+                isOnly={isOnly}
+                disabled={disabled}
+                onMoveUp={() => onMove(index, index - 1)}
+                onMoveDown={() => onMove(index, index + 1)}
+                onRemove={() => onRemove(index)}
+              />
+            </motion.li>
+          );
+        })}
+      </ul>
+    </MotionConfig>
   );
 };

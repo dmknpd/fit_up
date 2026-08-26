@@ -43,7 +43,7 @@ export const WorkoutPlanExerciseFields = ({
   const fieldsDisabled = disabled || !exerciseId;
 
   return (
-    <li className="flex flex-wrap items-start gap-2 rounded-lg border border-border p-3">
+    <div className="flex flex-wrap items-start gap-2 rounded-lg border border-border p-3">
       <ExerciseSelect
         name={`exercises.${index}.exerciseId`}
         excludeIds={excludeIds}
@@ -121,6 +121,6 @@ export const WorkoutPlanExerciseFields = ({
           <TrashIcon />
         </Button>
       </div>
-    </li>
+    </div>
   );
 };
