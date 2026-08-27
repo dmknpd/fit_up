@@ -49,6 +49,8 @@ export function ExerciseCard({
             src={iconUrl}
             alt={`${exercise.name} image`}
             fill
+            sizes="(min-width: 640px) 168px, 96px"
+            loading="eager"
             className="object-cover"
           />
         ) : (

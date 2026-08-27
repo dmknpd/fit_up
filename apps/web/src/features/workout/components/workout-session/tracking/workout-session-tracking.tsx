@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useSuspenseQuery } from '@apollo/client/react';
 import { TrophyIcon } from 'lucide-react';
@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ROUTES } from '@/lib/routes';
 import { ExerciseCard } from '../../workout-plan/detail/exercise-card';
 import { WorkoutSessionList } from './list/workout-session-list';
+import { WorkoutSessionRestTimer } from './workout-session-rest-timer';
 import {
   CompleteWorkoutSetMutation,
   EndWorkoutSessionMutation,
@@ -19,6 +20,8 @@ import {
 export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const [isEnding, setIsEnding] = useState(false);
+  const [restSeconds, setRestSeconds] = useState<number | null>(null);
+  const isResting = restSeconds != null;
 
   const { data: sessionData } = useSuspenseQuery(GetWorkoutSessionQuery, {
     variables: { id: sessionId },
@@ -67,6 +70,8 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
 
   const allExercisesCompleted = currentExercise === undefined;
 
+  const handleRestEnd = useCallback(() => setRestSeconds(null), []);
+
   const [completeSet, { loading: isCompleting, error: completeError }] =
     useMutation(CompleteWorkoutSetMutation, {
       refetchQueries: [
@@ -86,17 +91,29 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
     },
   );
 
-  const handleCompleteSet = () => {
+  const handleCompleteSet = async () => {
     if (!currentExercise) return;
 
-    completeSet({
+    const restSecondsAfterSet = currentExercise.restSeconds;
+
+    await completeSet({
       variables: {
         input: {
           workoutSessionId: sessionId,
           exerciseId: currentExercise.exercise.id,
         },
       },
+      awaitRefetchQueries: true,
     });
+
+    const isLastExercise = currentIndex === exercises.length - 1;
+    const isFinalSetOfExercise =
+      completedSets + 1 >= currentExercise.targetSets;
+    const isFinalSetOfWorkout = isLastExercise && isFinalSetOfExercise;
+
+    if (!isFinalSetOfWorkout && restSecondsAfterSet != null) {
+      setRestSeconds(restSecondsAfterSet);
+    }
   };
 
   const handleFinishWorkout = () => {
@@ -121,13 +138,20 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
       {currentExercise && (
         <div className="rounded-xl border border-border bg-card p-4">
           <p className="mb-3 font-semibold text-muted-foreground text-xl">
-            Current exercise
+            {isResting ? 'Next exercise' : 'Current exercise'}
           </p>
           <ExerciseCard {...currentExercise} />
           <p className="mt-3 text-center text-muted-foreground text-lg">
             Set {completedSets} of {currentExercise.targetSets} completed
           </p>
         </div>
+      )}
+
+      {restSeconds && (
+        <WorkoutSessionRestTimer
+          restSeconds={restSeconds}
+          onRestEnd={handleRestEnd}
+        />
       )}
 
       {allExercisesCompleted && (
@@ -157,7 +181,7 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
             </p>
           )}
         </div>
-      ) : (
+      ) : !isResting ? (
         <Button
           onClick={handleCompleteSet}
           isLoading={isCompleting}
@@ -165,7 +189,7 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
         >
           Complete set
         </Button>
-      )}
+      ) : null}
 
       {(completeError || endError) && (
         <p className="text-center text-sm text-destructive" role="alert">
