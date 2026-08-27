@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { workoutPlanInclude } from '../workout-plan/workout-plan.service';
 import { StartWorkoutSessionInput } from './workout-session.input';
 
 @Injectable()
@@ -78,6 +79,14 @@ export class WorkoutSessionService {
     return { ...updated, logs: this.serializeLogs(updated.logs) };
   }
 
+  async workoutPlan(session: { workoutPlanId: string }) {
+    return this.prisma.workoutPlan.findUnique({
+      where: { id: session.workoutPlanId },
+      include: workoutPlanInclude,
+    });
+  }
+
+  // --- Helpers ---
   private serializeLogs(logs: { weight: { toNumber(): number } | null }[]) {
     return logs.map((log) => ({
       ...log,

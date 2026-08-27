@@ -1,4 +1,4 @@
-import { ParseUUIDPipe, UseGuards } from '@nestjs/common';
+import { UseGuards } from '@nestjs/common';
 import { Args, Float, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CurrentUser } from '../../../auth/current-user.decorator';
 import { GqlAuthGuard } from '../../../auth/gql-auth.guard';

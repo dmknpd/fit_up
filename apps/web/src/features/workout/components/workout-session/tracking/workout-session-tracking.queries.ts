@@ -1,0 +1,50 @@
+import { graphql } from '@/lib/graphql/__generated__';
+
+export const GetWorkoutSessionQuery = graphql(`
+  query WorkoutSessionPage_Session($id: String!) {
+    workoutSession(id: $id) {
+      id
+      startedAt
+      workoutPlan {
+        id
+        title
+        exercises {
+          id
+          orderIndex
+          targetSets
+          targetReps
+          targetDurationSeconds
+          restSeconds
+          exercise {
+            id
+            name
+            slug
+            imagePath
+          }
+        }
+      }
+      logs {
+        exerciseId
+        setNumber
+      }
+    }
+  }
+`);
+
+export const CompleteWorkoutSetMutation = graphql(`
+  mutation CompleteWorkoutSet($input: LogWorkoutSetInput!) {
+    completeWorkoutSet(input: $input) {
+      id
+      setNumber
+    }
+  }
+`);
+
+export const EndWorkoutSessionMutation = graphql(`
+  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {
+    endWorkoutSession(input: $input) {
+      id
+      endedAt
+    }
+  }
+`);

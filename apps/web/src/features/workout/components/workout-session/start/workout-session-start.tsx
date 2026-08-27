@@ -37,7 +37,7 @@ export function WorkoutSessionStart({ slug }: { slug: string }) {
       onCompleted: (data) => {
         const session = data.startWorkoutSession;
 
-        router.replace(ROUTES.WORKOUT_SESSION(plan.slug, session.id));
+        router.replace(ROUTES.WORKOUT_SESSION(session.id));
       },
       onError: () => {
         setIsStarting(false);
@@ -58,7 +58,7 @@ export function WorkoutSessionStart({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-12 py-12">
+    <div className="space-y-12 py-12">
       <h1 className="text-center text-2xl font-bold capitalize tracking-tight">
         Workout Plan - {plan.title}
       </h1>
@@ -74,7 +74,10 @@ export function WorkoutSessionStart({ slug }: { slug: string }) {
         </Button>
 
         {isStarting && (
-          <p className="text-xl text-muted-foreground" role="status">
+          <p
+            className="text-xl text-muted-foreground animate-pulse"
+            role="status"
+          >
             Starting workout…
           </p>
         )}
@@ -86,14 +89,11 @@ export function WorkoutSessionStart({ slug }: { slug: string }) {
         )}
       </div>
 
-      <div className="space-y-2">
-        <h4 className="text-center text-xl font-semibold capitalize">
-          First Exercise:
-        </h4>
-
-        <div className="w-full max-w-md rounded-xl border border-border bg-card p-4">
-          <ExerciseCard {...firstExercise} />
-        </div>
+      <div className="rounded-xl border border-border bg-card p-4">
+        <p className="mb-3 font-semibold capitalize text-muted-foreground">
+          First exercise
+        </p>
+        <ExerciseCard {...firstExercise} />
       </div>
     </div>
   );

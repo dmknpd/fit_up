@@ -275,6 +275,7 @@ type WorkoutSession {
   logs: [WorkoutSessionLog!]!
   startedAt: DateTime!
   userId: String!
+  workoutPlan: WorkoutPlan!
   workoutPlanId: String!
   xpAwarded: Float!
 }

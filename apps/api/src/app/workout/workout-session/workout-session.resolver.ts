@@ -1,7 +1,15 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import { CurrentUser } from '../../auth/current-user.decorator';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
+import { WorkoutPlan } from '../workout-plan/workout-plan.model';
 import {
   EndWorkoutSessionInput,
   StartWorkoutSessionInput,
@@ -33,5 +41,10 @@ export class WorkoutSessionResolver {
     @Args('input') input: EndWorkoutSessionInput,
   ) {
     return this.workoutSessionService.end(userId, input.id);
+  }
+
+  @ResolveField(() => WorkoutPlan)
+  workoutPlan(@Parent() session: WorkoutSession) {
+    return this.workoutSessionService.workoutPlan(session);
   }
 }

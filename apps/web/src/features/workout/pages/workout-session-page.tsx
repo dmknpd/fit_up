@@ -1,5 +1,13 @@
+import { Suspense } from 'react';
+
 import { PageWrapper } from '@/components/molecules/PageWrapper';
 import { BackButton } from '@/components/atoms/BackButton';
+import { PreloadQuery } from '@/lib/apollo/server';
+import {
+  WorkoutSessionTracking,
+  WorkoutSessionTrackingSkeleton,
+} from '../components/workout-session/tracking/workout-session-tracking';
+import { GetWorkoutSessionQuery } from '../components/workout-session/tracking/workout-session-tracking.queries';
 
 export default function WorkoutSessionPage({
   sessionId,
@@ -7,16 +15,15 @@ export default function WorkoutSessionPage({
   sessionId: string;
 }) {
   return (
-    <PageWrapper title="Workout Session" actions={<BackButton />}>
-      <div className="mx-auto max-w-md rounded-xl border border-border bg-card p-6 text-center">
-        <p className="text-lg font-semibold">Session started</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Workout tracking is coming soon.
-        </p>
-        <p className="mt-4 break-all text-xs text-muted-foreground">
-          {sessionId}
-        </p>
-      </div>
+    <PageWrapper title="Workout session" actions={<BackButton />}>
+      <PreloadQuery
+        query={GetWorkoutSessionQuery}
+        variables={{ id: sessionId }}
+      >
+        <Suspense fallback={<WorkoutSessionTrackingSkeleton />}>
+          <WorkoutSessionTracking sessionId={sessionId} />
+        </Suspense>
+      </PreloadQuery>
     </PageWrapper>
   );
 }
