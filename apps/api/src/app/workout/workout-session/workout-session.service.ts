@@ -6,7 +6,7 @@ import { StartWorkoutSessionInput } from './workout-session.input';
 export class WorkoutSessionService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(userId: string, input: StartWorkoutSessionInput) {
+  async start(userId: string, input: StartWorkoutSessionInput) {
     const plan = await this.prisma.workoutPlan.findUnique({
       where: { id: input.workoutPlanId, deletedAt: null },
       select: { id: true },
@@ -69,7 +69,7 @@ export class WorkoutSessionService {
 
     const updated = await this.prisma.workoutSession.update({
       where: { id },
-      data: { endedAt: new Date(), xpAwarded: plan?.xpReward },
+      data: { endedAt: new Date(), xpAwarded: plan.xpReward },
       include: {
         logs: { orderBy: [{ loggedAt: 'asc' }, { setNumber: 'asc' }] },
       },

@@ -41,7 +41,7 @@ const DEFAULT_ROW = {
   exerciseId: '',
   targetSets: 3,
   targetReps: 10,
-  restSeconds: undefined,
+  restSeconds: 60,
   targetDurationSeconds: undefined,
 };
 

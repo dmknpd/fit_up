@@ -24,7 +24,7 @@ export class WorkoutSessionResolver {
     @CurrentUser('id') userId: string,
     @Args('input') input: StartWorkoutSessionInput,
   ) {
-    return this.workoutSessionService.create(userId, input);
+    return this.workoutSessionService.start(userId, input);
   }
 
   @Mutation(() => WorkoutSession)
