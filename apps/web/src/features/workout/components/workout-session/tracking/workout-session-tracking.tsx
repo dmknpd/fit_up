@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useSuspenseQuery } from '@apollo/client/react';
-import { LogOutIcon, TrophyIcon } from 'lucide-react';
+import { TrophyIcon } from 'lucide-react';
 
 import { Button } from '@/components/atoms/Button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,7 +22,6 @@ import {
 export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const [isEnding, setIsEnding] = useState(false);
-  const [isEndModalOpen, setIsEndModalOpen] = useState(false);
   const [restSeconds, setRestSeconds] = useState<number | null>(null);
   const isResting = restSeconds != null;
 
@@ -138,13 +137,15 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
           {session.workoutPlan.title}
         </h1>
         {!allExercisesCompleted && (
-          <Button
-            variant="destructive"
-            onClick={() => setIsEndModalOpen(true)}
-            aria-label="End workout"
-          >
-            End workout
-          </Button>
+          <EndWorkoutSessionModal
+            sessionId={sessionId}
+            workoutTitle={session.workoutPlan.title}
+            trigger={
+              <Button variant="destructive" aria-label="End workout">
+                End workout
+              </Button>
+            }
+          />
         )}
       </div>
 
@@ -235,13 +236,6 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
           Something went wrong. Please try again.
         </p>
       )}
-
-      <EndWorkoutSessionModal
-        open={isEndModalOpen}
-        onOpenChange={setIsEndModalOpen}
-        sessionId={sessionId}
-        workoutTitle={session.workoutPlan.title}
-      />
     </div>
   );
 }

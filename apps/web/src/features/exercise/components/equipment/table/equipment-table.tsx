@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useSuspenseQuery } from '@apollo/client/react';
 import { PencilIcon, TrashIcon } from 'lucide-react';
 
@@ -19,10 +18,6 @@ import { GetEquipmentsQuery } from './equipment-table.queries';
 
 export const EquipmentTable = () => {
   const { data } = useSuspenseQuery(GetEquipmentsQuery);
-  const [deleteItem, setDeleteItem] =
-    useState<EquipmentTable_EquipmentFragment | null>(null);
-  const [editItem, setEditItem] =
-    useState<EquipmentTable_EquipmentFragment | null>(null);
 
   const columns: ColumnDef<
     DataTableFeatures,
@@ -41,48 +36,39 @@ export const EquipmentTable = () => {
     {
       id: 'actions',
       header: 'Actions',
-      cell: (info) => (
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            size="icon"
-            onClick={() => setEditItem(info.row.original)}
-          >
-            <PencilIcon />
-          </Button>
-          <Button
-            variant="destructive"
-            size="icon"
-            onClick={() => setDeleteItem(info.row.original)}
-          >
-            <TrashIcon />
-          </Button>
-        </div>
-      ),
+      cell: (info) => {
+        const equipment = info.row.original;
+        return (
+          <div className="flex gap-2">
+            <UpdateEquipmentModal
+              equipment={equipment}
+              trigger={
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  aria-label={`Edit ${equipment.name}`}
+                >
+                  <PencilIcon />
+                </Button>
+              }
+            />
+            <DeleteEquipmentModal
+              equipment={equipment}
+              trigger={
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  aria-label={`Delete ${equipment.name}`}
+                >
+                  <TrashIcon />
+                </Button>
+              }
+            />
+          </div>
+        );
+      },
     },
   ];
 
-  return (
-    <>
-      <DataTable columns={columns} data={data.equipments} />
-      {editItem && (
-        <UpdateEquipmentModal
-          open={!!editItem}
-          onOpenChange={(open) => {
-            if (!open) setEditItem(null);
-          }}
-          equipment={editItem}
-        />
-      )}
-      {deleteItem && (
-        <DeleteEquipmentModal
-          open={!!deleteItem}
-          onOpenChange={(open) => {
-            if (!open) setDeleteItem(null);
-          }}
-          equipment={deleteItem}
-        />
-      )}
-    </>
-  );
+  return <DataTable columns={columns} data={data.equipments} />;
 };

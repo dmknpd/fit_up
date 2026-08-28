@@ -59,10 +59,10 @@ type Documents = {
     "\n  fragment WorkoutPlanListItem_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n    }\n  }\n": typeof types.WorkoutPlanListItem_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlans($page: Int, $limit: Int) {\n    workoutPlans(page: $page, limit: $limit) {\n      items {\n        ...WorkoutPlanListItem_WorkoutPlan\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.WorkoutPlansDocument,
     "\n  mutation DeleteWorkoutPlan($id: String!) {\n    deleteWorkoutPlan(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteWorkoutPlanDocument,
+    "\n  mutation EndWorkoutSessionEarly($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n": typeof types.EndWorkoutSessionEarlyDocument,
     "\n  fragment WorkoutSessionStart_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        name\n        slug\n        imagePath\n      }\n    }\n  }\n": typeof types.WorkoutSessionStart_WorkoutPlanFragmentDoc,
     "\n  query WorkoutSessionStartPlan($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutSessionStart_WorkoutPlan\n    }\n  }\n": typeof types.WorkoutSessionStartPlanDocument,
     "\n  mutation StartWorkoutSession($input: StartWorkoutSessionInput!) {\n    startWorkoutSession(input: $input) {\n      id\n      startedAt\n    }\n  }\n": typeof types.StartWorkoutSessionDocument,
-    "\n  mutation EndWorkoutSessionEarly($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n": typeof types.EndWorkoutSessionEarlyDocument,
     "\n  query WorkoutSessionPage_Session($id: String!) {\n    workoutSession(id: $id) {\n      id\n      startedAt\n      xpProgress\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        exerciseId\n        setNumber\n      }\n    }\n  }\n": typeof types.WorkoutSessionPage_SessionDocument,
     "\n  mutation CompleteWorkoutSet($input: LogWorkoutSetInput!) {\n    completeWorkoutSet(input: $input) {\n      id\n      setNumber\n    }\n  }\n": typeof types.CompleteWorkoutSetDocument,
     "\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n    }\n  }\n": typeof types.EndWorkoutSessionDocument,
@@ -116,10 +116,10 @@ const documents: Documents = {
     "\n  fragment WorkoutPlanListItem_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n    }\n  }\n": types.WorkoutPlanListItem_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlans($page: Int, $limit: Int) {\n    workoutPlans(page: $page, limit: $limit) {\n      items {\n        ...WorkoutPlanListItem_WorkoutPlan\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.WorkoutPlansDocument,
     "\n  mutation DeleteWorkoutPlan($id: String!) {\n    deleteWorkoutPlan(id: $id) {\n      id\n    }\n  }\n": types.DeleteWorkoutPlanDocument,
+    "\n  mutation EndWorkoutSessionEarly($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n": types.EndWorkoutSessionEarlyDocument,
     "\n  fragment WorkoutSessionStart_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        name\n        slug\n        imagePath\n      }\n    }\n  }\n": types.WorkoutSessionStart_WorkoutPlanFragmentDoc,
     "\n  query WorkoutSessionStartPlan($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutSessionStart_WorkoutPlan\n    }\n  }\n": types.WorkoutSessionStartPlanDocument,
     "\n  mutation StartWorkoutSession($input: StartWorkoutSessionInput!) {\n    startWorkoutSession(input: $input) {\n      id\n      startedAt\n    }\n  }\n": types.StartWorkoutSessionDocument,
-    "\n  mutation EndWorkoutSessionEarly($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n": types.EndWorkoutSessionEarlyDocument,
     "\n  query WorkoutSessionPage_Session($id: String!) {\n    workoutSession(id: $id) {\n      id\n      startedAt\n      xpProgress\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        exerciseId\n        setNumber\n      }\n    }\n  }\n": types.WorkoutSessionPage_SessionDocument,
     "\n  mutation CompleteWorkoutSet($input: LogWorkoutSetInput!) {\n    completeWorkoutSet(input: $input) {\n      id\n      setNumber\n    }\n  }\n": types.CompleteWorkoutSetDocument,
     "\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n    }\n  }\n": types.EndWorkoutSessionDocument,
@@ -325,6 +325,10 @@ export function graphql(source: "\n  mutation DeleteWorkoutPlan($id: String!) {\
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  mutation EndWorkoutSessionEarly($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n"): (typeof documents)["\n  mutation EndWorkoutSessionEarly($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  fragment WorkoutSessionStart_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        name\n        slug\n        imagePath\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment WorkoutSessionStart_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        name\n        slug\n        imagePath\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -334,10 +338,6 @@ export function graphql(source: "\n  query WorkoutSessionStartPlan($slug: String
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation StartWorkoutSession($input: StartWorkoutSessionInput!) {\n    startWorkoutSession(input: $input) {\n      id\n      startedAt\n    }\n  }\n"): (typeof documents)["\n  mutation StartWorkoutSession($input: StartWorkoutSessionInput!) {\n    startWorkoutSession(input: $input) {\n      id\n      startedAt\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  mutation EndWorkoutSessionEarly($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n"): (typeof documents)["\n  mutation EndWorkoutSessionEarly($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactElement } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
@@ -8,15 +9,13 @@ import { ROUTES } from '@/lib/routes';
 import { EndWorkoutSessionEarlyMutation } from './end-workout-session-modal.queries';
 
 interface EndWorkoutSessionModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  trigger?: ReactElement;
   sessionId: string;
   workoutTitle: string;
 }
 
 export const EndWorkoutSessionModal = ({
-  open,
-  onOpenChange,
+  trigger,
   sessionId,
   workoutTitle,
 }: EndWorkoutSessionModalProps) => {
@@ -53,8 +52,7 @@ export const EndWorkoutSessionModal = ({
 
   return (
     <ConfirmModal
-      open={open}
-      onOpenChange={onOpenChange}
+      trigger={trigger}
       title="End workout?"
       description={
         <>

@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useSuspenseQuery } from '@apollo/client/react';
 import { PencilIcon, TrashIcon } from 'lucide-react';
 
@@ -21,8 +20,6 @@ type Row = MuscleGroupTable_MuscleGroupFragment;
 
 export const MuscleGroupTable = () => {
   const { data } = useSuspenseQuery(GetMuscleGroupsQuery);
-  const [deleteItem, setDeleteItem] = useState<Row | null>(null);
-  const [editItem, setEditItem] = useState<Row | null>(null);
 
   const columns: ColumnDef<DataTableFeatures, Row>[] = [
     {
@@ -38,48 +35,39 @@ export const MuscleGroupTable = () => {
     {
       id: 'actions',
       header: 'Actions',
-      cell: (info) => (
-        <div className="flex gap-2">
-          <Button
-            variant="secondary"
-            size="icon"
-            onClick={() => setEditItem(info.row.original)}
-          >
-            <PencilIcon />
-          </Button>
-          <Button
-            variant="destructive"
-            size="icon"
-            onClick={() => setDeleteItem(info.row.original)}
-          >
-            <TrashIcon />
-          </Button>
-        </div>
-      ),
+      cell: (info) => {
+        const muscleGroup = info.row.original;
+        return (
+          <div className="flex gap-2">
+            <UpdateMuscleGroupModal
+              muscleGroup={muscleGroup}
+              trigger={
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  aria-label={`Edit ${muscleGroup.name}`}
+                >
+                  <PencilIcon />
+                </Button>
+              }
+            />
+            <DeleteMuscleGroupModal
+              muscleGroup={muscleGroup}
+              trigger={
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  aria-label={`Delete ${muscleGroup.name}`}
+                >
+                  <TrashIcon />
+                </Button>
+              }
+            />
+          </div>
+        );
+      },
     },
   ];
 
-  return (
-    <>
-      <DataTable columns={columns} data={data.muscleGroups} />
-      {editItem && (
-        <UpdateMuscleGroupModal
-          open={!!editItem}
-          onOpenChange={(open) => {
-            if (!open) setEditItem(null);
-          }}
-          muscleGroup={editItem}
-        />
-      )}
-      {deleteItem && (
-        <DeleteMuscleGroupModal
-          open={!!deleteItem}
-          onOpenChange={(open) => {
-            if (!open) setDeleteItem(null);
-          }}
-          muscleGroup={deleteItem}
-        />
-      )}
-    </>
-  );
+  return <DataTable columns={columns} data={data.muscleGroups} />;
 };

@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactElement } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
@@ -8,15 +9,13 @@ import { DeleteWorkoutPlanMutation } from './delete-workout-plan-modal.queries';
 import { GetWorkoutPlansQuery } from '../list/workout-plan-list.queries';
 
 interface DeleteWorkoutPlanModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  trigger?: ReactElement;
   plan: WorkoutPlanListItem_WorkoutPlanFragment;
   onDeleted?: () => void;
 }
 
 export const DeleteWorkoutPlanModal = ({
-  open,
-  onOpenChange,
+  trigger,
   plan,
   onDeleted,
 }: DeleteWorkoutPlanModalProps) => {
@@ -40,8 +39,7 @@ export const DeleteWorkoutPlanModal = ({
 
   return (
     <ConfirmModal
-      open={open}
-      onOpenChange={onOpenChange}
+      trigger={trigger}
       title="Delete Workout Plan"
       description={
         <>

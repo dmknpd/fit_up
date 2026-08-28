@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
@@ -33,7 +32,6 @@ import { GetExerciseQuery } from './exercise-detail.queries';
 export function ExerciseDetail({ slug }: { slug: string }) {
   const router = useRouter();
   const isAdmin = useIsAdmin();
-  const [open, setOpen] = useState(false);
   const { data } = useSuspenseQuery(GetExerciseQuery, {
     variables: { slug },
   });
@@ -82,14 +80,19 @@ export function ExerciseDetail({ slug }: { slug: string }) {
                 >
                   <PencilIcon />
                 </NavLink>
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  onClick={() => setOpen(true)}
-                  aria-label={`Delete ${exercise.name}`}
-                >
-                  <TrashIcon />
-                </Button>
+                <DeleteExerciseModal
+                  exercise={exercise}
+                  onDeleted={() => router.push(ROUTES.EXERCISES)}
+                  trigger={
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      aria-label={`Delete ${exercise.name}`}
+                    >
+                      <TrashIcon />
+                    </Button>
+                  }
+                />
               </div>
             )}
           </div>
@@ -155,13 +158,6 @@ export function ExerciseDetail({ slug }: { slug: string }) {
           </DetailListItem>
         </DetailList>
       </div>
-
-      <DeleteExerciseModal
-        open={open}
-        onOpenChange={setOpen}
-        exercise={exercise}
-        onDeleted={() => router.push(ROUTES.EXERCISES)}
-      />
     </div>
   );
 }

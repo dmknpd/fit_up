@@ -1,25 +1,19 @@
 'use client';
 
-import { useState } from 'react';
-import { DumbbellIcon, PencilIcon, TrashIcon } from 'lucide-react';
+import { DumbbellIcon } from 'lucide-react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 
 import { BadgeGroup } from '@/components/ui/badge-group';
-import { Button } from '@/components/atoms/Button';
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { useIsAdmin } from '@/lib/auth/auth-context';
 import { getWorkoutPlanImageUrl } from '@/lib/supabase/storage';
 import type { WorkoutPlanListItem_WorkoutPlanFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
-import { DeleteWorkoutPlanModal } from '../modals/delete-workout-plan-modal';
 import Link from 'next/link';
 
 type WorkoutPlanListItemProps = {
@@ -27,9 +21,6 @@ type WorkoutPlanListItemProps = {
 };
 
 export function WorkoutPlanListItem({ plan }: WorkoutPlanListItemProps) {
-  const router = useRouter();
-  const isAdmin = useIsAdmin();
-  const [deleteOpen, setDeleteOpen] = useState(false);
   const iconUrl = getWorkoutPlanImageUrl(plan.imagePath);
   const exerciseCount = plan.exercises.length;
 
@@ -62,34 +53,6 @@ export function WorkoutPlanListItem({ plan }: WorkoutPlanListItemProps) {
               {exerciseCount} {exerciseCount === 1 ? 'exercise' : 'exercises'} ·{' '}
               {plan.xpReward} XP
             </CardDescription>
-            {isAdmin && (
-              <CardAction className="space-x-1">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={`Edit ${plan.title}`}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    router.push(ROUTES.WORKOUT_EDIT(plan.slug));
-                  }}
-                >
-                  <PencilIcon />
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  aria-label={`Delete ${plan.title}`}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setDeleteOpen(true);
-                  }}
-                >
-                  <TrashIcon />
-                </Button>
-              </CardAction>
-            )}
           </CardHeader>
 
           <CardContent>
@@ -104,12 +67,6 @@ export function WorkoutPlanListItem({ plan }: WorkoutPlanListItemProps) {
           </CardContent>
         </Card>
       </Link>
-
-      <DeleteWorkoutPlanModal
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        plan={plan}
-      />
     </li>
   );
 }

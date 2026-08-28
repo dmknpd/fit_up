@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactElement } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
@@ -8,14 +9,12 @@ import type { ExerciseTypeTable_ExerciseTypeFragment } from '@/lib/graphql/__gen
 import { DeleteExerciseTypeMutation } from './delete-exercise-type-modal.queries';
 
 interface DeleteExerciseTypeModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  trigger?: ReactElement;
   exerciseType: ExerciseTypeTable_ExerciseTypeFragment;
 }
 
 export const DeleteExerciseTypeModal = ({
-  open,
-  onOpenChange,
+  trigger,
   exerciseType,
 }: DeleteExerciseTypeModalProps) => {
   const [deleteExerciseType, { loading }] = useMutation(
@@ -39,8 +38,7 @@ export const DeleteExerciseTypeModal = ({
 
   return (
     <ConfirmModal
-      open={open}
-      onOpenChange={onOpenChange}
+      trigger={trigger}
       title="Delete Exercise Type"
       description={
         <>

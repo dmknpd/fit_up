@@ -1,12 +1,11 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import { useState, type ReactElement, type ReactNode } from 'react';
 import { Button } from '@/components/atoms/Button';
 import { Modal } from './Modal';
 
 interface ConfirmModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  trigger?: ReactElement;
   title: string;
   description: ReactNode;
   confirmLabel?: string;
@@ -18,8 +17,7 @@ interface ConfirmModalProps {
 }
 
 export const ConfirmModal = ({
-  open,
-  onOpenChange,
+  trigger,
   title,
   description,
   confirmLabel = 'Delete',
@@ -29,15 +27,18 @@ export const ConfirmModal = ({
   variant = 'default',
   className,
 }: ConfirmModalProps) => {
+  const [open, setOpen] = useState(false);
+
   const handleConfirm = async () => {
     await onConfirm();
-    onOpenChange(false);
+    setOpen(false);
   };
 
   return (
     <Modal
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={setOpen}
+      trigger={trigger}
       title={title}
       description={description}
       className={className}
@@ -45,7 +46,7 @@ export const ConfirmModal = ({
       <div className="flex gap-2">
         <Button
           variant="secondary"
-          onClick={() => onOpenChange(false)}
+          onClick={() => setOpen(false)}
           disabled={loading}
           className="flex-1"
         >
