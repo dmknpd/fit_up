@@ -3,8 +3,6 @@
 import { useEffect, useState } from 'react';
 import { TimerIcon } from 'lucide-react';
 
-import { Button } from '@/components/atoms/Button';
-
 function formatCountdown(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
@@ -40,7 +38,7 @@ export function WorkoutSessionRestTimer({
 
   return (
     <div
-      className="flex flex-col items-center gap-6 rounded-xl border border-border bg-card p-6"
+      className="flex flex-col items-center gap-6 rounded-xl bg-card p-6"
       role="timer"
       aria-label={`Rest time remaining: ${formatCountdown(timeLeft)}`}
     >
@@ -51,13 +49,6 @@ export function WorkoutSessionRestTimer({
       <p className="text-7xl font-bold tabular-nums" aria-hidden="true">
         {formatCountdown(timeLeft)}
       </p>
-      <Button
-        onClick={onRestEnd}
-        variant="secondary"
-        className="w-full h-14 text-xl font-semibold"
-      >
-        Skip rest
-      </Button>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { UseGuards } from '@nestjs/common';
 import {
   Args,
+  Int,
   Mutation,
   Parent,
   Query,
@@ -48,8 +49,14 @@ export class WorkoutSessionResolver {
     return this.workoutSessionService.end(userId, input.id);
   }
 
+  // Resolve Fields
   @ResolveField(() => WorkoutPlan)
   workoutPlan(@Parent() session: WorkoutSession) {
     return this.workoutSessionService.workoutPlan(session);
+  }
+
+  @ResolveField(() => Int)
+  xpProgress(@Parent() session: WorkoutSession) {
+    return this.workoutSessionService.xpProgress(session);
   }
 }

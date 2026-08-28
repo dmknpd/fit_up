@@ -26,6 +26,7 @@ export function ActiveSessionGuard({
 
   const { data, loading } = useQuery(ActiveWorkoutSessionQuery, {
     skip: isSessionPage,
+    fetchPolicy: 'network-only',
   });
   const router = useRouter();
 

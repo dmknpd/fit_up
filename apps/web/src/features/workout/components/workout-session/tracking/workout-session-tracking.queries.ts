@@ -5,9 +5,11 @@ export const GetWorkoutSessionQuery = graphql(`
     workoutSession(id: $id) {
       id
       startedAt
+      xpProgress
       workoutPlan {
         id
         title
+        xpReward
         exercises {
           id
           orderIndex

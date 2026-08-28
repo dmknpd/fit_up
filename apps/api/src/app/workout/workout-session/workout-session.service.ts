@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { workoutPlanInclude } from '../workout-plan/workout-plan.service';
 import { StartWorkoutSessionInput } from './workout-session.input';
+import { WorkoutSession } from './workout-session.model';
 
 @Injectable()
 export class WorkoutSessionService {
@@ -73,20 +74,11 @@ export class WorkoutSessionService {
       return this.findOne(userId, id);
     }
 
-    const plan = await this.prisma.workoutPlan.findUnique({
-      where: { id: session.workoutPlanId },
-      select: { xpReward: true },
-    });
-
-    if (!plan) {
-      throw new NotFoundException(
-        `WorkoutPlan with id "${session.workoutPlanId}" not found`,
-      );
-    }
+    const xpAwarded = await this.calculateXpAward(session.workoutPlanId, id);
 
     const updated = await this.prisma.workoutSession.update({
       where: { id },
-      data: { endedAt: new Date(), xpAwarded: plan.xpReward },
+      data: { endedAt: new Date(), xpAwarded },
       include: {
         logs: { orderBy: [{ loggedAt: 'asc' }, { setNumber: 'asc' }] },
       },
@@ -95,14 +87,54 @@ export class WorkoutSessionService {
     return { ...updated, logs: this.serializeLogs(updated.logs) };
   }
 
-  async workoutPlan(session: { workoutPlanId: string }) {
+  async workoutPlan(session: WorkoutSession) {
     return this.prisma.workoutPlan.findUnique({
       where: { id: session.workoutPlanId },
       include: workoutPlanInclude,
     });
   }
 
+  async xpProgress(session: WorkoutSession) {
+    return this.calculateXpAward(session.workoutPlanId, session.id);
+  }
+
   // --- Helpers ---
+  private async calculateXpAward(
+    workoutPlanId: string,
+    workoutSessionId: string,
+  ) {
+    const [plan, completedSets] = await Promise.all([
+      this.prisma.workoutPlan.findUnique({
+        where: { id: workoutPlanId },
+        select: {
+          xpReward: true,
+          exercises: { select: { targetSets: true } },
+        },
+      }),
+      this.prisma.workoutSessionLog.count({
+        where: { workoutSessionId },
+      }),
+    ]);
+
+    if (!plan) {
+      return 0;
+    }
+
+    const totalTargetSets = plan.exercises.reduce(
+      (sum, exercise) => sum + exercise.targetSets,
+      0,
+    );
+
+    if (totalTargetSets <= 0) {
+      return 0;
+    }
+
+    return Math.min(
+      plan.xpReward,
+      Math.floor((plan.xpReward * completedSets) / totalTargetSets),
+    );
+  }
+
   private serializeLogs(logs: { weight: { toNumber(): number } | null }[]) {
     return logs.map((log) => ({
       ...log,

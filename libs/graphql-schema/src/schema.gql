@@ -278,7 +278,8 @@ type WorkoutSession {
   userId: String!
   workoutPlan: WorkoutPlan!
   workoutPlanId: String!
-  xpAwarded: Float!
+  xpAwarded: Int!
+  xpProgress: Int!
 }
 
 type WorkoutSessionLog {

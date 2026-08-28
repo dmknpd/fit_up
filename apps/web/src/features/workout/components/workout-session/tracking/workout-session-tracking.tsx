@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useSuspenseQuery } from '@apollo/client/react';
-import { TrophyIcon } from 'lucide-react';
+import { LogOutIcon, TrophyIcon } from 'lucide-react';
 
 import { Button } from '@/components/atoms/Button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -11,6 +11,8 @@ import { ROUTES } from '@/lib/routes';
 import { ExerciseCard } from '../../workout-plan/detail/exercise-card';
 import { WorkoutSessionList } from './list/workout-session-list';
 import { WorkoutSessionRestTimer } from './workout-session-rest-timer';
+import { WorkoutSessionXpProgress } from './workout-session-xp-progress';
+import { EndWorkoutSessionModal } from '../modals/end-workout-session-modal';
 import {
   CompleteWorkoutSetMutation,
   EndWorkoutSessionMutation,
@@ -20,6 +22,7 @@ import {
 export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   const [isEnding, setIsEnding] = useState(false);
+  const [isEndModalOpen, setIsEndModalOpen] = useState(false);
   const [restSeconds, setRestSeconds] = useState<number | null>(null);
   const isResting = restSeconds != null;
 
@@ -82,6 +85,13 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
   const [endSession, { error: endError }] = useMutation(
     EndWorkoutSessionMutation,
     {
+      update: (cache) => {
+        cache.modify({
+          fields: {
+            activeWorkoutSession: () => null,
+          },
+        });
+      },
       onCompleted: () => {
         router.replace(ROUTES.HOME);
       },
@@ -123,36 +133,58 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
 
   return (
     <div className="flex flex-col gap-6 py-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold capitalize tracking-tight">
           {session.workoutPlan.title}
         </h1>
+        {!allExercisesCompleted && (
+          <Button
+            variant="destructive"
+            onClick={() => setIsEndModalOpen(true)}
+            aria-label="End workout"
+          >
+            End workout
+          </Button>
+        )}
       </div>
+
+      <WorkoutSessionXpProgress
+        totalXp={session.workoutPlan.xpReward}
+        currentXp={session.xpProgress}
+      />
+
+      {currentExercise && (
+        <div className="relative rounded-xl border border-border bg-card p-4">
+          <div
+            className={restSeconds ? 'invisible' : undefined}
+            aria-hidden={restSeconds ? true : false}
+          >
+            <div className="flex justify-between">
+              <p className="mb-3 font-semibold text-muted-foreground text-xl">
+                Current exercise
+              </p>
+              <p className="text-center text-muted-foreground text-lg">
+                Set {completedSets} of {currentExercise.targetSets} completed
+              </p>
+            </div>
+            <ExerciseCard {...currentExercise} />
+          </div>
+          {restSeconds && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <WorkoutSessionRestTimer
+                restSeconds={restSeconds}
+                onRestEnd={handleRestEnd}
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       <WorkoutSessionList
         exercises={exercises}
         completedSetCountsByExercise={completedSetCountsByExercise}
         currentIndex={currentIndex}
       />
-
-      {currentExercise && (
-        <div className="rounded-xl border border-border bg-card p-4">
-          <p className="mb-3 font-semibold text-muted-foreground text-xl">
-            {isResting ? 'Next exercise' : 'Current exercise'}
-          </p>
-          <ExerciseCard {...currentExercise} />
-          <p className="mt-3 text-center text-muted-foreground text-lg">
-            Set {completedSets} of {currentExercise.targetSets} completed
-          </p>
-        </div>
-      )}
-
-      {restSeconds && (
-        <WorkoutSessionRestTimer
-          restSeconds={restSeconds}
-          onRestEnd={handleRestEnd}
-        />
-      )}
 
       {allExercisesCompleted && (
         <div className="flex flex-col items-center gap-4">
@@ -189,13 +221,27 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
         >
           Complete set
         </Button>
-      ) : null}
+      ) : (
+        <Button
+          onClick={handleRestEnd}
+          className="w-full h-14 text-xl font-semibold"
+        >
+          Skip rest
+        </Button>
+      )}
 
       {(completeError || endError) && (
         <p className="text-center text-sm text-destructive" role="alert">
           Something went wrong. Please try again.
         </p>
       )}
+
+      <EndWorkoutSessionModal
+        open={isEndModalOpen}
+        onOpenChange={setIsEndModalOpen}
+        sessionId={sessionId}
+        workoutTitle={session.workoutPlan.title}
+      />
     </div>
   );
 }
