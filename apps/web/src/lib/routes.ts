@@ -16,7 +16,7 @@ export const ROUTES = {
   EXERCISE_CREATE: '/exercises/create',
   EXERCISE_EDIT: (slug: string) => `/exercises/${slug}/edit`,
 
-  EQUIPMENT: '/exercises/equipment',
+  EQUIPMENTS: '/exercises/equipments',
   EXERCISE_TYPES: '/exercises/types',
   MUSCLE_GROUPS: '/exercises/muscle-groups',
 

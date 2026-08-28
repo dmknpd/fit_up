@@ -36,7 +36,7 @@ const groups: {
   {
     label: 'Reference Data',
     links: [
-      { label: 'Equipment', href: ROUTES.EQUIPMENT, icon: Dumbbell },
+      { label: 'Equipments', href: ROUTES.EQUIPMENTS, icon: Dumbbell },
       {
         label: 'Exercise Types',
         href: ROUTES.EXERCISE_TYPES,

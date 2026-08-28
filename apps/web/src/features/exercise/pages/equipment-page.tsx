@@ -10,7 +10,7 @@ import { GetEquipmentsQuery } from '../components/equipment/table/equipment-tabl
 export default function EquipmentPage() {
   return (
     <PageWrapper
-      title="Equipment"
+      title="Equipments"
       description="Manage exercise equipment"
       actions={
         <>
