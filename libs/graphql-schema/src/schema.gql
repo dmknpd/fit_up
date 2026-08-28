@@ -182,6 +182,7 @@ type Profile {
 }
 
 type Query {
+  activeWorkoutSession: WorkoutSession
   checkUsername(username: String!): Boolean!
   equipments: [Equipment!]!
   exercise(slug: String!): Exercise!

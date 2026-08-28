@@ -27,6 +27,11 @@ export class WorkoutSessionResolver {
     return this.workoutSessionService.findOne(userId, id);
   }
 
+  @Query(() => WorkoutSession, { nullable: true })
+  activeWorkoutSession(@CurrentUser('id') userId: string) {
+    return this.workoutSessionService.findActive(userId);
+  }
+
   @Mutation(() => WorkoutSession)
   startWorkoutSession(
     @CurrentUser('id') userId: string,

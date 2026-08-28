@@ -28,6 +28,22 @@ export class WorkoutSessionService {
     });
   }
 
+  async findActive(userId: string) {
+    const session = await this.prisma.workoutSession.findFirst({
+      where: { userId, endedAt: null },
+      orderBy: { startedAt: 'desc' },
+      include: {
+        logs: { orderBy: [{ loggedAt: 'asc' }, { setNumber: 'asc' }] },
+      },
+    });
+
+    if (!session) {
+      return null;
+    }
+
+    return { ...session, logs: this.serializeLogs(session.logs) };
+  }
+
   async findOne(userId: string, id: string) {
     const session = await this.prisma.workoutSession.findFirst({
       where: { id, userId },
