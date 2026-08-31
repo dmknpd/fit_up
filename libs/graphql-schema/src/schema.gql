@@ -259,9 +259,9 @@ type WorkoutPlanExercise {
   exercise: Exercise!
   id: ID!
   orderIndex: Float!
-  restSeconds: Float
-  targetDurationSeconds: Float
-  targetReps: Float
+  restSeconds: Int
+  targetDurationSeconds: Int
+  targetReps: Int
   targetSets: Float!
   workoutPlanId: String!
 }
@@ -284,12 +284,12 @@ type WorkoutSession {
 }
 
 type WorkoutSessionLog {
-  durationSeconds: Float
+  durationSeconds: Int
   exerciseId: String!
   id: ID!
   loggedAt: DateTime!
-  reps: Float
-  restSeconds: Float
+  reps: Int
+  restSeconds: Int
   setNumber: Float!
   weight: Float
   workoutSessionId: String!

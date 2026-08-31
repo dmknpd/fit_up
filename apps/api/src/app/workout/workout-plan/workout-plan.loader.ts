@@ -13,7 +13,7 @@ export class WorkoutPlanLoader {
 
       const plansById = new Map(plans.map((plan) => [plan.id, plan]));
 
-      return ids.map((id) => (plansById.get(id) ?? null) as WorkoutPlan | null);
+      return ids.map((id) => plansById.get(id) ?? null);
     });
   }
 }

@@ -10,9 +10,9 @@ import { DataLoadersService } from './data-loader/data-loaders.service';
 
 @Module({
   imports: [
-    DataLoaderModule,
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
+      imports: [DataLoaderModule],
       inject: [DataLoadersService],
       useFactory: (dataLoaders: DataLoadersService) => ({
         autoSchemaFile: join(

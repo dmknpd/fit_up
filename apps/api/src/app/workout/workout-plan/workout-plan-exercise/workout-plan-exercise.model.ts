@@ -1,4 +1,4 @@
-import { Field, ID, ObjectType } from '@nestjs/graphql';
+import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
 import { Exercise } from '../../../exercises/exercises.model';
 
 @ObjectType()
@@ -15,14 +15,14 @@ export class WorkoutPlanExercise {
   @Field()
   targetSets!: number;
 
-  @Field({ nullable: true })
-  targetReps?: number;
+  @Field(() => Int, { nullable: true })
+  targetReps!: number | null;
 
-  @Field({ nullable: true })
-  targetDurationSeconds?: number;
+  @Field(() => Int, { nullable: true })
+  targetDurationSeconds!: number | null;
 
-  @Field({ nullable: true })
-  restSeconds?: number;
+  @Field(() => Int, { nullable: true })
+  restSeconds!: number | null;
 
   @Field()
   orderIndex!: number;

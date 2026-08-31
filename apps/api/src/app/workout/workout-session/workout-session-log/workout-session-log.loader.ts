@@ -9,7 +9,23 @@ export class WorkoutSessionLogsLoader {
 
   create(): DataLoader<string, WorkoutSessionLog[]> {
     return new DataLoader(async (ids: readonly string[]) => {
-      const logsBySession = await this.service.findManyBySessionIds(ids);
+      const logs = await this.service.findManyBySessionIds(ids);
+
+      const logsBySession = new Map<string, WorkoutSessionLog[]>();
+
+      for (const log of logs) {
+        const serialized = {
+          ...log,
+          weight: log.weight ? log.weight.toNumber() : null,
+        };
+
+        const sessionLogs = logsBySession.get(log.workoutSessionId);
+        if (sessionLogs) {
+          sessionLogs.push(serialized);
+        } else {
+          logsBySession.set(log.workoutSessionId, [serialized]);
+        }
+      }
 
       return ids.map((id) => logsBySession.get(id) ?? []);
     });

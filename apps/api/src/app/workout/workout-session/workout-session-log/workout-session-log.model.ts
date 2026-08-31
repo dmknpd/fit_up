@@ -1,4 +1,4 @@
-import { Field, ID, ObjectType } from '@nestjs/graphql';
+import { Field, Float, ID, Int, ObjectType } from '@nestjs/graphql';
 
 @ObjectType()
 export class WorkoutSessionLog {
@@ -14,17 +14,17 @@ export class WorkoutSessionLog {
   @Field()
   setNumber!: number;
 
-  @Field({ nullable: true })
-  reps?: number;
+  @Field(() => Int, { nullable: true })
+  reps!: number | null;
 
-  @Field({ nullable: true })
-  weight?: number;
+  @Field(() => Float, { nullable: true })
+  weight!: number | null;
 
-  @Field({ nullable: true })
-  durationSeconds?: number;
+  @Field(() => Int, { nullable: true })
+  durationSeconds!: number | null;
 
-  @Field({ nullable: true })
-  restSeconds?: number;
+  @Field(() => Int, { nullable: true })
+  restSeconds!: number | null;
 
   @Field()
   loggedAt!: Date;

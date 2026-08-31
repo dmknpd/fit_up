@@ -13,11 +13,11 @@ export class WorkoutPlan {
   @Field()
   title!: string;
 
-  @Field({ nullable: true })
-  description?: string;
+  @Field(() => String, { nullable: true })
+  description!: string | null;
 
-  @Field({ nullable: true })
-  imagePath?: string;
+  @Field(() => String, { nullable: true })
+  imagePath!: string | null;
 
   @Field()
   xpReward!: number;

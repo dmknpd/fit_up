@@ -20,8 +20,8 @@ export class WorkoutSession {
   @Field()
   startedAt!: Date;
 
-  @Field({ nullable: true })
-  endedAt?: Date;
+  @Field(() => Date, { nullable: true })
+  endedAt!: Date | null;
 
   @Field(() => Int)
   xpAwarded!: number;

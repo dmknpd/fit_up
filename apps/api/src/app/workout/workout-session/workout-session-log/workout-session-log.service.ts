@@ -5,7 +5,6 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { LogWorkoutSetInput } from './workout-session-log.input';
-import { WorkoutSessionLog } from './workout-session-log.model';
 
 @Injectable()
 export class WorkoutSessionLogService {
@@ -82,30 +81,10 @@ export class WorkoutSessionLogService {
     return log?.weight ? log.weight.toNumber() : null;
   }
 
-  async findManyBySessionIds(
-    ids: readonly string[],
-  ): Promise<Map<string, WorkoutSessionLog[]>> {
-    const logs = await this.prisma.workoutSessionLog.findMany({
+  async findManyBySessionIds(ids: readonly string[]) {
+    return await this.prisma.workoutSessionLog.findMany({
       where: { workoutSessionId: { in: [...ids] } },
       orderBy: [{ loggedAt: 'asc' }, { setNumber: 'asc' }],
     });
-
-    const logsBySession = new Map<string, WorkoutSessionLog[]>();
-
-    for (const log of logs) {
-      const serialized = {
-        ...log,
-        weight: log.weight ? log.weight.toNumber() : null,
-      } as WorkoutSessionLog;
-
-      const sessionLogs = logsBySession.get(log.workoutSessionId);
-      if (sessionLogs) {
-        sessionLogs.push(serialized);
-      } else {
-        logsBySession.set(log.workoutSessionId, [serialized]);
-      }
-    }
-
-    return logsBySession;
   }
 }
