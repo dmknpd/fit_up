@@ -34,10 +34,8 @@ export function WorkoutSessionStart({ slug }: { slug: string }) {
   const [startWorkoutSession, { error }] = useMutation(
     StartWorkoutSessionMutation,
     {
-      onCompleted: (data) => {
-        const session = data.startWorkoutSession;
-
-        router.replace(ROUTES.WORKOUT_SESSION(session.id));
+      onCompleted: () => {
+        router.replace(ROUTES.WORKOUT_CURRENT);
       },
       onError: () => {
         setIsStarting(false);

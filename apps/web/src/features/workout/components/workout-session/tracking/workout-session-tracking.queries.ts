@@ -1,8 +1,8 @@
 import { graphql } from '@/lib/graphql/__generated__';
 
-export const GetWorkoutSessionQuery = graphql(`
-  query WorkoutSessionPage_Session($id: String!) {
-    workoutSession(id: $id) {
+export const GetActiveWorkoutSessionQuery = graphql(`
+  query WorkoutSessionPage_Session {
+    activeWorkoutSession {
       id
       startedAt
       xpProgress

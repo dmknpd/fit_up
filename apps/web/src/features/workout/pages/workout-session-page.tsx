@@ -7,21 +7,14 @@ import {
   WorkoutSessionTracking,
   WorkoutSessionTrackingSkeleton,
 } from '../components/workout-session/tracking/workout-session-tracking';
-import { GetWorkoutSessionQuery } from '../components/workout-session/tracking/workout-session-tracking.queries';
+import { GetActiveWorkoutSessionQuery } from '../components/workout-session/tracking/workout-session-tracking.queries';
 
-export default function WorkoutSessionPage({
-  sessionId,
-}: {
-  sessionId: string;
-}) {
+export default function WorkoutSessionPage() {
   return (
     <PageWrapper title="Workout session" actions={<BackButton />}>
-      <PreloadQuery
-        query={GetWorkoutSessionQuery}
-        variables={{ id: sessionId }}
-      >
+      <PreloadQuery query={GetActiveWorkoutSessionQuery}>
         <Suspense fallback={<WorkoutSessionTrackingSkeleton />}>
-          <WorkoutSessionTracking sessionId={sessionId} />
+          <WorkoutSessionTracking />
         </Suspense>
       </PreloadQuery>
     </PageWrapper>

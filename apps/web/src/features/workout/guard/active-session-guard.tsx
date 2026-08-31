@@ -22,22 +22,29 @@ export function ActiveSessionGuard({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isSessionPage = pathname?.startsWith(ROUTES.WORKOUT_SESSIONS) ?? false;
-
-  const { data, loading } = useQuery(ActiveWorkoutSessionQuery, {
-    skip: isSessionPage,
-    fetchPolicy: 'network-only',
-  });
   const router = useRouter();
 
-  const activeSessionId = data?.activeWorkoutSession?.id;
-  const redirectPending = Boolean(activeSessionId && !isSessionPage);
+  const { data, loading } = useQuery(ActiveWorkoutSessionQuery, {
+    fetchPolicy: 'network-only',
+  });
+
+  const hasActiveSession = !!data?.activeWorkoutSession;
+  const isCurrentSessionPage = pathname === ROUTES.WORKOUT_CURRENT;
 
   useEffect(() => {
-    if (activeSessionId && !isSessionPage) {
-      router.replace(ROUTES.WORKOUT_SESSION(activeSessionId));
+    if (hasActiveSession && !isCurrentSessionPage) {
+      router.replace(ROUTES.WORKOUT_CURRENT);
+      return;
     }
-  }, [activeSessionId, isSessionPage, router]);
+
+    if (!hasActiveSession && isCurrentSessionPage) {
+      router.replace(ROUTES.WORKOUTS);
+    }
+  }, [hasActiveSession, isCurrentSessionPage, router]);
+
+  const redirectPending =
+    (hasActiveSession && !isCurrentSessionPage) ||
+    (!hasActiveSession && isCurrentSessionPage);
 
   if (loading || redirectPending) {
     return <PageLoader />;

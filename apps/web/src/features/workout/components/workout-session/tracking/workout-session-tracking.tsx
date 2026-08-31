@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useSuspenseQuery } from '@apollo/client/react';
 import { TrophyIcon } from 'lucide-react';
@@ -16,20 +16,20 @@ import { EndWorkoutSessionModal } from '../modals/end-workout-session-modal';
 import {
   CompleteWorkoutSetMutation,
   EndWorkoutSessionMutation,
-  GetWorkoutSessionQuery,
+  GetActiveWorkoutSessionQuery,
 } from './workout-session-tracking.queries';
 
-export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
+export function WorkoutSessionTracking() {
   const router = useRouter();
   const [isEnding, setIsEnding] = useState(false);
   const [restSeconds, setRestSeconds] = useState<number | null>(null);
   const isResting = restSeconds != null;
 
-  const { data: sessionData } = useSuspenseQuery(GetWorkoutSessionQuery, {
-    variables: { id: sessionId },
+  const { data: sessionData } = useSuspenseQuery(GetActiveWorkoutSessionQuery, {
+    fetchPolicy: 'network-only',
   });
 
-  const session = sessionData.workoutSession;
+  const session = sessionData.activeWorkoutSession!;
 
   const exercises = useMemo(
     () =>
@@ -76,9 +76,7 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
 
   const [completeSet, { loading: isCompleting, error: completeError }] =
     useMutation(CompleteWorkoutSetMutation, {
-      refetchQueries: [
-        { query: GetWorkoutSessionQuery, variables: { id: sessionId } },
-      ],
+      refetchQueries: [{ query: GetActiveWorkoutSessionQuery }],
     });
 
   const [endSession, { error: endError }] = useMutation(
@@ -108,7 +106,7 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
     await completeSet({
       variables: {
         input: {
-          workoutSessionId: sessionId,
+          workoutSessionId: session.id,
           exerciseId: currentExercise.exercise.id,
         },
       },
@@ -127,7 +125,7 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
 
   const handleFinishWorkout = () => {
     setIsEnding(true);
-    endSession({ variables: { input: { id: sessionId } } });
+    endSession({ variables: { input: { id: session.id } } });
   };
 
   return (
@@ -138,7 +136,7 @@ export function WorkoutSessionTracking({ sessionId }: { sessionId: string }) {
         </h1>
         {!allExercisesCompleted && (
           <EndWorkoutSessionModal
-            sessionId={sessionId}
+            sessionId={session.id}
             workoutTitle={session.workoutPlan.title}
             trigger={
               <Button variant="destructive" aria-label="End workout">
