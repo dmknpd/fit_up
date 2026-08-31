@@ -1,6 +1,7 @@
 import { UseGuards } from '@nestjs/common';
 import {
   Args,
+  Context,
   Int,
   Mutation,
   Parent,
@@ -9,13 +10,16 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { CurrentUser } from '../../auth/current-user.decorator';
+import type { GraphQLContext } from '../../auth/auth.types';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
+import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { WorkoutPlan } from '../workout-plan/workout-plan.model';
 import {
   EndWorkoutSessionInput,
   StartWorkoutSessionInput,
 } from './workout-session.input';
-import { WorkoutSession } from './workout-session.model';
+import { WorkoutSession, WorkoutSessionsPage } from './workout-session.model';
+import { WorkoutSessionLog } from './workout-session-log/workout-session-log.model';
 import { WorkoutSessionService } from './workout-session.service';
 
 @Resolver(() => WorkoutSession)
@@ -26,6 +30,14 @@ export class WorkoutSessionResolver {
   @Query(() => WorkoutSession)
   workoutSession(@CurrentUser('id') userId: string, @Args('id') id: string) {
     return this.workoutSessionService.findOne(userId, id);
+  }
+
+  @Query(() => WorkoutSessionsPage)
+  workoutSessions(
+    @CurrentUser('id') userId: string,
+    @Args() pagination: PaginationArgs,
+  ) {
+    return this.workoutSessionService.findPaginated(userId, pagination);
   }
 
   @Query(() => WorkoutSession, { nullable: true })
@@ -51,8 +63,16 @@ export class WorkoutSessionResolver {
 
   // Resolve Fields
   @ResolveField(() => WorkoutPlan)
-  workoutPlan(@Parent() session: WorkoutSession) {
-    return this.workoutSessionService.workoutPlan(session);
+  workoutPlan(
+    @Parent() session: WorkoutSession,
+    @Context() context: GraphQLContext,
+  ) {
+    return context.loaders.workoutPlanLoader.load(session.workoutPlanId);
+  }
+
+  @ResolveField(() => [WorkoutSessionLog])
+  logs(@Parent() session: WorkoutSession, @Context() context: GraphQLContext) {
+    return context.loaders.logsLoader.load(session.id);
   }
 
   @ResolveField(() => Int)

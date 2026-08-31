@@ -11,6 +11,6 @@ import { WorkoutSessionLogService } from './workout-session-log/workout-session-
     WorkoutSessionLogResolver,
     WorkoutSessionLogService,
   ],
-  exports: [WorkoutSessionService],
+  exports: [WorkoutSessionService, WorkoutSessionLogService],
 })
 export class WorkoutSessionModule {}

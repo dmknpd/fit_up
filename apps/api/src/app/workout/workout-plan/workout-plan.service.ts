@@ -117,6 +117,13 @@ export class WorkoutPlanService {
     };
   }
 
+  async findManyByIds(ids: readonly string[]) {
+    return this.prisma.workoutPlan.findMany({
+      where: { id: { in: [...ids] } },
+      include: workoutPlanInclude,
+    });
+  }
+
   async findOne(id: string) {
     const plan = await this.prisma.workoutPlan.findUnique({
       where: { id, deletedAt: null },

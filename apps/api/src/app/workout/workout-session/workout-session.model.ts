@@ -1,4 +1,5 @@
 import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Pagination } from '../../../common/graphql/pagination.model';
 import { WorkoutPlan } from '../workout-plan/workout-plan.model';
 import { WorkoutSessionLog } from './workout-session-log/workout-session-log.model';
 
@@ -30,4 +31,13 @@ export class WorkoutSession {
 
   @Field(() => [WorkoutSessionLog])
   logs!: WorkoutSessionLog[];
+}
+
+@ObjectType()
+export class WorkoutSessionsPage {
+  @Field(() => [WorkoutSession])
+  items!: WorkoutSession[];
+
+  @Field(() => Pagination)
+  pagination!: Pagination;
 }

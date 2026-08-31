@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { PrismaService } from '../../prisma/prisma.service';
-import { workoutPlanInclude } from '../workout-plan/workout-plan.service';
 import { StartWorkoutSessionInput } from './workout-session.input';
 import { WorkoutSession } from './workout-session.model';
 
@@ -25,7 +25,6 @@ export class WorkoutSessionService {
         userId,
         workoutPlanId: input.workoutPlanId,
       },
-      include: { logs: true },
     });
   }
 
@@ -33,31 +32,50 @@ export class WorkoutSessionService {
     const session = await this.prisma.workoutSession.findFirst({
       where: { userId, endedAt: null },
       orderBy: { startedAt: 'desc' },
-      include: {
-        logs: { orderBy: [{ loggedAt: 'asc' }, { setNumber: 'asc' }] },
-      },
     });
 
     if (!session) {
       return null;
     }
 
-    return { ...session, logs: this.serializeLogs(session.logs) };
+    return session;
   }
 
   async findOne(userId: string, id: string) {
     const session = await this.prisma.workoutSession.findFirst({
       where: { id, userId },
-      include: {
-        logs: { orderBy: [{ loggedAt: 'asc' }, { setNumber: 'asc' }] },
-      },
     });
 
     if (!session) {
       throw new NotFoundException(`WorkoutSession with id "${id}" not found`);
     }
 
-    return { ...session, logs: this.serializeLogs(session.logs) };
+    return session;
+  }
+
+  async findPaginated(userId: string, input: PaginationArgs) {
+    const { page, limit } = input;
+
+    const skip = (page - 1) * limit;
+
+    const [items, totalCount] = await Promise.all([
+      this.prisma.workoutSession.findMany({
+        where: { userId, endedAt: { not: null } },
+        skip,
+        take: limit,
+        orderBy: { startedAt: 'desc' },
+      }),
+      this.prisma.workoutSession.count({
+        where: { userId, endedAt: { not: null } },
+      }),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / limit);
+
+    return {
+      items,
+      pagination: { page, limit, totalCount, totalPages },
+    };
   }
 
   async end(userId: string, id: string) {
@@ -79,19 +97,9 @@ export class WorkoutSessionService {
     const updated = await this.prisma.workoutSession.update({
       where: { id },
       data: { endedAt: new Date(), xpAwarded },
-      include: {
-        logs: { orderBy: [{ loggedAt: 'asc' }, { setNumber: 'asc' }] },
-      },
     });
 
-    return { ...updated, logs: this.serializeLogs(updated.logs) };
-  }
-
-  async workoutPlan(session: WorkoutSession) {
-    return this.prisma.workoutPlan.findUnique({
-      where: { id: session.workoutPlanId },
-      include: workoutPlanInclude,
-    });
+    return updated;
   }
 
   async xpProgress(session: WorkoutSession) {
@@ -133,12 +141,5 @@ export class WorkoutSessionService {
       plan.xpReward,
       Math.floor((plan.xpReward * completedSets) / totalTargetSets),
     );
-  }
-
-  private serializeLogs(logs: { weight: { toNumber(): number } | null }[]) {
-    return logs.map((log) => ({
-      ...log,
-      weight: log.weight ? log.weight.toNumber() : null,
-    }));
   }
 }
