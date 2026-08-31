@@ -26,7 +26,7 @@ export const ROUTES = {
   WORKOUT_EDIT: (slug: string) => `/workouts/${slug}/edit`,
   WORKOUT_START: (slug: string) => `/workouts/${slug}/start`,
   WORKOUT_SESSION: (sessionId: string) => `/workouts/sessions/${sessionId}`,
-  WORKOUT_SESSIONS: '/workouts/sessions/',
+  WORKOUT_HISTORY: '/workouts/sessions/history',
   WORKOUT_CURRENT: '/workouts/sessions/current',
 } as const;
 

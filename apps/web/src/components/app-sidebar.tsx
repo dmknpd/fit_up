@@ -33,12 +33,25 @@ const navItems = [
   { label: 'Workouts', href: ROUTES.WORKOUTS, icon: Dumbbell },
   { label: 'Statistic', href: ROUTES.STATISTIC, icon: BarChart3 },
   { label: 'Exercises', href: ROUTES.EXERCISES, icon: LayoutList },
-  { label: 'History', href: ROUTES.WORKOUT_SESSIONS, icon: RotateCcwClock },
+  { label: 'History', href: ROUTES.WORKOUT_HISTORY, icon: RotateCcwClock },
   { label: 'Profile', href: '/profile', icon: User2 },
 ];
 
+function getActiveHref(pathname: string) {
+  const matches = navItems.filter(
+    (item) => pathname === item.href || pathname.startsWith(item.href + '/'),
+  );
+
+  if (matches.length === 0) return null;
+
+  return matches.reduce((best, item) =>
+    item.href.length > best.href.length ? item : best,
+  ).href;
+}
+
 export function AppSidebar() {
   const pathname = usePathname();
+  const activeHref = getActiveHref(pathname);
 
   return (
     <Sidebar collapsible="icon">
@@ -62,10 +75,7 @@ export function AppSidebar() {
               {navItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
-                    isActive={
-                      pathname === item.href ||
-                      pathname.startsWith(item.href + '/')
-                    }
+                    isActive={item.href === activeHref}
                     tooltip={item.label}
                     size="lg"
                     render={<Link href={item.href} />}
