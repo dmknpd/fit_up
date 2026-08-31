@@ -19,6 +19,7 @@ import {
   Home,
   LayoutList,
   LogOut,
+  RotateCcwClock,
   Swords,
   User2,
 } from 'lucide-react';
@@ -28,10 +29,11 @@ import { NavLink } from './atoms/NavLink';
 
 const navItems = [
   { label: 'Dashboard', href: ROUTES.HOME, icon: Home },
-  { label: 'Workouts', href: ROUTES.WORKOUTS, icon: Dumbbell },
   { label: 'Quests', href: '/quests', icon: Swords },
+  { label: 'Workouts', href: ROUTES.WORKOUTS, icon: Dumbbell },
   { label: 'Statistic', href: ROUTES.STATISTIC, icon: BarChart3 },
   { label: 'Exercises', href: ROUTES.EXERCISES, icon: LayoutList },
+  { label: 'History', href: ROUTES.WORKOUT_SESSIONS, icon: RotateCcwClock },
   { label: 'Profile', href: '/profile', icon: User2 },
 ];
 

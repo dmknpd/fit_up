@@ -34,7 +34,6 @@ export const StartWorkoutSessionMutation = graphql(`
   mutation StartWorkoutSession($input: StartWorkoutSessionInput!) {
     startWorkoutSession(input: $input) {
       id
-      startedAt
     }
   }
 `);

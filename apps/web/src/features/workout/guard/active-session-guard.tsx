@@ -5,16 +5,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@apollo/client/react';
 
 import { ROUTES } from '@/lib/routes';
-import { graphql } from '@/lib/graphql/__generated__';
 import { PageLoader } from '@/components/atoms/PageLoader';
-
-const ActiveWorkoutSessionQuery = graphql(`
-  query ActiveWorkoutSessionGuard {
-    activeWorkoutSession {
-      id
-    }
-  }
-`);
+import { ActiveWorkoutSessionGuardQuery } from './active-session-guard.queries';
 
 export function ActiveSessionGuard({
   children,
@@ -24,7 +16,7 @@ export function ActiveSessionGuard({
   const pathname = usePathname();
   const router = useRouter();
 
-  const { data, loading } = useQuery(ActiveWorkoutSessionQuery, {
+  const { data, loading } = useQuery(ActiveWorkoutSessionGuardQuery, {
     fetchPolicy: 'network-only',
   });
 

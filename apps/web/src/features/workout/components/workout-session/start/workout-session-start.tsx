@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { ROUTES } from '@/lib/routes';
 import { ExerciseCard } from '../../workout-plan/detail/exercise-card';
+import { ActiveWorkoutSessionGuardQuery } from '../../../guard/active-session-guard.queries';
 
 import {
   GetWorkoutPlanForSessionQuery,
@@ -34,6 +35,22 @@ export function WorkoutSessionStart({ slug }: { slug: string }) {
   const [startWorkoutSession, { error }] = useMutation(
     StartWorkoutSessionMutation,
     {
+      update: (cache, { data }) => {
+        const session = data?.startWorkoutSession;
+
+        if (!session) {
+          return;
+        }
+
+        cache.writeQuery({
+          query: ActiveWorkoutSessionGuardQuery,
+          data: {
+            activeWorkoutSession: {
+              id: session.id,
+            },
+          },
+        });
+      },
       onCompleted: () => {
         router.replace(ROUTES.WORKOUT_CURRENT);
       },

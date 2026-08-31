@@ -35,10 +35,10 @@ export const EndWorkoutSessionModal = ({
         const xpAwarded = data.endWorkoutSession.xpAwarded;
         toast.success(
           xpAwarded > 0
-            ? `Workout "${workoutTitle}" saved. You earned ${xpAwarded} XP.`
-            : `Workout "${workoutTitle}" saved.`,
+            ? `Workout "${workoutTitle}" ended. You earned ${xpAwarded} XP.`
+            : `Workout "${workoutTitle}" ended.`,
         );
-        router.replace(ROUTES.HOME);
+        router.replace(ROUTES.WORKOUTS);
       },
       onError: () => {
         toast.error('Failed to end workout');
