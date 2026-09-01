@@ -9,6 +9,7 @@ export const WorkoutSessionHistoryItem_WorkoutSession = graphql(`
     workoutPlan {
       id
       title
+      xpReward
     }
   }
 `);
