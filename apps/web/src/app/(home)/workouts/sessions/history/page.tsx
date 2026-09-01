@@ -1,3 +1,5 @@
-export default async function Page() {
-  return <div>HISTORY</div>;
+import WorkoutSessionHistoryPage from '@/features/workout/pages/workout-session-history-page';
+
+export default function Page() {
+  return <WorkoutSessionHistoryPage />;
 }
