@@ -1,12 +1,8 @@
 'use client';
 
 import type { ReactElement } from 'react';
-import { useRouter } from 'next/navigation';
-import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
-import { toast } from '@/components/ui/toast';
-import { ROUTES } from '@/lib/routes';
-import { EndWorkoutSessionEarlyMutation } from './end-workout-session-modal.queries';
+import { useEndWorkoutSession } from '../../../hooks/use-end-workout-session';
 
 interface EndWorkoutSessionModalProps {
   trigger?: ReactElement;
@@ -19,35 +15,10 @@ export const EndWorkoutSessionModal = ({
   sessionId,
   workoutTitle,
 }: EndWorkoutSessionModalProps) => {
-  const router = useRouter();
-
-  const [endWorkoutSession, { loading }] = useMutation(
-    EndWorkoutSessionEarlyMutation,
-    {
-      update: (cache) => {
-        cache.modify({
-          fields: {
-            activeWorkoutSession: () => null,
-          },
-        });
-      },
-      onCompleted: (data) => {
-        const xpAwarded = data.endWorkoutSession.xpAwarded;
-        toast.success(
-          xpAwarded > 0
-            ? `Workout "${workoutTitle}" ended. You earned ${xpAwarded} XP.`
-            : `Workout "${workoutTitle}" ended.`,
-        );
-        router.replace(ROUTES.WORKOUTS);
-      },
-      onError: () => {
-        toast.error('Failed to end workout');
-      },
-    },
-  );
+  const { endSession, loading } = useEndWorkoutSession(workoutTitle);
 
   const handleConfirm = async () => {
-    await endWorkoutSession({ variables: { input: { id: sessionId } } });
+    await endSession({ variables: { input: { id: sessionId } } });
   };
 
   return (

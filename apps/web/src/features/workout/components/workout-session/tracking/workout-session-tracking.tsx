@@ -1,13 +1,12 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useMutation, useSuspenseQuery } from '@apollo/client/react';
 import { TrophyIcon } from 'lucide-react';
 
 import { Button } from '@/components/atoms/Button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ROUTES } from '@/lib/routes';
+import { useEndWorkoutSession } from '../../../hooks/use-end-workout-session';
 import { ExerciseCard } from '../../workout-plan/detail/exercise-card';
 import { WorkoutSessionList } from './list/workout-session-list';
 import { WorkoutSessionRestTimer } from './workout-session-rest-timer';
@@ -15,13 +14,10 @@ import { WorkoutSessionXpProgress } from './workout-session-xp-progress';
 import { EndWorkoutSessionModal } from '../modals/end-workout-session-modal';
 import {
   CompleteWorkoutSetMutation,
-  EndWorkoutSessionMutation,
   GetActiveWorkoutSessionQuery,
 } from './workout-session-tracking.queries';
 
 export function WorkoutSessionTracking() {
-  const router = useRouter();
-  const [isEnding, setIsEnding] = useState(false);
   const [restSeconds, setRestSeconds] = useState<number | null>(null);
   const isResting = restSeconds != null;
 
@@ -79,23 +75,8 @@ export function WorkoutSessionTracking() {
       refetchQueries: [{ query: GetActiveWorkoutSessionQuery }],
     });
 
-  const [endSession, { error: endError }] = useMutation(
-    EndWorkoutSessionMutation,
-    {
-      update: (cache) => {
-        cache.modify({
-          fields: {
-            activeWorkoutSession: () => null,
-          },
-        });
-      },
-      onCompleted: () => {
-        router.replace(ROUTES.HOME);
-      },
-      onError: () => {
-        setIsEnding(false);
-      },
-    },
+  const { endSession, loading: isEnding } = useEndWorkoutSession(
+    session.workoutPlan.title,
   );
 
   const handleCompleteSet = async () => {
@@ -124,7 +105,6 @@ export function WorkoutSessionTracking() {
   };
 
   const handleFinishWorkout = () => {
-    setIsEnding(true);
     endSession({ variables: { input: { id: session.id } } });
   };
 
@@ -229,7 +209,7 @@ export function WorkoutSessionTracking() {
         </Button>
       )}
 
-      {(completeError || endError) && (
+      {completeError && (
         <p className="text-center text-sm text-destructive" role="alert">
           Something went wrong. Please try again.
         </p>
