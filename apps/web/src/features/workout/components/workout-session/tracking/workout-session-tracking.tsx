@@ -8,7 +8,7 @@ import { Button } from '@/components/atoms/Button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEndWorkoutSession } from '../../../hooks/use-end-workout-session';
 import { ExerciseCard } from '../../workout-plan/detail/exercise-card';
-import { WorkoutSessionList } from './list/workout-session-list';
+import { WorkoutSessionExerciseList } from './exercise-list/workout-session-exercise-list';
 import { WorkoutSessionRestTimer } from './workout-session-rest-timer';
 import { WorkoutSessionXpProgress } from './workout-session-xp-progress';
 import { EndWorkoutSessionModal } from '../modals/end-workout-session-modal';
@@ -159,7 +159,7 @@ export function WorkoutSessionTracking() {
         </div>
       )}
 
-      <WorkoutSessionList
+      <WorkoutSessionExerciseList
         exercises={exercises}
         completedSetCountsByExercise={completedSetCountsByExercise}
         currentIndex={currentIndex}

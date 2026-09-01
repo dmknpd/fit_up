@@ -4,28 +4,28 @@ import { CheckIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
-export type WorkoutSessionListItemExercise = {
+export interface WorkoutSessionExerciseListItem {
   id: string;
   targetSets: number;
   exercise: {
     id: string;
     name: string;
   };
-};
+}
 
-export type WorkoutSessionListItemProps = {
-  exercise: WorkoutSessionListItemExercise;
+export interface WorkoutSessionExerciseListItemProps {
+  exercise: WorkoutSessionExerciseListItem;
   index: number;
   doneCount: number;
   isCurrent: boolean;
-};
+}
 
-export function WorkoutSessionListItem({
+export function WorkoutSessionExerciseListItem({
   exercise,
   index,
   doneCount,
   isCurrent,
-}: WorkoutSessionListItemProps) {
+}: WorkoutSessionExerciseListItemProps) {
   const done = doneCount >= exercise.targetSets;
 
   return (

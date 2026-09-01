@@ -16,9 +16,9 @@ import type { WorkoutPlanListItem_WorkoutPlanFragment } from '@/lib/graphql/__ge
 import { ROUTES } from '@/lib/routes';
 import Link from 'next/link';
 
-type WorkoutPlanListItemProps = {
+interface WorkoutPlanListItemProps {
   plan: WorkoutPlanListItem_WorkoutPlanFragment;
-};
+}
 
 export function WorkoutPlanListItem({ plan }: WorkoutPlanListItemProps) {
   const iconUrl = getWorkoutPlanImageUrl(plan.imagePath);

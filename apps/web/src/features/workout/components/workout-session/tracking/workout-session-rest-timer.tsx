@@ -10,10 +10,10 @@ function formatCountdown(totalSeconds: number): string {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
 
-export type WorkoutSessionRestTimerProps = {
+export interface WorkoutSessionRestTimerProps {
   restSeconds: number;
   onRestEnd: () => void;
-};
+}
 
 export function WorkoutSessionRestTimer({
   restSeconds,

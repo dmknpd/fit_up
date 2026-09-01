@@ -1,25 +1,22 @@
 'use client';
 
-import {
-  WorkoutSessionListItem,
-  type WorkoutSessionListItemExercise,
-} from './workout-session-list-item';
+import { WorkoutSessionExerciseListItem } from './workout-session-exercise-list-item';
 
-export type WorkoutSessionListProps = {
-  exercises: WorkoutSessionListItemExercise[];
+export interface WorkoutSessionExerciseListProps {
+  exercises: WorkoutSessionExerciseListItem[];
   completedSetCountsByExercise: Map<string, number>;
   currentIndex: number;
-};
+}
 
-export function WorkoutSessionList({
+export function WorkoutSessionExerciseList({
   exercises,
   completedSetCountsByExercise,
   currentIndex,
-}: WorkoutSessionListProps) {
+}: WorkoutSessionExerciseListProps) {
   return (
     <ol className="space-y-3">
       {exercises.map((exercise, index) => (
-        <WorkoutSessionListItem
+        <WorkoutSessionExerciseListItem
           key={exercise.id}
           exercise={exercise}
           index={index}

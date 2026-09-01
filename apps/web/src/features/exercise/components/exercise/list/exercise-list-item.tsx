@@ -16,9 +16,9 @@ import { getExerciseImageUrl } from '@/lib/supabase/storage';
 import { ExerciseListItem_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
 
-type ExerciseListItemProps = {
+interface ExerciseListItemProps {
   exercise: ExerciseListItem_ExerciseFragment;
-};
+}
 
 export function ExerciseListItem({ exercise }: ExerciseListItemProps) {
   const meta = [exercise.type.name, exercise.equipment.name]

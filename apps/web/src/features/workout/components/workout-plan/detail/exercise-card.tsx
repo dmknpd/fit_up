@@ -8,19 +8,19 @@ import { ROUTES } from '@/lib/routes';
 import { getExerciseImageUrl } from '@/lib/supabase/storage';
 import { formatSeconds } from '@/lib/utils/workout';
 
-export type ExerciseCardExercise = {
+export interface ExerciseCardExercise {
   slug: string;
   name: string;
   imagePath?: string | null;
-};
+}
 
-export type ExerciseCardProps = {
+export interface ExerciseCardProps {
   targetSets: number;
   targetReps?: number | null;
   targetDurationSeconds?: number | null;
   restSeconds?: number | null;
   exercise: ExerciseCardExercise;
-};
+}
 
 export function ExerciseCard({
   targetSets,
