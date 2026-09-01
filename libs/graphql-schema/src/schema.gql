@@ -95,10 +95,6 @@ type Exercise {
   videoUrl: String
 }
 
-input ExerciseLastWeightInput {
-  exerciseId: ID!
-}
-
 type ExerciseOption {
   id: String!
   name: String!
@@ -192,7 +188,7 @@ type Query {
   me: Profile
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
-  myExerciseLastWeight(exerciseId: ExerciseLastWeightInput!): Float
+  myExerciseLastWeight(exerciseId: String!): Float
   workoutPlan(slug: String!): WorkoutPlan!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
   workoutSession(id: String!): WorkoutSession!
@@ -258,6 +254,7 @@ type WorkoutPlan {
 type WorkoutPlanExercise {
   exercise: Exercise!
   id: ID!
+  lastWeight: Float
   orderIndex: Float!
   restSeconds: Int
   targetDurationSeconds: Int

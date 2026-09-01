@@ -33,6 +33,12 @@ export const GetActiveWorkoutSessionQuery = graphql(`
   }
 `);
 
+export const GetExerciseLastWeightQuery = graphql(`
+  query WorkoutSessionExerciseLastWeight($exerciseId: String!) {
+    myExerciseLastWeight(exerciseId: $exerciseId)
+  }
+`);
+
 export const CompleteWorkoutSetMutation = graphql(`
   mutation CompleteWorkoutSet($input: LogWorkoutSetInput!) {
     completeWorkoutSet(input: $input) {

@@ -2,10 +2,7 @@ import { UseGuards } from '@nestjs/common';
 import { Args, Float, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CurrentUser } from '../../../auth/current-user.decorator';
 import { GqlAuthGuard } from '../../../auth/gql-auth.guard';
-import {
-  ExerciseLastWeightInput,
-  LogWorkoutSetInput,
-} from './workout-session-log.input';
+import { LogWorkoutSetInput } from './workout-session-log.input';
 import { WorkoutSessionLog } from './workout-session-log.model';
 import { WorkoutSessionLogService } from './workout-session-log.service';
 
@@ -27,11 +24,8 @@ export class WorkoutSessionLogResolver {
   @Query(() => Float, { nullable: true })
   myExerciseLastWeight(
     @CurrentUser('id') userId: string,
-    @Args('exerciseId') input: ExerciseLastWeightInput,
+    @Args('exerciseId') exerciseId: string,
   ) {
-    return this.workoutSessionLogService.findLastWeight(
-      userId,
-      input.exerciseId,
-    );
+    return this.workoutSessionLogService.findLastWeight(userId, exerciseId);
   }
 }

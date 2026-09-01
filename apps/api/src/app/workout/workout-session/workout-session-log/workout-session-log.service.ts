@@ -71,7 +71,6 @@ export class WorkoutSessionLogService {
     const log = await this.prisma.workoutSessionLog.findFirst({
       where: {
         exerciseId,
-        weight: { not: null },
         workoutSession: { userId },
       },
       orderBy: { loggedAt: 'desc' },
@@ -79,6 +78,29 @@ export class WorkoutSessionLogService {
     });
 
     return log?.weight ? log.weight.toNumber() : null;
+  }
+
+  async findLastWeightsByExercise(
+    userId: string,
+    exerciseIds: readonly string[],
+  ): Promise<Map<string, number | null>> {
+    const logs = await this.prisma.workoutSessionLog.findMany({
+      where: {
+        exerciseId: { in: [...exerciseIds] },
+        workoutSession: { userId },
+      },
+      distinct: ['exerciseId'],
+      orderBy: [{ exerciseId: 'asc' }, { loggedAt: 'desc' }],
+      select: { exerciseId: true, weight: true },
+    });
+
+    const lastLogByExercise = new Map(
+      logs.map((log) => [log.exerciseId, log.weight?.toNumber() ?? null]),
+    );
+
+    return new Map(
+      exerciseIds.map((id) => [id, lastLogByExercise.get(id) ?? null]),
+    );
   }
 
   async findManyBySessionIds(ids: readonly string[]) {
