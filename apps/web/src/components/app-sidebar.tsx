@@ -33,7 +33,7 @@ const navItems = [
   { label: 'Workouts', href: ROUTES.WORKOUTS, icon: Dumbbell },
   { label: 'Statistic', href: ROUTES.STATISTIC, icon: BarChart3 },
   { label: 'Exercises', href: ROUTES.EXERCISES, icon: LayoutList },
-  { label: 'History', href: ROUTES.WORKOUT_HISTORY, icon: RotateCcwClock },
+  { label: 'History', href: ROUTES.WORKOUT_HISTORIES, icon: RotateCcwClock },
   { label: 'Profile', href: '/profile', icon: User2 },
 ];
 
