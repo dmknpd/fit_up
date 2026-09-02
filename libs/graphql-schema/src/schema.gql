@@ -254,7 +254,6 @@ type WorkoutPlan {
 type WorkoutPlanExercise {
   exercise: Exercise!
   id: ID!
-  lastWeight: Float
   orderIndex: Float!
   restSeconds: Int
   targetDurationSeconds: Int

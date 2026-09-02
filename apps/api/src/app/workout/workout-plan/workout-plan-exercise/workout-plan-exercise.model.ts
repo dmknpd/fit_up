@@ -1,4 +1,4 @@
-import { Field, Float, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
 import { Exercise } from '../../../exercises/exercises.model';
 
 @ObjectType()
@@ -23,9 +23,6 @@ export class WorkoutPlanExercise {
 
   @Field(() => Int, { nullable: true })
   restSeconds!: number | null;
-
-  @Field(() => Float, { nullable: true })
-  lastWeight?: number | null;
 
   @Field()
   orderIndex!: number;

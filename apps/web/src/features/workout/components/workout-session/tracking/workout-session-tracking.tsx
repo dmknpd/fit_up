@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useSuspenseQuery } from '@apollo/client/react';
 import { TrophyIcon } from 'lucide-react';
 
@@ -13,12 +13,17 @@ import { WorkoutSessionRestTimer } from './workout-session-rest-timer';
 import { WorkoutSessionXpProgress } from './workout-session-xp-progress';
 import { EndWorkoutSessionModal } from '../modals/end-workout-session-modal';
 import {
+  WorkoutSetWeightInput,
+  parseWeightInput,
+} from './workout-set-weight-input';
+import {
   CompleteWorkoutSetMutation,
   GetActiveWorkoutSessionQuery,
 } from './workout-session-tracking.queries';
 
 export function WorkoutSessionTracking() {
   const [restSeconds, setRestSeconds] = useState<number | null>(null);
+  const [weightValue, setWeightValue] = useState('');
   const isResting = restSeconds != null;
 
   const { data: sessionData } = useSuspenseQuery(GetActiveWorkoutSessionQuery, {
@@ -62,6 +67,8 @@ export function WorkoutSessionTracking() {
   const currentExercise =
     currentIndex !== -1 ? exercises[currentIndex] : undefined;
 
+  const currentExerciseId = currentExercise?.exercise.id;
+
   const completedSets = currentExercise
     ? getCompletedSetCount(currentExercise.exercise.id)
     : 0;
@@ -82,6 +89,8 @@ export function WorkoutSessionTracking() {
   const handleCompleteSet = async () => {
     if (!currentExercise) return;
 
+    const weight = parseWeightInput(weightValue);
+
     const restSecondsAfterSet = currentExercise.restSeconds;
 
     await completeSet({
@@ -89,6 +98,7 @@ export function WorkoutSessionTracking() {
         input: {
           workoutSessionId: session.id,
           exerciseId: currentExercise.exercise.id,
+          weight,
         },
       },
       awaitRefetchQueries: true,
@@ -107,6 +117,16 @@ export function WorkoutSessionTracking() {
   const handleFinishWorkout = () => {
     endSession({ variables: { input: { id: session.id } } });
   };
+
+  // Weight
+  const handleWeightChange = useCallback(
+    (value: string) => setWeightValue(value),
+    [],
+  );
+
+  useEffect(() => {
+    setWeightValue('');
+  }, [currentExerciseId]);
 
   return (
     <div className="flex flex-col gap-6 py-8">
@@ -147,6 +167,13 @@ export function WorkoutSessionTracking() {
               </p>
             </div>
             <ExerciseCard {...currentExercise} />
+            <WorkoutSetWeightInput
+              key={currentExerciseId}
+              exerciseId={currentExerciseId}
+              value={weightValue}
+              onChange={handleWeightChange}
+              disabled={isCompleting}
+            />
           </div>
           {restSeconds && (
             <div className="absolute inset-0 flex items-center justify-center">
