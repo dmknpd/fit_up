@@ -116,6 +116,7 @@ input LogWorkoutSetInput {
   durationSeconds: Float
   exerciseId: String!
   reps: Float
+  restSeconds: Float
   weight: Float
   workoutSessionId: String!
 }

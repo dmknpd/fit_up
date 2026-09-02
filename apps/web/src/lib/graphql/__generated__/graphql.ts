@@ -61,6 +61,7 @@ export type LogWorkoutSetInput = {
   durationSeconds?: number | null | undefined;
   exerciseId: string;
   reps?: number | null | undefined;
+  restSeconds?: number | null | undefined;
   weight?: number | null | undefined;
   workoutSessionId: string;
 };

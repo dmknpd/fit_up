@@ -17,7 +17,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from '@/components/ui/input-group';
-import { GetExerciseLastWeightQuery } from './workout-session-tracking.queries';
+import { GetExerciseLastWeightQuery } from '../workout-session-tracking.queries';
 
 export interface WorkoutSetWeightInputHandle {
   getWeight: () => number | undefined;

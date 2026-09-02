@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useMutation, useSuspenseQuery } from '@apollo/client/react';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { TrophyIcon } from 'lucide-react';
@@ -11,19 +11,26 @@ import { toast } from '@/components/ui/toast';
 import { useEndWorkoutSession } from '../../../hooks/use-end-workout-session';
 import { ExerciseCard } from '../../workout-plan/detail/exercise-card';
 import { WorkoutSessionExerciseList } from './exercise-list/workout-session-exercise-list';
-import { WorkoutSessionRestTimer } from './workout-session-rest-timer';
-import { WorkoutSessionXpProgress } from './workout-session-xp-progress';
+import {
+  WorkoutSessionRestTimer,
+  type WorkoutSessionRestTimerHandle,
+} from './timer/workout-session-rest-timer';
+import { WorkoutSessionXpProgress } from './xp-progress/workout-session-xp-progress';
 import { EndWorkoutSessionModal } from '../modals/end-workout-session-modal';
-import { WorkoutSetWeightInput } from './workout-set-weight-input';
-import type { WorkoutSetWeightInputHandle } from './workout-set-weight-input';
+import { WorkoutSetRepsInput } from './inputs/workout-set-reps-input';
+import type { WorkoutSetRepsInputHandle } from './inputs/workout-set-reps-input';
+import { WorkoutSetWeightInput } from './inputs/workout-set-weight-input';
+import type { WorkoutSetWeightInputHandle } from './inputs/workout-set-weight-input';
+
 import {
   CompleteWorkoutSetMutation,
   GetActiveWorkoutSessionQuery,
 } from './workout-session-tracking.queries';
+import { cn } from '@/lib/utils';
 
 export function WorkoutSessionTracking() {
-  const [restSeconds, setRestSeconds] = useState<number | null>(null);
-  const isResting = restSeconds != null;
+  const timerRef = useRef<WorkoutSessionRestTimerHandle>(null);
+  const [isResting, setIsResting] = useState(false);
 
   const { data: sessionData } = useSuspenseQuery(GetActiveWorkoutSessionQuery, {
     fetchPolicy: 'network-only',
@@ -68,14 +75,13 @@ export function WorkoutSessionTracking() {
 
   const currentExerciseId = currentExercise?.exercise.id;
   const weightInputRef = useRef<WorkoutSetWeightInputHandle>(null);
+  const repsInputRef = useRef<WorkoutSetRepsInputHandle>(null);
 
   const completedSets = currentExercise
     ? getCompletedSetCount(currentExercise.exercise.id)
     : 0;
 
   const allExercisesCompleted = currentExercise === undefined;
-
-  const handleRestEnd = useCallback(() => setRestSeconds(null), []);
 
   const [completeSet, { loading: isCompleting }] = useMutation(
     CompleteWorkoutSetMutation,
@@ -99,8 +105,10 @@ export function WorkoutSessionTracking() {
     if (!currentExercise) return;
 
     const weight = weightInputRef.current?.getWeight();
+    const reps = repsInputRef.current?.getReps();
 
-    const restSecondsAfterSet = currentExercise.restSeconds;
+    const restSecondsAfterSet =
+      timerRef.current?.getRestSeconds() ?? currentExercise.restSeconds;
 
     await completeSet({
       variables: {
@@ -108,12 +116,15 @@ export function WorkoutSessionTracking() {
           workoutSessionId: session.id,
           exerciseId: currentExercise.exercise.id,
           weight: weight || null,
+          reps: reps || null,
+          restSeconds: restSecondsAfterSet || null,
         },
       },
       awaitRefetchQueries: true,
     });
 
     weightInputRef.current?.collapse();
+    repsInputRef.current?.collapse();
 
     const isLastExercise = currentExerciseIndex === exercises.length - 1;
     const isFinalSetOfExercise =
@@ -121,8 +132,12 @@ export function WorkoutSessionTracking() {
     const isFinalSetOfWorkout = isLastExercise && isFinalSetOfExercise;
 
     if (!isFinalSetOfWorkout && restSecondsAfterSet != null) {
-      setRestSeconds(restSecondsAfterSet);
+      timerRef.current?.startRest(restSecondsAfterSet);
     }
+  };
+
+  const handleSkipRest = () => {
+    timerRef.current?.skipRest();
   };
 
   const handleFinishWorkout = () => {
@@ -155,10 +170,7 @@ export function WorkoutSessionTracking() {
 
       {currentExercise && (
         <div className="relative rounded-xl border border-border bg-card p-4">
-          <div
-            className={restSeconds ? 'invisible' : undefined}
-            aria-hidden={restSeconds ? true : false}
-          >
+          <div className={cn(isResting && 'invisible')} aria-hidden={isResting}>
             <div className="flex justify-between">
               <p className="mb-3 font-semibold text-muted-foreground text-xl">
                 Current exercise
@@ -169,20 +181,29 @@ export function WorkoutSessionTracking() {
             </div>
             <ExerciseCard {...currentExercise} />
             <WorkoutSetWeightInput
-              key={currentExerciseId}
+              key={`weight-${currentExerciseId}`}
               ref={weightInputRef}
               exerciseId={currentExerciseId}
               disabled={isCompleting}
             />
+            <WorkoutSetRepsInput
+              key={`reps-${currentExerciseId}`}
+              ref={repsInputRef}
+              defaultReps={currentExercise.targetReps}
+              disabled={isCompleting}
+            />
           </div>
-          {restSeconds && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <WorkoutSessionRestTimer
-                restSeconds={restSeconds}
-                onRestEnd={handleRestEnd}
-              />
-            </div>
-          )}
+          <div
+            className={cn(
+              'absolute inset-0 flex items-center justify-center',
+              !isResting && 'hidden',
+            )}
+          >
+            <WorkoutSessionRestTimer
+              ref={timerRef}
+              onRestStateChange={setIsResting}
+            />
+          </div>
         </div>
       )}
 
@@ -229,7 +250,7 @@ export function WorkoutSessionTracking() {
         </Button>
       ) : (
         <Button
-          onClick={handleRestEnd}
+          onClick={handleSkipRest}
           className="w-full h-14 text-xl font-semibold"
         >
           Skip rest

@@ -57,7 +57,7 @@ export class WorkoutSessionLogService {
         reps: input.reps,
         weight: input.weight,
         durationSeconds: input.durationSeconds,
-        restSeconds: planExercise.restSeconds,
+        restSeconds: input.restSeconds,
       },
     });
 

@@ -9,7 +9,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/utils';
 import { ExerciseCard } from '../../../workout-plan/detail/exercise-card';
-import { WorkoutSessionXpProgress } from '../../tracking/workout-session-xp-progress';
+import { WorkoutSessionXpProgress } from '../../tracking/xp-progress/workout-session-xp-progress';
 import { GetWorkoutSessionHistoryDetailQuery } from './workout-session-history-detail.queries';
 import { SessionStatusBadge } from '../workout-session-status';
 

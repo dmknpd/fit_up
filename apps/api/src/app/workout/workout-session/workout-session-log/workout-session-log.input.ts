@@ -28,4 +28,10 @@ export class LogWorkoutSetInput {
   @IsInt()
   @Min(0)
   durationSeconds?: number;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  restSeconds?: number;
 }
