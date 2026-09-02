@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useMutation, useSuspenseQuery } from '@apollo/client/react';
 import { TrophyIcon } from 'lucide-react';
 
@@ -12,10 +12,8 @@ import { WorkoutSessionExerciseList } from './exercise-list/workout-session-exer
 import { WorkoutSessionRestTimer } from './workout-session-rest-timer';
 import { WorkoutSessionXpProgress } from './workout-session-xp-progress';
 import { EndWorkoutSessionModal } from '../modals/end-workout-session-modal';
-import {
-  WorkoutSetWeightInput,
-  parseWeightInput,
-} from './workout-set-weight-input';
+import { WorkoutSetWeightInput } from './workout-set-weight-input';
+import type { WorkoutSetWeightInputHandle } from './workout-set-weight-input';
 import {
   CompleteWorkoutSetMutation,
   GetActiveWorkoutSessionQuery,
@@ -23,7 +21,6 @@ import {
 
 export function WorkoutSessionTracking() {
   const [restSeconds, setRestSeconds] = useState<number | null>(null);
-  const [weightValue, setWeightValue] = useState('');
   const isResting = restSeconds != null;
 
   const { data: sessionData } = useSuspenseQuery(GetActiveWorkoutSessionQuery, {
@@ -56,7 +53,7 @@ export function WorkoutSessionTracking() {
   const getCompletedSetCount = (exerciseId: string) =>
     completedSetCountsByExercise.get(exerciseId) ?? 0;
 
-  const currentIndex = exercises.findIndex((exercise) => {
+  const currentExerciseIndex = exercises.findIndex((exercise) => {
     const exerciseId = exercise.exercise.id;
     const completedSets = getCompletedSetCount(exerciseId);
     const targetSets = exercise.targetSets;
@@ -65,9 +62,10 @@ export function WorkoutSessionTracking() {
   });
 
   const currentExercise =
-    currentIndex !== -1 ? exercises[currentIndex] : undefined;
+    currentExerciseIndex !== -1 ? exercises[currentExerciseIndex] : undefined;
 
   const currentExerciseId = currentExercise?.exercise.id;
+  const weightInputRef = useRef<WorkoutSetWeightInputHandle>(null);
 
   const completedSets = currentExercise
     ? getCompletedSetCount(currentExercise.exercise.id)
@@ -89,7 +87,7 @@ export function WorkoutSessionTracking() {
   const handleCompleteSet = async () => {
     if (!currentExercise) return;
 
-    const weight = parseWeightInput(weightValue);
+    const weight = weightInputRef.current?.getWeight();
 
     const restSecondsAfterSet = currentExercise.restSeconds;
 
@@ -98,13 +96,15 @@ export function WorkoutSessionTracking() {
         input: {
           workoutSessionId: session.id,
           exerciseId: currentExercise.exercise.id,
-          weight,
+          weight: weight || null,
         },
       },
       awaitRefetchQueries: true,
     });
 
-    const isLastExercise = currentIndex === exercises.length - 1;
+    weightInputRef.current?.collapse();
+
+    const isLastExercise = currentExerciseIndex === exercises.length - 1;
     const isFinalSetOfExercise =
       completedSets + 1 >= currentExercise.targetSets;
     const isFinalSetOfWorkout = isLastExercise && isFinalSetOfExercise;
@@ -117,16 +117,6 @@ export function WorkoutSessionTracking() {
   const handleFinishWorkout = () => {
     endSession({ variables: { input: { id: session.id } } });
   };
-
-  // Weight
-  const handleWeightChange = useCallback(
-    (value: string) => setWeightValue(value),
-    [],
-  );
-
-  useEffect(() => {
-    setWeightValue('');
-  }, [currentExerciseId]);
 
   return (
     <div className="flex flex-col gap-6 py-8">
@@ -169,9 +159,8 @@ export function WorkoutSessionTracking() {
             <ExerciseCard {...currentExercise} />
             <WorkoutSetWeightInput
               key={currentExerciseId}
+              ref={weightInputRef}
               exerciseId={currentExerciseId}
-              value={weightValue}
-              onChange={handleWeightChange}
               disabled={isCompleting}
             />
           </div>
@@ -189,7 +178,7 @@ export function WorkoutSessionTracking() {
       <WorkoutSessionExerciseList
         exercises={exercises}
         completedSetCountsByExercise={completedSetCountsByExercise}
-        currentIndex={currentIndex}
+        currentExerciseIndex={currentExerciseIndex}
       />
 
       {allExercisesCompleted && (

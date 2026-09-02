@@ -5,13 +5,13 @@ import { WorkoutSessionExerciseListItem } from './workout-session-exercise-list-
 export interface WorkoutSessionExerciseListProps {
   exercises: WorkoutSessionExerciseListItem[];
   completedSetCountsByExercise: Map<string, number>;
-  currentIndex: number;
+  currentExerciseIndex: number;
 }
 
 export function WorkoutSessionExerciseList({
   exercises,
   completedSetCountsByExercise,
-  currentIndex,
+  currentExerciseIndex,
 }: WorkoutSessionExerciseListProps) {
   return (
     <ol className="space-y-3">
@@ -23,7 +23,7 @@ export function WorkoutSessionExerciseList({
           doneCount={
             completedSetCountsByExercise.get(exercise.exercise.id) ?? 0
           }
-          isCurrent={index === currentIndex}
+          isCurrent={index === currentExerciseIndex}
         />
       ))}
     </ol>
