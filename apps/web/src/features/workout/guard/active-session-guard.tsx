@@ -22,9 +22,14 @@ export function ActiveSessionGuard({
 
   const hasActiveSession = !!data?.activeWorkoutSession;
   const isCurrentSessionPage = pathname === ROUTES.WORKOUT_CURRENT;
+  const isHistoryPage =
+    pathname === ROUTES.WORKOUT_HISTORIES ||
+    pathname.startsWith(`${ROUTES.WORKOUT_HISTORIES}/`);
+
+  const isAllowedWithActiveSession = isCurrentSessionPage || isHistoryPage;
 
   useEffect(() => {
-    if (hasActiveSession && !isCurrentSessionPage) {
+    if (hasActiveSession && !isAllowedWithActiveSession) {
       router.replace(ROUTES.WORKOUT_CURRENT);
       return;
     }
@@ -32,10 +37,15 @@ export function ActiveSessionGuard({
     if (!hasActiveSession && isCurrentSessionPage) {
       router.replace(ROUTES.WORKOUTS);
     }
-  }, [hasActiveSession, isCurrentSessionPage, router]);
+  }, [
+    hasActiveSession,
+    isAllowedWithActiveSession,
+    isCurrentSessionPage,
+    router,
+  ]);
 
   const redirectPending =
-    (hasActiveSession && !isCurrentSessionPage) ||
+    (hasActiveSession && !isAllowedWithActiveSession) ||
     (!hasActiveSession && isCurrentSessionPage);
 
   if (loading || redirectPending) {

@@ -89,11 +89,11 @@ export function WorkoutSessionHistoryDetail({
                   <ExerciseCard {...exercise} />
                 </div>
                 {logs.length > 0 && (
-                  <div className="flex flex-col gap-1 px-(--card-spacing) pt-3">
+                  <div className="flex flex-col gap-1 px-(--card-spacing) pb-(--card-spacing) pt-3">
                     {logs.map((log) => (
                       <div
                         key={log.id}
-                        className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2"
+                        className="flex items-center justify-between gap-4 rounded-lg bg-muted px-3 py-2"
                       >
                         <span className="font-medium">Set {log.setNumber}</span>
                         <span className="text-muted-foreground">

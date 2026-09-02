@@ -2,10 +2,12 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useMutation, useSuspenseQuery } from '@apollo/client/react';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { TrophyIcon } from 'lucide-react';
 
 import { Button } from '@/components/atoms/Button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/toast';
 import { useEndWorkoutSession } from '../../../hooks/use-end-workout-session';
 import { ExerciseCard } from '../../workout-plan/detail/exercise-card';
 import { WorkoutSessionExerciseList } from './exercise-list/workout-session-exercise-list';
@@ -75,10 +77,19 @@ export function WorkoutSessionTracking() {
 
   const handleRestEnd = useCallback(() => setRestSeconds(null), []);
 
-  const [completeSet, { loading: isCompleting, error: completeError }] =
-    useMutation(CompleteWorkoutSetMutation, {
+  const [completeSet, { loading: isCompleting }] = useMutation(
+    CompleteWorkoutSetMutation,
+    {
       refetchQueries: [{ query: GetActiveWorkoutSessionQuery }],
-    });
+      onError: (error) => {
+        const serverMessage = CombinedGraphQLErrors.is(error)
+          ? error.errors[0]?.message
+          : undefined;
+
+        toast.error('Failed to complete set', serverMessage);
+      },
+    },
+  );
 
   const { endSession, loading: isEnding } = useEndWorkoutSession(
     session.workoutPlan.title,
@@ -224,27 +235,31 @@ export function WorkoutSessionTracking() {
           Skip rest
         </Button>
       )}
-
-      {completeError && (
-        <p className="text-center text-sm text-destructive" role="alert">
-          Something went wrong. Please refresh the page and try again.
-        </p>
-      )}
     </div>
   );
 }
 
 export function WorkoutSessionTrackingSkeleton() {
   return (
-    <div className="flex flex-col gap-7 py-8">
-      <Skeleton className="h-8 w-48" />
-      <div className="space-y-2">
-        <Skeleton className="h-12 w-full rounded-full" />
-        <Skeleton className="h-12 w-full rounded-full" />
-        <Skeleton className="h-12 w-full rounded-full" />
+    <div className="flex flex-col gap-7 py-10">
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-6 w-28" />
       </div>
-      <Skeleton className="h-74 w-full rounded-xl" />
-      <Skeleton className="h-12 w-full rounded-xl" />
+      <div className="space-y-2">
+        <div className="flex justify-between items-center">
+          <Skeleton className="h-6 w-16 rounded-full" />
+          <Skeleton className="h-6 w-20 rounded-full" />
+        </div>
+        <Skeleton className="h-5 w-full rounded-full" />
+      </div>
+      <Skeleton className="h-80 w-full rounded-xl" />
+      <div className="space-y-2">
+        <Skeleton className="h-12 w-full rounded-xl" />
+        <Skeleton className="h-12 w-full rounded-xl" />
+        <Skeleton className="h-12 w-full rounded-xl" />
+      </div>
+      <Skeleton className="h-14 w-full rounded-xl" />
     </div>
   );
 }
