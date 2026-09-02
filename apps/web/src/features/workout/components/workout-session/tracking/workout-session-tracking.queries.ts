@@ -43,7 +43,6 @@ export const CompleteWorkoutSetMutation = graphql(`
   mutation CompleteWorkoutSet($input: LogWorkoutSetInput!) {
     completeWorkoutSet(input: $input) {
       id
-      setNumber
     }
   }
 `);

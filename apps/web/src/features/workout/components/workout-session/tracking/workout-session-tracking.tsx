@@ -227,7 +227,7 @@ export function WorkoutSessionTracking() {
 
       {completeError && (
         <p className="text-center text-sm text-destructive" role="alert">
-          Something went wrong. Please try again.
+          Something went wrong. Please refresh the page and try again.
         </p>
       )}
     </div>
