@@ -15,11 +15,13 @@ export class CreateWorkoutPlanExerciseInput {
   @Field({ nullable: true })
   @IsOptional()
   @IsInt()
+  @Min(1)
   targetReps?: number;
 
   @Field({ nullable: true })
   @IsOptional()
   @IsInt()
+  @Min(10)
   targetDurationSeconds?: number;
 
   @Field({ nullable: true })

@@ -115,7 +115,7 @@ export const WorkoutPlanForm = ({ plan }: WorkoutPlanFormProps) => {
     defaultValues: {
       title: plan?.title ?? '',
       description: plan?.description ?? '',
-      xpReward: plan?.xpReward ?? 0,
+      xpReward: plan?.xpReward ?? undefined,
       exercises: defaultExercises,
     },
   });

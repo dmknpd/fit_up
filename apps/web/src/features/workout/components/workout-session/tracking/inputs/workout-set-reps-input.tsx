@@ -84,7 +84,7 @@ export const WorkoutSetRepsInput = ({
         <Button
           type="button"
           variant="outline"
-          className="h-12 gap-2 rounded-full px-5"
+          className="h-10 w-full gap-2 rounded-full px-5"
           aria-expanded={expanded}
           disabled={isFieldDisabled}
           onClick={() => setExpanded(true)}
@@ -108,7 +108,7 @@ export const WorkoutSetRepsInput = ({
       <Button
         type="button"
         variant="outline"
-        className="size-12"
+        className="size-10"
         aria-label="Toggle reps input"
         aria-expanded={expanded}
         disabled={isFieldDisabled}
@@ -119,14 +119,14 @@ export const WorkoutSetRepsInput = ({
       <Button
         type="button"
         variant="outline"
-        className="size-12"
+        className="size-10"
         aria-label="Decrease reps"
         disabled={isFieldDisabled || canDecrement}
         onClick={handleDecrement}
       >
         <MinusIcon className="size-5" />
       </Button>
-      <InputGroup className="h-12 flex-1">
+      <InputGroup className="h-10 flex-1">
         <InputGroupInput
           type="number"
           inputMode="numeric"
@@ -143,7 +143,7 @@ export const WorkoutSetRepsInput = ({
       <Button
         type="button"
         variant="outline"
-        className="size-12"
+        className="size-10"
         aria-label="Increase reps"
         disabled={isFieldDisabled}
         onClick={handleIncrement}

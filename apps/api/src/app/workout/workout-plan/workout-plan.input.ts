@@ -34,7 +34,7 @@ export class CreateWorkoutPlanInput {
 
   @Field()
   @IsInt()
-  @Min(0)
+  @Min(10)
   xpReward!: number;
 
   @Field(() => [CreateWorkoutPlanExerciseInput])

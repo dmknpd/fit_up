@@ -97,13 +97,10 @@ export function WorkoutSessionHistoryDetail({
                       >
                         <span className="font-medium">Set {log.setNumber}</span>
                         <span className="text-muted-foreground">
-                          {log.reps && `${log.reps} reps`}
-                          {log.reps && log.weight != null && ' × '}
-                          {log.weight && `${log.weight} kg`}
-                          {log.reps &&
-                            log.weight &&
-                            log.durationSeconds &&
-                            `${log.durationSeconds}s`}
+                          {log.reps
+                            ? `${log.reps} reps`
+                            : `${log.durationSeconds}s`}
+                          {log.weight != null && ` x ${log.weight} kg`}
                         </span>
                       </div>
                     ))}

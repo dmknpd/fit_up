@@ -43,83 +43,82 @@ export const WorkoutPlanExerciseFields = ({
   const fieldsDisabled = disabled || !exerciseId;
 
   return (
-    <div className="flex flex-wrap items-start gap-2 rounded-lg border border-border p-3">
-      <ExerciseSelect
-        name={`exercises.${index}.exerciseId`}
-        excludeIds={excludeIds}
-      />
+    <div className="flex flex-wrap items-start gap-4 rounded-lg border border-border p-3">
+      <div className="flex items-end w-full gap-2">
+        <ExerciseSelect
+          name={`exercises.${index}.exerciseId`}
+          excludeIds={excludeIds}
+        />
+        <div className="ml-auto flex gap-1">
+          <Button
+            type="button"
+            variant="secondary"
+            size="icon"
+            aria-label="Move up"
+            disabled={isFirst || disabled}
+            onClick={onMoveUp}
+          >
+            <ArrowUpIcon />
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="icon"
+            aria-label="Move down"
+            disabled={isLast || disabled}
+            onClick={onMoveDown}
+          >
+            <ArrowDownIcon />
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            size="icon"
+            aria-label="Remove"
+            disabled={disabled || isOnly}
+            onClick={onRemove}
+          >
+            <TrashIcon />
+          </Button>
+        </div>
+      </div>
 
-      <FormInput
-        name={`exercises.${index}.targetSets`}
-        label="Sets"
-        type="number"
-        min={1}
-        className="w-22"
-        disabled={fieldsDisabled}
-        registerOptions={optionalNumberRegister}
-      />
+      <div className="grid grid-cols-2 gap-2 w-full md:grid-cols-4">
+        <FormInput
+          name={`exercises.${index}.targetSets`}
+          label="Sets"
+          type="number"
+          min={1}
+          disabled={fieldsDisabled}
+          registerOptions={optionalNumberRegister}
+        />
 
-      <FormInput
-        name={`exercises.${index}.targetReps`}
-        label="Reps"
-        type="number"
-        min={1}
-        className="w-22"
-        disabled={fieldsDisabled}
-        registerOptions={optionalNumberRegister}
-      />
+        <FormInput
+          name={`exercises.${index}.targetReps`}
+          label="Reps"
+          type="number"
+          min={1}
+          disabled={fieldsDisabled}
+          registerOptions={optionalNumberRegister}
+        />
 
-      <FormInput
-        name={`exercises.${index}.restSeconds`}
-        label="Rest (s)"
-        type="number"
-        min={1}
-        className="w-22"
-        disabled={fieldsDisabled}
-        registerOptions={optionalNumberRegister}
-      />
+        <FormInput
+          name={`exercises.${index}.restSeconds`}
+          label="Rest (s)"
+          type="number"
+          min={1}
+          disabled={fieldsDisabled}
+          registerOptions={optionalNumberRegister}
+        />
 
-      <FormInput
-        name={`exercises.${index}.targetDurationSeconds`}
-        label="Duration (s)"
-        type="number"
-        min={1}
-        className="w-22"
-        disabled={fieldsDisabled}
-        registerOptions={optionalNumberRegister}
-      />
-
-      <div className="ml-auto flex gap-1">
-        <Button
-          type="button"
-          variant="secondary"
-          size="icon"
-          aria-label="Move up"
-          disabled={isFirst || disabled}
-          onClick={onMoveUp}
-        >
-          <ArrowUpIcon />
-        </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          size="icon"
-          aria-label="Move down"
-          disabled={isLast || disabled}
-          onClick={onMoveDown}
-        >
-          <ArrowDownIcon />
-        </Button>
-        <Button
-          type="button"
-          variant="destructive"
-          size="icon"
-          aria-label="Remove"
-          disabled={disabled || isOnly}
-          onClick={onRemove}
-        >
-          <TrashIcon />
-        </Button>
+        <FormInput
+          name={`exercises.${index}.targetDurationSeconds`}
+          label="Duration (s)"
+          type="number"
+          min={1}
+          disabled={fieldsDisabled}
+          registerOptions={optionalNumberRegister}
+        />
       </div>
     </div>
   );

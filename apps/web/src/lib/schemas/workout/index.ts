@@ -5,7 +5,7 @@ export const workoutPlanExerciseRowSchema = z.object({
   targetSets: z.number('Sets are required').min(1, 'Must be at least 1'),
   targetReps: z.number().min(1, 'Must be at least 1').optional(),
   restSeconds: z.number().min(1, 'Must be at least 1').optional(),
-  targetDurationSeconds: z.number().min(1, 'Must be at least 1').optional(),
+  targetDurationSeconds: z.number().min(10, 'Must be at least 10').optional(),
 });
 
 export const workoutPlanSchema = z.object({
@@ -15,10 +15,9 @@ export const workoutPlanSchema = z.object({
     .max(100, 'Title must be less than 100 characters'),
   description: z.string().optional(),
   xpReward: z
-    .number('Must be a number')
+    .number('Xp reward is required')
     .int('Must be a whole number')
-    .min(0, 'XP Reward must be 0 or greater')
-    .optional(),
+    .min(10, 'XP Reward must be 10 or greater'),
   exercises: z
     .array(workoutPlanExerciseRowSchema)
     .min(1, 'Add at least one exercise'),

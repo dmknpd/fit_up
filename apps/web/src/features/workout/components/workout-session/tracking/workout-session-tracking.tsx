@@ -21,6 +21,8 @@ import { WorkoutSetRepsInput } from './inputs/workout-set-reps-input';
 import type { WorkoutSetRepsInputHandle } from './inputs/workout-set-reps-input';
 import { WorkoutSetWeightInput } from './inputs/workout-set-weight-input';
 import type { WorkoutSetWeightInputHandle } from './inputs/workout-set-weight-input';
+import { WorkoutSetDurationInput } from './inputs/workout-set-duration-input';
+import type { WorkoutSetDurationInputHandle } from './inputs/workout-set-duration-input';
 
 import {
   CompleteWorkoutSetMutation,
@@ -76,6 +78,7 @@ export function WorkoutSessionTracking() {
   const currentExerciseId = currentExercise?.exercise.id;
   const weightInputRef = useRef<WorkoutSetWeightInputHandle>(null);
   const repsInputRef = useRef<WorkoutSetRepsInputHandle>(null);
+  const durationInputRef = useRef<WorkoutSetDurationInputHandle>(null);
 
   const completedSets = currentExercise
     ? getCompletedSetCount(currentExercise.exercise.id)
@@ -106,6 +109,7 @@ export function WorkoutSessionTracking() {
 
     const weight = weightInputRef.current?.getWeight();
     const reps = repsInputRef.current?.getReps();
+    const durationSeconds = durationInputRef.current?.getDurationSeconds();
 
     const restSecondsAfterSet =
       timerRef.current?.getRestSeconds() ?? currentExercise.restSeconds;
@@ -117,6 +121,7 @@ export function WorkoutSessionTracking() {
           exerciseId: currentExercise.exercise.id,
           weight: weight || null,
           reps: reps || null,
+          durationSeconds: durationSeconds || null,
           restSeconds: restSecondsAfterSet || null,
         },
       },
@@ -125,6 +130,7 @@ export function WorkoutSessionTracking() {
 
     weightInputRef.current?.collapse();
     repsInputRef.current?.collapse();
+    durationInputRef.current?.collapse();
 
     const isLastExercise = currentExerciseIndex === exercises.length - 1;
     const isFinalSetOfExercise =
@@ -169,13 +175,16 @@ export function WorkoutSessionTracking() {
       />
 
       {currentExercise && (
-        <div className="relative rounded-xl border border-border bg-card p-4">
-          <div className={cn(isResting && 'invisible')} aria-hidden={isResting}>
-            <div className="flex justify-between">
-              <p className="mb-3 font-semibold text-muted-foreground text-xl">
+        <div className="relative rounded-xl border border-border bg-card p-4 overflow-hidden">
+          <div
+            className={cn('space-y-2', isResting && 'invisible')}
+            aria-hidden={isResting}
+          >
+            <div className="flex justify-between items-center">
+              <p className="font-semibold text-muted-foreground text-lg sm:text-xl">
                 Current exercise
               </p>
-              <p className="text-center text-muted-foreground text-lg">
+              <p className="text-center text-muted-foreground sm:text-lg">
                 Set {completedSets} of {currentExercise.targetSets} completed
               </p>
             </div>
@@ -186,12 +195,23 @@ export function WorkoutSessionTracking() {
               exerciseId={currentExerciseId}
               disabled={isCompleting}
             />
-            <WorkoutSetRepsInput
-              key={`reps-${currentExerciseId}`}
-              ref={repsInputRef}
-              defaultReps={currentExercise.targetReps}
-              disabled={isCompleting}
-            />
+            {currentExercise.targetReps && (
+              <WorkoutSetRepsInput
+                key={`reps-${currentExerciseId}`}
+                ref={repsInputRef}
+                defaultReps={currentExercise.targetReps}
+                disabled={isCompleting}
+              />
+            )}
+
+            {currentExercise.targetDurationSeconds && (
+              <WorkoutSetDurationInput
+                key={`duration-${currentExerciseId}`}
+                ref={durationInputRef}
+                defaultDurationSeconds={currentExercise.targetDurationSeconds}
+                disabled={isCompleting}
+              />
+            )}
           </div>
           <div
             className={cn(

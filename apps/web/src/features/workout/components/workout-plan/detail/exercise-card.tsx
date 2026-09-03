@@ -36,14 +36,14 @@ export function ExerciseCard({
   const specs = [
     `${targetSets} sets`,
     targetReps != null ? `${targetReps} reps` : null,
-    duration ? `${duration} per set` : null,
+    duration ? `${duration}` : null,
   ]
     .filter(Boolean)
     .join(' x ');
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-8 p-2">
-      <div className="relative size-24 sm:size-42 shrink-0 overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10">
+      <div className="relative size-32 sm:size-42 shrink-0 overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10">
         {iconUrl ? (
           <Image
             src={iconUrl}

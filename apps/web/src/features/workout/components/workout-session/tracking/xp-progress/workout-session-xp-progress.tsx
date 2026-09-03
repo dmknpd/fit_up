@@ -23,7 +23,7 @@ export function WorkoutSessionXpProgress({
       aria-valuetext={`${currentXp} / ${totalXp}`}
       className={cn(
         muted &&
-          '[&_[data-slot=progress-indicator]]:bg-muted-foreground/40 [&_[data-slot=progress-track]]:bg-muted-foreground/10',
+          '[&_[data-slot=progress-indicator]]:bg-muted-foreground/20 [&_[data-slot=progress-track]]:bg-muted-foreground/10',
       )}
     >
       <ProgressLabel className="text-xl font-semibold">XP</ProgressLabel>
