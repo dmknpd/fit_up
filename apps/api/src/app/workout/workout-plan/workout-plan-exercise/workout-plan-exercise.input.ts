@@ -1,5 +1,5 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsInt, IsOptional, IsUUID, Min } from 'class-validator';
+import { IsInt, IsOptional, IsUUID, Min, ValidateIf } from 'class-validator';
 import { IsXor } from '../../../../common/decorators/is-xor.decorator';
 
 @InputType()
@@ -14,15 +14,15 @@ export class CreateWorkoutPlanExerciseInput {
   targetSets!: number;
 
   @Field({ nullable: true })
+  @IsXor('targetDurationSeconds')
   @IsInt()
   @Min(1)
-  @IsXor('targetDurationSeconds')
   targetReps?: number;
 
   @Field({ nullable: true })
+  @IsXor('targetReps')
   @IsInt()
   @Min(10)
-  @IsXor('targetReps')
   targetDurationSeconds?: number;
 
   @Field({ nullable: true })

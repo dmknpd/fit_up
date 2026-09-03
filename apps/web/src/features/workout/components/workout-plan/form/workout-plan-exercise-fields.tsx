@@ -6,6 +6,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
 import { ExerciseSelect } from '@/features/exercise/components/exercise/form/exercise-select';
+import { useEffect } from 'react';
 
 const optionalNumberRegister = {
   setValueAs: (value: string) => (value === '' ? undefined : Number(value)),
@@ -34,13 +35,31 @@ export const WorkoutPlanExerciseFields = ({
   onMoveDown,
   onRemove,
 }: WorkoutPlanExerciseFieldsProps) => {
-  const { control } = useFormContext();
+  const { control, trigger } = useFormContext();
   const exerciseId = useWatch({
     control,
     name: `exercises.${index}.exerciseId`,
   });
 
   const fieldsDisabled = disabled || !exerciseId;
+
+  // Clear XOR errors when either field changes
+  const targetReps = useWatch({
+    control,
+    name: `exercises.${index}.targetReps`,
+  });
+
+  const targetDurationSeconds = useWatch({
+    control,
+    name: `exercises.${index}.targetDurationSeconds`,
+  });
+
+  useEffect(() => {
+    void trigger([
+      `exercises.${index}.targetReps`,
+      `exercises.${index}.targetDurationSeconds`,
+    ]);
+  }, [targetReps, targetDurationSeconds, index, trigger]);
 
   return (
     <div className="flex flex-wrap items-start gap-4 rounded-lg border border-border p-3">

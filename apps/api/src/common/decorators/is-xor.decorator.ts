@@ -4,6 +4,7 @@ import {
   ValidationArguments,
   ValidatorConstraint,
   ValidatorConstraintInterface,
+  ValidateIf,
 } from 'class-validator';
 
 @ValidatorConstraint({ name: 'isXor', async: false })
@@ -36,5 +37,11 @@ export function IsXor(property: string, validationOptions?: ValidationOptions) {
       constraints: [property],
       validator: IsXorConstraint,
     });
+
+    // Apply ValidateIf to ensure that the property is only validated if the related property is not set
+    ValidateIf((o: Record<string, unknown>) => o[propertyName] != null)(
+      object,
+      propertyName,
+    );
   };
 }
