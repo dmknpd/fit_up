@@ -7,8 +7,7 @@ import {
   useState,
   type Ref,
 } from 'react';
-import { useQuery } from '@apollo/client/react';
-import { MinusIcon, PlusIcon, RepeatIcon } from 'lucide-react';
+import { MinusIcon, PlusIcon, RepeatIcon, RotateCcwIcon } from 'lucide-react';
 
 import { Button } from '@/components/atoms/Button';
 import { cn } from '@/lib/utils';
@@ -17,7 +16,6 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from '@/components/ui/input-group';
-import { GetExerciseLastRepsQuery } from '../workout-session-tracking.queries';
 
 export interface WorkoutSetRepsInputHandle {
   getReps: () => number | undefined;
@@ -25,17 +23,17 @@ export interface WorkoutSetRepsInputHandle {
 }
 
 interface WorkoutSetRepsInputProps {
-  exerciseId?: string;
-  workoutPlanId?: string;
   defaultReps?: number | null;
+  lastReps?: number | null;
+  loading?: boolean;
   disabled?: boolean;
   ref?: Ref<WorkoutSetRepsInputHandle>;
 }
 
 export const WorkoutSetRepsInput = ({
-  exerciseId,
-  workoutPlanId,
   defaultReps,
+  lastReps,
+  loading,
   disabled,
   ref,
 }: WorkoutSetRepsInputProps) => {
@@ -46,22 +44,12 @@ export const WorkoutSetRepsInput = ({
 
   const hasAutoFilledRef = useRef(false);
 
-  const { data: lastRepsData, loading } = useQuery(GetExerciseLastRepsQuery, {
-    variables: {
-      exerciseId: exerciseId ?? '',
-      workoutPlanId: workoutPlanId ?? '',
-    },
-    fetchPolicy: 'network-only',
-    skip: !exerciseId || !workoutPlanId,
-  });
-
   useEffect(() => {
-    if (!exerciseId || !lastRepsData || hasAutoFilledRef.current) return;
+    if (lastReps === undefined || hasAutoFilledRef.current) return;
 
     hasAutoFilledRef.current = true;
-    const lastReps = lastRepsData.myExerciseLastReps;
     if (lastReps != null) setValue(String(lastReps));
-  }, [exerciseId, lastRepsData]);
+  }, [lastReps]);
 
   useImperativeHandle(
     ref,
@@ -109,33 +97,35 @@ export const WorkoutSetRepsInput = ({
 
   const handleIncrement = () => stepReps(1);
 
+  const handleReset = () => {
+    setValue(defaultReps ? String(defaultReps) : '');
+  };
+
   if (!expanded) {
     return (
-      <div className="mt-3">
-        <Button
-          type="button"
-          variant="outline"
-          className="h-10 w-full gap-2 rounded-full px-5"
-          aria-expanded={expanded}
-          disabled={isFieldDisabled}
-          onClick={() => setExpanded(true)}
+      <Button
+        type="button"
+        variant="outline"
+        className="h-10 w-full gap-2 rounded-full px-5"
+        aria-expanded={expanded}
+        disabled={isFieldDisabled}
+        onClick={() => setExpanded(true)}
+      >
+        <RepeatIcon className="size-5 shrink-0" />
+        <span
+          className={cn(
+            'text-base',
+            hasReps ? 'font-semibold' : 'text-muted-foreground',
+          )}
         >
-          <RepeatIcon className="size-5 shrink-0" />
-          <span
-            className={cn(
-              'text-base',
-              hasReps ? 'font-semibold' : 'text-muted-foreground',
-            )}
-          >
-            {displayText}
-          </span>
-        </Button>
-      </div>
+          {displayText}
+        </span>
+      </Button>
     );
   }
 
   return (
-    <div className="mt-3 flex items-center gap-2">
+    <div className="flex items-center gap-2">
       <Button
         type="button"
         variant="outline"
@@ -146,6 +136,16 @@ export const WorkoutSetRepsInput = ({
         onClick={() => setExpanded(false)}
       >
         <RepeatIcon className="size-5" />
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        className="size-10"
+        aria-label="Reset reps"
+        disabled={isFieldDisabled}
+        onClick={handleReset}
+      >
+        <RotateCcwIcon className="size-5" />
       </Button>
       <Button
         type="button"

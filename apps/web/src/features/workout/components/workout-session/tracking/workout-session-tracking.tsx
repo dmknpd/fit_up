@@ -22,12 +22,8 @@ import {
 } from './timer/workout-session-exercise-timer';
 import { WorkoutSessionXpProgress } from './xp-progress/workout-session-xp-progress';
 import { EndWorkoutSessionModal } from '../modals/end-workout-session-modal';
-import { WorkoutSetRepsInput } from './inputs/workout-set-reps-input';
-import type { WorkoutSetRepsInputHandle } from './inputs/workout-set-reps-input';
-import { WorkoutSetWeightInput } from './inputs/workout-set-weight-input';
-import type { WorkoutSetWeightInputHandle } from './inputs/workout-set-weight-input';
-import { WorkoutSetDurationInput } from './inputs/workout-set-duration-input';
-import type { WorkoutSetDurationInputHandle } from './inputs/workout-set-duration-input';
+import { WorkoutSetInputGroup } from './inputs/workout-set-input-group';
+import type { WorkoutSetInputGroupHandle } from './inputs/workout-set-input-group';
 
 import {
   CompleteWorkoutSetMutation,
@@ -88,9 +84,7 @@ export function WorkoutSessionTracking() {
   const allExercisesCompleted = !currentExercise;
 
   // Set input refs (weight, reps, duration)
-  const weightInputRef = useRef<WorkoutSetWeightInputHandle>(null);
-  const repsInputRef = useRef<WorkoutSetRepsInputHandle>(null);
-  const durationInputRef = useRef<WorkoutSetDurationInputHandle>(null);
+  const inputsRef = useRef<WorkoutSetInputGroupHandle>(null);
 
   // Timer state: rest and exercise timers
   // exerciseTimerState: 'idle' -> 'running' (prep/work) -> 'done' (finished/skipped)
@@ -128,9 +122,9 @@ export function WorkoutSessionTracking() {
   const handleCompleteSet = async () => {
     if (!currentExercise) return;
 
-    const weight = weightInputRef.current?.getWeight();
-    const reps = repsInputRef.current?.getReps();
-    const durationSeconds = durationInputRef.current?.getDurationSeconds();
+    const weight = inputsRef.current?.getWeight();
+    const reps = inputsRef.current?.getReps();
+    const durationSeconds = inputsRef.current?.getDurationSeconds();
 
     const restSecondsAfterSet =
       timerRef.current?.getRestSeconds() ?? currentExercise.restSeconds;
@@ -149,9 +143,7 @@ export function WorkoutSessionTracking() {
       awaitRefetchQueries: true,
     });
 
-    weightInputRef.current?.collapse();
-    repsInputRef.current?.collapse();
-    durationInputRef.current?.collapse();
+    inputsRef.current?.collapse();
 
     setExerciseTimerState('idle');
 
@@ -173,7 +165,7 @@ export function WorkoutSessionTracking() {
     if (!currentExercise?.targetDurationSeconds) return;
 
     const durationSeconds =
-      durationInputRef.current?.getDurationSeconds() ??
+      inputsRef.current?.getDurationSeconds() ??
       currentExercise.targetDurationSeconds;
 
     exerciseTimerRef.current?.startTimer(durationSeconds);
@@ -297,34 +289,15 @@ export function WorkoutSessionTracking() {
               </p>
             </div>
             <ExerciseCard {...currentExercise} />
-            <WorkoutSetWeightInput
-              key={`weight-${currentExerciseId}`}
-              ref={weightInputRef}
+            <WorkoutSetInputGroup
+              key={`inputs-${currentExerciseId}`}
+              ref={inputsRef}
               exerciseId={currentExerciseId}
               workoutPlanId={session.workoutPlan.id}
+              targetReps={currentExercise.targetReps}
+              targetDurationSeconds={currentExercise.targetDurationSeconds}
               disabled={isCompleting}
             />
-            {currentExercise.targetReps && (
-              <WorkoutSetRepsInput
-                key={`reps-${currentExerciseId}`}
-                ref={repsInputRef}
-                exerciseId={currentExerciseId}
-                workoutPlanId={session.workoutPlan.id}
-                defaultReps={currentExercise.targetReps}
-                disabled={isCompleting}
-              />
-            )}
-
-            {currentExercise.targetDurationSeconds && (
-              <WorkoutSetDurationInput
-                key={`duration-${currentExerciseId}`}
-                ref={durationInputRef}
-                exerciseId={currentExerciseId}
-                workoutPlanId={session.workoutPlan.id}
-                defaultDurationSeconds={currentExercise.targetDurationSeconds}
-                disabled={isCompleting}
-              />
-            )}
           </div>
           <div
             className={cn(

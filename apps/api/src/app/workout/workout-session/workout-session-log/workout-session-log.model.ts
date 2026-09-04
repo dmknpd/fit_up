@@ -29,3 +29,15 @@ export class WorkoutSessionLog {
   @Field()
   loggedAt!: Date;
 }
+
+@ObjectType()
+export class ExerciseLastMetrics {
+  @Field(() => Float, { nullable: true })
+  weight!: number | null;
+
+  @Field(() => Int, { nullable: true })
+  reps!: number | null;
+
+  @Field(() => Int, { nullable: true })
+  durationSeconds!: number | null;
+}

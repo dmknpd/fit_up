@@ -7,8 +7,7 @@ import {
   useState,
   type Ref,
 } from 'react';
-import { useQuery } from '@apollo/client/react';
-import { DumbbellIcon, MinusIcon, PlusIcon } from 'lucide-react';
+import { DumbbellIcon, MinusIcon, PlusIcon, RotateCcwIcon } from 'lucide-react';
 
 import { Button } from '@/components/atoms/Button';
 import { cn } from '@/lib/utils';
@@ -17,7 +16,6 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from '@/components/ui/input-group';
-import { GetExerciseLastWeightQuery } from '../workout-session-tracking.queries';
 
 export interface WorkoutSetWeightInputHandle {
   getWeight: () => number | undefined;
@@ -25,15 +23,15 @@ export interface WorkoutSetWeightInputHandle {
 }
 
 interface WorkoutSetWeightInputProps {
-  exerciseId?: string;
-  workoutPlanId?: string;
+  lastWeight?: number | null;
+  loading?: boolean;
   disabled?: boolean;
   ref?: Ref<WorkoutSetWeightInputHandle>;
 }
 
 export const WorkoutSetWeightInput = ({
-  exerciseId,
-  workoutPlanId,
+  lastWeight,
+  loading,
   disabled,
   ref,
 }: WorkoutSetWeightInputProps) => {
@@ -42,25 +40,12 @@ export const WorkoutSetWeightInput = ({
 
   const hasAutoFilledRef = useRef(false);
 
-  const { data: lastWeightData, loading } = useQuery(
-    GetExerciseLastWeightQuery,
-    {
-      variables: {
-        exerciseId: exerciseId ?? '',
-        workoutPlanId: workoutPlanId ?? '',
-      },
-      fetchPolicy: 'network-only',
-      skip: !exerciseId || !workoutPlanId,
-    },
-  );
-
   useEffect(() => {
-    if (!exerciseId || !lastWeightData || hasAutoFilledRef.current) return;
+    if (lastWeight === undefined || hasAutoFilledRef.current) return;
 
     hasAutoFilledRef.current = true;
-    const lastWeight = lastWeightData.myExerciseLastWeight;
     setValue(lastWeight != null ? String(lastWeight) : '');
-  }, [exerciseId, lastWeightData]);
+  }, [lastWeight]);
 
   useImperativeHandle(
     ref,
@@ -107,33 +92,35 @@ export const WorkoutSetWeightInput = ({
 
   const handleIncrement = () => stepWeight(1);
 
+  const handleReset = () => {
+    setValue('');
+  };
+
   if (!expanded) {
     return (
-      <div className="mt-5">
-        <Button
-          type="button"
-          variant="outline"
-          className="h-10 w-full gap-2 rounded-full px-5"
-          aria-expanded={expanded}
-          disabled={isFieldDisabled}
-          onClick={() => setExpanded(true)}
+      <Button
+        type="button"
+        variant="outline"
+        className="h-10 w-full gap-2 rounded-full px-5"
+        aria-expanded={expanded}
+        disabled={isFieldDisabled}
+        onClick={() => setExpanded(true)}
+      >
+        <DumbbellIcon className="size-5 shrink-0" />
+        <span
+          className={cn(
+            'text-base',
+            hasWeight ? 'font-semibold' : 'text-muted-foreground',
+          )}
         >
-          <DumbbellIcon className="size-5 shrink-0" />
-          <span
-            className={cn(
-              'text-base',
-              hasWeight ? 'font-semibold' : 'text-muted-foreground',
-            )}
-          >
-            {displayText}
-          </span>
-        </Button>
-      </div>
+          {displayText}
+        </span>
+      </Button>
     );
   }
 
   return (
-    <div className="mt-5 flex items-center gap-2">
+    <div className="flex items-center gap-2">
       <Button
         type="button"
         variant="outline"
@@ -144,6 +131,16 @@ export const WorkoutSetWeightInput = ({
         onClick={() => setExpanded(false)}
       >
         <DumbbellIcon className="size-5" />
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        className="size-10"
+        aria-label="Reset weight"
+        disabled={isFieldDisabled}
+        onClick={handleReset}
+      >
+        <RotateCcwIcon className="size-5" />
       </Button>
       <Button
         type="button"

@@ -7,8 +7,7 @@ import {
   useState,
   type Ref,
 } from 'react';
-import { useQuery } from '@apollo/client/react';
-import { MinusIcon, PlusIcon, TimerIcon } from 'lucide-react';
+import { MinusIcon, PlusIcon, RotateCcwIcon, TimerIcon } from 'lucide-react';
 
 import { Button } from '@/components/atoms/Button';
 import { cn } from '@/lib/utils';
@@ -18,7 +17,6 @@ import {
   InputGroupInput,
 } from '@/components/ui/input-group';
 import { formatSeconds } from '@/lib/utils/workout';
-import { GetExerciseLastDurationQuery } from '../workout-session-tracking.queries';
 
 export interface WorkoutSetDurationInputHandle {
   getDurationSeconds: () => number | undefined;
@@ -26,9 +24,9 @@ export interface WorkoutSetDurationInputHandle {
 }
 
 interface WorkoutSetDurationInputProps {
-  exerciseId?: string;
-  workoutPlanId?: string;
   defaultDurationSeconds?: number | null;
+  lastDurationSeconds?: number | null;
+  loading?: boolean;
   disabled?: boolean;
   ref?: Ref<WorkoutSetDurationInputHandle>;
 }
@@ -36,9 +34,9 @@ interface WorkoutSetDurationInputProps {
 const STEP_SECONDS = 10;
 
 export const WorkoutSetDurationInput = ({
-  exerciseId,
-  workoutPlanId,
   defaultDurationSeconds,
+  lastDurationSeconds,
+  loading,
   disabled,
   ref,
 }: WorkoutSetDurationInputProps) => {
@@ -49,25 +47,12 @@ export const WorkoutSetDurationInput = ({
 
   const hasAutoFilledRef = useRef(false);
 
-  const { data: lastDurationData, loading } = useQuery(
-    GetExerciseLastDurationQuery,
-    {
-      variables: {
-        exerciseId: exerciseId ?? '',
-        workoutPlanId: workoutPlanId ?? '',
-      },
-      fetchPolicy: 'network-only',
-      skip: !exerciseId || !workoutPlanId,
-    },
-  );
-
   useEffect(() => {
-    if (!exerciseId || !lastDurationData || hasAutoFilledRef.current) return;
+    if (lastDurationSeconds === undefined || hasAutoFilledRef.current) return;
 
     hasAutoFilledRef.current = true;
-    const lastDuration = lastDurationData.myExerciseLastDuration;
-    if (lastDuration != null) setValue(String(lastDuration));
-  }, [exerciseId, lastDurationData]);
+    if (lastDurationSeconds != null) setValue(String(lastDurationSeconds));
+  }, [lastDurationSeconds]);
 
   useImperativeHandle(
     ref,
@@ -115,33 +100,35 @@ export const WorkoutSetDurationInput = ({
 
   const handleIncrement = () => stepDuration(1);
 
+  const handleReset = () => {
+    setValue(defaultDurationSeconds ? String(defaultDurationSeconds) : '');
+  };
+
   if (!expanded) {
     return (
-      <div className="mt-3">
-        <Button
-          type="button"
-          variant="outline"
-          className="h-10 w-full gap-2 rounded-full px-5"
-          aria-expanded={expanded}
-          disabled={isFieldDisabled}
-          onClick={() => setExpanded(true)}
+      <Button
+        type="button"
+        variant="outline"
+        className="h-10 w-full gap-2 rounded-full px-5"
+        aria-expanded={expanded}
+        disabled={isFieldDisabled}
+        onClick={() => setExpanded(true)}
+      >
+        <TimerIcon className="size-5 shrink-0" />
+        <span
+          className={cn(
+            'text-base',
+            hasDuration ? 'font-semibold' : 'text-muted-foreground',
+          )}
         >
-          <TimerIcon className="size-5 shrink-0" />
-          <span
-            className={cn(
-              'text-base',
-              hasDuration ? 'font-semibold' : 'text-muted-foreground',
-            )}
-          >
-            {displayText}
-          </span>
-        </Button>
-      </div>
+          {displayText}
+        </span>
+      </Button>
     );
   }
 
   return (
-    <div className="mt-3 flex items-center gap-2">
+    <div className="flex items-center gap-2">
       <Button
         type="button"
         variant="outline"
@@ -152,6 +139,16 @@ export const WorkoutSetDurationInput = ({
         onClick={() => setExpanded(false)}
       >
         <TimerIcon className="size-5" />
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        className="size-10"
+        aria-label="Reset duration"
+        disabled={isFieldDisabled}
+        onClick={handleReset}
+      >
+        <RotateCcwIcon className="size-5" />
       </Button>
       <Button
         type="button"

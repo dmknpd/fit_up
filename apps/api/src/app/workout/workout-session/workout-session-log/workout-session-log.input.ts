@@ -35,3 +35,14 @@ export class LogWorkoutSetInput {
   @Min(0)
   restSeconds?: number;
 }
+
+@InputType()
+export class ExerciseLastMetricsInput {
+  @Field()
+  @IsUUID()
+  workoutPlanId!: string;
+
+  @Field()
+  @IsUUID()
+  exerciseId!: string;
+}

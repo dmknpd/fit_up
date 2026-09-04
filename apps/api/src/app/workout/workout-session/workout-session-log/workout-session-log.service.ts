@@ -4,7 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service';
-import { LogWorkoutSetInput } from './workout-session-log.input';
+import {
+  ExerciseLastMetricsInput,
+  LogWorkoutSetInput,
+} from './workout-session-log.input';
 
 @Injectable()
 export class WorkoutSessionLogService {
@@ -67,55 +70,27 @@ export class WorkoutSessionLogService {
     };
   }
 
-  async findLastWeight(
-    userId: string,
-    exerciseId: string,
-    workoutPlanId: string,
-  ) {
+  async findLastMetrics(userId: string, input: ExerciseLastMetricsInput) {
+    const { exerciseId, workoutPlanId } = input;
+
     const log = await this.prisma.workoutSessionLog.findFirst({
       where: {
         exerciseId,
         workoutSession: { userId, workoutPlanId },
       },
       orderBy: { loggedAt: 'desc' },
-      select: { weight: true },
+      select: { weight: true, reps: true, durationSeconds: true },
     });
 
-    return log?.weight ? log.weight.toNumber() : null;
-  }
+    if (!log) {
+      return { weight: null, reps: null, durationSeconds: null };
+    }
 
-  async findLastDuration(
-    userId: string,
-    exerciseId: string,
-    workoutPlanId: string,
-  ) {
-    const log = await this.prisma.workoutSessionLog.findFirst({
-      where: {
-        exerciseId,
-        workoutSession: { userId, workoutPlanId },
-      },
-      orderBy: { loggedAt: 'desc' },
-      select: { durationSeconds: true },
-    });
-
-    return log?.durationSeconds ?? null;
-  }
-
-  async findLastReps(
-    userId: string,
-    exerciseId: string,
-    workoutPlanId: string,
-  ) {
-    const log = await this.prisma.workoutSessionLog.findFirst({
-      where: {
-        exerciseId,
-        workoutSession: { userId, workoutPlanId },
-      },
-      orderBy: { loggedAt: 'desc' },
-      select: { reps: true },
-    });
-
-    return log?.reps ?? null;
+    return {
+      weight: log.weight ? log.weight.toNumber() : null,
+      reps: log.reps ?? null,
+      durationSeconds: log.durationSeconds ?? null,
+    };
   }
 
   async findManyBySessionIds(ids: readonly string[]) {
