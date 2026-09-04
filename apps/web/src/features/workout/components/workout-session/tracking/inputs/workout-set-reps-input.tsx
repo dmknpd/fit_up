@@ -1,6 +1,13 @@
 'use client';
 
-import { useImperativeHandle, useState, type Ref } from 'react';
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type Ref,
+} from 'react';
+import { useQuery } from '@apollo/client/react';
 import { MinusIcon, PlusIcon, RepeatIcon } from 'lucide-react';
 
 import { Button } from '@/components/atoms/Button';
@@ -10,6 +17,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from '@/components/ui/input-group';
+import { GetExerciseLastRepsQuery } from '../workout-session-tracking.queries';
 
 export interface WorkoutSetRepsInputHandle {
   getReps: () => number | undefined;
@@ -17,20 +25,43 @@ export interface WorkoutSetRepsInputHandle {
 }
 
 interface WorkoutSetRepsInputProps {
+  exerciseId?: string;
+  workoutPlanId?: string;
   defaultReps?: number | null;
   disabled?: boolean;
   ref?: Ref<WorkoutSetRepsInputHandle>;
 }
 
 export const WorkoutSetRepsInput = ({
+  exerciseId,
+  workoutPlanId,
   defaultReps,
   disabled,
   ref,
 }: WorkoutSetRepsInputProps) => {
   const [value, setValue] = useState(() =>
-    defaultReps != null ? String(defaultReps) : '',
+    defaultReps ? String(defaultReps) : '',
   );
   const [expanded, setExpanded] = useState(false);
+
+  const hasAutoFilledRef = useRef(false);
+
+  const { data: lastRepsData, loading } = useQuery(GetExerciseLastRepsQuery, {
+    variables: {
+      exerciseId: exerciseId ?? '',
+      workoutPlanId: workoutPlanId ?? '',
+    },
+    fetchPolicy: 'network-only',
+    skip: !exerciseId || !workoutPlanId,
+  });
+
+  useEffect(() => {
+    if (!exerciseId || !lastRepsData || hasAutoFilledRef.current) return;
+
+    hasAutoFilledRef.current = true;
+    const lastReps = lastRepsData.myExerciseLastReps;
+    if (lastReps != null) setValue(String(lastReps));
+  }, [exerciseId, lastRepsData]);
 
   useImperativeHandle(
     ref,
@@ -61,7 +92,7 @@ export const WorkoutSetRepsInput = ({
 
   const currentReps = parseReps(value);
   const canDecrement = currentReps <= 1;
-  const isFieldDisabled = disabled;
+  const isFieldDisabled = disabled || loading;
 
   const trimmedValue = value.trim();
   const hasReps = trimmedValue !== '' && Number(trimmedValue) > 0;

@@ -308,6 +308,8 @@ export function WorkoutSessionTracking() {
               <WorkoutSetRepsInput
                 key={`reps-${currentExerciseId}`}
                 ref={repsInputRef}
+                exerciseId={currentExerciseId}
+                workoutPlanId={session.workoutPlan.id}
                 defaultReps={currentExercise.targetReps}
                 disabled={isCompleting}
               />

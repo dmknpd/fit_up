@@ -68,6 +68,7 @@ type Documents = {
     "\n  query WorkoutSessionPage_Session {\n    activeWorkoutSession {\n      id\n      startedAt\n      xpProgress\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        exerciseId\n        setNumber\n      }\n    }\n  }\n": typeof types.WorkoutSessionPage_SessionDocument,
     "\n  query WorkoutSessionExerciseLastWeight(\n    $exerciseId: String!\n    $workoutPlanId: String!\n  ) {\n    myExerciseLastWeight(exerciseId: $exerciseId, workoutPlanId: $workoutPlanId)\n  }\n": typeof types.WorkoutSessionExerciseLastWeightDocument,
     "\n  query WorkoutSessionExerciseLastDuration(\n    $exerciseId: String!\n    $workoutPlanId: String!\n  ) {\n    myExerciseLastDuration(\n      exerciseId: $exerciseId\n      workoutPlanId: $workoutPlanId\n    )\n  }\n": typeof types.WorkoutSessionExerciseLastDurationDocument,
+    "\n  query WorkoutSessionExerciseLastReps(\n    $exerciseId: String!\n    $workoutPlanId: String!\n  ) {\n    myExerciseLastReps(exerciseId: $exerciseId, workoutPlanId: $workoutPlanId)\n  }\n": typeof types.WorkoutSessionExerciseLastRepsDocument,
     "\n  mutation CompleteWorkoutSet($input: LogWorkoutSetInput!) {\n    completeWorkoutSet(input: $input) {\n      id\n    }\n  }\n": typeof types.CompleteWorkoutSetDocument,
     "\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n": typeof types.EndWorkoutSessionDocument,
     "\n  query ActiveWorkoutSessionGuard {\n    activeWorkoutSession {\n      id\n    }\n  }\n": typeof types.ActiveWorkoutSessionGuardDocument,
@@ -129,6 +130,7 @@ const documents: Documents = {
     "\n  query WorkoutSessionPage_Session {\n    activeWorkoutSession {\n      id\n      startedAt\n      xpProgress\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        exerciseId\n        setNumber\n      }\n    }\n  }\n": types.WorkoutSessionPage_SessionDocument,
     "\n  query WorkoutSessionExerciseLastWeight(\n    $exerciseId: String!\n    $workoutPlanId: String!\n  ) {\n    myExerciseLastWeight(exerciseId: $exerciseId, workoutPlanId: $workoutPlanId)\n  }\n": types.WorkoutSessionExerciseLastWeightDocument,
     "\n  query WorkoutSessionExerciseLastDuration(\n    $exerciseId: String!\n    $workoutPlanId: String!\n  ) {\n    myExerciseLastDuration(\n      exerciseId: $exerciseId\n      workoutPlanId: $workoutPlanId\n    )\n  }\n": types.WorkoutSessionExerciseLastDurationDocument,
+    "\n  query WorkoutSessionExerciseLastReps(\n    $exerciseId: String!\n    $workoutPlanId: String!\n  ) {\n    myExerciseLastReps(exerciseId: $exerciseId, workoutPlanId: $workoutPlanId)\n  }\n": types.WorkoutSessionExerciseLastRepsDocument,
     "\n  mutation CompleteWorkoutSet($input: LogWorkoutSetInput!) {\n    completeWorkoutSet(input: $input) {\n      id\n    }\n  }\n": types.CompleteWorkoutSetDocument,
     "\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n": types.EndWorkoutSessionDocument,
     "\n  query ActiveWorkoutSessionGuard {\n    activeWorkoutSession {\n      id\n    }\n  }\n": types.ActiveWorkoutSessionGuardDocument,
@@ -366,6 +368,10 @@ export function graphql(source: "\n  query WorkoutSessionExerciseLastWeight(\n  
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query WorkoutSessionExerciseLastDuration(\n    $exerciseId: String!\n    $workoutPlanId: String!\n  ) {\n    myExerciseLastDuration(\n      exerciseId: $exerciseId\n      workoutPlanId: $workoutPlanId\n    )\n  }\n"): (typeof documents)["\n  query WorkoutSessionExerciseLastDuration(\n    $exerciseId: String!\n    $workoutPlanId: String!\n  ) {\n    myExerciseLastDuration(\n      exerciseId: $exerciseId\n      workoutPlanId: $workoutPlanId\n    )\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query WorkoutSessionExerciseLastReps(\n    $exerciseId: String!\n    $workoutPlanId: String!\n  ) {\n    myExerciseLastReps(exerciseId: $exerciseId, workoutPlanId: $workoutPlanId)\n  }\n"): (typeof documents)["\n  query WorkoutSessionExerciseLastReps(\n    $exerciseId: String!\n    $workoutPlanId: String!\n  ) {\n    myExerciseLastReps(exerciseId: $exerciseId, workoutPlanId: $workoutPlanId)\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

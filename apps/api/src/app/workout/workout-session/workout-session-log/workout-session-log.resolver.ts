@@ -46,4 +46,17 @@ export class WorkoutSessionLogResolver {
       workoutPlanId,
     );
   }
+
+  @Query(() => Int, { nullable: true })
+  myExerciseLastReps(
+    @CurrentUser('id') userId: string,
+    @Args('exerciseId') exerciseId: string,
+    @Args('workoutPlanId') workoutPlanId: string,
+  ) {
+    return this.workoutSessionLogService.findLastReps(
+      userId,
+      exerciseId,
+      workoutPlanId,
+    );
+  }
 }

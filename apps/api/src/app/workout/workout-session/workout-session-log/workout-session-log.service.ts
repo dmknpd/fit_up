@@ -101,6 +101,23 @@ export class WorkoutSessionLogService {
     return log?.durationSeconds ?? null;
   }
 
+  async findLastReps(
+    userId: string,
+    exerciseId: string,
+    workoutPlanId: string,
+  ) {
+    const log = await this.prisma.workoutSessionLog.findFirst({
+      where: {
+        exerciseId,
+        workoutSession: { userId, workoutPlanId },
+      },
+      orderBy: { loggedAt: 'desc' },
+      select: { reps: true },
+    });
+
+    return log?.reps ?? null;
+  }
+
   async findManyBySessionIds(ids: readonly string[]) {
     return await this.prisma.workoutSessionLog.findMany({
       where: { workoutSessionId: { in: [...ids] } },

@@ -43,7 +43,7 @@ export const WorkoutSetDurationInput = ({
   ref,
 }: WorkoutSetDurationInputProps) => {
   const [value, setValue] = useState(() =>
-    defaultDurationSeconds != null ? String(defaultDurationSeconds) : '',
+    defaultDurationSeconds ? String(defaultDurationSeconds) : '',
   );
   const [expanded, setExpanded] = useState(false);
 

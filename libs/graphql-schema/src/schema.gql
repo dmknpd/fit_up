@@ -190,6 +190,7 @@ type Query {
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
   myExerciseLastDuration(exerciseId: String!, workoutPlanId: String!): Int
+  myExerciseLastReps(exerciseId: String!, workoutPlanId: String!): Int
   myExerciseLastWeight(exerciseId: String!, workoutPlanId: String!): Float
   workoutPlan(slug: String!): WorkoutPlan!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
