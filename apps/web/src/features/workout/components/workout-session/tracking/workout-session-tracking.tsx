@@ -301,6 +301,7 @@ export function WorkoutSessionTracking() {
               key={`weight-${currentExerciseId}`}
               ref={weightInputRef}
               exerciseId={currentExerciseId}
+              workoutPlanId={session.workoutPlan.id}
               disabled={isCompleting}
             />
             {currentExercise.targetReps && (
@@ -316,6 +317,8 @@ export function WorkoutSessionTracking() {
               <WorkoutSetDurationInput
                 key={`duration-${currentExerciseId}`}
                 ref={durationInputRef}
+                exerciseId={currentExerciseId}
+                workoutPlanId={session.workoutPlan.id}
                 defaultDurationSeconds={currentExercise.targetDurationSeconds}
                 disabled={isCompleting}
               />

@@ -34,8 +34,23 @@ export const GetActiveWorkoutSessionQuery = graphql(`
 `);
 
 export const GetExerciseLastWeightQuery = graphql(`
-  query WorkoutSessionExerciseLastWeight($exerciseId: String!) {
-    myExerciseLastWeight(exerciseId: $exerciseId)
+  query WorkoutSessionExerciseLastWeight(
+    $exerciseId: String!
+    $workoutPlanId: String!
+  ) {
+    myExerciseLastWeight(exerciseId: $exerciseId, workoutPlanId: $workoutPlanId)
+  }
+`);
+
+export const GetExerciseLastDurationQuery = graphql(`
+  query WorkoutSessionExerciseLastDuration(
+    $exerciseId: String!
+    $workoutPlanId: String!
+  ) {
+    myExerciseLastDuration(
+      exerciseId: $exerciseId
+      workoutPlanId: $workoutPlanId
+    )
   }
 `);
 

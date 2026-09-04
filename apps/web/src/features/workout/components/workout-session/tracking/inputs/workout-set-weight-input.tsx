@@ -26,12 +26,14 @@ export interface WorkoutSetWeightInputHandle {
 
 interface WorkoutSetWeightInputProps {
   exerciseId?: string;
+  workoutPlanId?: string;
   disabled?: boolean;
   ref?: Ref<WorkoutSetWeightInputHandle>;
 }
 
 export const WorkoutSetWeightInput = ({
   exerciseId,
+  workoutPlanId,
   disabled,
   ref,
 }: WorkoutSetWeightInputProps) => {
@@ -43,9 +45,12 @@ export const WorkoutSetWeightInput = ({
   const { data: lastWeightData, loading } = useQuery(
     GetExerciseLastWeightQuery,
     {
-      variables: { exerciseId: exerciseId ?? '' },
+      variables: {
+        exerciseId: exerciseId ?? '',
+        workoutPlanId: workoutPlanId ?? '',
+      },
       fetchPolicy: 'network-only',
-      skip: !exerciseId,
+      skip: !exerciseId || !workoutPlanId,
     },
   );
 

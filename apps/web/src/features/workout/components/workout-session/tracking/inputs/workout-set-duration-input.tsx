@@ -1,6 +1,13 @@
 'use client';
 
-import { useImperativeHandle, useState, type Ref } from 'react';
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type Ref,
+} from 'react';
+import { useQuery } from '@apollo/client/react';
 import { MinusIcon, PlusIcon, TimerIcon } from 'lucide-react';
 
 import { Button } from '@/components/atoms/Button';
@@ -11,6 +18,7 @@ import {
   InputGroupInput,
 } from '@/components/ui/input-group';
 import { formatSeconds } from '@/lib/utils/workout';
+import { GetExerciseLastDurationQuery } from '../workout-session-tracking.queries';
 
 export interface WorkoutSetDurationInputHandle {
   getDurationSeconds: () => number | undefined;
@@ -18,6 +26,8 @@ export interface WorkoutSetDurationInputHandle {
 }
 
 interface WorkoutSetDurationInputProps {
+  exerciseId?: string;
+  workoutPlanId?: string;
   defaultDurationSeconds?: number | null;
   disabled?: boolean;
   ref?: Ref<WorkoutSetDurationInputHandle>;
@@ -26,6 +36,8 @@ interface WorkoutSetDurationInputProps {
 const STEP_SECONDS = 10;
 
 export const WorkoutSetDurationInput = ({
+  exerciseId,
+  workoutPlanId,
   defaultDurationSeconds,
   disabled,
   ref,
@@ -34,6 +46,28 @@ export const WorkoutSetDurationInput = ({
     defaultDurationSeconds != null ? String(defaultDurationSeconds) : '',
   );
   const [expanded, setExpanded] = useState(false);
+
+  const hasAutoFilledRef = useRef(false);
+
+  const { data: lastDurationData, loading } = useQuery(
+    GetExerciseLastDurationQuery,
+    {
+      variables: {
+        exerciseId: exerciseId ?? '',
+        workoutPlanId: workoutPlanId ?? '',
+      },
+      fetchPolicy: 'network-only',
+      skip: !exerciseId || !workoutPlanId,
+    },
+  );
+
+  useEffect(() => {
+    if (!exerciseId || !lastDurationData || hasAutoFilledRef.current) return;
+
+    hasAutoFilledRef.current = true;
+    const lastDuration = lastDurationData.myExerciseLastDuration;
+    if (lastDuration != null) setValue(String(lastDuration));
+  }, [exerciseId, lastDurationData]);
 
   useImperativeHandle(
     ref,
@@ -64,7 +98,7 @@ export const WorkoutSetDurationInput = ({
 
   const currentSeconds = parseSeconds(value);
   const canDecrement = currentSeconds <= 0;
-  const isFieldDisabled = disabled;
+  const isFieldDisabled = disabled || loading;
 
   const trimmedValue = value.trim();
   const hasDuration = trimmedValue !== '' && Number(trimmedValue) > 0;

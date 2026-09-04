@@ -67,17 +67,38 @@ export class WorkoutSessionLogService {
     };
   }
 
-  async findLastWeight(userId: string, exerciseId: string) {
+  async findLastWeight(
+    userId: string,
+    exerciseId: string,
+    workoutPlanId: string,
+  ) {
     const log = await this.prisma.workoutSessionLog.findFirst({
       where: {
         exerciseId,
-        workoutSession: { userId },
+        workoutSession: { userId, workoutPlanId },
       },
       orderBy: { loggedAt: 'desc' },
       select: { weight: true },
     });
 
     return log?.weight ? log.weight.toNumber() : null;
+  }
+
+  async findLastDuration(
+    userId: string,
+    exerciseId: string,
+    workoutPlanId: string,
+  ) {
+    const log = await this.prisma.workoutSessionLog.findFirst({
+      where: {
+        exerciseId,
+        workoutSession: { userId, workoutPlanId },
+      },
+      orderBy: { loggedAt: 'desc' },
+      select: { durationSeconds: true },
+    });
+
+    return log?.durationSeconds ?? null;
   }
 
   async findManyBySessionIds(ids: readonly string[]) {
