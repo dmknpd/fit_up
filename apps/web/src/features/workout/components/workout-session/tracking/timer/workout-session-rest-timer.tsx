@@ -4,13 +4,8 @@ import { useEffect, useImperativeHandle, useState, type Ref } from 'react';
 import { MinusIcon, PlusIcon, TimerIcon } from 'lucide-react';
 
 import { Button } from '@/components/atoms/Button';
-
-function formatCountdown(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-}
+import { formatCountdown } from '@/lib/utils/workout';
+import { useCountdown } from './use-countdown';
 
 const REST_ADJUST_STEP_SECONDS = 30;
 
@@ -29,21 +24,13 @@ export function WorkoutSessionRestTimer({
   ref,
   onRestStateChange,
 }: WorkoutSessionRestTimerProps) {
+  const { timeLeft, start, stop } = useCountdown();
   const [restSeconds, setRestSeconds] = useState<number | null>(null);
-  const [timeLeft, setTimeLeft] = useState(0);
 
   useEffect(() => {
-    if (timeLeft <= 0) {
+    if (timeLeft === 0) {
       onRestStateChange(false);
-      return;
     }
-
-    const timeoutId = window.setTimeout(
-      () => setTimeLeft((seconds) => Math.max(0, seconds - 1)),
-      1000,
-    );
-
-    return () => window.clearTimeout(timeoutId);
   }, [timeLeft, onRestStateChange]);
 
   useImperativeHandle(
@@ -51,22 +38,22 @@ export function WorkoutSessionRestTimer({
     () => ({
       startRest: (seconds) => {
         setRestSeconds(seconds);
-        setTimeLeft(seconds);
+        start(seconds);
         onRestStateChange(true);
       },
       skipRest: () => {
-        setTimeLeft(0);
+        stop();
         onRestStateChange(false);
       },
       getRestSeconds: () => restSeconds,
     }),
-    [restSeconds, onRestStateChange],
+    [restSeconds, start, stop, onRestStateChange],
   );
 
   const adjustRest = (delta: number) => {
     const next = Math.max(0, (restSeconds ?? timeLeft) + delta);
 
-    setTimeLeft(next);
+    start(next);
     if (next > 0) {
       setRestSeconds(next);
     }

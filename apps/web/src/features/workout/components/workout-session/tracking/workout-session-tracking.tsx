@@ -15,6 +15,11 @@ import {
   WorkoutSessionRestTimer,
   type WorkoutSessionRestTimerHandle,
 } from './timer/workout-session-rest-timer';
+import {
+  WorkoutSessionExerciseTimer,
+  type WorkoutSessionExerciseTimerHandle,
+  type ExerciseTimerState,
+} from './timer/workout-session-exercise-timer';
 import { WorkoutSessionXpProgress } from './xp-progress/workout-session-xp-progress';
 import { EndWorkoutSessionModal } from '../modals/end-workout-session-modal';
 import { WorkoutSetRepsInput } from './inputs/workout-set-reps-input';
@@ -31,15 +36,13 @@ import {
 import { cn } from '@/lib/utils';
 
 export function WorkoutSessionTracking() {
-  const timerRef = useRef<WorkoutSessionRestTimerHandle>(null);
-  const [isResting, setIsResting] = useState(false);
-
   const { data: sessionData } = useSuspenseQuery(GetActiveWorkoutSessionQuery, {
     fetchPolicy: 'network-only',
   });
 
   const session = sessionData.activeWorkoutSession!;
 
+  // Progress per exercise
   const exercises = useMemo(
     () =>
       [...session.workoutPlan.exercises].sort(
@@ -64,6 +67,7 @@ export function WorkoutSessionTracking() {
   const getCompletedSetCount = (exerciseId: string) =>
     completedSetCountsByExercise.get(exerciseId) ?? 0;
 
+  // Current exercise & set
   const currentExerciseIndex = exercises.findIndex((exercise) => {
     const exerciseId = exercise.exercise.id;
     const completedSets = getCompletedSetCount(exerciseId);
@@ -76,16 +80,32 @@ export function WorkoutSessionTracking() {
     currentExerciseIndex !== -1 ? exercises[currentExerciseIndex] : undefined;
 
   const currentExerciseId = currentExercise?.exercise.id;
-  const weightInputRef = useRef<WorkoutSetWeightInputHandle>(null);
-  const repsInputRef = useRef<WorkoutSetRepsInputHandle>(null);
-  const durationInputRef = useRef<WorkoutSetDurationInputHandle>(null);
 
   const completedSets = currentExercise
     ? getCompletedSetCount(currentExercise.exercise.id)
     : 0;
 
-  const allExercisesCompleted = currentExercise === undefined;
+  const allExercisesCompleted = !currentExercise;
 
+  // Set input refs (weight, reps, duration)
+  const weightInputRef = useRef<WorkoutSetWeightInputHandle>(null);
+  const repsInputRef = useRef<WorkoutSetRepsInputHandle>(null);
+  const durationInputRef = useRef<WorkoutSetDurationInputHandle>(null);
+
+  // Timer state: rest and exercise timers
+  // exerciseTimerState: 'idle' -> 'running' (prep/work) -> 'done' (finished/skipped)
+  const timerRef = useRef<WorkoutSessionRestTimerHandle>(null);
+  const [isRestTimerActive, setIsRestTimerActive] = useState(false);
+
+  const exerciseTimerRef = useRef<WorkoutSessionExerciseTimerHandle>(null);
+  const [exerciseTimerState, setExerciseTimerState] =
+    useState<ExerciseTimerState>('idle');
+
+  // Derived UI flags
+  const isExerciseTimerActive = exerciseTimerState === 'running';
+  const isDurationExercise = !!currentExercise?.targetDurationSeconds;
+
+  // Mutations
   const [completeSet, { loading: isCompleting }] = useMutation(
     CompleteWorkoutSetMutation,
     {
@@ -104,6 +124,7 @@ export function WorkoutSessionTracking() {
     session.workoutPlan.title,
   );
 
+  // Handlers
   const handleCompleteSet = async () => {
     if (!currentExercise) return;
 
@@ -132,6 +153,8 @@ export function WorkoutSessionTracking() {
     repsInputRef.current?.collapse();
     durationInputRef.current?.collapse();
 
+    setExerciseTimerState('idle');
+
     const isLastExercise = currentExerciseIndex === exercises.length - 1;
     const isFinalSetOfExercise =
       completedSets + 1 >= currentExercise.targetSets;
@@ -146,8 +169,90 @@ export function WorkoutSessionTracking() {
     timerRef.current?.skipRest();
   };
 
+  const handleStartExerciseTimer = () => {
+    if (!currentExercise?.targetDurationSeconds) return;
+
+    const durationSeconds =
+      durationInputRef.current?.getDurationSeconds() ??
+      currentExercise.targetDurationSeconds;
+
+    exerciseTimerRef.current?.startTimer(durationSeconds);
+  };
+
+  const handleSkipExerciseTimer = () => {
+    exerciseTimerRef.current?.skip();
+  };
+
   const handleFinishWorkout = () => {
     endSession({ variables: { input: { id: session.id } } });
+  };
+
+  // Action buttons
+  const renderPrimaryAction = () => {
+    if (allExercisesCompleted) {
+      return (
+        <div className="flex flex-col items-center gap-3">
+          <Button
+            onClick={handleFinishWorkout}
+            isLoading={isEnding}
+            className="h-14 w-full text-xl font-bold"
+          >
+            Finish workout
+          </Button>
+          {isEnding && (
+            <p
+              className="text-lg text-muted-foreground animate-pulse"
+              role="status"
+            >
+              Finishing workout…
+            </p>
+          )}
+        </div>
+      );
+    }
+
+    if (isRestTimerActive) {
+      return (
+        <Button
+          onClick={handleSkipRest}
+          className="w-full h-14 text-xl font-semibold"
+        >
+          Skip rest
+        </Button>
+      );
+    }
+
+    if (isDurationExercise && exerciseTimerState === 'idle') {
+      return (
+        <Button
+          onClick={handleStartExerciseTimer}
+          className="h-14 w-full text-xl font-bold"
+        >
+          Start timer
+        </Button>
+      );
+    }
+
+    if (isDurationExercise && exerciseTimerState === 'running') {
+      return (
+        <Button
+          onClick={handleSkipExerciseTimer}
+          className="w-full h-14 text-xl font-semibold"
+        >
+          Skip timer
+        </Button>
+      );
+    }
+
+    return (
+      <Button
+        onClick={handleCompleteSet}
+        isLoading={isCompleting}
+        className="h-14 w-full text-xl font-bold"
+      >
+        Complete set
+      </Button>
+    );
   };
 
   return (
@@ -177,8 +282,11 @@ export function WorkoutSessionTracking() {
       {currentExercise && (
         <div className="relative rounded-xl border border-border bg-card p-4 overflow-hidden">
           <div
-            className={cn('space-y-2', isResting && 'invisible')}
-            aria-hidden={isResting}
+            className={cn(
+              'space-y-2',
+              (isRestTimerActive || isExerciseTimerActive) && 'invisible',
+            )}
+            aria-hidden={isRestTimerActive || isExerciseTimerActive}
           >
             <div className="flex justify-between items-center">
               <p className="font-semibold text-muted-foreground text-lg sm:text-xl">
@@ -216,12 +324,24 @@ export function WorkoutSessionTracking() {
           <div
             className={cn(
               'absolute inset-0 flex items-center justify-center',
-              !isResting && 'hidden',
+              !isRestTimerActive && 'hidden',
             )}
           >
             <WorkoutSessionRestTimer
               ref={timerRef}
-              onRestStateChange={setIsResting}
+              onRestStateChange={setIsRestTimerActive}
+            />
+          </div>
+          <div
+            className={cn(
+              'absolute inset-0 flex items-center justify-center',
+              !isExerciseTimerActive && 'hidden',
+            )}
+          >
+            <WorkoutSessionExerciseTimer
+              ref={exerciseTimerRef}
+              exerciseName={currentExercise.exercise.name}
+              onTimerStateChange={setExerciseTimerState}
             />
           </div>
         </div>
@@ -242,40 +362,7 @@ export function WorkoutSessionTracking() {
         </div>
       )}
 
-      {allExercisesCompleted ? (
-        <div className="flex flex-col items-center gap-3">
-          <Button
-            onClick={handleFinishWorkout}
-            isLoading={isEnding}
-            className="h-14 w-full text-xl font-bold"
-          >
-            Finish workout
-          </Button>
-          {isEnding && (
-            <p
-              className="text-lg text-muted-foreground animate-pulse"
-              role="status"
-            >
-              Finishing workout…
-            </p>
-          )}
-        </div>
-      ) : !isResting ? (
-        <Button
-          onClick={handleCompleteSet}
-          isLoading={isCompleting}
-          className="h-14 w-full text-xl font-bold"
-        >
-          Complete set
-        </Button>
-      ) : (
-        <Button
-          onClick={handleSkipRest}
-          className="w-full h-14 text-xl font-semibold"
-        >
-          Skip rest
-        </Button>
-      )}
+      {renderPrimaryAction()}
     </div>
   );
 }

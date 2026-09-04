@@ -1,6 +1,13 @@
 const DEFAULT_SET_DURATION_SECONDS = 60;
 const DEFAULT_REST_SECONDS = 60;
 
+export function formatCountdown(totalSeconds: number): string {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+}
+
 export function formatSeconds(seconds?: number | null): string | null {
   if (seconds == null) return null;
 
