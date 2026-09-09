@@ -28,7 +28,6 @@ describe('BodyMetricService', () => {
   const decimal = (value: number) => new Prisma.Decimal(value);
 
   beforeEach(() => {
-    vi.useFakeTimers();
     vi.clearAllMocks();
     service = new BodyMetricService(
       prismaMock as unknown as PrismaService,
@@ -36,12 +35,16 @@ describe('BodyMetricService', () => {
     );
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   describe('upsert', () => {
     const input: CreateBodyMetricInput = { weightKg: 75.5 };
-    const createdAt = new Date('2025-01-15T10:00:00Z');
+    const createdAt = new Date('2026-01-15T10:00:00Z');
 
     it('creates a new metric when no metric exists for that day', async () => {
-      vi.setSystemTime(createdAt);
+      vi.useFakeTimers({ now: createdAt });
       prismaMock.userBodyMetric.findFirst.mockResolvedValue(null);
       prismaMock.userBodyMetric.create.mockResolvedValue({
         id: 'm-1',
@@ -69,7 +72,7 @@ describe('BodyMetricService', () => {
     });
 
     it('uses the provided createdAt for the day window and the stored date', async () => {
-      const providedAt = new Date('2024-12-31T23:30:00Z');
+      const providedAt = new Date('2026-12-31T23:30:00Z');
       prismaMock.userBodyMetric.findFirst.mockResolvedValue(null);
       prismaMock.userBodyMetric.create.mockResolvedValue({
         id: 'm-1',
@@ -155,8 +158,8 @@ describe('BodyMetricService', () => {
 
   describe('findMany', () => {
     it('returns metrics with weightKg converted from Decimal to number', async () => {
-      const firstCreatedAt = new Date('2025-01-15T10:00:00Z');
-      const secondCreatedAt = new Date('2025-01-10T09:00:00Z');
+      const firstCreatedAt = new Date('2026-01-15T10:00:00Z');
+      const secondCreatedAt = new Date('2026-01-10T09:00:00Z');
       prismaMock.userBodyMetric.findMany.mockResolvedValue([
         {
           id: 'm-1',
@@ -196,8 +199,8 @@ describe('BodyMetricService', () => {
     it('applies the date range filter when provided', async () => {
       prismaMock.userBodyMetric.findMany.mockResolvedValue([]);
       const filter: BodyMetricFilter = {
-        from: new Date('2025-01-01T00:00:00Z'),
-        to: new Date('2025-01-31T23:59:59Z'),
+        from: new Date('2026-01-01T00:00:00Z'),
+        to: new Date('2026-01-31T23:59:59Z'),
       };
 
       await service.findMany('u-1', filter);
@@ -224,7 +227,7 @@ describe('BodyMetricService', () => {
         id: 'm-1',
         userId: 'u-1',
         weightKg: decimal(72.5),
-        createdAt: new Date('2025-01-15T10:00:00Z'),
+        createdAt: new Date('2026-01-15T10:00:00Z'),
       };
       prismaMock.userBodyMetric.update.mockResolvedValue(updated);
 
@@ -256,7 +259,7 @@ describe('BodyMetricService', () => {
 
   describe('getStats', () => {
     const birthday = new Date('1990-01-01');
-    const createdAt = new Date('2025-01-15T10:00:00Z');
+    const createdAt = new Date('2026-01-15T10:00:00Z');
 
     beforeEach(() => {
       profileMock.findByIdOrThrow.mockResolvedValue({
@@ -268,7 +271,7 @@ describe('BodyMetricService', () => {
     });
 
     it('computes BMI and CUN-BAE body fat percent for each metric', async () => {
-      vi.setSystemTime(new Date('2025-06-01T12:00:00Z'));
+      vi.useFakeTimers({ now: new Date('2026-06-01T12:00:00Z') });
       prismaMock.userBodyMetric.findMany.mockResolvedValue([
         {
           id: 'm-1',
@@ -286,7 +289,7 @@ describe('BodyMetricService', () => {
           id: 'm-1',
           weightKg: 80,
           bmi: 24.69,
-          bodyFatPercent: 22.28,
+          bodyFatPercent: 22.42,
           createdAt,
         },
       ]);
@@ -295,8 +298,8 @@ describe('BodyMetricService', () => {
     it('passes the filter to findMany', async () => {
       prismaMock.userBodyMetric.findMany.mockResolvedValue([]);
       const filter: BodyMetricFilter = {
-        from: new Date('2025-01-01'),
-        to: new Date('2025-01-31'),
+        from: new Date('2026-01-01'),
+        to: new Date('2026-01-31'),
       };
 
       await service.getStats('u-1', filter);
@@ -317,9 +320,5 @@ describe('BodyMetricService', () => {
 
       await expect(service.getStats('u-1')).rejects.toBe(error);
     });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 });
