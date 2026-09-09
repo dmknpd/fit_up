@@ -10,6 +10,15 @@
           "command": "npx graphql-codegen --config codegen.ts",
           "cwd": "apps/web"
         }
+      },
+      "test": {
+        "executor": "@nx/vitest:test",
+        "outputs": [
+          "{options.reportsDirectory}"
+        ],
+        "options": {
+          "reportsDirectory": "coverage/apps/web"
+        }
       }
     }
   },
