@@ -11,7 +11,7 @@ import { Prisma } from '../../prisma/generated/client';
 describe('ProfileService', () => {
   let service: ProfileService;
 
-  const profile = { id: 'user-1', username: 'alex', sex: Sex.male };
+  const profile = { id: 'u-1', username: 'alex', sex: Sex.male };
 
   const prismaMock = {
     userProfile: {
@@ -30,9 +30,9 @@ describe('ProfileService', () => {
     it('returns profile by id', async () => {
       prismaMock.userProfile.findUnique.mockResolvedValue(profile);
 
-      await expect(service.findById('user-1')).resolves.toEqual(profile);
+      await expect(service.findById('u-1')).resolves.toEqual(profile);
       expect(prismaMock.userProfile.findUnique).toHaveBeenCalledWith({
-        where: { id: 'user-1' },
+        where: { id: 'u-1' },
       });
     });
 
@@ -47,7 +47,7 @@ describe('ProfileService', () => {
     it('returns profile when found', async () => {
       prismaMock.userProfile.findUnique.mockResolvedValue(profile);
 
-      await expect(service.findByIdOrThrow('user-1')).resolves.toEqual(profile);
+      await expect(service.findByIdOrThrow('u-1')).resolves.toEqual(profile);
     });
 
     it('throws NotFoundException when profile is not found', async () => {
@@ -93,12 +93,12 @@ describe('ProfileService', () => {
     it('creates profile when username is unique', async () => {
       prismaMock.userProfile.findFirst.mockResolvedValue(null);
       prismaMock.userProfile.create.mockResolvedValue({
-        id: 'user-1',
+        id: 'u-1',
         ...input,
       });
 
-      await expect(service.create('user-1', input)).resolves.toEqual({
-        id: 'user-1',
+      await expect(service.create('u-1', input)).resolves.toEqual({
+        id: 'u-1',
         ...input,
       });
 
@@ -106,14 +106,14 @@ describe('ProfileService', () => {
         where: { username: { equals: 'alex', mode: 'insensitive' } },
       });
       expect(prismaMock.userProfile.create).toHaveBeenCalledWith({
-        data: { id: 'user-1', ...input },
+        data: { id: 'u-1', ...input },
       });
     });
 
     it('throws AlreadyExistException when username is taken and does not create', async () => {
       prismaMock.userProfile.findFirst.mockResolvedValue(profile);
 
-      await expect(service.create('user-2', input)).rejects.toBeInstanceOf(
+      await expect(service.create('u-2', input)).rejects.toBeInstanceOf(
         AlreadyExistException,
       );
       expect(prismaMock.userProfile.create).not.toHaveBeenCalled();
@@ -123,12 +123,12 @@ describe('ProfileService', () => {
       const tx = {
         userProfile: {
           findFirst: vi.fn().mockResolvedValue(null),
-          create: vi.fn().mockResolvedValue({ id: 'user-1', ...input }),
+          create: vi.fn().mockResolvedValue({ id: 'u-1', ...input }),
         },
       } as unknown as Prisma.TransactionClient;
 
-      await expect(service.create('user-1', input, tx)).resolves.toEqual({
-        id: 'user-1',
+      await expect(service.create('u-1', input, tx)).resolves.toEqual({
+        id: 'u-1',
         ...input,
       });
 
@@ -138,7 +138,7 @@ describe('ProfileService', () => {
         where: { username: { equals: 'alex', mode: 'insensitive' } },
       });
       expect(tx.userProfile.create).toHaveBeenCalledWith({
-        data: { id: 'user-1', ...input },
+        data: { id: 'u-1', ...input },
       });
     });
   });
