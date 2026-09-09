@@ -1,38 +1,38 @@
 import { NotFoundException } from '@nestjs/common';
 import { endOfDay, startOfDay } from 'date-fns';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import { Prisma } from '../../prisma/generated/client';
+import { Sex } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ProfileService } from '../profile/profile.service';
-import { Sex } from '../../prisma/generated/enums';
 import { CreateBodyMetricInput, BodyMetricFilter } from './body-metric.input';
 import { BodyMetricService } from './body-metric.service';
-import { Prisma } from '../../prisma/generated/client';
 
 describe('BodyMetricService', () => {
   let service: BodyMetricService;
 
-  const prismaMock = {
-    userBodyMetric: {
-      findFirst: vi.fn(),
-      findMany: vi.fn(),
-      create: vi.fn(),
-      update: vi.fn(),
-    },
-  };
-
-  const profileMock = {
-    findByIdOrThrow: vi.fn(),
-  };
+  const prisma = mockDeep<PrismaService>();
+  const profileService = mockDeep<ProfileService>();
 
   const decimal = (value: number) => new Prisma.Decimal(value);
 
+  const profile = {
+    id: 'u-1',
+    username: 'alex',
+    avatarUrl: null,
+    sex: Sex.male,
+    heightCm: 180,
+    birthday: new Date('1990-01-01'),
+    createdAt: new Date('2026-01-01T00:00:00Z'),
+    updatedAt: new Date('2026-01-01T00:00:00Z'),
+  };
+
   beforeEach(() => {
-    vi.clearAllMocks();
-    service = new BodyMetricService(
-      prismaMock as unknown as PrismaService,
-      profileMock as unknown as ProfileService,
-    );
+    mockReset(prisma);
+    mockReset(profileService);
+    service = new BodyMetricService(prisma, profileService);
   });
 
   afterEach(() => {
@@ -45,8 +45,8 @@ describe('BodyMetricService', () => {
 
     it('creates a new metric when no metric exists for that day', async () => {
       vi.useFakeTimers({ now: createdAt });
-      prismaMock.userBodyMetric.findFirst.mockResolvedValue(null);
-      prismaMock.userBodyMetric.create.mockResolvedValue({
+      prisma.userBodyMetric.findFirst.mockResolvedValue(null);
+      prisma.userBodyMetric.create.mockResolvedValue({
         id: 'm-1',
         userId: 'u-1',
         weightKg: decimal(75.5),
@@ -60,21 +60,21 @@ describe('BodyMetricService', () => {
         createdAt,
       });
 
-      expect(prismaMock.userBodyMetric.findFirst).toHaveBeenCalledWith({
+      expect(prisma.userBodyMetric.findFirst).toHaveBeenCalledWith({
         where: {
           userId: 'u-1',
           createdAt: { gte: startOfDay(createdAt), lte: endOfDay(createdAt) },
         },
       });
-      expect(prismaMock.userBodyMetric.create).toHaveBeenCalledWith({
+      expect(prisma.userBodyMetric.create).toHaveBeenCalledWith({
         data: { userId: 'u-1', weightKg: 75.5, createdAt },
       });
     });
 
     it('uses the provided createdAt for the day window and the stored date', async () => {
       const providedAt = new Date('2026-12-31T23:30:00Z');
-      prismaMock.userBodyMetric.findFirst.mockResolvedValue(null);
-      prismaMock.userBodyMetric.create.mockResolvedValue({
+      prisma.userBodyMetric.findFirst.mockResolvedValue(null);
+      prisma.userBodyMetric.create.mockResolvedValue({
         id: 'm-1',
         userId: 'u-1',
         weightKg: decimal(75.5),
@@ -90,13 +90,13 @@ describe('BodyMetricService', () => {
         createdAt: providedAt,
       });
 
-      expect(prismaMock.userBodyMetric.findFirst).toHaveBeenCalledWith({
+      expect(prisma.userBodyMetric.findFirst).toHaveBeenCalledWith({
         where: {
           userId: 'u-1',
           createdAt: { gte: startOfDay(providedAt), lte: endOfDay(providedAt) },
         },
       });
-      expect(prismaMock.userBodyMetric.create).toHaveBeenCalledWith({
+      expect(prisma.userBodyMetric.create).toHaveBeenCalledWith({
         data: { userId: 'u-1', weightKg: 75.5, createdAt: providedAt },
       });
     });
@@ -108,8 +108,8 @@ describe('BodyMetricService', () => {
         weightKg: decimal(80),
         createdAt,
       };
-      prismaMock.userBodyMetric.findFirst.mockResolvedValue(existing);
-      prismaMock.userBodyMetric.update.mockResolvedValue({
+      prisma.userBodyMetric.findFirst.mockResolvedValue(existing);
+      prisma.userBodyMetric.update.mockResolvedValue({
         ...existing,
         weightKg: decimal(75.5),
       });
@@ -118,31 +118,33 @@ describe('BodyMetricService', () => {
         service.upsert('u-1', { ...input, createdAt }),
       ).resolves.toEqual({ ...existing, weightKg: decimal(75.5) });
 
-      expect(prismaMock.userBodyMetric.create).not.toHaveBeenCalled();
-      expect(prismaMock.userBodyMetric.update).toHaveBeenCalledWith({
+      expect(prisma.userBodyMetric.create).not.toHaveBeenCalled();
+      expect(prisma.userBodyMetric.update).toHaveBeenCalledWith({
         where: { id: 'm-1' },
         data: { weightKg: 75.5 },
       });
     });
 
     it('uses the provided transaction client for reads and writes', async () => {
-      const existing = { id: 'm-1', userId: 'u-1' };
-      const tx = {
-        userBodyMetric: {
-          findFirst: vi.fn().mockResolvedValue(existing),
-          update: vi.fn().mockResolvedValue({
-            ...existing,
-            weightKg: decimal(75.5),
-          }),
-        },
-      } as unknown as Prisma.TransactionClient;
+      const existing = {
+        id: 'm-1',
+        userId: 'u-1',
+        weightKg: decimal(80),
+        createdAt,
+      };
+      const tx = mockDeep<Prisma.TransactionClient>();
+      tx.userBodyMetric.findFirst.mockResolvedValue(existing);
+      tx.userBodyMetric.update.mockResolvedValue({
+        ...existing,
+        weightKg: decimal(75.5),
+      });
 
       await expect(
         service.upsert('u-1', { ...input, createdAt }, tx),
       ).resolves.toEqual({ ...existing, weightKg: decimal(75.5) });
 
-      expect(prismaMock.userBodyMetric.findFirst).not.toHaveBeenCalled();
-      expect(prismaMock.userBodyMetric.update).not.toHaveBeenCalled();
+      expect(prisma.userBodyMetric.findFirst).not.toHaveBeenCalled();
+      expect(prisma.userBodyMetric.update).not.toHaveBeenCalled();
       expect(tx.userBodyMetric.findFirst).toHaveBeenCalledWith({
         where: {
           userId: 'u-1',
@@ -160,7 +162,7 @@ describe('BodyMetricService', () => {
     it('returns metrics with weightKg converted from Decimal to number', async () => {
       const firstCreatedAt = new Date('2026-01-15T10:00:00Z');
       const secondCreatedAt = new Date('2026-01-10T09:00:00Z');
-      prismaMock.userBodyMetric.findMany.mockResolvedValue([
+      prisma.userBodyMetric.findMany.mockResolvedValue([
         {
           id: 'm-1',
           userId: 'u-1',
@@ -190,14 +192,14 @@ describe('BodyMetricService', () => {
         },
       ]);
 
-      expect(prismaMock.userBodyMetric.findMany).toHaveBeenCalledWith({
+      expect(prisma.userBodyMetric.findMany).toHaveBeenCalledWith({
         where: { userId: 'u-1' },
         orderBy: { createdAt: 'desc' },
       });
     });
 
     it('applies the date range filter when provided', async () => {
-      prismaMock.userBodyMetric.findMany.mockResolvedValue([]);
+      prisma.userBodyMetric.findMany.mockResolvedValue([]);
       const filter: BodyMetricFilter = {
         from: new Date('2026-01-01T00:00:00Z'),
         to: new Date('2026-01-31T23:59:59Z'),
@@ -205,7 +207,7 @@ describe('BodyMetricService', () => {
 
       await service.findMany('u-1', filter);
 
-      expect(prismaMock.userBodyMetric.findMany).toHaveBeenCalledWith({
+      expect(prisma.userBodyMetric.findMany).toHaveBeenCalledWith({
         where: {
           userId: 'u-1',
           createdAt: { gte: filter.from, lte: filter.to },
@@ -215,7 +217,7 @@ describe('BodyMetricService', () => {
     });
 
     it('returns an empty array when no metrics exist', async () => {
-      prismaMock.userBodyMetric.findMany.mockResolvedValue([]);
+      prisma.userBodyMetric.findMany.mockResolvedValue([]);
 
       await expect(service.findMany('u-1')).resolves.toEqual([]);
     });
@@ -229,27 +231,29 @@ describe('BodyMetricService', () => {
         weightKg: decimal(72.5),
         createdAt: new Date('2026-01-15T10:00:00Z'),
       };
-      prismaMock.userBodyMetric.update.mockResolvedValue(updated);
+      prisma.userBodyMetric.update.mockResolvedValue(updated);
 
       await expect(service.update('m-1', { weightKg: 72.5 })).resolves.toEqual(
         updated,
       );
-      expect(prismaMock.userBodyMetric.update).toHaveBeenCalledWith({
+      expect(prisma.userBodyMetric.update).toHaveBeenCalledWith({
         where: { id: 'm-1' },
         data: { weightKg: 72.5 },
       });
     });
 
     it('uses the provided transaction client', async () => {
-      const tx = {
-        userBodyMetric: {
-          update: vi.fn().mockResolvedValue({ id: 'm-1' }),
-        },
-      } as unknown as Prisma.TransactionClient;
+      const tx = mockDeep<Prisma.TransactionClient>();
+      tx.userBodyMetric.update.mockResolvedValue({
+        id: 'm-1',
+        userId: 'u-1',
+        weightKg: decimal(72.5),
+        createdAt: new Date('2026-01-15T10:00:00Z'),
+      });
 
       await service.update('m-1', { weightKg: 72.5 }, tx);
 
-      expect(prismaMock.userBodyMetric.update).not.toHaveBeenCalled();
+      expect(prisma.userBodyMetric.update).not.toHaveBeenCalled();
       expect(tx.userBodyMetric.update).toHaveBeenCalledWith({
         where: { id: 'm-1' },
         data: { weightKg: 72.5 },
@@ -258,21 +262,15 @@ describe('BodyMetricService', () => {
   });
 
   describe('getStats', () => {
-    const birthday = new Date('1990-01-01');
     const createdAt = new Date('2026-01-15T10:00:00Z');
 
     beforeEach(() => {
-      profileMock.findByIdOrThrow.mockResolvedValue({
-        id: 'u-1',
-        heightCm: 180,
-        sex: Sex.male,
-        birthday,
-      });
+      profileService.findByIdOrThrow.mockResolvedValue(profile);
     });
 
     it('computes BMI and CUN-BAE body fat percent for each metric', async () => {
       vi.useFakeTimers({ now: new Date('2026-06-01T12:00:00Z') });
-      prismaMock.userBodyMetric.findMany.mockResolvedValue([
+      prisma.userBodyMetric.findMany.mockResolvedValue([
         {
           id: 'm-1',
           userId: 'u-1',
@@ -296,7 +294,7 @@ describe('BodyMetricService', () => {
     });
 
     it('passes the filter to findMany', async () => {
-      prismaMock.userBodyMetric.findMany.mockResolvedValue([]);
+      prisma.userBodyMetric.findMany.mockResolvedValue([]);
       const filter: BodyMetricFilter = {
         from: new Date('2026-01-01'),
         to: new Date('2026-01-31'),
@@ -304,7 +302,7 @@ describe('BodyMetricService', () => {
 
       await service.getStats('u-1', filter);
 
-      expect(prismaMock.userBodyMetric.findMany).toHaveBeenCalledWith({
+      expect(prisma.userBodyMetric.findMany).toHaveBeenCalledWith({
         where: {
           userId: 'u-1',
           createdAt: { gte: filter.from, lte: filter.to },
@@ -315,8 +313,8 @@ describe('BodyMetricService', () => {
 
     it('propagates the error when the profile is not found', async () => {
       const error = new NotFoundException('Profile not found');
-      profileMock.findByIdOrThrow.mockRejectedValue(error);
-      prismaMock.userBodyMetric.findMany.mockResolvedValue([]);
+      profileService.findByIdOrThrow.mockRejectedValue(error);
+      prisma.userBodyMetric.findMany.mockResolvedValue([]);
 
       await expect(service.getStats('u-1')).rejects.toBe(error);
     });

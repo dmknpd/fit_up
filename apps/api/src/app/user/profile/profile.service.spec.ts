@@ -1,43 +1,47 @@
 import { NotFoundException } from '@nestjs/common';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { AlreadyExistException } from '../../../common/exception/already-exist.exception';
-import { PrismaService } from '../../prisma/prisma.service';
+import type { Prisma } from '../../prisma/generated/client';
 import { Sex } from '../../prisma/generated/enums';
+import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProfileInput } from './profile.input';
 import { ProfileService } from './profile.service';
-import { Prisma } from '../../prisma/generated/client';
 
 describe('ProfileService', () => {
   let service: ProfileService;
 
-  const profile = { id: 'u-1', username: 'alex', sex: Sex.male };
+  const prisma = mockDeep<PrismaService>();
 
-  const prismaMock = {
-    userProfile: {
-      findUnique: vi.fn(),
-      findFirst: vi.fn(),
-      create: vi.fn(),
-    },
+  const profile = {
+    id: 'u-1',
+    username: 'alex',
+    avatarUrl: null,
+    sex: Sex.male,
+    heightCm: 180,
+    birthday: new Date('2000-01-01'),
+    createdAt: new Date('2026-01-01T00:00:00Z'),
+    updatedAt: new Date('2026-01-01T00:00:00Z'),
   };
 
   beforeEach(() => {
-    vi.clearAllMocks();
-    service = new ProfileService(prismaMock as unknown as PrismaService);
+    mockReset(prisma);
+    service = new ProfileService(prisma);
   });
 
   describe('findById', () => {
     it('returns profile by id', async () => {
-      prismaMock.userProfile.findUnique.mockResolvedValue(profile);
+      prisma.userProfile.findUnique.mockResolvedValue(profile);
 
       await expect(service.findById('u-1')).resolves.toEqual(profile);
-      expect(prismaMock.userProfile.findUnique).toHaveBeenCalledWith({
+      expect(prisma.userProfile.findUnique).toHaveBeenCalledWith({
         where: { id: 'u-1' },
       });
     });
 
     it('returns null when profile is not found', async () => {
-      prismaMock.userProfile.findUnique.mockResolvedValue(null);
+      prisma.userProfile.findUnique.mockResolvedValue(null);
 
       await expect(service.findById('nope')).resolves.toBeNull();
     });
@@ -45,13 +49,13 @@ describe('ProfileService', () => {
 
   describe('findByIdOrThrow', () => {
     it('returns profile when found', async () => {
-      prismaMock.userProfile.findUnique.mockResolvedValue(profile);
+      prisma.userProfile.findUnique.mockResolvedValue(profile);
 
       await expect(service.findByIdOrThrow('u-1')).resolves.toEqual(profile);
     });
 
     it('throws NotFoundException when profile is not found', async () => {
-      prismaMock.userProfile.findUnique.mockResolvedValue(null);
+      prisma.userProfile.findUnique.mockResolvedValue(null);
 
       await expect(service.findByIdOrThrow('nope')).rejects.toBeInstanceOf(
         NotFoundException,
@@ -61,12 +65,12 @@ describe('ProfileService', () => {
 
   describe('ensureUsernameIsUnique', () => {
     it('does not throw when username is available', async () => {
-      prismaMock.userProfile.findFirst.mockResolvedValue(null);
+      prisma.userProfile.findFirst.mockResolvedValue(null);
 
       await expect(
         service.ensureUsernameIsUnique('free-name'),
       ).resolves.toBeUndefined();
-      expect(prismaMock.userProfile.findFirst).toHaveBeenCalledWith({
+      expect(prisma.userProfile.findFirst).toHaveBeenCalledWith({
         where: {
           username: { equals: 'free-name', mode: 'insensitive' },
         },
@@ -74,7 +78,7 @@ describe('ProfileService', () => {
     });
 
     it('throws AlreadyExistException when username is taken (case-insensitive)', async () => {
-      prismaMock.userProfile.findFirst.mockResolvedValue(profile);
+      prisma.userProfile.findFirst.mockResolvedValue(profile);
 
       await expect(
         service.ensureUsernameIsUnique('ALEX'),
@@ -91,49 +95,37 @@ describe('ProfileService', () => {
     };
 
     it('creates profile when username is unique', async () => {
-      prismaMock.userProfile.findFirst.mockResolvedValue(null);
-      prismaMock.userProfile.create.mockResolvedValue({
-        id: 'u-1',
-        ...input,
-      });
+      prisma.userProfile.findFirst.mockResolvedValue(null);
+      prisma.userProfile.create.mockResolvedValue(profile);
 
-      await expect(service.create('u-1', input)).resolves.toEqual({
-        id: 'u-1',
-        ...input,
-      });
+      await expect(service.create('u-1', input)).resolves.toEqual(profile);
 
-      expect(prismaMock.userProfile.findFirst).toHaveBeenCalledWith({
+      expect(prisma.userProfile.findFirst).toHaveBeenCalledWith({
         where: { username: { equals: 'alex', mode: 'insensitive' } },
       });
-      expect(prismaMock.userProfile.create).toHaveBeenCalledWith({
+      expect(prisma.userProfile.create).toHaveBeenCalledWith({
         data: { id: 'u-1', ...input },
       });
     });
 
     it('throws AlreadyExistException when username is taken and does not create', async () => {
-      prismaMock.userProfile.findFirst.mockResolvedValue(profile);
+      prisma.userProfile.findFirst.mockResolvedValue(profile);
 
       await expect(service.create('u-2', input)).rejects.toBeInstanceOf(
         AlreadyExistException,
       );
-      expect(prismaMock.userProfile.create).not.toHaveBeenCalled();
+      expect(prisma.userProfile.create).not.toHaveBeenCalled();
     });
 
     it('uses the provided transaction instead of this.prisma', async () => {
-      const tx = {
-        userProfile: {
-          findFirst: vi.fn().mockResolvedValue(null),
-          create: vi.fn().mockResolvedValue({ id: 'u-1', ...input }),
-        },
-      } as unknown as Prisma.TransactionClient;
+      const tx = mockDeep<Prisma.TransactionClient>();
+      tx.userProfile.findFirst.mockResolvedValue(null);
+      tx.userProfile.create.mockResolvedValue(profile);
 
-      await expect(service.create('u-1', input, tx)).resolves.toEqual({
-        id: 'u-1',
-        ...input,
-      });
+      await expect(service.create('u-1', input, tx)).resolves.toEqual(profile);
 
-      expect(prismaMock.userProfile.findFirst).not.toHaveBeenCalled();
-      expect(prismaMock.userProfile.create).not.toHaveBeenCalled();
+      expect(prisma.userProfile.findFirst).not.toHaveBeenCalled();
+      expect(prisma.userProfile.create).not.toHaveBeenCalled();
       expect(tx.userProfile.findFirst).toHaveBeenCalledWith({
         where: { username: { equals: 'alex', mode: 'insensitive' } },
       });
