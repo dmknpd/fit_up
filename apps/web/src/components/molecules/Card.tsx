@@ -17,7 +17,7 @@ type CardProps = {
 
 export function Card({ title, description, children, className }: CardProps) {
   return (
-    <ShadcnCard className={cn('bg-mint-50 px-4 py-8', className)}>
+    <ShadcnCard className={cn('bg-card px-4 py-8', className)}>
       {title && (
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold mb-2">{title}</CardTitle>

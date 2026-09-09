@@ -9,16 +9,8 @@ import { slugify } from '../../common/utils';
 const exerciseInclude = {
   type: true,
   equipment: true,
-  muscleGroups: {
-    include: {
-      muscleGroup: true,
-    },
-  },
+  muscleGroups: true,
 } satisfies Prisma.ExerciseInclude;
-
-type ExerciseWithRelations = Prisma.ExerciseGetPayload<{
-  include: typeof exerciseInclude;
-}>;
 
 @Injectable()
 export class ExercisesService {
@@ -39,15 +31,13 @@ export class ExercisesService {
         type: { connect: { id: typeId } },
         equipment: { connect: { id: equipmentId } },
         muscleGroups: {
-          create: muscleGroupIds.map((muscleGroupId) => ({
-            muscleGroup: { connect: { id: muscleGroupId } },
-          })),
+          connect: muscleGroupIds.map((id) => ({ id })),
         },
       },
       include: exerciseInclude,
     });
 
-    return this.flattenMuscleGroups(exercise);
+    return exercise;
   }
 
   async findPaginated(input: PaginationArgs) {
@@ -57,25 +47,34 @@ export class ExercisesService {
 
     const [items, totalCount] = await Promise.all([
       this.prisma.exercise.findMany({
+        where: { deletedAt: null },
         skip,
         take: limit,
         include: exerciseInclude,
         orderBy: { createdAt: 'desc' },
       }),
-      this.prisma.exercise.count(),
+      this.prisma.exercise.count({ where: { deletedAt: null } }),
     ]);
 
     const totalPages = Math.ceil(totalCount / limit);
 
     return {
-      items: items.map((exercise) => this.flattenMuscleGroups(exercise)),
+      items,
       pagination: { page, limit, totalCount, totalPages },
     };
   }
 
+  async findOptions() {
+    return this.prisma.exercise.findMany({
+      where: { deletedAt: null },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
   async findOne(id: string) {
     const exercise = await this.prisma.exercise.findUnique({
-      where: { id },
+      where: { id, deletedAt: null },
       include: exerciseInclude,
     });
 
@@ -83,12 +82,12 @@ export class ExercisesService {
       throw new NotFoundException(`Exercise with id "${id}" not found`);
     }
 
-    return this.flattenMuscleGroups(exercise);
+    return exercise;
   }
 
   async findOneBySlug(slug: string) {
     const exercise = await this.prisma.exercise.findUnique({
-      where: { slug },
+      where: { slug, deletedAt: null },
       include: exerciseInclude,
     });
 
@@ -96,82 +95,55 @@ export class ExercisesService {
       throw new NotFoundException(`Exercise with slug "${slug}" not found`);
     }
 
-    return this.flattenMuscleGroups(exercise);
+    return exercise;
   }
 
   async delete(id: string) {
-    const exercise = await this.prisma.exercise.delete({
+    const exercise = await this.prisma.exercise.update({
       where: { id },
+      data: { deletedAt: new Date() },
       include: exerciseInclude,
     });
 
-    if (exercise.iconPath) {
-      await this.storage.removeFile(exercise.iconPath);
-    }
-
-    return this.flattenMuscleGroups(exercise);
+    return exercise;
   }
 
   async update(input: UpdateExerciseInput) {
     const { id, typeId, equipmentId, muscleGroupIds, ...data } = input;
 
-    const newIconPath = data.iconPath;
-    let oldIconPath: string | null | undefined;
+    const newImagePath = data.imagePath;
+    let oldImagePath: string | null | undefined;
 
-    if (newIconPath) {
+    if (newImagePath) {
       const previousExercise = await this.prisma.exercise.findUnique({
-        where: { id },
-        select: { iconPath: true },
+        where: { id, deletedAt: null },
+        select: { imagePath: true },
       });
 
-      oldIconPath = previousExercise?.iconPath;
+      oldImagePath = previousExercise?.imagePath;
     }
 
-    const updateData: Prisma.ExerciseUpdateInput = {
-      ...data,
-    };
-
-    if (typeId) {
-      updateData.type = {
-        connect: { id: typeId },
-      };
-    }
-
-    if (equipmentId) {
-      updateData.equipment = {
-        connect: { id: equipmentId },
-      };
-    }
-
-    if (muscleGroupIds) {
-      updateData.muscleGroups = {
-        deleteMany: {},
-        create: muscleGroupIds.map((muscleGroupId) => ({
-          muscleGroup: {
-            connect: { id: muscleGroupId },
-          },
-        })),
-      };
-    }
+    const slug = slugify(data.name);
 
     const exercise = await this.prisma.exercise.update({
-      where: { id },
-      data: updateData,
+      where: { id, deletedAt: null },
+      data: {
+        ...data,
+        slug,
+        type: { connect: { id: typeId } },
+        equipment: { connect: { id: equipmentId } },
+        muscleGroups: {
+          set: muscleGroupIds.map((id) => ({ id })),
+        },
+      },
       include: exerciseInclude,
     });
 
-    // Best-effort: drop the previous icon once it's been replaced.
-    if (newIconPath && oldIconPath && newIconPath !== oldIconPath) {
-      await this.storage.removeFile(oldIconPath);
+    // Best-effort: drop the previous image once it's been replaced.
+    if (newImagePath && oldImagePath && newImagePath !== oldImagePath) {
+      await this.storage.removeFile(oldImagePath);
     }
 
-    return this.flattenMuscleGroups(exercise);
-  }
-
-  private flattenMuscleGroups(exercise: ExerciseWithRelations) {
-    return {
-      ...exercise,
-      muscleGroups: exercise.muscleGroups.map(({ muscleGroup }) => muscleGroup),
-    };
+    return exercise;
   }
 }

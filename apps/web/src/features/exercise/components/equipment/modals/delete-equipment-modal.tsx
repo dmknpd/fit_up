@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactElement } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
@@ -8,14 +9,12 @@ import { EquipmentForm_EquipmentFragment } from '@/lib/graphql/__generated__/gra
 import { DeleteEquipmentMutation } from './delete-equipment-modal.queries';
 
 interface DeleteEquipmentModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  trigger?: ReactElement;
   equipment: EquipmentForm_EquipmentFragment;
 }
 
 export const DeleteEquipmentModal = ({
-  open,
-  onOpenChange,
+  trigger,
   equipment,
 }: DeleteEquipmentModalProps) => {
   const [deleteEquipment, { loading }] = useMutation(DeleteEquipmentMutation, {
@@ -36,8 +35,7 @@ export const DeleteEquipmentModal = ({
 
   return (
     <ConfirmModal
-      open={open}
-      onOpenChange={onOpenChange}
+      trigger={trigger}
       title="Delete Equipment"
       description={
         <>

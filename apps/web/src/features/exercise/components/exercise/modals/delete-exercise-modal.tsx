@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactElement } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
@@ -8,15 +9,13 @@ import { DeleteExerciseMutation } from './delete-exercise-modal.queries';
 import { GetExercisesQuery } from '../list/exercise-list.queries';
 
 interface DeleteExerciseModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  trigger?: ReactElement;
   exercise: ExerciseListItem_ExerciseFragment;
   onDeleted?: () => void;
 }
 
 export const DeleteExerciseModal = ({
-  open,
-  onOpenChange,
+  trigger,
   exercise,
   onDeleted,
 }: DeleteExerciseModalProps) => {
@@ -37,8 +36,7 @@ export const DeleteExerciseModal = ({
 
   return (
     <ConfirmModal
-      open={open}
-      onOpenChange={onOpenChange}
+      trigger={trigger}
       title="Delete Exercise"
       description={
         <>

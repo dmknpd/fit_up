@@ -1,16 +1,29 @@
 'use client';
 
-import { useState, useRef, type DragEvent, type ChangeEvent } from 'react';
+import {
+  useState,
+  useRef,
+  useImperativeHandle,
+  type Ref,
+  type DragEvent,
+  type ChangeEvent,
+} from 'react';
 import { cn } from '@/lib/utils';
+
+export interface ImageUploadHandle {
+  clear: () => void;
+}
 
 interface ImageUploadProps {
   onChange: (file: File | null) => void;
   disabled?: boolean;
   accept?: string;
   maxSize?: number;
+  initialSrc?: string;
+  ref?: Ref<ImageUploadHandle>;
 }
 
-const DEFAULT_ACCEPT = 'image/jpeg,image/png,image/webp';
+const DEFAULT_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif';
 const DEFAULT_MAX_SIZE = 5 * 1024 * 1024; // 5MB
 
 const mimeToLabel: Record<string, string> = {
@@ -39,15 +52,33 @@ export const ImageUpload = ({
   disabled,
   accept = DEFAULT_ACCEPT,
   maxSize = DEFAULT_MAX_SIZE,
+  initialSrc,
+  ref,
 }: ImageUploadProps) => {
   const acceptedTypes = parseAccept(accept);
   const maxSizeMB = maxSize / (1024 * 1024);
 
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | undefined>(undefined);
   const [fileName, setFileName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isDragActive, setIsDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const imageSrc = preview ?? initialSrc;
+  const hasImage = !!imageSrc;
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      clear() {
+        if (preview) URL.revokeObjectURL(preview);
+        setPreview(undefined);
+        setFileName(null);
+        setError(null);
+      },
+    }),
+    [preview],
+  );
 
   const validateFile = (file: File): string | null => {
     if (!acceptedTypes.includes(file.type)) {
@@ -125,11 +156,11 @@ export const ImageUpload = ({
         className={cn(
           'relative flex flex-col items-center justify-center w-full h-32 px-4 transition border-2 border-dashed rounded-lg cursor-pointer',
           isDragActive
-            ? 'border-primary bg-mint-50'
+            ? 'border-primary bg-mint-100'
             : 'border-border hover:border-mint-500',
           disabled && 'opacity-50 cursor-not-allowed',
           error && 'border-destructive bg-destructive/10',
-          preview && 'border-mint-500 bg-mint-50',
+          hasImage && 'border-mint-500 bg-mint-100',
         )}
       >
         <input
@@ -141,10 +172,10 @@ export const ImageUpload = ({
           className="hidden"
         />
 
-        {preview ? (
+        {hasImage ? (
           <img
-            src={preview}
-            alt="Preview"
+            src={imageSrc}
+            alt={preview ? 'Preview' : 'Image'}
             className="max-h-full max-w-full object-contain"
           />
         ) : (

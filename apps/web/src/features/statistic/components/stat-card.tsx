@@ -10,7 +10,7 @@ interface StatCardProps {
 
 export function StatCard({ title, children, className }: StatCardProps) {
   return (
-    <Card className={cn('bg-mint-50', className)} size="sm">
+    <Card className={cn('bg-card', className)} size="sm">
       <CardHeader>
         <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
           {title}

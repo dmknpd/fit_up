@@ -11,8 +11,8 @@ export class Profile {
   @Field()
   username!: string;
 
-  @Field({ nullable: true })
-  avatarUrl?: string;
+  @Field(() => String, { nullable: true })
+  avatarUrl!: string | null;
 
   @Field(() => Sex)
   sex!: Sex;

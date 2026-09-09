@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactElement } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
@@ -8,14 +9,12 @@ import type { MuscleGroupTable_MuscleGroupFragment } from '@/lib/graphql/__gener
 import { DeleteMuscleGroupMutation } from './delete-muscle-group-modal.queries';
 
 interface DeleteMuscleGroupModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  trigger?: ReactElement;
   muscleGroup: MuscleGroupTable_MuscleGroupFragment;
 }
 
 export const DeleteMuscleGroupModal = ({
-  open,
-  onOpenChange,
+  trigger,
   muscleGroup,
 }: DeleteMuscleGroupModalProps) => {
   const [deleteMuscleGroup, { loading }] = useMutation(
@@ -39,8 +38,7 @@ export const DeleteMuscleGroupModal = ({
 
   return (
     <ConfirmModal
-      open={open}
-      onOpenChange={onOpenChange}
+      trigger={trigger}
       title="Delete Muscle Group"
       description={
         <>

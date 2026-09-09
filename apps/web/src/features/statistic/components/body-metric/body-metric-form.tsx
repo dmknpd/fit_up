@@ -67,6 +67,7 @@ export const BodyMetricForm = ({
         label="Weight (kg)"
         type="number"
         placeholder="70"
+        step="0.1"
         registerOptions={{ valueAsNumber: true }}
         autoFocus
       />

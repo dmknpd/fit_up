@@ -1,0 +1,162 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { Prisma } from '../../prisma/generated/client';
+import { StorageService } from '../../storage/storage.service';
+import { PaginationArgs } from '../../../common/graphql/pagination.args';
+import {
+  CreateWorkoutPlanInput,
+  UpdateWorkoutPlanInput,
+} from './workout-plan.input';
+import { slugify } from '../../../common/utils';
+
+export const workoutPlanInclude = {
+  exercises: {
+    include: {
+      exercise: {
+        include: {
+          type: true,
+          equipment: true,
+          muscleGroups: true,
+        },
+      },
+    },
+  },
+} satisfies Prisma.WorkoutPlanInclude;
+
+@Injectable()
+export class WorkoutPlanService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
+
+  async create(input: CreateWorkoutPlanInput) {
+    const { exercises, ...planData } = input;
+
+    const slug = slugify(planData.title);
+
+    const plan = await this.prisma.workoutPlan.create({
+      data: {
+        ...planData,
+        slug,
+        exercises: {
+          create: exercises.map(({ exerciseId, ...data }) => ({
+            exercise: { connect: { id: exerciseId } },
+            ...data,
+          })),
+        },
+      },
+      include: workoutPlanInclude,
+    });
+
+    return plan;
+  }
+
+  async update(input: UpdateWorkoutPlanInput) {
+    const { id, exercises, ...data } = input;
+
+    const previousPlan = await this.prisma.workoutPlan.findUnique({
+      where: { id, deletedAt: null },
+      select: { imagePath: true },
+    });
+
+    if (!previousPlan) {
+      throw new NotFoundException(`WorkoutPlan with id "${id}" not found`);
+    }
+
+    const newImagePath = data.imagePath;
+    const oldImagePath = previousPlan.imagePath;
+
+    const slug = slugify(data.title);
+
+    const plan = await this.prisma.workoutPlan.update({
+      where: { id, deletedAt: null },
+      data: {
+        ...data,
+        slug,
+        exercises: {
+          deleteMany: {},
+          create: exercises.map(({ exerciseId, ...exerciseData }) => ({
+            exercise: { connect: { id: exerciseId } },
+            ...exerciseData,
+          })),
+        },
+      },
+      include: workoutPlanInclude,
+    });
+
+    // Best-effort: drop the previous image once it's been replaced.
+    if (newImagePath && oldImagePath && newImagePath !== oldImagePath) {
+      await this.storage.removeFile(oldImagePath);
+    }
+
+    return plan;
+  }
+
+  async findPaginated(input: PaginationArgs) {
+    const { page, limit } = input;
+
+    const skip = (page - 1) * limit;
+
+    const [items, totalCount] = await Promise.all([
+      this.prisma.workoutPlan.findMany({
+        where: { deletedAt: null },
+        skip,
+        take: limit,
+        include: workoutPlanInclude,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.workoutPlan.count({ where: { deletedAt: null } }),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / limit);
+
+    return {
+      items,
+      pagination: { page, limit, totalCount, totalPages },
+    };
+  }
+
+  async findManyByIds(ids: readonly string[]) {
+    return this.prisma.workoutPlan.findMany({
+      where: { id: { in: [...ids] } },
+      include: workoutPlanInclude,
+    });
+  }
+
+  async findOne(id: string) {
+    const plan = await this.prisma.workoutPlan.findUnique({
+      where: { id, deletedAt: null },
+      include: workoutPlanInclude,
+    });
+
+    if (!plan) {
+      throw new NotFoundException(`WorkoutPlan with id "${id}" not found`);
+    }
+
+    return plan;
+  }
+
+  async delete(id: string) {
+    const plan = await this.prisma.workoutPlan.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+      include: workoutPlanInclude,
+    });
+
+    return plan;
+  }
+
+  async findOneBySlug(slug: string) {
+    const plan = await this.prisma.workoutPlan.findUnique({
+      where: { slug, deletedAt: null },
+      include: workoutPlanInclude,
+    });
+
+    if (!plan) {
+      throw new NotFoundException(`WorkoutPlan with slug "${slug}" not found`);
+    }
+
+    return plan;
+  }
+}

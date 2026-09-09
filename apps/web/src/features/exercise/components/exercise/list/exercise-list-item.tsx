@@ -1,43 +1,41 @@
-import { ImageIcon, TrashIcon } from 'lucide-react';
+'use client';
+
+import { ImageIcon } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { Button } from '@/components/atoms/Button';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { useIsAdmin } from '@/lib/auth/auth-context';
 import { getExerciseImageUrl } from '@/lib/supabase/storage';
 import { ExerciseListItem_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
+import { ROUTES } from '@/lib/routes';
 
-type ExerciseListItemProps = {
-  item: ExerciseListItem_ExerciseFragment;
-  onDelete: (item: ExerciseListItem_ExerciseFragment) => void;
-};
+interface ExerciseListItemProps {
+  exercise: ExerciseListItem_ExerciseFragment;
+}
 
-export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {
-  const isAdmin = useIsAdmin();
-  const meta = [item.type.name, item.equipment.name]
+export function ExerciseListItem({ exercise }: ExerciseListItemProps) {
+  const meta = [exercise.type.name, exercise.equipment.name]
     .filter(Boolean)
     .join(' · ');
 
-  const iconUrl = getExerciseImageUrl(item.iconPath);
+  const iconUrl = getExerciseImageUrl(exercise.imagePath);
 
   return (
     <li>
-      <Link href={`/exercises/${item.slug}`} className="block h-full">
+      <Link href={ROUTES.EXERCISE(exercise.slug)} className="block h-full">
         <Card className="h-full cursor-pointer gap-0 py-0 transition-transform hover:scale-[1.02]">
           <div className="relative h-84 w-full bg-muted">
             {iconUrl ? (
               <Image
                 src={iconUrl}
-                alt={`${item.name} image`}
+                alt={`${exercise.name} image`}
                 fill
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 loading="eager"
@@ -52,31 +50,15 @@ export function ExerciseListItem({ item, onDelete }: ExerciseListItemProps) {
 
           <CardHeader className="pt-(--card-spacing)">
             <CardTitle className="line-clamp-2 capitalize">
-              {item.name}
+              {exercise.name}
             </CardTitle>
             <CardDescription className="line-clamp-2 mb-2">
               {meta}
             </CardDescription>
-            {isAdmin && (
-              <CardAction>
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    onDelete(item);
-                  }}
-                  aria-label={`Delete ${item.name}`}
-                >
-                  <TrashIcon />
-                </Button>
-              </CardAction>
-            )}
           </CardHeader>
 
           <CardContent className="flex flex-wrap gap-1.5 pb-(--card-spacing)">
-            {item.muscleGroups.map((mg) => (
+            {exercise.muscleGroups.map((mg) => (
               <Badge key={mg.id} variant="secondary">
                 {mg.name}
               </Badge>

@@ -74,7 +74,7 @@
   --background: var(--mint-200);
   --foreground: var(--mint-950);
 
-  --card: oklch(0.985 0.01 162);
+  --card: var(--mint-50);
   --card-foreground: var(--mint-950);
 
   --popover: oklch(0.985 0.01 162);

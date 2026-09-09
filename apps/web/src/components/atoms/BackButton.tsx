@@ -17,7 +17,7 @@ export function BackButton({ label = 'Back' }: BackButtonProps) {
   };
 
   return (
-    <Button variant="outline" size="sm" onClick={handleClick}>
+    <Button size="sm" onClick={handleClick}>
       <ArrowLeftIcon />
       {label}
     </Button>

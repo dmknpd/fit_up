@@ -33,7 +33,7 @@ input CreateEquipmentInput {
 input CreateExerciseInput {
   description: String
   equipmentId: String!
-  iconPath: String
+  imagePath: String
   muscleGroupIds: [String!]!
   name: String!
   typeId: String!
@@ -48,10 +48,31 @@ input CreateMuscleGroupInput {
   name: String!
 }
 
+input CreateWorkoutPlanExerciseInput {
+  exerciseId: String!
+  orderIndex: Float!
+  restSeconds: Float
+  targetDurationSeconds: Float
+  targetReps: Float
+  targetSets: Float!
+}
+
+input CreateWorkoutPlanInput {
+  description: String
+  exercises: [CreateWorkoutPlanExerciseInput!]!
+  imagePath: String
+  title: String!
+  xpReward: Float!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
+
+input EndWorkoutSessionInput {
+  id: ID!
+}
 
 type Equipment {
   createdAt: DateTime!
@@ -64,14 +85,30 @@ type Exercise {
   createdAt: DateTime!
   description: String
   equipment: Equipment!
-  iconPath: String
   id: String!
+  imagePath: String
   muscleGroups: [MuscleGroup!]!
   name: String!
   slug: String!
   type: ExerciseType!
   updatedAt: DateTime!
   videoUrl: String
+}
+
+type ExerciseLastMetrics {
+  durationSeconds: Int
+  reps: Int
+  weight: Float
+}
+
+input ExerciseLastMetricsInput {
+  exerciseId: String!
+  workoutPlanId: String!
+}
+
+type ExerciseOption {
+  id: String!
+  name: String!
 }
 
 type ExerciseType {
@@ -86,6 +123,15 @@ type ExercisesPage {
   pagination: Pagination!
 }
 
+input LogWorkoutSetInput {
+  durationSeconds: Float
+  exerciseId: String!
+  reps: Float
+  restSeconds: Float
+  weight: Float
+  workoutSessionId: String!
+}
+
 type MuscleGroup {
   createdAt: DateTime!
   id: String!
@@ -94,20 +140,26 @@ type MuscleGroup {
 }
 
 type Mutation {
+  completeWorkoutSet(input: LogWorkoutSetInput!): WorkoutSessionLog!
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
   createEquipment(input: CreateEquipmentInput!): Equipment!
   createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
+  createWorkoutPlan(input: CreateWorkoutPlanInput!): WorkoutPlan!
   deleteEquipment(id: String!): Equipment!
   deleteExercise(id: String!): Exercise!
   deleteExerciseType(id: String!): ExerciseType!
   deleteMuscleGroup(id: String!): MuscleGroup!
+  deleteWorkoutPlan(id: String!): WorkoutPlan!
+  endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
   onboard(input: OnboardInput!): Profile!
+  startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
   updateEquipment(input: UpdateEquipmentInput!): Equipment!
   updateExercise(input: UpdateExerciseInput!): Exercise!
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
   updateMuscleGroup(input: UpdateMuscleGroupInput!): MuscleGroup!
+  updateWorkoutPlan(input: UpdateWorkoutPlanInput!): WorkoutPlan!
 }
 
 input OnboardInput {
@@ -138,19 +190,30 @@ type Profile {
 }
 
 type Query {
+  activeWorkoutSession: WorkoutSession
   checkUsername(username: String!): Boolean!
   equipments: [Equipment!]!
   exercise(slug: String!): Exercise!
+  exerciseOptions: [ExerciseOption!]!
   exerciseTypes: [ExerciseType!]!
   exercises(limit: Int! = 12, page: Int! = 1): ExercisesPage!
   me: Profile
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
+  myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!
+  workoutPlan(slug: String!): WorkoutPlan!
+  workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
+  workoutSession(id: String!): WorkoutSession!
+  workoutSessions(limit: Int! = 12, page: Int! = 1): WorkoutSessionsPage!
 }
 
 enum Sex {
   female
   male
+}
+
+input StartWorkoutSessionInput {
+  workoutPlanId: String!
 }
 
 input UpdateEquipmentInput {
@@ -160,12 +223,12 @@ input UpdateEquipmentInput {
 
 input UpdateExerciseInput {
   description: String
-  equipmentId: String
-  iconPath: String
+  equipmentId: String!
   id: ID!
-  muscleGroupIds: [String!]
-  name: String
-  typeId: String
+  imagePath: String
+  muscleGroupIds: [String!]!
+  name: String!
+  typeId: String!
   videoUrl: String
 }
 
@@ -177,4 +240,70 @@ input UpdateExerciseTypeInput {
 input UpdateMuscleGroupInput {
   id: String!
   name: String!
+}
+
+input UpdateWorkoutPlanInput {
+  description: String
+  exercises: [CreateWorkoutPlanExerciseInput!]!
+  id: ID!
+  imagePath: String
+  title: String!
+  xpReward: Float!
+}
+
+type WorkoutPlan {
+  createdAt: DateTime!
+  description: String
+  exercises: [WorkoutPlanExercise!]!
+  id: ID!
+  imagePath: String
+  slug: String!
+  title: String!
+  updatedAt: DateTime!
+  xpReward: Float!
+}
+
+type WorkoutPlanExercise {
+  exercise: Exercise!
+  id: ID!
+  orderIndex: Float!
+  restSeconds: Int
+  targetDurationSeconds: Int
+  targetReps: Int
+  targetSets: Float!
+  workoutPlanId: String!
+}
+
+type WorkoutPlansPage {
+  items: [WorkoutPlan!]!
+  pagination: Pagination!
+}
+
+type WorkoutSession {
+  endedAt: DateTime
+  id: ID!
+  logs: [WorkoutSessionLog!]!
+  startedAt: DateTime!
+  userId: String!
+  workoutPlan: WorkoutPlan!
+  workoutPlanId: String!
+  xpAwarded: Int!
+  xpProgress: Int!
+}
+
+type WorkoutSessionLog {
+  durationSeconds: Int
+  exerciseId: String!
+  id: ID!
+  loggedAt: DateTime!
+  reps: Int
+  restSeconds: Int
+  setNumber: Float!
+  weight: Float
+  workoutSessionId: String!
+}
+
+type WorkoutSessionsPage {
+  items: [WorkoutSession!]!
+  pagination: Pagination!
 }

@@ -1,7 +1,6 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
-import { Button } from '@/components/ui/button';
+import { NavLink } from '@/components/atoms/NavLink';
 import high_knees from '@/assets/images/high_knees.gif';
 
 export default function LandingPage() {
@@ -23,21 +22,12 @@ export default function LandingPage() {
           Train, level up, repeat.
         </h1>
         <div className="flex flex-col gap-4 w-full">
-          <Button
-            size="lg"
-            render={<Link href="/register" />}
-            nativeButton={false}
-          >
+          <NavLink href="/register" size="lg" asButton>
             Get Started
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            render={<Link href="/login" />}
-            nativeButton={false}
-          >
+          </NavLink>
+          <NavLink href="/login" variant="outline" size="lg" asButton>
             I already have an account
-          </Button>
+          </NavLink>
         </div>
       </div>
     </div>

@@ -45,7 +45,7 @@ export function DateFilter({ value, onChange, label }: DateFilterProps) {
             <Button
               variant="ghost"
               data-empty={!value.from}
-              className="bg-mint-50 text-sm justify-between gap-2 text-left font-normal data-[empty=true]:text-muted-foreground"
+              className="bg-card text-sm justify-between gap-2 text-left font-normal data-[empty=true]:text-muted-foreground"
             >
               {value.from ? formatDate(value.from) : 'From date'}
               <ChevronDownIcon className="h-3.5 w-3.5" />
@@ -71,7 +71,7 @@ export function DateFilter({ value, onChange, label }: DateFilterProps) {
             <Button
               variant="ghost"
               data-empty={!value.to}
-              className="bg-mint-50 text-sm justify-between gap-2 text-left font-normal data-[empty=true]:text-muted-foreground"
+              className="bg-card text-sm justify-between gap-2 text-left font-normal data-[empty=true]:text-muted-foreground"
             >
               {value.to ? formatDate(value.to) : 'To date'}
               <ChevronDownIcon className="h-3.5 w-3.5" />
@@ -101,12 +101,7 @@ export function DateFilter({ value, onChange, label }: DateFilterProps) {
       </Popover>
 
       {hasFilter && (
-        <Button
-          variant="ghost"
-          size="icon"
-          className="bg-mint-50"
-          onClick={clear}
-        >
+        <Button variant="ghost" size="icon" className="bg-card" onClick={clear}>
           <XIcon />
         </Button>
       )}

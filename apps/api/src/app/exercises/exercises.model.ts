@@ -15,14 +15,14 @@ export class Exercise {
   @Field()
   name!: string;
 
-  @Field({ nullable: true })
-  description?: string;
+  @Field(() => String, { nullable: true })
+  description!: string | null;
 
-  @Field({ nullable: true })
-  iconPath?: string;
+  @Field(() => String, { nullable: true })
+  imagePath!: string | null;
 
-  @Field({ nullable: true })
-  videoUrl?: string;
+  @Field(() => String, { nullable: true })
+  videoUrl!: string | null;
 
   @Field(() => ExerciseType)
   type!: ExerciseType;
@@ -47,4 +47,13 @@ export class ExercisesPage {
 
   @Field(() => Pagination)
   pagination!: Pagination;
+}
+
+@ObjectType()
+export class ExerciseOption {
+  @Field()
+  id!: string;
+
+  @Field()
+  name!: string;
 }

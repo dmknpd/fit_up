@@ -1,13 +1,16 @@
 import { Suspense } from 'react';
+import { PlusIcon } from 'lucide-react';
+
 import { PageWrapper } from '@/components/molecules/PageWrapper';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { AdminOnly } from '@/lib/auth/auth-context';
+import { NavLink } from '@/components/atoms/NavLink';
+import { ROUTES } from '@/lib/routes';
 import { ActionMenu } from '../components/action-menu';
 import {
   ExerciseList,
   ExerciseListSkeleton,
 } from '../components/exercise/list/exercise-list';
-import { CreateExerciseModal } from '../components/exercise/modals/create-exercise-modal';
 import { GetExercisesQuery } from '../components/exercise/list/exercise-list.queries';
 
 export default function ExercisesPage() {
@@ -17,7 +20,10 @@ export default function ExercisesPage() {
       description="Explore exercises with detailed guides and variations"
       actions={
         <AdminOnly>
-          <CreateExerciseModal />
+          <NavLink href={ROUTES.EXERCISE_CREATE} asButton>
+            <PlusIcon />
+            Add Exercise
+          </NavLink>
           <ActionMenu />
         </AdminOnly>
       }

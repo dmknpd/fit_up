@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
@@ -16,6 +15,9 @@ import { useSuspenseQuery } from '@apollo/client/react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/atoms/Button';
+import { DetailList } from '@/components/atoms/DetailList';
+import { DetailListItem } from '@/components/atoms/DetailListItem';
+import { NavLink } from '@/components/atoms/NavLink';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -25,14 +27,11 @@ import { ROUTES } from '@/lib/routes';
 import { formatDate } from '@/lib/utils';
 import { toYouTubeEmbedUrl } from '@/lib/utils/youtube';
 import { DeleteExerciseModal } from '../modals/delete-exercise-modal';
-import { UpdateExerciseModal } from '../modals/update-exercise-modal';
 import { GetExerciseQuery } from './exercise-detail.queries';
 
 export function ExerciseDetail({ slug }: { slug: string }) {
   const router = useRouter();
   const isAdmin = useIsAdmin();
-  const [open, setOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
   const { data } = useSuspenseQuery(GetExerciseQuery, {
     variables: { slug },
   });
@@ -42,27 +41,26 @@ export function ExerciseDetail({ slug }: { slug: string }) {
     ? toYouTubeEmbedUrl(exercise.videoUrl)
     : null;
 
-  const iconUrl = getExerciseImageUrl(exercise.iconPath);
+  const iconUrl = getExerciseImageUrl(exercise.imagePath);
 
   return (
     <div className="grid gap-6">
       <div className="flex flex-col gap-4">
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10">
-          {iconUrl ? (
-            <Image
-              src={iconUrl}
-              alt={`${exercise.name} image`}
-              fill
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              className="size-full object-cover"
-              priority
-            />
-          ) : (
-            <div className="flex size-full items-center justify-center text-muted-foreground">
-              <ImageIcon className="size-12 opacity-40" aria-hidden />
-            </div>
-          )}
-        </div>
+        {iconUrl ? (
+          <Image
+            src={iconUrl}
+            alt={`${exercise.name} image`}
+            width={1600}
+            height={900}
+            sizes="(min-width: 1024px) 45vw,100vw"
+            className="h-auto max-h-[68vh] w-full rounded-xl object-contain bg-muted ring-1 ring-foreground/10"
+            priority
+          />
+        ) : (
+          <div className="flex aspect-video w-full items-center justify-center rounded-xl bg-muted text-muted-foreground ring-1 ring-foreground/10">
+            <ImageIcon className="size-12 opacity-40" aria-hidden />
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-4">
@@ -73,22 +71,28 @@ export function ExerciseDetail({ slug }: { slug: string }) {
             </h2>
             {isAdmin && (
               <div className="flex items-center gap-2">
-                <Button
+                <NavLink
+                  asButton
+                  href={ROUTES.EXERCISE_EDIT(exercise.slug)}
                   variant="outline"
                   size="icon"
-                  onClick={() => setEditOpen(true)}
                   aria-label={`Edit ${exercise.name}`}
                 >
                   <PencilIcon />
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  onClick={() => setOpen(true)}
-                  aria-label={`Delete ${exercise.name}`}
-                >
-                  <TrashIcon />
-                </Button>
+                </NavLink>
+                <DeleteExerciseModal
+                  exercise={exercise}
+                  onDeleted={() => router.push(ROUTES.EXERCISES)}
+                  trigger={
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      aria-label={`Delete ${exercise.name}`}
+                    >
+                      <TrashIcon />
+                    </Button>
+                  }
+                />
               </div>
             )}
           </div>
@@ -123,66 +127,36 @@ export function ExerciseDetail({ slug }: { slug: string }) {
 
         <Separator />
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <InfoBlock icon={<ActivityIcon className="size-4" />} label="Type">
+        <DetailList>
+          <DetailListItem
+            icon={<ActivityIcon className="size-4" />}
+            label="Type"
+          >
             <p className="truncate font-medium capitalize">
               {exercise.type.name}
             </p>
-          </InfoBlock>
-          <InfoBlock icon={<Dumbbell className="size-4" />} label="Equipment">
+          </DetailListItem>
+          <DetailListItem
+            icon={<Dumbbell className="size-4" />}
+            label="Equipment"
+          >
             <p className="truncate font-medium capitalize">
               {exercise.equipment.name}
             </p>
-          </InfoBlock>
-        </div>
-
-        <InfoBlock
-          icon={<BicepsFlexedIcon className="size-4" />}
-          label="Muscle groups"
-        >
-          <div className="mt-2 space-x-1">
-            {exercise.muscleGroups.map((mg) => (
-              <Badge key={mg.id} variant="secondary" className="text-sm p-3">
-                {mg.name}
-              </Badge>
-            ))}
-          </div>
-        </InfoBlock>
-      </div>
-
-      <DeleteExerciseModal
-        open={open}
-        onOpenChange={setOpen}
-        exercise={exercise}
-        onDeleted={() => router.push(ROUTES.EXERCISES)}
-      />
-
-      <UpdateExerciseModal
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        exercise={exercise}
-      />
-    </div>
-  );
-}
-
-function InfoBlock({
-  icon,
-  label,
-  children,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <p className="text-muted-foreground">{label}</p>
-        {children}
+          </DetailListItem>
+          <DetailListItem
+            icon={<BicepsFlexedIcon className="size-4" />}
+            label="Muscle groups"
+          >
+            <div className="mt-2 space-x-1">
+              {exercise.muscleGroups.map((mg) => (
+                <Badge key={mg.id} variant="secondary" className="text-sm p-3">
+                  {mg.name}
+                </Badge>
+              ))}
+            </div>
+          </DetailListItem>
+        </DetailList>
       </div>
     </div>
   );
@@ -192,7 +166,7 @@ export function ExerciseDetailSkeleton() {
   return (
     <div className="grid gap-6">
       <div className="flex flex-col gap-4">
-        <Skeleton className="aspect-video w-full rounded-xl" />
+        <Skeleton className="aspect-[16/10] w-full rounded-xl" />
       </div>
 
       <div className="flex flex-col gap-4">

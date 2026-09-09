@@ -10,10 +10,26 @@ export const ROUTES = {
   HOME: '/dashboard',
   ONBOARDING: '/onboarding',
   STATISTIC: '/statistic',
+
   EXERCISES: '/exercises',
-  EQUIPMENT: '/exercises/equipment',
+  EXERCISE: (slug: string) => `/exercises/${slug}`,
+  EXERCISE_CREATE: '/exercises/create',
+  EXERCISE_EDIT: (slug: string) => `/exercises/${slug}/edit`,
+
+  EQUIPMENTS: '/exercises/equipments',
   EXERCISE_TYPES: '/exercises/types',
   MUSCLE_GROUPS: '/exercises/muscle-groups',
+
+  WORKOUTS: '/workouts',
+  WORKOUT: (slug: string) => `/workouts/${slug}`,
+  WORKOUT_CREATE: '/workouts/create',
+  WORKOUT_EDIT: (slug: string) => `/workouts/${slug}/edit`,
+  WORKOUT_START: (slug: string) => `/workouts/${slug}/start`,
+  WORKOUT_CURRENT: '/workouts/sessions/current',
+
+  WORKOUT_HISTORIES: '/workouts/sessions/history',
+  WORKOUT_HISTORY: (sessionId: string) =>
+    `/workouts/sessions/history/${sessionId}`,
 } as const;
 
 export const GUEST_ONLY = [

@@ -7,8 +7,6 @@ import { EmptyBanner } from '@/components/atoms/EmptyBanner';
 import { Pagination } from '@/components/molecules/Pagination';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ExerciseListItem } from './exercise-list-item';
-import { DeleteExerciseModal } from '../modals/delete-exercise-modal';
-import type { ExerciseListItem_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
 import { GetExercisesQuery } from './exercise-list.queries';
 
 const PAGE_SIZE = 12;
@@ -18,9 +16,6 @@ export const ExerciseList = () => {
   const { data } = useSuspenseQuery(GetExercisesQuery, {
     variables: { page, limit: PAGE_SIZE },
   });
-  const [deleteItem, setDeleteItem] =
-    useState<ExerciseListItem_ExerciseFragment | null>(null);
-
   const { items, pagination } = data.exercises;
 
   if (items.length === 0) {
@@ -31,11 +26,7 @@ export const ExerciseList = () => {
     <div className="flex flex-col gap-4">
       <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <ExerciseListItem
-            key={item.id}
-            item={item}
-            onDelete={setDeleteItem}
-          />
+          <ExerciseListItem key={item.id} exercise={item} />
         ))}
       </ul>
 
@@ -46,16 +37,6 @@ export const ExerciseList = () => {
           startTransition(() => setPage(nextPage));
         }}
       />
-
-      {deleteItem && (
-        <DeleteExerciseModal
-          open={!!deleteItem}
-          onOpenChange={(open) => {
-            if (!open) setDeleteItem(null);
-          }}
-          exercise={deleteItem}
-        />
-      )}
     </div>
   );
 };
