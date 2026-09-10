@@ -26,7 +26,7 @@ import {
 import {
   uploadExerciseImage,
   deleteImage,
-  getExerciseImageUrl,
+  getPublicImageUrl,
 } from '@/lib/supabase/storage';
 import { updateInCache } from '@/lib/apollo/cache';
 import type { ExerciseForm_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
@@ -84,7 +84,7 @@ export const ExerciseForm = ({ exercise }: ExerciseFormProps) => {
 
   const loading = isEdit ? updateLoading : createLoading;
   const initialImageUrl = isEdit
-    ? (getExerciseImageUrl(exercise?.imagePath) ?? undefined)
+    ? (getPublicImageUrl(exercise?.imagePath) ?? undefined)
     : undefined;
 
   const isSubmitting = loading || uploading;

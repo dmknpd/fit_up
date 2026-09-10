@@ -21,7 +21,7 @@ describe('BodyMetricService', () => {
   const profile = {
     id: 'u-1',
     username: 'alex',
-    avatarUrl: null,
+    avatarPath: null,
     sex: Sex.male,
     heightCm: 180,
     birthday: new Date('1990-01-01'),

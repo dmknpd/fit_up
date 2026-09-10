@@ -4,7 +4,7 @@ export const Onboard_Profile = graphql(`
   fragment Onboard_Profile on Profile {
     id
     username
-    avatarUrl
+    avatarPath
     heightCm
     birthday
     createdAt

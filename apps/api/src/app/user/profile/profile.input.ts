@@ -25,7 +25,7 @@ export class CreateProfileInput {
 
   @Field({ nullable: true })
   @IsOptional()
-  avatarUrl?: string;
+  avatarPath?: string;
 
   @Field(() => Sex)
   @IsEnum(Sex)

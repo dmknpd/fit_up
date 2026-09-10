@@ -40,18 +40,7 @@ export async function uploadWorkoutPlanImage(file: File): Promise<string> {
   return uploadImage(file, WORKOUTS_FOLDER);
 }
 
-export function getExerciseImageUrl(
-  path: string | null | undefined,
-): string | null {
-  if (!path) return null;
-
-  const supabase = createSupabaseBrowserClient();
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-
-  return data.publicUrl;
-}
-
-export function getWorkoutPlanImageUrl(
+export function getPublicImageUrl(
   path: string | null | undefined,
 ): string | null {
   if (!path) return null;

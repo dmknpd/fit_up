@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { getWorkoutPlanImageUrl } from '@/lib/supabase/storage';
+import { getPublicImageUrl } from '@/lib/supabase/storage';
 import type { WorkoutPlanListItem_WorkoutPlanFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
 import Link from 'next/link';
@@ -21,7 +21,7 @@ interface WorkoutPlanListItemProps {
 }
 
 export function WorkoutPlanListItem({ plan }: WorkoutPlanListItemProps) {
-  const iconUrl = getWorkoutPlanImageUrl(plan.imagePath);
+  const iconUrl = getPublicImageUrl(plan.imagePath);
   const exerciseCount = plan.exercises.length;
 
   return (
