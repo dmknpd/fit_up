@@ -11,8 +11,11 @@
     "web:build": "nx build @org/web",
     "web:lint": "nx lint @org/web",
     "web:codegen": "nx codegen @org/web",
+    "api:test": "nx test @org/api",
+    "web:test": "nx test @org/web",
     "build": "nx run-many --target=build --all",
     "lint": "nx run-many --target=lint --all",
+    "test": "nx run-many --target=test --all",
     "typecheck": "nx run-many --target=typecheck --all",
     "graph": "nx graph",
     "db:generate": "nx prisma-generate @org/api",
@@ -39,6 +42,7 @@
     "@nx/nest": "^23.1.0",
     "@nx/next": "^23.1.0",
     "@nx/node": "23.1.0",
+    "@nx/vitest": "23.1.0",
     "@nx/web": "23.1.0",
     "@nx/webpack": "23.1.0",
     "@swc-node/register": "1.11.1",
@@ -46,6 +50,9 @@
     "@swc/core": "1.15.8",
     "@swc/helpers": "0.5.18",
     "@types/node": "^24.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "@vitest/coverage-v8": "~4.1.0",
+    "@vitest/ui": "~4.1.0",
     "eslint": "^9.8.0",
     "eslint-config-next": "^16.1.6",
     "eslint-config-prettier": "^10.0.0",
@@ -54,6 +61,7 @@
     "eslint-plugin-react": "^7.35.0",
     "eslint-plugin-react-hooks": "5.0.0",
     "husky": "^9.1.7",
+    "jsdom": "^27.1.0",
     "lint-staged": "^17.2.0",
     "nx": "23.1.0",
     "prettier": "^3.8.1",
@@ -61,6 +69,8 @@
     "tslib": "^2.3.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.58.0",
+    "vite": "^8.0.0",
+    "vitest": "~4.1.0",
     "webpack": "^5.101.3",
     "webpack-cli": "^7.0.0",
     "webpack-dev-server": "^5.2.1"
@@ -69,5 +79,6 @@
     "packages/*",
     "apps/*",
     "libs/*"
-  ]
+  ],
+  "dependencies": {}
 }

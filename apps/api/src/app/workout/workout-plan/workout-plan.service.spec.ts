@@ -1,0 +1,304 @@
+import { NotFoundException } from '@nestjs/common';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockDeep, mockReset } from 'vitest-mock-extended';
+
+import { PaginationArgs } from '../../../common/graphql/pagination.args';
+import { PrismaService } from '../../prisma/prisma.service';
+import type { StorageService } from '../../storage/storage.service';
+import {
+  CreateWorkoutPlanInput,
+  UpdateWorkoutPlanInput,
+} from './workout-plan.input';
+import { WorkoutPlanService, workoutPlanInclude } from './workout-plan.service';
+
+describe('WorkoutPlanService', () => {
+  let service: WorkoutPlanService;
+
+  const prisma = mockDeep<PrismaService>();
+  const storage = mockDeep<StorageService>();
+
+  const exercise = {
+    exerciseId: 'ex-1',
+    targetSets: 3,
+    targetReps: 12,
+    restSeconds: 60,
+    orderIndex: 1,
+  };
+
+  const planRow = {
+    id: 'p-1',
+    slug: 'push-day-prime',
+    title: 'Push Day Prime',
+    description: null,
+    imagePath: null,
+    xpReward: 100,
+    createdAt: new Date('2026-01-15T10:00:00Z'),
+    updatedAt: new Date('2026-01-15T10:00:00Z'),
+    deletedAt: null,
+  };
+
+  const plan = { ...planRow, exercises: [] };
+
+  beforeEach(() => {
+    mockReset(prisma);
+    mockReset(storage);
+    service = new WorkoutPlanService(prisma, storage);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  describe('create', () => {
+    const input: CreateWorkoutPlanInput = {
+      title: 'Push Day Prime',
+      description: 'Chest, shoulders and triceps',
+      imagePath: undefined,
+      xpReward: 100,
+      exercises: [exercise],
+    };
+
+    it('creates a plan with a slugified title and connected exercises', async () => {
+      prisma.workoutPlan.create.mockResolvedValue(plan);
+
+      await expect(service.create(input)).resolves.toEqual(plan);
+
+      expect(prisma.workoutPlan.create).toHaveBeenCalledWith({
+        data: {
+          title: 'Push Day Prime',
+          description: 'Chest, shoulders and triceps',
+          imagePath: undefined,
+          xpReward: 100,
+          slug: 'push-day-prime',
+          exercises: {
+            create: [
+              {
+                exercise: { connect: { id: 'ex-1' } },
+                targetSets: 3,
+                targetReps: 12,
+                restSeconds: 60,
+                orderIndex: 1,
+              },
+            ],
+          },
+        },
+        include: workoutPlanInclude,
+      });
+    });
+
+    it('creates a plan without optional fields', async () => {
+      prisma.workoutPlan.create.mockResolvedValue(plan);
+      const minimalInput: CreateWorkoutPlanInput = {
+        title: 'Leg Day',
+        xpReward: 80,
+        exercises: [exercise],
+      };
+
+      await service.create(minimalInput);
+
+      expect(prisma.workoutPlan.create).toHaveBeenCalledWith({
+        data: {
+          title: 'Leg Day',
+          xpReward: 80,
+          slug: 'leg-day',
+          exercises: {
+            create: [
+              {
+                exercise: { connect: { id: 'ex-1' } },
+                targetSets: 3,
+                targetReps: 12,
+                restSeconds: 60,
+                orderIndex: 1,
+              },
+            ],
+          },
+        },
+        include: workoutPlanInclude,
+      });
+    });
+  });
+
+  describe('update', () => {
+    const input: UpdateWorkoutPlanInput = {
+      id: 'p-1',
+      title: 'Push Day Pro',
+      xpReward: 150,
+      exercises: [exercise],
+    };
+
+    it('throws NotFoundException when the plan does not exist', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(null);
+
+      await expect(service.update(input)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(prisma.workoutPlan.update).not.toHaveBeenCalled();
+    });
+
+    it('updates the plan, replaces its exercises and slugifies the title', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(planRow);
+      prisma.workoutPlan.update.mockResolvedValue(plan);
+
+      await expect(service.update(input)).resolves.toEqual(plan);
+
+      expect(prisma.workoutPlan.update).toHaveBeenCalledWith({
+        where: { id: 'p-1', deletedAt: null },
+        data: {
+          title: 'Push Day Pro',
+          xpReward: 150,
+          slug: 'push-day-pro',
+          exercises: {
+            deleteMany: {},
+            create: [
+              {
+                exercise: { connect: { id: 'ex-1' } },
+                targetSets: 3,
+                targetReps: 12,
+                restSeconds: 60,
+                orderIndex: 1,
+              },
+            ],
+          },
+        },
+        include: workoutPlanInclude,
+      });
+      expect(storage.removeFile).not.toHaveBeenCalled();
+    });
+
+    it('removes the previous image when it is replaced', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue({
+        ...planRow,
+        imagePath: 'old.png',
+      });
+      prisma.workoutPlan.update.mockResolvedValue(plan);
+
+      await service.update({ ...input, imagePath: 'new.png' });
+
+      expect(storage.removeFile).toHaveBeenCalledWith('old.png');
+    });
+
+    it('does not remove the image when it stays the same', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue({
+        ...planRow,
+        imagePath: 'same.png',
+      });
+      prisma.workoutPlan.update.mockResolvedValue(plan);
+
+      await service.update({ ...input, imagePath: 'same.png' });
+
+      expect(storage.removeFile).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('findPaginated', () => {
+    it('returns items with pagination metadata', async () => {
+      prisma.workoutPlan.findMany.mockResolvedValue([plan]);
+      prisma.workoutPlan.count.mockResolvedValue(25);
+      const pagination: PaginationArgs = { page: 2, limit: 10 };
+
+      await expect(service.findPaginated(pagination)).resolves.toEqual({
+        items: [plan],
+        pagination: { page: 2, limit: 10, totalCount: 25, totalPages: 3 },
+      });
+
+      expect(prisma.workoutPlan.findMany).toHaveBeenCalledWith({
+        where: { deletedAt: null },
+        skip: 10,
+        take: 10,
+        include: workoutPlanInclude,
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(prisma.workoutPlan.count).toHaveBeenCalledWith({
+        where: { deletedAt: null },
+      });
+    });
+
+    it('returns an empty page with zero pages when nothing matches', async () => {
+      prisma.workoutPlan.findMany.mockResolvedValue([]);
+      prisma.workoutPlan.count.mockResolvedValue(0);
+      const pagination: PaginationArgs = { page: 1, limit: 12 };
+
+      await expect(service.findPaginated(pagination)).resolves.toEqual({
+        items: [],
+        pagination: { page: 1, limit: 12, totalCount: 0, totalPages: 0 },
+      });
+    });
+  });
+
+  describe('findManyByIds', () => {
+    it('finds plans by the given ids', async () => {
+      prisma.workoutPlan.findMany.mockResolvedValue([plan]);
+
+      await expect(service.findManyByIds(['p-1', 'p-2'])).resolves.toEqual([
+        plan,
+      ]);
+
+      expect(prisma.workoutPlan.findMany).toHaveBeenCalledWith({
+        where: { id: { in: ['p-1', 'p-2'] } },
+        include: workoutPlanInclude,
+      });
+    });
+  });
+
+  describe('findOne', () => {
+    it('returns the plan when found', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(plan);
+
+      await expect(service.findOne('p-1')).resolves.toEqual(plan);
+
+      expect(prisma.workoutPlan.findUnique).toHaveBeenCalledWith({
+        where: { id: 'p-1', deletedAt: null },
+        include: workoutPlanInclude,
+      });
+    });
+
+    it('throws NotFoundException when the plan is not found', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(null);
+
+      await expect(service.findOne('nope')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('findOneBySlug', () => {
+    it('returns the plan when found by slug', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(plan);
+
+      await expect(service.findOneBySlug('push-day-prime')).resolves.toEqual(
+        plan,
+      );
+
+      expect(prisma.workoutPlan.findUnique).toHaveBeenCalledWith({
+        where: { slug: 'push-day-prime', deletedAt: null },
+        include: workoutPlanInclude,
+      });
+    });
+
+    it('throws NotFoundException when no plan matches the slug', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(null);
+
+      await expect(service.findOneBySlug('nope')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('delete', () => {
+    it('soft-deletes the plan by setting deletedAt', async () => {
+      const deletedAt = new Date('2026-01-15T10:00:00Z');
+
+      vi.useFakeTimers({ now: deletedAt });
+
+      prisma.workoutPlan.update.mockResolvedValue(plan);
+
+      await expect(service.delete('p-1')).resolves.toEqual(plan);
+
+      expect(prisma.workoutPlan.update).toHaveBeenCalledWith({
+        where: { id: 'p-1' },
+        data: { deletedAt },
+        include: workoutPlanInclude,
+      });
+    });
+  });
+});

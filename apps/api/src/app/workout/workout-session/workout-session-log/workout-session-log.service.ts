@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { Prisma } from '../../../prisma/generated/client';
 import { PrismaService } from '../../../prisma/prisma.service';
 import {
   ExerciseLastMetricsInput,
@@ -52,22 +53,34 @@ export class WorkoutSessionLogService {
       );
     }
 
-    const log = await this.prisma.workoutSessionLog.create({
-      data: {
-        workoutSessionId: session.id,
-        exerciseId: input.exerciseId,
-        setNumber,
-        reps: input.reps,
-        weight: input.weight,
-        durationSeconds: input.durationSeconds,
-        restSeconds: input.restSeconds,
-      },
-    });
+    try {
+      const log = await this.prisma.workoutSessionLog.create({
+        data: {
+          workoutSessionId: session.id,
+          exerciseId: input.exerciseId,
+          setNumber,
+          reps: input.reps,
+          weight: input.weight,
+          durationSeconds: input.durationSeconds,
+          restSeconds: input.restSeconds,
+        },
+      });
 
-    return {
-      ...log,
-      weight: log.weight ? log.weight.toNumber() : null,
-    };
+      return {
+        ...log,
+        weight: log.weight ? log.weight.toNumber() : null,
+      };
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          `Set ${setNumber} for this exercise is already logged`,
+        );
+      }
+      throw error;
+    }
   }
 
   async findLastMetrics(userId: string, input: ExerciseLastMetricsInput) {

@@ -1,5 +1,5 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsInt, IsOptional, IsUUID, Min, ValidateIf } from 'class-validator';
+import { IsInt, IsOptional, IsUUID, Min } from 'class-validator';
 import { IsXor } from '../../../../common/decorators/is-xor.decorator';
 
 @InputType()
