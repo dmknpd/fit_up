@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/proxy';
-import { ROUTES, GUEST_ONLY, PUBLIC } from './lib/routes';
+import { ROUTES, GUEST_ONLY, PUBLIC, isAdminOnlyRoute } from './lib/routes';
 
 export async function proxy(request: NextRequest) {
-  const { response, isAuthenticated } = await updateSession(request);
+  const { response, isAuthenticated, isAdmin } = await updateSession(request);
 
   const pathname = request.nextUrl.pathname;
 
@@ -15,6 +15,13 @@ export async function proxy(request: NextRequest) {
   // Everything not in guest list is protected
   if (!GUEST_ONLY.includes(pathname) && !isAuthenticated) {
     return NextResponse.redirect(new URL(ROUTES.LANDING, request.url));
+  }
+
+  // Admin-only routes
+  if (isAdminOnlyRoute(pathname) && !isAdmin) {
+    return NextResponse.rewrite(new URL(ROUTES.NOT_FOUND, request.url), {
+      status: 404,
+    });
   }
 
   if (GUEST_ONLY.includes(pathname) && isAuthenticated) {

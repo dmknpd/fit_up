@@ -33,5 +33,11 @@ export async function updateSession(request: NextRequest) {
   // with the Supabase client, your users may be randomly logged out.
   const { data } = await supabase.auth.getClaims();
 
-  return { response: supabaseResponse, isAuthenticated: !!data };
+  const role = data?.claims?.app_metadata?.role;
+
+  return {
+    response: supabaseResponse,
+    isAuthenticated: !!data,
+    isAdmin: role === 'admin',
+  };
 }

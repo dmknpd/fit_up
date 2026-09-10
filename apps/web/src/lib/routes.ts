@@ -10,6 +10,7 @@ export const ROUTES = {
   HOME: '/dashboard',
   ONBOARDING: '/onboarding',
   STATISTIC: '/statistic',
+  PROFILE: '/profile',
 
   EXERCISES: '/exercises',
   EXERCISE: (slug: string) => `/exercises/${slug}`,
@@ -30,6 +31,8 @@ export const ROUTES = {
   WORKOUT_HISTORIES: '/workouts/sessions/history',
   WORKOUT_HISTORY: (sessionId: string) =>
     `/workouts/sessions/history/${sessionId}`,
+
+  NOT_FOUND: '/404',
 } as const;
 
 export const GUEST_ONLY = [
@@ -45,3 +48,19 @@ export const PUBLIC = [
   ROUTES.RESET_PASSWORD,
   ROUTES.AUTH_ERROR,
 ] as readonly string[];
+
+export const ADMIN_ONLY = [
+  ROUTES.EQUIPMENTS,
+  ROUTES.EXERCISE_TYPES,
+  ROUTES.MUSCLE_GROUPS,
+  ROUTES.EXERCISE_CREATE,
+  ROUTES.WORKOUT_CREATE,
+] as readonly string[];
+
+export function isAdminOnlyRoute(pathname: string) {
+  return (
+    ADMIN_ONLY.includes(pathname) ||
+    /^\/workouts\/[^/]+\/edit$/.test(pathname) ||
+    /^\/exercises\/[^/]+\/edit$/.test(pathname)
+  );
+}
