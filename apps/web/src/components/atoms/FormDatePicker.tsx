@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { ChevronDownIcon } from 'lucide-react';
+import { subYears } from 'date-fns';
 import {
   useFormContext,
   Controller,
@@ -20,12 +21,18 @@ import {
 import { Field, FieldLabel, FieldError } from '@/components/ui/field';
 import { formatDate } from '@/lib/utils';
 
+type CalendarProps = React.ComponentProps<typeof Calendar>;
+
 interface FormDatePickerProps {
   name: string;
   label: string;
   registerOptions?: RegisterOptions;
   className?: string;
   disabled?: Matcher | Matcher[];
+  captionLayout?: CalendarProps['captionLayout'];
+  startMonth?: Date;
+  endMonth?: Date;
+  defaultMonth?: Date;
 }
 
 export const FormDatePicker = ({
@@ -34,6 +41,10 @@ export const FormDatePicker = ({
   className,
   registerOptions,
   disabled,
+  captionLayout = 'dropdown',
+  startMonth,
+  endMonth,
+  defaultMonth,
 }: FormDatePickerProps) => {
   const {
     control,
@@ -41,6 +52,13 @@ export const FormDatePicker = ({
   } = useFormContext();
 
   const error = get(errors, name);
+
+  const today = React.useMemo(() => new Date(), []);
+  const firstMonth = React.useMemo(
+    () => startMonth ?? subYears(today, 100),
+    [startMonth, today],
+  );
+  const lastMonth = React.useMemo(() => endMonth ?? today, [endMonth, today]);
 
   return (
     <Field className={className} data-invalid={!!error || undefined}>
@@ -79,7 +97,10 @@ export const FormDatePicker = ({
                   onSelect={(date) =>
                     field.onChange(date ? date.toISOString() : '')
                   }
-                  defaultMonth={dateValue}
+                  defaultMonth={defaultMonth ?? dateValue ?? lastMonth}
+                  captionLayout={captionLayout}
+                  startMonth={firstMonth}
+                  endMonth={lastMonth}
                   disabled={disabled}
                 />
               </PopoverContent>

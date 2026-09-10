@@ -2,6 +2,7 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { subYears } from 'date-fns';
 import { useMutation } from '@apollo/client/react';
 
 import {
@@ -76,6 +77,7 @@ export const BodyMetricForm = ({
         <FormDatePicker
           name="createdAt"
           label="Date"
+          startMonth={subYears(new Date(), 2)}
           disabled={{ after: new Date() }}
         />
       )}
