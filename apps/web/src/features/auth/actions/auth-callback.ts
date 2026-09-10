@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createSupabaseServerClientWithCookies } from '@/lib/supabase/server';
 import { ROUTES } from '@/lib/routes';
 
 export async function handleAuthCallback(request: NextRequest) {
@@ -21,7 +21,7 @@ export async function handleAuthCallback(request: NextRequest) {
   // Create the redirect response first, then let Supabase write cookies into it
   const response = NextResponse.redirect(new URL(next, request.url));
 
-  const supabase = createSupabaseServerClient({
+  const supabase = createSupabaseServerClientWithCookies({
     getAll() {
       return request.cookies.getAll();
     },

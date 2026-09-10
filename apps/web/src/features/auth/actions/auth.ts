@@ -2,7 +2,7 @@
 
 import { getEnvOrThrow } from '@/lib/env';
 import { ROUTES } from '@/lib/routes';
-import { createSupabaseClient } from '@/lib/supabase/server';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
@@ -14,7 +14,7 @@ export async function login(data: {
   email: string;
   password: string;
 }): Promise<AuthResult> {
-  const supabase = await createSupabaseClient();
+  const supabase = await createSupabaseServerClient();
 
   const { error } = await supabase.auth.signInWithPassword(data);
 
@@ -30,7 +30,7 @@ export async function register(data: {
   email: string;
   password: string;
 }): Promise<AuthResult> {
-  const supabase = await createSupabaseClient();
+  const supabase = await createSupabaseServerClient();
 
   const origin = getEnvOrThrow('NEXT_PUBLIC_APP_URL');
 
@@ -59,7 +59,7 @@ export async function register(data: {
 export async function forgotPassword(data: {
   email: string;
 }): Promise<AuthResult> {
-  const supabase = await createSupabaseClient();
+  const supabase = await createSupabaseServerClient();
 
   const origin = getEnvOrThrow('NEXT_PUBLIC_APP_URL');
 
@@ -78,7 +78,7 @@ export async function forgotPassword(data: {
 export async function resetPassword(data: {
   password: string;
 }): Promise<AuthResult> {
-  const supabase = await createSupabaseClient();
+  const supabase = await createSupabaseServerClient();
 
   const { error } = await supabase.auth.updateUser({ password: data.password });
 
@@ -91,7 +91,7 @@ export async function resetPassword(data: {
 }
 
 export async function signInWithGoogle(): Promise<AuthResult> {
-  const supabase = await createSupabaseClient();
+  const supabase = await createSupabaseServerClient();
   const origin = getEnvOrThrow('NEXT_PUBLIC_APP_URL');
 
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -113,7 +113,7 @@ export async function signInWithGoogle(): Promise<AuthResult> {
 }
 
 export async function logout() {
-  const supabase = await createSupabaseClient();
+  const supabase = await createSupabaseServerClient();
 
   await supabase.auth.signOut();
 

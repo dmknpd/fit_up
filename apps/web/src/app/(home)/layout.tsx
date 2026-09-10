@@ -1,17 +1,17 @@
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AuthProvider } from '@/lib/auth/auth-context';
-import { isAdmin } from '@/lib/auth/guards';
+import { requireProfile } from '@/lib/auth/guards';
 
-export default async function DashboardLayout({
+export default async function HomeLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const admin = await isAdmin();
+  const profile = await requireProfile();
 
   return (
-    <AuthProvider isAdmin={admin}>
+    <AuthProvider isAdmin={profile.isAdmin}>
       <SidebarProvider>
         <AppSidebar />
         <main className="flex w-full flex-1 flex-col items-center p-4">
