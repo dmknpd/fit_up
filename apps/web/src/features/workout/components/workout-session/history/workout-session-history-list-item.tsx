@@ -10,6 +10,8 @@ import { ROUTES } from '@/lib/routes';
 import { formatDate } from '@/lib/utils';
 import { SessionStatusBadge } from './workout-session-status';
 
+const MAX_DISPLAYABLE_DURATION_MINUTES = 5 * 60;
+
 interface WorkoutSessionHistoryListItemProps {
   session: WorkoutSessionHistoryItem_WorkoutSessionFragment;
 }
@@ -18,9 +20,14 @@ export function WorkoutSessionHistoryListItem({
   session,
 }: WorkoutSessionHistoryListItemProps) {
   const endedAt = session.endedAt ? new Date(session.endedAt) : null;
-  const durationMinutes = endedAt
+  const rawDurationMinutes = endedAt
     ? differenceInMinutes(endedAt, new Date(session.startedAt))
     : null;
+
+  const durationMinutes =
+    rawDurationMinutes && rawDurationMinutes <= MAX_DISPLAYABLE_DURATION_MINUTES
+      ? rawDurationMinutes
+      : null;
 
   const {
     xpAwarded,
