@@ -6,6 +6,7 @@ import { AlreadyExistException } from '../../../common/exception/already-exist.e
 import type { Prisma } from '../../prisma/generated/client';
 import { Sex } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
+import type { StorageService } from '../../storage/storage.service';
 import { CreateProfileInput } from './profile.input';
 import { ProfileService } from './profile.service';
 
@@ -13,6 +14,7 @@ describe('ProfileService', () => {
   let service: ProfileService;
 
   const prisma = mockDeep<PrismaService>();
+  const storage = mockDeep<StorageService>();
 
   const profile = {
     id: 'u-1',
@@ -27,7 +29,8 @@ describe('ProfileService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    service = new ProfileService(prisma);
+    mockReset(storage);
+    service = new ProfileService(prisma, storage);
   });
 
   describe('findById', () => {
@@ -132,6 +135,107 @@ describe('ProfileService', () => {
       expect(tx.userProfile.create).toHaveBeenCalledWith({
         data: { id: 'u-1', ...input },
       });
+    });
+  });
+
+  describe('update', () => {
+    const updatedProfile = { ...profile, heightCm: 190 };
+
+    const input = {
+      sex: Sex.male,
+      heightCm: 190,
+      birthday: new Date('2000-01-01'),
+    };
+
+    beforeEach(() => {
+      prisma.userProfile.findUnique.mockResolvedValue(profile);
+      prisma.userProfile.update.mockResolvedValue(updatedProfile);
+    });
+
+    it('updates the profile of the current user', async () => {
+      await expect(service.update('u-1', input)).resolves.toEqual(
+        updatedProfile,
+      );
+
+      expect(prisma.userProfile.update).toHaveBeenCalledWith({
+        where: { id: 'u-1' },
+        data: input,
+      });
+    });
+
+    it('throws NotFoundException when profile is missing and does not update', async () => {
+      prisma.userProfile.findUnique.mockResolvedValue(null);
+
+      await expect(service.update('nope', input)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(prisma.userProfile.update).not.toHaveBeenCalled();
+    });
+
+    it('does not touch username uniqueness (username is immutable)', async () => {
+      await service.update('u-1', input);
+
+      expect(prisma.userProfile.findFirst).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateAvatar', () => {
+    const updatedProfile = { ...profile, avatarPath: 'avatars/u-1.png' };
+
+    it('updates the avatar of the current user', async () => {
+      prisma.userProfile.findUnique.mockResolvedValue(profile);
+      prisma.userProfile.update.mockResolvedValue(updatedProfile);
+
+      await expect(
+        service.updateAvatar('u-1', 'avatars/u-1.png'),
+      ).resolves.toEqual(updatedProfile);
+
+      expect(prisma.userProfile.update).toHaveBeenCalledWith({
+        where: { id: 'u-1' },
+        data: { avatarPath: 'avatars/u-1.png' },
+      });
+    });
+
+    it('throws NotFoundException when profile is missing and does not update', async () => {
+      prisma.userProfile.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.updateAvatar('nope', 'avatars/nope.png'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(prisma.userProfile.update).not.toHaveBeenCalled();
+    });
+
+    it('removes the previous avatar file when it is replaced', async () => {
+      prisma.userProfile.findUnique.mockResolvedValue({
+        ...profile,
+        avatarPath: 'avatars/old.png',
+      });
+      prisma.userProfile.update.mockResolvedValue(updatedProfile);
+
+      await service.updateAvatar('u-1', 'avatars/u-1.png');
+
+      expect(storage.removeFile).toHaveBeenCalledWith('avatars/old.png');
+    });
+
+    it('keeps the previous avatar file when the path is unchanged', async () => {
+      prisma.userProfile.findUnique.mockResolvedValue({
+        ...profile,
+        avatarPath: 'avatars/same.png',
+      });
+      prisma.userProfile.update.mockResolvedValue(updatedProfile);
+
+      await service.updateAvatar('u-1', 'avatars/same.png');
+
+      expect(storage.removeFile).not.toHaveBeenCalled();
+    });
+
+    it('does not remove anything when there was no previous avatar', async () => {
+      prisma.userProfile.findUnique.mockResolvedValue(profile);
+      prisma.userProfile.update.mockResolvedValue(updatedProfile);
+
+      await service.updateAvatar('u-1', 'avatars/u-1.png');
+
+      expect(storage.removeFile).not.toHaveBeenCalled();
     });
   });
 });

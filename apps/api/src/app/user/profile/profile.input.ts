@@ -1,8 +1,7 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, InputType, OmitType } from '@nestjs/graphql';
 import {
   MinLength,
   IsDate,
-  IsOptional,
   IsString,
   IsInt,
   IsEnum,
@@ -23,10 +22,6 @@ export class CreateProfileInput {
   @MaxLength(30)
   username!: string;
 
-  @Field({ nullable: true })
-  @IsOptional()
-  avatarPath?: string;
-
   @Field(() => Sex)
   @IsEnum(Sex)
   sex!: Sex;
@@ -42,3 +37,8 @@ export class CreateProfileInput {
   @IsDate()
   birthday!: Date;
 }
+
+@InputType()
+export class UpdateProfileInput extends OmitType(CreateProfileInput, [
+  'username',
+]) {}

@@ -1,12 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CreateProfileInput } from './profile.input';
+import { CreateProfileInput, UpdateProfileInput } from './profile.input';
 import { AlreadyExistException } from '../../../common/exception/already-exist.exception';
+import { StorageService } from '../../storage/storage.service';
 import type { Prisma } from '../../prisma/generated/client';
 
 @Injectable()
 export class ProfileService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
 
   async findById(id: string) {
     return this.prisma.userProfile.findUnique({ where: { id } });
@@ -37,6 +41,31 @@ export class ProfileService {
         ...input,
       },
     });
+  }
+
+  async update(userId: string, input: UpdateProfileInput) {
+    await this.findByIdOrThrow(userId);
+
+    return this.prisma.userProfile.update({
+      where: { id: userId },
+      data: input,
+    });
+  }
+
+  async updateAvatar(userId: string, avatarPath: string) {
+    const profile = await this.findByIdOrThrow(userId);
+
+    const updatedProfile = await this.prisma.userProfile.update({
+      where: { id: userId },
+      data: { avatarPath },
+    });
+
+    // Best-effort: drop the previous avatar once it's been replaced.
+    if (profile.avatarPath && profile.avatarPath !== avatarPath) {
+      await this.storage.removeFile(profile.avatarPath);
+    }
+
+    return updatedProfile;
   }
 
   async ensureUsernameIsUnique(

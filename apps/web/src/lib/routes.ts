@@ -11,6 +11,7 @@ export const ROUTES = {
   ONBOARDING: '/onboarding',
   STATISTIC: '/statistic',
   PROFILE: '/profile',
+  PROFILE_EDIT: '/profile/edit',
 
   EXERCISES: '/exercises',
   EXERCISE: (slug: string) => `/exercises/${slug}`,

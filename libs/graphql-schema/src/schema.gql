@@ -155,15 +155,16 @@ type Mutation {
   endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
   onboard(input: OnboardInput!): Profile!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
+  updateAvatar(avatarPath: String!): Profile!
   updateEquipment(input: UpdateEquipmentInput!): Equipment!
   updateExercise(input: UpdateExerciseInput!): Exercise!
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
   updateMuscleGroup(input: UpdateMuscleGroupInput!): MuscleGroup!
+  updateProfile(input: UpdateProfileInput!): Profile!
   updateWorkoutPlan(input: UpdateWorkoutPlanInput!): WorkoutPlan!
 }
 
 input OnboardInput {
-  avatarPath: String
   birthday: DateTime!
   heightCm: Float!
   sex: Sex!
@@ -240,6 +241,12 @@ input UpdateExerciseTypeInput {
 input UpdateMuscleGroupInput {
   id: String!
   name: String!
+}
+
+input UpdateProfileInput {
+  birthday: DateTime!
+  heightCm: Float!
+  sex: Sex!
 }
 
 input UpdateWorkoutPlanInput {
