@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { useSuspenseQuery } from '@apollo/client/react';
 import { differenceInYears } from 'date-fns';
 import {
@@ -15,8 +14,8 @@ import {
 import { DetailList } from '@/components/atoms/DetailList';
 import { DetailListItem } from '@/components/atoms/DetailListItem';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getPublicImageUrl } from '@/lib/supabase/storage';
 import { formatDate } from '@/lib/utils';
+import { UpdateAvatarModal } from './avatar/update-avatar-modal';
 import { GetMyProfileQuery } from './profile-content.queries';
 
 function getSexIcon(sex: string) {
@@ -36,26 +35,16 @@ export function ProfileContent() {
 
   if (!profile) return null;
 
-  const avatarUrl = getPublicImageUrl(profile.avatarPath);
   const birthday = new Date(profile.birthday);
   const age = differenceInYears(new Date(), birthday);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-4">
-        {avatarUrl ? (
-          <Image
-            src={avatarUrl}
-            alt={`${profile.username} avatar`}
-            width={64}
-            height={64}
-            className="size-16 shrink-0 rounded-full object-cover"
-          />
-        ) : (
-          <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-muted text-xl font-semibold text-muted-foreground">
-            {profile.username.slice(0, 2).toUpperCase()}
-          </div>
-        )}
+        <UpdateAvatarModal
+          username={profile.username}
+          avatarPath={profile.avatarPath}
+        />
         <div className="min-w-0">
           <p className="truncate text-xl font-bold">{profile.username}</p>
           <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
