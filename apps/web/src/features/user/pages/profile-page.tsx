@@ -10,6 +10,7 @@ import {
   ProfileContentSkeleton,
 } from '../components/profile/profile-content';
 import { GetMyProfileQuery } from '../components/profile/profile-content.queries';
+import { ChangePasswordModal } from '../components/profile/password/change-password-modal';
 
 export default function ProfilePage() {
   return (
@@ -17,10 +18,13 @@ export default function ProfilePage() {
       title="Profile"
       description="Your account information"
       actions={
-        <NavLink asButton href={ROUTES.PROFILE_EDIT}>
-          <PencilIcon />
-          Edit
-        </NavLink>
+        <>
+          <ChangePasswordModal />
+          <NavLink asButton href={ROUTES.PROFILE_EDIT}>
+            <PencilIcon />
+            Edit
+          </NavLink>
+        </>
       }
     >
       <PreloadQuery query={GetMyProfileQuery}>

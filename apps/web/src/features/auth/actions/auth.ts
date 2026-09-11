@@ -1,5 +1,7 @@
 'use server';
 
+import type { SupabaseClient } from '@supabase/supabase-js';
+
 import { getEnvOrThrow } from '@/lib/env';
 import { ROUTES } from '@/lib/routes';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -86,8 +88,53 @@ export async function resetPassword(data: {
     return { error: error.message };
   }
 
+  // The recovery session keeps `amr: recovery` for its whole lifetime, so sign
+  // out every session — the user logs in again with the new password.
+  await supabase.auth.signOut();
+
   revalidatePath('/', 'layout');
-  redirect(ROUTES.HOME);
+  redirect(ROUTES.LOGIN);
+}
+
+async function revokeOtherSessions(supabase: SupabaseClient): Promise<void> {
+  try {
+    const { error } = await supabase.auth.signOut({ scope: 'others' });
+
+    if (error) {
+      console.error('Failed to revoke other sessions', error);
+    }
+  } catch (error) {
+    console.error('Failed to revoke other sessions', error);
+  }
+}
+
+export async function changePassword(data: {
+  currentPassword: string;
+  password: string;
+}): Promise<AuthResult> {
+  const supabase = await createSupabaseServerClient();
+
+  const { error } = await supabase.auth.updateUser({
+    password: data.password,
+    current_password: data.currentPassword,
+  });
+
+  if (error) {
+    if (
+      error.code === 'current_password_invalid' ||
+      error.code === 'current_password_required'
+    ) {
+      return { error: 'Current password is incorrect' };
+    }
+
+    return { error: error.message };
+  }
+
+  // Best-effort: revoke every other session of this user, keep the current one.
+  await revokeOtherSessions(supabase);
+
+  revalidatePath('/', 'layout');
+  return {};
 }
 
 export async function signInWithGoogle(): Promise<AuthResult> {

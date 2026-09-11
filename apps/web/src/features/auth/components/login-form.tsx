@@ -26,6 +26,7 @@ export const LoginForm = () => {
 
   const onSubmit = async (data: LoginFormValues) => {
     const result = await login(data);
+
     if (result?.error) {
       setError('root', { message: result.error });
     }
