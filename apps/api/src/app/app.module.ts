@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { PrismaExceptionFilter } from '../common/filter/prisma-exception.filter';
 
 import { AuthModule } from './auth/auth.module';
+import { CharacterModule } from './character/character.module';
 import { GraphqlModule } from './graphql/graphql.module';
 import { StorageModule } from './storage/storage.module';
 import { ExercisesModule } from './exercise/exercise.module';
@@ -18,6 +19,7 @@ import { WorkoutModule } from './workout/workout.module';
     GraphqlModule,
     AuthModule,
     StorageModule,
+    CharacterModule,
     UserModule,
     ExercisesModule,
     WorkoutModule,

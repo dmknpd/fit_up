@@ -2,6 +2,14 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type Accessory {
+  createdAt: DateTime!
+  id: String!
+  imgPath: String!
+  name: String!
+  updatedAt: DateTime!
+}
+
 type BodyMetric {
   createdAt: DateTime!
   id: String!
@@ -21,9 +29,27 @@ input BodyMetricFilter {
   to: DateTime
 }
 
+type Cat {
+  createdAt: DateTime!
+  id: String!
+  imgPath: String!
+  name: String!
+  updatedAt: DateTime!
+}
+
+input CreateAccessoryInput {
+  imgPath: String!
+  name: String!
+}
+
 input CreateBodyMetricInput {
   createdAt: DateTime
   weightKg: Float!
+}
+
+input CreateCatInput {
+  imgPath: String!
+  name: String!
 }
 
 input CreateEquipmentInput {
@@ -141,12 +167,16 @@ type MuscleGroup {
 
 type Mutation {
   completeWorkoutSet(input: LogWorkoutSetInput!): WorkoutSessionLog!
+  createAccessory(input: CreateAccessoryInput!): Accessory!
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
+  createCat(input: CreateCatInput!): Cat!
   createEquipment(input: CreateEquipmentInput!): Equipment!
   createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
   createWorkoutPlan(input: CreateWorkoutPlanInput!): WorkoutPlan!
+  deleteAccessory(id: String!): Accessory!
+  deleteCat(id: String!): Cat!
   deleteEquipment(id: String!): Equipment!
   deleteExercise(id: String!): Exercise!
   deleteExerciseType(id: String!): ExerciseType!
@@ -155,7 +185,9 @@ type Mutation {
   endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
   onboard(input: OnboardInput!): Profile!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
+  updateAccessory(input: UpdateAccessoryInput!): Accessory!
   updateAvatar(avatarPath: String!): Profile!
+  updateCat(input: UpdateCatInput!): Cat!
   updateEquipment(input: UpdateEquipmentInput!): Equipment!
   updateExercise(input: UpdateExerciseInput!): Exercise!
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
@@ -191,7 +223,9 @@ type Profile {
 }
 
 type Query {
+  accessories: [Accessory!]!
   activeWorkoutSession: WorkoutSession
+  cats: [Cat!]!
   checkUsername(username: String!): Boolean!
   equipments: [Equipment!]!
   exercise(slug: String!): Exercise!
@@ -215,6 +249,18 @@ enum Sex {
 
 input StartWorkoutSessionInput {
   workoutPlanId: String!
+}
+
+input UpdateAccessoryInput {
+  id: ID!
+  imgPath: String!
+  name: String!
+}
+
+input UpdateCatInput {
+  id: ID!
+  imgPath: String!
+  name: String!
 }
 
 input UpdateEquipmentInput {
