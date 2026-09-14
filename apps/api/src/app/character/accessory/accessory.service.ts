@@ -21,17 +21,25 @@ export class AccessoryService {
     });
   }
 
-  async update(input: UpdateAccessoryInput) {
-    const { id, ...data } = input;
-
-    const previousAccessory = await this.prisma.accessory.findUnique({
+  async findById(id: string) {
+    return this.prisma.accessory.findUnique({
       where: { id, deletedAt: null },
-      select: { imgPath: true },
     });
+  }
 
-    if (!previousAccessory) {
+  private async findByIdOrThrow(id: string) {
+    const accessory = await this.findById(id);
+
+    if (!accessory) {
       throw new NotFoundException(`Accessory with id "${id}" not found`);
     }
+
+    return accessory;
+  }
+
+  async update(input: UpdateAccessoryInput) {
+    const { id, ...data } = input;
+    const previousAccessory = await this.findByIdOrThrow(id);
 
     const accessory = await this.prisma.accessory.update({
       where: { id, deletedAt: null },

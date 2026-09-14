@@ -60,6 +60,24 @@ describe('AccessoryService', () => {
     });
   });
 
+  describe('findById', () => {
+    it('returns the accessory with the given id', async () => {
+      prisma.accessory.findUnique.mockResolvedValue(accessoryRow);
+
+      await expect(service.findById('a-1')).resolves.toEqual(accessoryRow);
+
+      expect(prisma.accessory.findUnique).toHaveBeenCalledWith({
+        where: { id: 'a-1', deletedAt: null },
+      });
+    });
+
+    it('returns null when the accessory does not exist', async () => {
+      prisma.accessory.findUnique.mockResolvedValue(null);
+
+      await expect(service.findById('a-1')).resolves.toBeNull();
+    });
+  });
+
   describe('update', () => {
     const input: UpdateAccessoryInput = {
       id: 'a-1',
@@ -141,6 +159,7 @@ describe('AccessoryService', () => {
         where: { id: 'a-1' },
         data: { deletedAt },
       });
+      expect(storage.removeFile).not.toHaveBeenCalled();
     });
   });
 });

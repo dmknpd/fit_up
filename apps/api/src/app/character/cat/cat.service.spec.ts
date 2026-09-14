@@ -60,6 +60,24 @@ describe('CatService', () => {
     });
   });
 
+  describe('findById', () => {
+    it('returns the cat with the given id', async () => {
+      prisma.cat.findUnique.mockResolvedValue(catRow);
+
+      await expect(service.findById('c-1')).resolves.toEqual(catRow);
+
+      expect(prisma.cat.findUnique).toHaveBeenCalledWith({
+        where: { id: 'c-1', deletedAt: null },
+      });
+    });
+
+    it('returns null when the cat does not exist', async () => {
+      prisma.cat.findUnique.mockResolvedValue(null);
+
+      await expect(service.findById('c-1')).resolves.toBeNull();
+    });
+  });
+
   describe('update', () => {
     const input: UpdateCatInput = {
       id: 'c-1',
@@ -135,6 +153,7 @@ describe('CatService', () => {
         where: { id: 'c-1' },
         data: { deletedAt },
       });
+      expect(storage.removeFile).not.toHaveBeenCalled();
     });
   });
 });
