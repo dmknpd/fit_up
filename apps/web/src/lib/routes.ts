@@ -10,6 +10,7 @@ export const ROUTES = {
   HOME: '/dashboard',
   ONBOARDING: '/onboarding',
   STATISTIC: '/statistic',
+
   PROFILE: '/profile',
   PROFILE_EDIT: '/profile/edit',
 
@@ -32,6 +33,10 @@ export const ROUTES = {
   WORKOUT_HISTORIES: '/workouts/sessions/history',
   WORKOUT_HISTORY: (sessionId: string) =>
     `/workouts/sessions/history/${sessionId}`,
+
+  CHARACTER: '/character',
+  CHARACTER_CATS: '/character/cats',
+  CHARACTER_ACCESSORIES: '/character/accessories',
 
   NOT_FOUND: '/404',
 } as const;
