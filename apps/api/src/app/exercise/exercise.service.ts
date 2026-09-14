@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
-import { CreateExerciseInput, UpdateExerciseInput } from './exercises.input';
+import { CreateExerciseInput, UpdateExerciseInput } from './exercise.input';
 import { Prisma } from '../prisma/generated/client';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { slugify } from '../../common/utils';
