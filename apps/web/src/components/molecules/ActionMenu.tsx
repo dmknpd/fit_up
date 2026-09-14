@@ -2,14 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  BicepsFlexedIcon,
-  ActivityIcon,
-  LayoutListIcon,
-  type LucideIcon,
-  MoreVerticalIcon,
-  Dumbbell,
-} from 'lucide-react';
+import { type LucideIcon, MoreVerticalIcon } from 'lucide-react';
 
 import {
   DropdownMenu,
@@ -20,38 +13,24 @@ import {
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/atoms/Button';
-import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
-const groups: {
+export interface ActionMenuLink {
   label: string;
-  links: { label: string; href: string; icon: LucideIcon }[];
-}[] = [
-  {
-    label: 'Exercises',
-    links: [
-      { label: 'Exercises', href: ROUTES.EXERCISES, icon: LayoutListIcon },
-    ],
-  },
-  {
-    label: 'Reference Data',
-    links: [
-      { label: 'Equipments', href: ROUTES.EQUIPMENTS, icon: Dumbbell },
-      {
-        label: 'Exercise Types',
-        href: ROUTES.EXERCISE_TYPES,
-        icon: ActivityIcon,
-      },
-      {
-        label: 'Muscle Groups',
-        href: ROUTES.MUSCLE_GROUPS,
-        icon: BicepsFlexedIcon,
-      },
-    ],
-  },
-];
+  href: string;
+  icon: LucideIcon;
+}
 
-export const ActionMenu = () => {
+export interface ActionMenuGroup {
+  label: string;
+  links: ActionMenuLink[];
+}
+
+interface ActionMenuProps {
+  groups: ActionMenuGroup[];
+}
+
+export function ActionMenu({ groups }: ActionMenuProps) {
   const pathname = usePathname();
 
   return (
@@ -75,19 +54,14 @@ export const ActionMenu = () => {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-};
+}
 
 function NavMenuItem({
   label,
   href,
   icon: Icon,
   pathname,
-}: {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  pathname: string;
-}) {
+}: ActionMenuLink & { pathname: string }) {
   const isActive = href === pathname;
   return (
     <DropdownMenuItem

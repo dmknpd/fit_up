@@ -6,7 +6,7 @@ import { PreloadQuery } from '@/lib/apollo/server';
 import { AdminOnly } from '@/lib/auth/auth-context';
 import { NavLink } from '@/components/atoms/NavLink';
 import { ROUTES } from '@/lib/routes';
-import { ActionMenu } from '../components/action-menu';
+import { ExerciseMenu } from '../components/exercise-menu';
 import {
   ExerciseList,
   ExerciseListSkeleton,
@@ -24,7 +24,7 @@ export default function ExercisesPage() {
             <PlusIcon />
             Add Exercise
           </NavLink>
-          <ActionMenu />
+          <ExerciseMenu />
         </AdminOnly>
       }
     >
