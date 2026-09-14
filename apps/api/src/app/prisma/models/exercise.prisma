@@ -1,37 +1,3 @@
-// enum ExerciseTypeEnum {
-//   strength
-//   endurance
-//   cardio
-//   mobility
-//   flexibility
-//   balance
-//   power
-// }
-
-// enum EquipmentEnum {
-//   bodyweight
-//   pull_up_bar
-//   parallel_bars
-//   barbell
-//   dumbbell
-//   machine
-// }
-
-// enum MuscleGroupEnum {
-//   chest
-//   back
-//   shoulders
-//   biceps
-//   triceps
-//   forearms
-//   quadriceps
-//   hamstrings
-//   glutes
-//   calves
-//   abs
-//   lower_back
-// }
-
 model Exercise {
   id          String    @id @default(uuid()) @db.Uuid
   name        String
