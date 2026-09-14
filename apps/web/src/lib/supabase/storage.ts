@@ -4,6 +4,7 @@ import { createSupabaseBrowserClient } from './client';
 const BUCKET = getEnvOrThrow('NEXT_PUBLIC_S3_BUCKET_NAME');
 const EXERCISES_FOLDER = 'exercises';
 const WORKOUTS_FOLDER = 'workouts';
+const AVATARS_FOLDER = 'avatars';
 
 async function uploadImage(file: File, folder: string): Promise<string> {
   const supabase = createSupabaseBrowserClient();
@@ -40,18 +41,11 @@ export async function uploadWorkoutPlanImage(file: File): Promise<string> {
   return uploadImage(file, WORKOUTS_FOLDER);
 }
 
-export function getExerciseImageUrl(
-  path: string | null | undefined,
-): string | null {
-  if (!path) return null;
-
-  const supabase = createSupabaseBrowserClient();
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-
-  return data.publicUrl;
+export async function uploadAvatar(file: File): Promise<string> {
+  return uploadImage(file, AVATARS_FOLDER);
 }
 
-export function getWorkoutPlanImageUrl(
+export function getPublicImageUrl(
   path: string | null | undefined,
 ): string | null {
   if (!path) return null;

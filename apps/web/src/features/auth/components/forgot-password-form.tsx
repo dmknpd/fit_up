@@ -11,6 +11,7 @@ import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
 import { forgotPassword } from '@/features/auth/actions/auth';
+import { NavLink } from '@/components/atoms/NavLink';
 
 export const ForgotPasswordForm = () => {
   const form = useForm<ForgotPasswordFormValues>({
@@ -51,6 +52,9 @@ export const ForgotPasswordForm = () => {
       <Button type="submit" isLoading={isSubmitting} className="mt-2">
         Send Reset Link
       </Button>
+      <p className="text-center text-sm">
+        Remember your password? <NavLink href="/login">Log in</NavLink>
+      </p>
     </Form>
   );
 };

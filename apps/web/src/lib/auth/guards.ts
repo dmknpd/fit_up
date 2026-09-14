@@ -1,52 +1,26 @@
-import { cache } from 'react';
-import type { User } from '@supabase/supabase-js';
-import { query } from '@/lib/apollo/server';
-import { redirect } from 'next/navigation';
-import { ROUTES } from '@/lib/routes';
-import { createSupabaseClient } from '@/lib/supabase/server';
-import { graphql } from '../graphql/__generated__';
+import { notFound, redirect } from 'next/navigation';
 
-const GetMeQuery = graphql(`
-  query GetMe {
-    me {
-      id
-      username
-    }
-  }
-`);
+import { ROUTES } from '@/lib/routes';
+
+import { getCurrentUser, getMe } from './me';
+import { isAdmin } from './session';
 
 export async function requireNoProfile() {
-  const { data } = await query({ query: GetMeQuery });
+  const me = await getMe();
 
-  if (data?.me) redirect(ROUTES.HOME);
+  if (me) redirect(ROUTES.HOME);
 }
 
 export async function requireProfile() {
-  const { data } = await query({ query: GetMeQuery });
+  const user = await getCurrentUser();
 
-  if (!data?.me) redirect(ROUTES.ONBOARDING);
-
-  return data.me;
-}
-
-export const getAuthUser = cache(async (): Promise<User | null> => {
-  const supabase = await createSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  if (!user) redirect(ROUTES.ONBOARDING);
 
   return user;
-});
-
-export async function getUserRole(): Promise<string | null> {
-  const user = await getAuthUser();
-  const role = user?.app_metadata?.role;
-
-  return typeof role === 'string' ? role : null;
 }
 
-export async function isAdmin(): Promise<boolean> {
-  const role = await getUserRole();
+export async function requireAdmin() {
+  const isAdminUser = await isAdmin();
 
-  return role === 'admin';
+  if (!isAdminUser) notFound();
 }

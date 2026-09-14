@@ -25,7 +25,7 @@ import {
 import {
   deleteImage,
   uploadWorkoutPlanImage,
-  getWorkoutPlanImageUrl,
+  getPublicImageUrl,
 } from '@/lib/supabase/storage';
 import { updateInCache } from '@/lib/apollo/cache';
 import type { WorkoutPlanForm_WorkoutPlanFragment } from '@/lib/graphql/__generated__/graphql';
@@ -93,7 +93,7 @@ export const WorkoutPlanForm = ({ plan }: WorkoutPlanFormProps) => {
 
   const loading = isEdit ? updateLoading : createLoading;
   const initialImageUrl = isEdit
-    ? (getWorkoutPlanImageUrl(plan?.imagePath) ?? undefined)
+    ? (getPublicImageUrl(plan?.imagePath) ?? undefined)
     : undefined;
 
   const isSubmitting = loading || uploading;

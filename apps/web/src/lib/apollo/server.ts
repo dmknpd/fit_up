@@ -5,12 +5,12 @@ import {
   ApolloClient,
   InMemoryCache,
 } from '@apollo/client-integration-nextjs';
-import { createSupabaseClient } from '@/lib/supabase/server';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getEnvOrThrow } from '@/lib/env';
 
 export const { getClient, query, PreloadQuery } = registerApolloClient(() => {
   const authLink = new SetContextLink(async () => {
-    const supabase = await createSupabaseClient();
+    const supabase = await createSupabaseServerClient();
     const {
       data: { session },
     } = await supabase.auth.getSession();

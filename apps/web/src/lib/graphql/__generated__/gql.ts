@@ -44,12 +44,18 @@ type Documents = {
     "\n  mutation DeleteMuscleGroup($id: String!) {\n    deleteMuscleGroup(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteMuscleGroupDocument,
     "\n  fragment MuscleGroupTable_MuscleGroup on MuscleGroup {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": typeof types.MuscleGroupTable_MuscleGroupFragmentDoc,
     "\n  query MuscleGroups {\n    muscleGroups {\n      ...MuscleGroupTable_MuscleGroup\n    }\n  }\n": typeof types.MuscleGroupsDocument,
-    "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarUrl\n    heightCm\n    birthday\n    createdAt\n  }\n": typeof types.Onboard_ProfileFragmentDoc,
+    "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n": typeof types.Onboard_ProfileFragmentDoc,
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": typeof types.CheckUsernameDocument,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      ...Onboard_Profile\n    }\n  }\n": typeof types.OnboardDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": typeof types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": typeof types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": typeof types.GetMyBodyMetricsDocument,
+    "\n  fragment UpdateAvatar_Profile on Profile {\n    id\n    avatarPath\n  }\n": typeof types.UpdateAvatar_ProfileFragmentDoc,
+    "\n  mutation UpdateAvatar($avatarPath: String!) {\n    updateAvatar(avatarPath: $avatarPath) {\n      ...UpdateAvatar_Profile\n    }\n  }\n": typeof types.UpdateAvatarDocument,
+    "\n  fragment UpdateProfileForm_Profile on Profile {\n    id\n    sex\n    heightCm\n    birthday\n  }\n": typeof types.UpdateProfileForm_ProfileFragmentDoc,
+    "\n  mutation UpdateProfile($input: UpdateProfileInput!) {\n    updateProfile(input: $input) {\n      ...UpdateProfileForm_Profile\n    }\n  }\n": typeof types.UpdateProfileDocument,
+    "\n  fragment ProfileContent_ProfileData on Profile {\n    id\n    username\n    avatarPath\n    sex\n    heightCm\n    birthday\n    createdAt\n  }\n": typeof types.ProfileContent_ProfileDataFragmentDoc,
+    "\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n": typeof types.GetMyProfileDocument,
     "\n  fragment WorkoutPlanDetail_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    description\n    imagePath\n    xpReward\n    createdAt\n    updatedAt\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        slug\n        name\n        imagePath\n      }\n    }\n  }\n": typeof types.WorkoutPlanDetail_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlanDetail($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanDetail_WorkoutPlan\n    }\n  }\n": typeof types.WorkoutPlanDetailDocument,
     "\n  fragment WorkoutPlanForm_WorkoutPlan on WorkoutPlan {\n    id\n    title\n    slug\n    description\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      orderIndex\n    }\n  }\n": typeof types.WorkoutPlanForm_WorkoutPlanFragmentDoc,
@@ -104,12 +110,18 @@ const documents: Documents = {
     "\n  mutation DeleteMuscleGroup($id: String!) {\n    deleteMuscleGroup(id: $id) {\n      id\n    }\n  }\n": types.DeleteMuscleGroupDocument,
     "\n  fragment MuscleGroupTable_MuscleGroup on MuscleGroup {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": types.MuscleGroupTable_MuscleGroupFragmentDoc,
     "\n  query MuscleGroups {\n    muscleGroups {\n      ...MuscleGroupTable_MuscleGroup\n    }\n  }\n": types.MuscleGroupsDocument,
-    "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarUrl\n    heightCm\n    birthday\n    createdAt\n  }\n": types.Onboard_ProfileFragmentDoc,
+    "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n": types.Onboard_ProfileFragmentDoc,
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": types.CheckUsernameDocument,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      ...Onboard_Profile\n    }\n  }\n": types.OnboardDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": types.GetMyBodyMetricsDocument,
+    "\n  fragment UpdateAvatar_Profile on Profile {\n    id\n    avatarPath\n  }\n": types.UpdateAvatar_ProfileFragmentDoc,
+    "\n  mutation UpdateAvatar($avatarPath: String!) {\n    updateAvatar(avatarPath: $avatarPath) {\n      ...UpdateAvatar_Profile\n    }\n  }\n": types.UpdateAvatarDocument,
+    "\n  fragment UpdateProfileForm_Profile on Profile {\n    id\n    sex\n    heightCm\n    birthday\n  }\n": types.UpdateProfileForm_ProfileFragmentDoc,
+    "\n  mutation UpdateProfile($input: UpdateProfileInput!) {\n    updateProfile(input: $input) {\n      ...UpdateProfileForm_Profile\n    }\n  }\n": types.UpdateProfileDocument,
+    "\n  fragment ProfileContent_ProfileData on Profile {\n    id\n    username\n    avatarPath\n    sex\n    heightCm\n    birthday\n    createdAt\n  }\n": types.ProfileContent_ProfileDataFragmentDoc,
+    "\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n": types.GetMyProfileDocument,
     "\n  fragment WorkoutPlanDetail_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    description\n    imagePath\n    xpReward\n    createdAt\n    updatedAt\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        slug\n        name\n        imagePath\n      }\n    }\n  }\n": types.WorkoutPlanDetail_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlanDetail($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanDetail_WorkoutPlan\n    }\n  }\n": types.WorkoutPlanDetailDocument,
     "\n  fragment WorkoutPlanForm_WorkoutPlan on WorkoutPlan {\n    id\n    title\n    slug\n    description\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      orderIndex\n    }\n  }\n": types.WorkoutPlanForm_WorkoutPlanFragmentDoc,
@@ -271,7 +283,7 @@ export function graphql(source: "\n  query MuscleGroups {\n    muscleGroups {\n 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarUrl\n    heightCm\n    birthday\n    createdAt\n  }\n"): (typeof documents)["\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarUrl\n    heightCm\n    birthday\n    createdAt\n  }\n"];
+export function graphql(source: "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n"): (typeof documents)["\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -292,6 +304,30 @@ export function graphql(source: "\n  fragment StatisticContent_BodyMetricData on
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n"): (typeof documents)["\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment UpdateAvatar_Profile on Profile {\n    id\n    avatarPath\n  }\n"): (typeof documents)["\n  fragment UpdateAvatar_Profile on Profile {\n    id\n    avatarPath\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateAvatar($avatarPath: String!) {\n    updateAvatar(avatarPath: $avatarPath) {\n      ...UpdateAvatar_Profile\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateAvatar($avatarPath: String!) {\n    updateAvatar(avatarPath: $avatarPath) {\n      ...UpdateAvatar_Profile\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment UpdateProfileForm_Profile on Profile {\n    id\n    sex\n    heightCm\n    birthday\n  }\n"): (typeof documents)["\n  fragment UpdateProfileForm_Profile on Profile {\n    id\n    sex\n    heightCm\n    birthday\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateProfile($input: UpdateProfileInput!) {\n    updateProfile(input: $input) {\n      ...UpdateProfileForm_Profile\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateProfile($input: UpdateProfileInput!) {\n    updateProfile(input: $input) {\n      ...UpdateProfileForm_Profile\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment ProfileContent_ProfileData on Profile {\n    id\n    username\n    avatarPath\n    sex\n    heightCm\n    birthday\n    createdAt\n  }\n"): (typeof documents)["\n  fragment ProfileContent_ProfileData on Profile {\n    id\n    username\n    avatarPath\n    sex\n    heightCm\n    birthday\n    createdAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n"): (typeof documents)["\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

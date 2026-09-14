@@ -20,7 +20,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { useIsAdmin } from '@/lib/auth/auth-context';
-import { getWorkoutPlanImageUrl } from '@/lib/supabase/storage';
+import { getPublicImageUrl } from '@/lib/supabase/storage';
 import { ROUTES } from '@/lib/routes';
 import { formatDate } from '@/lib/utils';
 import {
@@ -39,7 +39,7 @@ export function WorkoutPlanDetail({ slug }: { slug: string }) {
   });
 
   const plan = data.workoutPlan;
-  const iconUrl = getWorkoutPlanImageUrl(plan.imagePath);
+  const iconUrl = getPublicImageUrl(plan.imagePath);
   const exercises = [...plan.exercises].sort(
     (a, b) => a.orderIndex - b.orderIndex,
   );

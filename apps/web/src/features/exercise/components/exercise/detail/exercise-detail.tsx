@@ -22,7 +22,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { useIsAdmin } from '@/lib/auth/auth-context';
-import { getExerciseImageUrl } from '@/lib/supabase/storage';
+import { getPublicImageUrl } from '@/lib/supabase/storage';
 import { ROUTES } from '@/lib/routes';
 import { formatDate } from '@/lib/utils';
 import { toYouTubeEmbedUrl } from '@/lib/utils/youtube';
@@ -41,7 +41,7 @@ export function ExerciseDetail({ slug }: { slug: string }) {
     ? toYouTubeEmbedUrl(exercise.videoUrl)
     : null;
 
-  const iconUrl = getExerciseImageUrl(exercise.imagePath);
+  const iconUrl = getPublicImageUrl(exercise.imagePath);
 
   return (
     <div className="grid gap-6">

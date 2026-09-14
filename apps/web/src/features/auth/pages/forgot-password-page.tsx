@@ -1,5 +1,4 @@
 import { ForgotPasswordForm } from '@/features/auth/components/forgot-password-form';
-import { NavLink } from '@/components/atoms/NavLink';
 
 export default function ForgotPasswordPage() {
   return (
@@ -10,9 +9,6 @@ export default function ForgotPasswordPage() {
         password.
       </p>
       <ForgotPasswordForm />
-      <p className="text-center text-sm mt-4">
-        Remember your password? <NavLink href="/login">Log in</NavLink>
-      </p>
     </div>
   );
 }

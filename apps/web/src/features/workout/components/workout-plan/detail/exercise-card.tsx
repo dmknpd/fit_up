@@ -5,7 +5,7 @@ import { DumbbellIcon, RepeatIcon, TimerIcon } from 'lucide-react';
 
 import { NavLink } from '@/components/atoms/NavLink';
 import { ROUTES } from '@/lib/routes';
-import { getExerciseImageUrl } from '@/lib/supabase/storage';
+import { getPublicImageUrl } from '@/lib/supabase/storage';
 import { formatSeconds } from '@/lib/utils/workout';
 
 export interface ExerciseCardExercise {
@@ -31,7 +31,7 @@ export function ExerciseCard({
 }: ExerciseCardProps) {
   const duration = formatSeconds(targetDurationSeconds);
   const rest = formatSeconds(restSeconds);
-  const iconUrl = getExerciseImageUrl(exercise.imagePath);
+  const iconUrl = getPublicImageUrl(exercise.imagePath);
 
   const specs = [
     `${targetSets} sets`,

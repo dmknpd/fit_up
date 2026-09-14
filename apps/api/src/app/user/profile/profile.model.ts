@@ -12,7 +12,7 @@ export class Profile {
   username!: string;
 
   @Field(() => String, { nullable: true })
-  avatarUrl!: string | null;
+  avatarPath!: string | null;
 
   @Field(() => Sex)
   sex!: Sex;

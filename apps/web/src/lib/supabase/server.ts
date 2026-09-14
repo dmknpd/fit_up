@@ -2,7 +2,9 @@ import { createServerClient, type CookieMethodsServer } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { getEnvOrThrow } from '../env';
 
-export function createSupabaseServerClient(cookieMethods: CookieMethodsServer) {
+export function createSupabaseServerClientWithCookies(
+  cookieMethods: CookieMethodsServer,
+) {
   const url = getEnvOrThrow('NEXT_PUBLIC_SUPABASE_URL');
   const key = getEnvOrThrow('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
 
@@ -12,10 +14,10 @@ export function createSupabaseServerClient(cookieMethods: CookieMethodsServer) {
 }
 
 /** RSC / Server Actions — cookies from next/headers */
-export async function createSupabaseClient() {
+export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
 
-  return createSupabaseServerClient({
+  return createSupabaseServerClientWithCookies({
     getAll() {
       return cookieStore.getAll();
     },

@@ -1,22 +1,13 @@
 import { z } from 'zod';
-import type { Sex } from '@/lib/graphql/__generated__/graphql';
+import { profileSchema } from '@/lib/schemas/user/profile';
 
-const sexValues: Sex[] = ['male', 'female'] as const;
-
-export const onboardingSchema = z.object({
+export const onboardingSchema = profileSchema.extend({
   username: z
     .string()
     .min(1, 'Username is required')
     .min(3, 'Username must be at least 3 characters')
     .max(30, 'Username must be at most 30 characters'),
 
-  sex: z.enum(sexValues, { message: 'Sex is required' }),
-  birthday: z.string().min(1, 'Birthday is required'),
-
-  heightCm: z
-    .number('Height must be a number')
-    .min(1, 'Height is required')
-    .max(300, 'Height must be less than 300 cm'),
   weightKg: z
     .number('Weight must be a number')
     .min(1, 'Weight is required')

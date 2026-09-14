@@ -4,14 +4,14 @@ enum Sex {
 }
 
 model UserProfile {
-  id        String   @id @db.Uuid
-  username  String   @unique
-  avatarUrl String?  @map("avatar_url")
-  heightCm  Int      @map("height_cm")
-  sex       Sex
-  birthday  DateTime @db.Date
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id         String   @id @db.Uuid
+  username   String   @unique
+  avatarPath String?  @map("avatar_path")
+  heightCm   Int      @map("height_cm")
+  sex        Sex
+  birthday   DateTime @db.Date
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
 
   metrics UserBodyMetric[]
 

@@ -1,24 +1,46 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/proxy';
-import { ROUTES, GUEST_ONLY, PUBLIC } from './lib/routes';
+import {
+  ROUTES,
+  GUEST_ONLY,
+  PUBLIC,
+  RECOVERY_ACCESSIBLE,
+  isAdminOnlyRoute,
+} from './lib/routes';
 
 export async function proxy(request: NextRequest) {
-  const { response, isAuthenticated } = await updateSession(request);
+  const { response, sessionState, isAdmin } = await updateSession(request);
 
   const pathname = request.nextUrl.pathname;
 
-  // Public routes (callback, etc.) bypass auth checks entirely
+  // Public routes (callback, error) bypass auth checks entirely
   if (PUBLIC.includes(pathname)) {
     return response;
   }
 
+  // Recovery session can only access guest routes and reset password
+  if (sessionState === 'recovery' && !RECOVERY_ACCESSIBLE.includes(pathname)) {
+    return NextResponse.redirect(new URL(ROUTES.RESET_PASSWORD, request.url));
+  }
+
   // Everything not in guest list is protected
-  if (!GUEST_ONLY.includes(pathname) && !isAuthenticated) {
+  if (sessionState === 'guest' && !GUEST_ONLY.includes(pathname)) {
     return NextResponse.redirect(new URL(ROUTES.LANDING, request.url));
   }
 
-  if (GUEST_ONLY.includes(pathname) && isAuthenticated) {
+  // Authenticated users cannot access guest or recovery routes
+  if (
+    sessionState === 'authenticated' &&
+    RECOVERY_ACCESSIBLE.includes(pathname)
+  ) {
     return NextResponse.redirect(new URL(ROUTES.HOME, request.url));
+  }
+
+  // Admin-only routes
+  if (isAdminOnlyRoute(pathname) && !isAdmin) {
+    return NextResponse.rewrite(new URL(ROUTES.NOT_FOUND, request.url), {
+      status: 404,
+    });
   }
 
   return response;

@@ -20,6 +20,7 @@ interface ImageUploadProps {
   accept?: string;
   maxSize?: number;
   initialSrc?: string;
+  label?: string;
   ref?: Ref<ImageUploadHandle>;
 }
 
@@ -53,6 +54,7 @@ export const ImageUpload = ({
   accept = DEFAULT_ACCEPT,
   maxSize = DEFAULT_MAX_SIZE,
   initialSrc,
+  label = 'Image',
   ref,
 }: ImageUploadProps) => {
   const acceptedTypes = parseAccept(accept);
@@ -144,7 +146,7 @@ export const ImageUpload = ({
   return (
     <div className="space-y-2">
       <label className="block text-sm font-medium text-foreground">
-        Icon Image
+        {label}
       </label>
 
       <div

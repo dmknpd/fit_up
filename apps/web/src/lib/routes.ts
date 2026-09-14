@@ -4,12 +4,14 @@ export const ROUTES = {
   REGISTER: '/register',
   CHECK_EMAIL: '/check-email',
   FORGOT_PASSWORD: '/forgot-password',
-  AUTH_CALLBACK: '/auth-callback',
+  AUTH_CALLBACK: '/auth/callback',
+  AUTH_ERROR: '/auth/error',
   RESET_PASSWORD: '/reset-password',
-  AUTH_ERROR: '/auth-error',
   HOME: '/dashboard',
   ONBOARDING: '/onboarding',
   STATISTIC: '/statistic',
+  PROFILE: '/profile',
+  PROFILE_EDIT: '/profile/edit',
 
   EXERCISES: '/exercises',
   EXERCISE: (slug: string) => `/exercises/${slug}`,
@@ -30,6 +32,8 @@ export const ROUTES = {
   WORKOUT_HISTORIES: '/workouts/sessions/history',
   WORKOUT_HISTORY: (sessionId: string) =>
     `/workouts/sessions/history/${sessionId}`,
+
+  NOT_FOUND: '/404',
 } as const;
 
 export const GUEST_ONLY = [
@@ -42,6 +46,26 @@ export const GUEST_ONLY = [
 
 export const PUBLIC = [
   ROUTES.AUTH_CALLBACK,
-  ROUTES.RESET_PASSWORD,
   ROUTES.AUTH_ERROR,
 ] as readonly string[];
+
+export const RECOVERY_ACCESSIBLE = [
+  ...GUEST_ONLY,
+  ROUTES.RESET_PASSWORD,
+] as readonly string[];
+
+export const ADMIN_ONLY = [
+  ROUTES.EQUIPMENTS,
+  ROUTES.EXERCISE_TYPES,
+  ROUTES.MUSCLE_GROUPS,
+  ROUTES.EXERCISE_CREATE,
+  ROUTES.WORKOUT_CREATE,
+] as readonly string[];
+
+export function isAdminOnlyRoute(pathname: string) {
+  return (
+    ADMIN_ONLY.includes(pathname) ||
+    /^\/workouts\/[^/]+\/edit$/.test(pathname) ||
+    /^\/exercises\/[^/]+\/edit$/.test(pathname)
+  );
+}

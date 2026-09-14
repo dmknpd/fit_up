@@ -12,7 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { getExerciseImageUrl } from '@/lib/supabase/storage';
+import { getPublicImageUrl } from '@/lib/supabase/storage';
 import { ExerciseListItem_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
 
@@ -25,7 +25,7 @@ export function ExerciseListItem({ exercise }: ExerciseListItemProps) {
     .filter(Boolean)
     .join(' · ');
 
-  const iconUrl = getExerciseImageUrl(exercise.imagePath);
+  const iconUrl = getPublicImageUrl(exercise.imagePath);
 
   return (
     <li>
