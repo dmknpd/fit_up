@@ -292,7 +292,7 @@ input UpdateCharacterInput {
 }
 
 input UpdateEquipmentInput {
-  id: String!
+  id: ID!
   name: String!
 }
 
@@ -308,12 +308,12 @@ input UpdateExerciseInput {
 }
 
 input UpdateExerciseTypeInput {
-  id: String!
+  id: ID!
   name: String!
 }
 
 input UpdateMuscleGroupInput {
-  id: String!
+  id: ID!
   name: String!
 }
 

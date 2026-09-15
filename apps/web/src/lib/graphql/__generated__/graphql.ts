@@ -121,7 +121,7 @@ export type UpdateCharacterInput = {
 };
 
 export type UpdateEquipmentInput = {
-  id: string;
+  id: string | number;
   name: string;
 };
 
@@ -137,12 +137,12 @@ export type UpdateExerciseInput = {
 };
 
 export type UpdateExerciseTypeInput = {
-  id: string;
+  id: string | number;
   name: string;
 };
 
 export type UpdateMuscleGroupInput = {
-  id: string;
+  id: string | number;
   name: string;
 };
 
