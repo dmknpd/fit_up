@@ -14,10 +14,11 @@ export default function CatsPage() {
       description="Manage cats and their details"
       actions={
         <>
-          <CharacterMenu />
           <AdminOnly>
             <CreateCatModal />
           </AdminOnly>
+
+          <CharacterMenu />
         </>
       }
     >

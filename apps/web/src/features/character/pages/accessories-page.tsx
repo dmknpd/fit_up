@@ -17,10 +17,11 @@ export default function AccessoriesPage() {
       description="Manage accessories and their details"
       actions={
         <>
-          <CharacterMenu />
           <AdminOnly>
             <CreateAccessoryModal />
           </AdminOnly>
+
+          <CharacterMenu />
         </>
       }
     >

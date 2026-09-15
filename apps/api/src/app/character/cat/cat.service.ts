@@ -27,7 +27,7 @@ export class CatService {
     });
   }
 
-  private async findByIdOrThrow(id: string) {
+  async findByIdOrThrow(id: string) {
     const cat = await this.findById(id);
 
     if (!cat) {

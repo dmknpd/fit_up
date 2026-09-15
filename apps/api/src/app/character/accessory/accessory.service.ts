@@ -27,7 +27,7 @@ export class AccessoryService {
     });
   }
 
-  private async findByIdOrThrow(id: string) {
+  async findByIdOrThrow(id: string) {
     const accessory = await this.findById(id);
 
     if (!accessory) {
