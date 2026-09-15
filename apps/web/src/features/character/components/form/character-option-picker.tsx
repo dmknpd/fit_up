@@ -7,15 +7,15 @@ import { EmptyBanner } from '@/components/atoms/EmptyBanner';
 import { getPublicImageUrl } from '@/lib/supabase/storage';
 import { cn } from '@/lib/utils';
 
-export interface ImageGridPickerOption {
+export interface CharacterOption {
   id: string;
   name: string;
   imgPath: string;
 }
 
-interface ImageGridPickerProps {
+interface CharacterOptionPickerProps {
   title: string;
-  options: ImageGridPickerOption[];
+  options: CharacterOption[];
   value: string | null;
   onChange: (value: string | null) => void;
   allowNone?: boolean;
@@ -39,7 +39,7 @@ function SelectedBadge() {
   );
 }
 
-export function ImageGridPicker({
+export function CharacterOptionPicker({
   title,
   options,
   value,
@@ -47,7 +47,7 @@ export function ImageGridPicker({
   allowNone = false,
   noneLabel = 'None',
   emptyTitle = 'No options available yet',
-}: ImageGridPickerProps) {
+}: CharacterOptionPickerProps) {
   return (
     <section>
       <h2 className="mb-4 text-lg font-semibold">{title}</h2>

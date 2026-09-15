@@ -4,13 +4,13 @@ import { useEffect } from 'react';
 
 import { CharacterPreview } from '../preview/character-preview';
 import {
-  ImageGridPicker,
-  type ImageGridPickerOption,
-} from './image-grid-picker';
+  CharacterOptionPicker,
+  type CharacterOption,
+} from './character-option-picker';
 
 export interface CharacterPickerProps {
-  cats: ImageGridPickerOption[];
-  accessories: ImageGridPickerOption[];
+  cats: CharacterOption[];
+  accessories: CharacterOption[];
   catId: string | null;
   accessoryId: string | null;
   onCatIdChange: (id: string | null) => void;
@@ -42,7 +42,7 @@ export function CharacterPicker({
       </div>
 
       <div className="space-y-4">
-        <ImageGridPicker
+        <CharacterOptionPicker
           title="1. Choose a cat"
           options={cats}
           value={selectedCatId}
@@ -50,7 +50,7 @@ export function CharacterPicker({
           emptyTitle="No cats available yet"
         />
 
-        <ImageGridPicker
+        <CharacterOptionPicker
           title="2. Choose an accessory (optional)"
           options={accessories}
           value={accessoryId}
