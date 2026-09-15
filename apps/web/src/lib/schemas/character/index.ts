@@ -17,3 +17,10 @@ export const catSchema = z.object({
 });
 
 export type CatFormValues = z.infer<typeof catSchema>;
+
+export const characterSchema = z.object({
+  catId: z.string().min(1, 'Cat is required'),
+  accessoryId: z.string().nullable(),
+});
+
+export type CharacterFormValues = z.infer<typeof characterSchema>;

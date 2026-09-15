@@ -26,6 +26,11 @@ type Documents = {
     "\n  fragment CatListItem_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": typeof types.CatListItem_CatFragmentDoc,
     "\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n": typeof types.CatsDocument,
     "\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteCatDocument,
+    "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterPreview_CharacterFragmentDoc,
+    "\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CharacterDocument,
+    "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CharacterBuilderDocument,
+    "\n  mutation CreateCharacter($input: CreateCharacterInput!) {\n    createCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CreateCharacterDocument,
+    "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.UpdateCharacterDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": typeof types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.CreateEquipmentDocument,
     "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.UpdateEquipmentDocument,
@@ -104,6 +109,11 @@ const documents: Documents = {
     "\n  fragment CatListItem_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": types.CatListItem_CatFragmentDoc,
     "\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n": types.CatsDocument,
     "\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n": types.DeleteCatDocument,
+    "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterPreview_CharacterFragmentDoc,
+    "\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CharacterDocument,
+    "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CharacterBuilderDocument,
+    "\n  mutation CreateCharacter($input: CreateCharacterInput!) {\n    createCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CreateCharacterDocument,
+    "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": types.UpdateCharacterDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.CreateEquipmentDocument,
     "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.UpdateEquipmentDocument,
@@ -232,6 +242,26 @@ export function graphql(source: "\n  query Cats {\n    cats {\n      ...CatListI
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateCharacter($input: CreateCharacterInput!) {\n    createCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  mutation CreateCharacter($input: CreateCharacterInput!) {\n    createCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

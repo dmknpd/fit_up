@@ -39,9 +39,7 @@ type Cat {
 
 type Character {
   accessory: Accessory
-  accessoryId: String
   cat: Cat!
-  catId: String!
   createdAt: DateTime!
   id: ID!
   updatedAt: DateTime!

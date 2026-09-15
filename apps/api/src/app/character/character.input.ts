@@ -1,5 +1,5 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsString, IsUUID } from 'class-validator';
+import { IsOptional, IsString, IsUUID } from 'class-validator';
 
 @InputType()
 export class CreateCharacterInput {
@@ -9,6 +9,7 @@ export class CreateCharacterInput {
   catId!: string;
 
   @Field(() => String, { nullable: true })
+  @IsOptional()
   @IsString()
   @IsUUID('4')
   accessoryId!: string | null;

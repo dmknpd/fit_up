@@ -35,6 +35,7 @@ export const ROUTES = {
     `/workouts/sessions/history/${sessionId}`,
 
   CHARACTER: '/character',
+  CHARACTER_UPDATE: '/character/update',
   CHARACTER_CATS: '/character/cats',
   CHARACTER_ACCESSORIES: '/character/accessories',
 
