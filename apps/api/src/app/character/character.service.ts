@@ -33,8 +33,14 @@ export class CharacterService {
     return character;
   }
 
-  async create(userId: string, input: CreateCharacterInput) {
-    return this.prisma.character.create({
+  async create(
+    userId: string,
+    input: CreateCharacterInput,
+    tx?: Prisma.TransactionClient,
+  ) {
+    const db = tx ?? this.prisma;
+
+    return db.character.create({
       data: { userId, ...input },
       select: characterSelect,
     });

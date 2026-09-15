@@ -12,7 +12,7 @@ export class CreateCharacterInput {
   @IsOptional()
   @IsString()
   @IsUUID('4')
-  accessoryId!: string | null;
+  accessoryId?: string | null;
 }
 
 @InputType()

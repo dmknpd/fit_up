@@ -198,7 +198,7 @@ type Mutation {
   deleteMuscleGroup(id: String!): MuscleGroup!
   deleteWorkoutPlan(id: String!): WorkoutPlan!
   endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
-  onboard(input: OnboardInput!): Profile!
+  onboard(input: OnboardInput!): OnboardResult!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
   updateAccessory(input: UpdateAccessoryInput!): Accessory!
   updateAvatar(avatarPath: String!): Profile!
@@ -214,10 +214,16 @@ type Mutation {
 
 input OnboardInput {
   birthday: DateTime!
+  character: CreateCharacterInput!
   heightCm: Float!
   sex: Sex!
   username: String!
   weightKg: Float!
+}
+
+type OnboardResult {
+  character: Character!
+  profile: Profile!
 }
 
 type Pagination {
