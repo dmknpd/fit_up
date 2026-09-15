@@ -29,7 +29,6 @@ type Documents = {
     "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterPreview_CharacterFragmentDoc,
     "\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CharacterDocument,
     "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CharacterBuilderDocument,
-    "\n  mutation CreateCharacter($input: CreateCharacterInput!) {\n    createCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CreateCharacterDocument,
     "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.UpdateCharacterDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": typeof types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.CreateEquipmentDocument,
@@ -63,7 +62,9 @@ type Documents = {
     "\n  query MuscleGroups {\n    muscleGroups {\n      ...MuscleGroupTable_MuscleGroup\n    }\n  }\n": typeof types.MuscleGroupsDocument,
     "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n": typeof types.Onboard_ProfileFragmentDoc,
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": typeof types.CheckUsernameDocument,
-    "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      ...Onboard_Profile\n    }\n  }\n": typeof types.OnboardDocument,
+    "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.Onboard_CharacterFragmentDoc,
+    "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": typeof types.OnboardDocument,
+    "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterOptionsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": typeof types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": typeof types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": typeof types.GetMyBodyMetricsDocument,
@@ -112,7 +113,6 @@ const documents: Documents = {
     "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterPreview_CharacterFragmentDoc,
     "\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CharacterDocument,
     "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CharacterBuilderDocument,
-    "\n  mutation CreateCharacter($input: CreateCharacterInput!) {\n    createCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CreateCharacterDocument,
     "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": types.UpdateCharacterDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.CreateEquipmentDocument,
@@ -146,7 +146,9 @@ const documents: Documents = {
     "\n  query MuscleGroups {\n    muscleGroups {\n      ...MuscleGroupTable_MuscleGroup\n    }\n  }\n": types.MuscleGroupsDocument,
     "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n": types.Onboard_ProfileFragmentDoc,
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": types.CheckUsernameDocument,
-    "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      ...Onboard_Profile\n    }\n  }\n": types.OnboardDocument,
+    "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.Onboard_CharacterFragmentDoc,
+    "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": types.OnboardDocument,
+    "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterOptionsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": types.GetMyBodyMetricsDocument,
@@ -254,10 +256,6 @@ export function graphql(source: "\n  query Character {\n    character {\n      .
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  mutation CreateCharacter($input: CreateCharacterInput!) {\n    createCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  mutation CreateCharacter($input: CreateCharacterInput!) {\n    createCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -393,7 +391,15 @@ export function graphql(source: "\n  query CheckUsername($username: String!) {\n
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      ...Onboard_Profile\n    }\n  }\n"): (typeof documents)["\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      ...Onboard_Profile\n    }\n  }\n"];
+export function graphql(source: "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

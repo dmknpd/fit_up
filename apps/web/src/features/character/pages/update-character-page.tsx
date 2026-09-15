@@ -11,7 +11,7 @@ import { CharacterMenu } from '../components/character-menu';
 export default function UpdateCharacterPage() {
   return (
     <PageWrapper
-      title="Update Character"
+      title="Edit Character"
       description="Customize your character"
       actions={
         <>

@@ -42,14 +42,6 @@ export const CharacterBuilderQuery = graphql(`
   }
 `);
 
-export const CreateCharacterMutation = graphql(`
-  mutation CreateCharacter($input: CreateCharacterInput!) {
-    createCharacter(input: $input) {
-      ...CharacterPreview_Character
-    }
-  }
-`);
-
 export const UpdateCharacterMutation = graphql(`
   mutation UpdateCharacter($input: UpdateCharacterInput!) {
     updateCharacter(input: $input) {
