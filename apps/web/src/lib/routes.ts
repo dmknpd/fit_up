@@ -38,6 +38,7 @@ export const ROUTES = {
   CHARACTER_UPDATE: '/character/update',
   CHARACTER_CATS: '/character/cats',
   CHARACTER_ACCESSORIES: '/character/accessories',
+  CHARACTER_LEVELS: '/character/levels',
 
   NOT_FOUND: '/404',
 } as const;

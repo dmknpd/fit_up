@@ -30,6 +30,12 @@ type Documents = {
     "\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CharacterDocument,
     "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CharacterBuilderDocument,
     "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.UpdateCharacterDocument,
+    "\n  fragment XpLevelForm_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": typeof types.XpLevelForm_XpLevelFragmentDoc,
+    "\n  mutation CreateXpLevel($input: CreateXpLevelInput!) {\n    createXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": typeof types.CreateXpLevelDocument,
+    "\n  mutation UpdateXpLevel($input: UpdateXpLevelInput!) {\n    updateXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": typeof types.UpdateXpLevelDocument,
+    "\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n": typeof types.DeleteLastXpLevelDocument,
+    "\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": typeof types.XpLevelTable_XpLevelFragmentDoc,
+    "\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n": typeof types.XpLevelsDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": typeof types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.CreateEquipmentDocument,
     "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.UpdateEquipmentDocument,
@@ -114,6 +120,12 @@ const documents: Documents = {
     "\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CharacterDocument,
     "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CharacterBuilderDocument,
     "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": types.UpdateCharacterDocument,
+    "\n  fragment XpLevelForm_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": types.XpLevelForm_XpLevelFragmentDoc,
+    "\n  mutation CreateXpLevel($input: CreateXpLevelInput!) {\n    createXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": types.CreateXpLevelDocument,
+    "\n  mutation UpdateXpLevel($input: UpdateXpLevelInput!) {\n    updateXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": types.UpdateXpLevelDocument,
+    "\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n": types.DeleteLastXpLevelDocument,
+    "\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": types.XpLevelTable_XpLevelFragmentDoc,
+    "\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n": types.XpLevelsDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.CreateEquipmentDocument,
     "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.UpdateEquipmentDocument,
@@ -260,6 +272,30 @@ export function graphql(source: "\n  query CharacterBuilder {\n    cats {\n     
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment XpLevelForm_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n"): (typeof documents)["\n  fragment XpLevelForm_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateXpLevel($input: CreateXpLevelInput!) {\n    createXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n"): (typeof documents)["\n  mutation CreateXpLevel($input: CreateXpLevelInput!) {\n    createXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateXpLevel($input: UpdateXpLevelInput!) {\n    updateXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateXpLevel($input: UpdateXpLevelInput!) {\n    updateXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n"): (typeof documents)["\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n"): (typeof documents)["\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

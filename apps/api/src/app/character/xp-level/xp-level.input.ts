@@ -9,6 +9,7 @@ export class CreateXpLevelInput {
   xpRequired!: number;
 }
 
+@InputType()
 export class UpdateXpLevelInput {
   @Field()
   @IsInt()

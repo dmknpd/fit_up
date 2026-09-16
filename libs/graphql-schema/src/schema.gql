@@ -255,7 +255,7 @@ type Query {
   accessories: [Accessory!]!
   activeWorkoutSession: WorkoutSession
   cats: [Cat!]!
-  character: Character
+  character: Character!
   checkUsername(username: String!): Boolean!
   equipments: [Equipment!]!
   exercise(slug: String!): Exercise!
@@ -270,7 +270,7 @@ type Query {
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
   workoutSession(id: String!): WorkoutSession!
   workoutSessions(limit: Int! = 12, page: Int! = 1): WorkoutSessionsPage!
-  xpLevel(level: Int!): XpLevel
+  xpLevel(level: Int!): XpLevel!
   xpLevels: [XpLevel!]!
 }
 

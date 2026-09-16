@@ -1,6 +1,11 @@
 'use client';
 
-import { CatIcon, GlassesIcon, UserRoundIcon } from 'lucide-react';
+import {
+  CatIcon,
+  ChartNoAxesColumnIncreasingIcon,
+  GlassesIcon,
+  UserRoundIcon,
+} from 'lucide-react';
 
 import {
   ActionMenu,
@@ -23,6 +28,11 @@ const groups: ActionMenuGroup[] = [
         label: 'Accessories',
         href: ROUTES.CHARACTER_ACCESSORIES,
         icon: GlassesIcon,
+      },
+      {
+        label: 'Levels',
+        href: ROUTES.CHARACTER_LEVELS,
+        icon: ChartNoAxesColumnIncreasingIcon,
       },
     ],
   },

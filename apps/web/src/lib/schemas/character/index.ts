@@ -24,3 +24,11 @@ export const characterSchema = z.object({
 });
 
 export type CharacterFormValues = z.infer<typeof characterSchema>;
+
+export const xpLevelSchema = z.object({
+  xpRequired: z
+    .number('XP required is required')
+    .positive('XP required must be greater than 0'),
+});
+
+export type XpLevelFormValues = z.infer<typeof xpLevelSchema>;
