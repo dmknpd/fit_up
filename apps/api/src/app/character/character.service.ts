@@ -1,6 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import type { Prisma } from '../prisma/generated/client';
+import { CharacterXpProgress } from './character.model';
+import { XpLevelService } from './xp-level/xp-level.service';
+import { WorkoutSessionService } from '../workout/workout-session/workout-session.service';
 import { CreateCharacterInput, UpdateCharacterInput } from './character.input';
 
 export const characterSelect = {
@@ -14,7 +17,11 @@ export const characterSelect = {
 
 @Injectable()
 export class CharacterService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly workoutSessionService: WorkoutSessionService,
+    private readonly xpLevelService: XpLevelService,
+  ) {}
 
   async findByUserId(userId: string) {
     return this.prisma.character.findUnique({
@@ -54,5 +61,15 @@ export class CharacterService {
       data: input,
       select: characterSelect,
     });
+  }
+
+  async xpProgress(userId: string): Promise<CharacterXpProgress> {
+    const currentXp = await this.workoutSessionService.getTotalXp(userId);
+    const levelProgress = await this.xpLevelService.computeProgress(currentXp);
+
+    return {
+      currentXp,
+      ...levelProgress,
+    };
   }
 }

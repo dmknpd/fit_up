@@ -284,4 +284,27 @@ describe('WorkoutSessionService', () => {
       );
     });
   });
+
+  describe('getTotalXp', () => {
+    it('sums xpAwarded of completed sessions only', async () => {
+      prisma.workoutSession.aggregate.mockResolvedValue({
+        _sum: { xpAwarded: 150 },
+      } as never);
+
+      await expect(service.getTotalXp('u-1')).resolves.toBe(150);
+
+      expect(prisma.workoutSession.aggregate).toHaveBeenCalledWith({
+        where: { userId: 'u-1', endedAt: { not: null } },
+        _sum: { xpAwarded: true },
+      });
+    });
+
+    it('returns 0 when no completed session has xp', async () => {
+      prisma.workoutSession.aggregate.mockResolvedValue({
+        _sum: { xpAwarded: null },
+      } as never);
+
+      await expect(service.getTotalXp('u-1')).resolves.toBe(0);
+    });
+  });
 });

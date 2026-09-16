@@ -90,6 +90,29 @@ export class XpLevelService {
     return this.prisma.xpLevel.delete({ where: { level: last.level } });
   }
 
+  async computeProgress(currentXp: number) {
+    const levels = await this.findMany();
+
+    if (levels.length === 0) {
+      return {
+        level: 1,
+        nextLevelXp: null,
+      };
+    }
+
+    const currentLevel =
+      levels.findLast((level) => level.xpRequired <= currentXp) ?? levels[0];
+
+    const nextLevel = levels.find(
+      (level) => level.level === currentLevel.level + 1,
+    );
+
+    return {
+      level: currentLevel.level,
+      nextLevelXp: nextLevel?.xpRequired ?? null,
+    };
+  }
+
   // helpers
   private assertValidXpThreshold(params: {
     level: number;

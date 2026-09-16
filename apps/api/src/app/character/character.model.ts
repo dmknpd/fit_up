@@ -1,4 +1,4 @@
-import { Field, ID, ObjectType } from '@nestjs/graphql';
+import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
 import { Accessory } from './accessory/accessory.model';
 import { Cat } from './cat/cat.model';
 
@@ -21,4 +21,16 @@ export class Character {
 
   @Field()
   updatedAt!: Date;
+}
+
+@ObjectType()
+export class CharacterXpProgress {
+  @Field(() => Int)
+  currentXp!: number;
+
+  @Field(() => Int)
+  level!: number;
+
+  @Field(() => Int, { nullable: true })
+  nextLevelXp!: number | null;
 }

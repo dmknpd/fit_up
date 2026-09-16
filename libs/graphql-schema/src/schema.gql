@@ -44,6 +44,13 @@ type Character {
   id: ID!
   updatedAt: DateTime!
   userId: String!
+  xpProgress: CharacterXpProgress!
+}
+
+type CharacterXpProgress {
+  currentXp: Int!
+  level: Int!
+  nextLevelXp: Int
 }
 
 input CreateAccessoryInput {

@@ -1,8 +1,15 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { GqlAuthGuard } from '../auth/gql-auth.guard';
-import { Character } from './character.model';
+import { Character, CharacterXpProgress } from './character.model';
 import { CreateCharacterInput, UpdateCharacterInput } from './character.input';
 import { CharacterService } from './character.service';
 
@@ -30,5 +37,10 @@ export class CharacterResolver {
     @Args('input') input: UpdateCharacterInput,
   ) {
     return this.characterService.update(userId, input);
+  }
+
+  @ResolveField(() => CharacterXpProgress)
+  xpProgress(@Parent() character: Character) {
+    return this.characterService.xpProgress(character.userId);
   }
 }

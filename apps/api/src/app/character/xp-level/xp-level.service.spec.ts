@@ -224,4 +224,53 @@ describe('XpLevelService', () => {
       });
     });
   });
+
+  describe('computeProgress', () => {
+    const levels = [
+      levelRow(1, 0),
+      levelRow(2, 100),
+      levelRow(3, 300),
+      levelRow(4, 500),
+    ];
+
+    it('maps xp to the highest reached level with its thresholds', async () => {
+      prisma.xpLevel.findMany.mockResolvedValue(levels);
+
+      await expect(service.computeProgress(150)).resolves.toEqual({
+        level: 2,
+        nextLevelXp: 300,
+      });
+
+      expect(prisma.xpLevel.findMany).toHaveBeenCalledWith({
+        orderBy: { level: 'asc' },
+      });
+    });
+
+    it('returns level 1 with the first threshold when there is no xp', async () => {
+      prisma.xpLevel.findMany.mockResolvedValue(levels);
+
+      await expect(service.computeProgress(0)).resolves.toEqual({
+        level: 1,
+        nextLevelXp: 100,
+      });
+    });
+
+    it('returns null nextLevelXp when the max level is reached', async () => {
+      prisma.xpLevel.findMany.mockResolvedValue(levels);
+
+      await expect(service.computeProgress(830)).resolves.toEqual({
+        level: 4,
+        nextLevelXp: null,
+      });
+    });
+
+    it('falls back to level 1 when the xp_levels table is empty', async () => {
+      prisma.xpLevel.findMany.mockResolvedValue([]);
+
+      await expect(service.computeProgress(250)).resolves.toEqual({
+        level: 1,
+        nextLevelXp: null,
+      });
+    });
+  });
 });

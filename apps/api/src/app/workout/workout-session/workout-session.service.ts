@@ -106,6 +106,15 @@ export class WorkoutSessionService {
     return this.calculateXpAward(session.workoutPlanId, session.id);
   }
 
+  async getTotalXp(userId: string) {
+    const aggregate = await this.prisma.workoutSession.aggregate({
+      where: { userId, endedAt: { not: null } },
+      _sum: { xpAwarded: true },
+    });
+
+    return aggregate._sum.xpAwarded ?? 0;
+  }
+
   // --- Helpers ---
   private async calculateXpAward(
     workoutPlanId: string,
