@@ -40,3 +40,10 @@ model Accessory {
   @@unique([name], where: raw("deleted_at IS NULL"))
   @@map("accessories")
 }
+
+model XpLevel {
+  level      Int  @id
+  xpRequired Int  @map("xp_required")
+
+  @@map("xp_levels")
+}
