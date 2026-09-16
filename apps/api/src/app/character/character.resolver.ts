@@ -11,9 +11,9 @@ import { CharacterService } from './character.service';
 export class CharacterResolver {
   constructor(private readonly characterService: CharacterService) {}
 
-  @Query(() => Character, { nullable: true })
+  @Query(() => Character)
   character(@CurrentUser('id') userId: string) {
-    return this.characterService.findByUserId(userId);
+    return this.characterService.findByUserIdOrThrow(userId);
   }
 
   @Mutation(() => Character)

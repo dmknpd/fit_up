@@ -1,0 +1,114 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { CreateXpLevelInput, UpdateXpLevelInput } from './xp-level.input';
+
+@Injectable()
+export class XpLevelService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findMany() {
+    return this.prisma.xpLevel.findMany({
+      orderBy: { level: 'asc' },
+    });
+  }
+
+  async findById(level: number) {
+    return this.prisma.xpLevel.findUnique({
+      where: { level },
+    });
+  }
+
+  async findByIdOrThrow(level: number) {
+    const lvl = await this.findById(level);
+
+    if (!lvl) {
+      throw new NotFoundException(`XpLevel "${level}" not found`);
+    }
+
+    return lvl;
+  }
+
+  async create(input: CreateXpLevelInput) {
+    const last = await this.prisma.xpLevel.findFirst({
+      orderBy: { level: 'desc' },
+    });
+
+    const level = (last?.level ?? 0) + 1;
+
+    this.assertValidXpThreshold({
+      level,
+      xpRequired: input.xpRequired,
+      previousXpRequired: last?.xpRequired,
+    });
+
+    return this.prisma.xpLevel.create({
+      data: { level, xpRequired: input.xpRequired },
+    });
+  }
+
+  async update(input: UpdateXpLevelInput) {
+    const { level, xpRequired } = input;
+
+    const [, prev, next] = await Promise.all([
+      this.findByIdOrThrow(level),
+      this.findById(level - 1),
+      this.findById(level + 1),
+    ]);
+
+    this.assertValidXpThreshold({
+      level,
+      xpRequired,
+      previousXpRequired: prev?.xpRequired,
+      nextXpRequired: next?.xpRequired,
+    });
+
+    return this.prisma.xpLevel.update({
+      where: { level },
+      data: { xpRequired },
+    });
+  }
+
+  async deleteLast() {
+    const last = await this.prisma.xpLevel.findFirst({
+      orderBy: { level: 'desc' },
+    });
+
+    if (!last) {
+      throw new BadRequestException('XpLevel table is empty');
+    }
+
+    if (last.level === 1) {
+      throw new BadRequestException(
+        'The last remaining level cannot be deleted',
+      );
+    }
+
+    return this.prisma.xpLevel.delete({ where: { level: last.level } });
+  }
+
+  // helpers
+  private assertValidXpThreshold(params: {
+    level: number;
+    xpRequired: number;
+    previousXpRequired?: number;
+    nextXpRequired?: number;
+  }) {
+    const { level, xpRequired, previousXpRequired, nextXpRequired } = params;
+
+    if (previousXpRequired !== undefined && xpRequired <= previousXpRequired) {
+      throw new BadRequestException(
+        `Level ${level} threshold must be greater than previous level's threshold (${previousXpRequired})`,
+      );
+    }
+
+    if (nextXpRequired !== undefined && xpRequired >= nextXpRequired) {
+      throw new BadRequestException(
+        `Level ${level} threshold must be less than next level's threshold (${nextXpRequired})`,
+      );
+    }
+  }
+}
