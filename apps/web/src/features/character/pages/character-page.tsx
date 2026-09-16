@@ -6,7 +6,7 @@ import {
   CharacterSummary,
   CharacterSummarySkeleton,
 } from '../components/preview/character-summary';
-import { GetCharacterQuery } from '../components/form/character-form.queries';
+import { GetCharacterQuery } from '../components/preview/character-summary.queries';
 import { CharacterMenu } from '../components/character-menu';
 import { PencilIcon } from 'lucide-react';
 import { ROUTES } from '@/lib/routes';

@@ -27,9 +27,10 @@ type Documents = {
     "\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n": typeof types.CatsDocument,
     "\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteCatDocument,
     "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterPreview_CharacterFragmentDoc,
-    "\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CharacterDocument,
     "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CharacterBuilderDocument,
     "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.UpdateCharacterDocument,
+    "\n  fragment CharacterSummary_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n    xpProgress {\n      currentXp\n      level\n      nextLevelXp\n    }\n  }\n": typeof types.CharacterSummary_CharacterFragmentDoc,
+    "\n  query Character {\n    character {\n      ...CharacterSummary_Character\n    }\n  }\n": typeof types.CharacterDocument,
     "\n  fragment XpLevelForm_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": typeof types.XpLevelForm_XpLevelFragmentDoc,
     "\n  mutation CreateXpLevel($input: CreateXpLevelInput!) {\n    createXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": typeof types.CreateXpLevelDocument,
     "\n  mutation UpdateXpLevel($input: UpdateXpLevelInput!) {\n    updateXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": typeof types.UpdateXpLevelDocument,
@@ -117,9 +118,10 @@ const documents: Documents = {
     "\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n": types.CatsDocument,
     "\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n": types.DeleteCatDocument,
     "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterPreview_CharacterFragmentDoc,
-    "\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CharacterDocument,
     "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CharacterBuilderDocument,
     "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": types.UpdateCharacterDocument,
+    "\n  fragment CharacterSummary_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n    xpProgress {\n      currentXp\n      level\n      nextLevelXp\n    }\n  }\n": types.CharacterSummary_CharacterFragmentDoc,
+    "\n  query Character {\n    character {\n      ...CharacterSummary_Character\n    }\n  }\n": types.CharacterDocument,
     "\n  fragment XpLevelForm_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": types.XpLevelForm_XpLevelFragmentDoc,
     "\n  mutation CreateXpLevel($input: CreateXpLevelInput!) {\n    createXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": types.CreateXpLevelDocument,
     "\n  mutation UpdateXpLevel($input: UpdateXpLevelInput!) {\n    updateXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": types.UpdateXpLevelDocument,
@@ -263,15 +265,19 @@ export function graphql(source: "\n  fragment CharacterPreview_Character on Char
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  query Character {\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
 export function graphql(source: "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment CharacterSummary_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n    xpProgress {\n      currentXp\n      level\n      nextLevelXp\n    }\n  }\n"): (typeof documents)["\n  fragment CharacterSummary_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n    xpProgress {\n      currentXp\n      level\n      nextLevelXp\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Character {\n    character {\n      ...CharacterSummary_Character\n    }\n  }\n"): (typeof documents)["\n  query Character {\n    character {\n      ...CharacterSummary_Character\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

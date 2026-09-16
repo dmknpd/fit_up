@@ -5,7 +5,8 @@ import { useSuspenseQuery } from '@apollo/client/react';
 import { EmptyBanner } from '@/components/atoms/EmptyBanner';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { GetCharacterQuery } from '../form/character-form.queries';
+import { WorkoutSessionXpProgress } from '@/features/workout/components/workout-session/tracking/xp-progress/workout-session-xp-progress';
+import { GetCharacterQuery } from './character-summary.queries';
 import { CharacterPreview } from './character-preview';
 
 export function CharacterSummary() {
@@ -21,6 +22,8 @@ export function CharacterSummary() {
     );
   }
 
+  const { currentXp, level, nextLevelXp } = character.xpProgress;
+
   return (
     <Card className="mx-auto w-full max-w-sm">
       <CardContent>
@@ -28,6 +31,14 @@ export function CharacterSummary() {
 
         <div className="mt-(--card-spacing) text-center">
           <CardTitle className="capitalize">{character.cat.name}</CardTitle>
+        </div>
+
+        <div className="mt-(--card-spacing)">
+          <WorkoutSessionXpProgress
+            label={`Level ${level}`}
+            totalXp={nextLevelXp ?? currentXp}
+            currentXp={currentXp}
+          />
         </div>
       </CardContent>
     </Card>
@@ -42,6 +53,7 @@ export function CharacterSummarySkeleton() {
         <div className="mt-(--card-spacing) flex flex-col items-center gap-1.5">
           <Skeleton className="h-5 w-1/3" />
         </div>
+        <Skeleton className="mt-(--card-spacing) h-9 w-full" />
       </CardContent>
     </Card>
   );

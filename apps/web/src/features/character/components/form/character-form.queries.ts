@@ -16,14 +16,6 @@ export const CharacterPreview_Character = graphql(`
   }
 `);
 
-export const GetCharacterQuery = graphql(`
-  query Character {
-    character {
-      ...CharacterPreview_Character
-    }
-  }
-`);
-
 export const CharacterBuilderQuery = graphql(`
   query CharacterBuilder {
     cats {
