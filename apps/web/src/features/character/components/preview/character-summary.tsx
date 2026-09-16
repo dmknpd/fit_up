@@ -25,10 +25,14 @@ export function CharacterSummary() {
   const { currentXp, level, nextLevelXp } = character.xpProgress;
 
   return (
-    <Card className="mx-auto w-full max-w-sm">
+    <Card className="mx-auto w-full p-4">
       <CardContent>
-        <CharacterPreview cat={character.cat} accessory={character.accessory} />
-
+        <div className="mx-auto w-full max-w-sm">
+          <CharacterPreview
+            cat={character.cat}
+            accessory={character.accessory}
+          />
+        </div>
         <div className="mt-(--card-spacing) text-center">
           <CardTitle className="capitalize">{character.cat.name}</CardTitle>
         </div>
