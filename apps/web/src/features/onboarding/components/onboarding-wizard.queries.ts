@@ -17,10 +17,31 @@ export const CheckUsernameQuery = graphql(`
   }
 `);
 
+export const Onboard_Character = graphql(`
+  fragment Onboard_Character on Character {
+    id
+    cat {
+      id
+      name
+      imgPath
+    }
+    accessory {
+      id
+      name
+      imgPath
+    }
+  }
+`);
+
 export const OnboardMutation = graphql(`
   mutation Onboard($input: OnboardInput!) {
     onboard(input: $input) {
-      ...Onboard_Profile
+      profile {
+        ...Onboard_Profile
+      }
+      character {
+        ...Onboard_Character
+      }
     }
   }
 `);

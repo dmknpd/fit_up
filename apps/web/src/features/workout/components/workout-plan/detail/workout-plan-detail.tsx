@@ -19,7 +19,6 @@ import { NavLink } from '@/components/atoms/NavLink';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { useIsAdmin } from '@/lib/auth/auth-context';
 import { getPublicImageUrl } from '@/lib/supabase/storage';
 import { ROUTES } from '@/lib/routes';
 import { formatDate } from '@/lib/utils';
@@ -30,10 +29,10 @@ import {
 import { DeleteWorkoutPlanModal } from '../modals/delete-workout-plan-modal';
 import { ProgramCard } from './program-card';
 import { GetWorkoutPlanDetailQuery } from './workout-plan-detail.queries';
+import { AdminOnly } from '@/lib/auth/auth-context';
 
 export function WorkoutPlanDetail({ slug }: { slug: string }) {
   const router = useRouter();
-  const isAdmin = useIsAdmin();
   const { data } = useSuspenseQuery(GetWorkoutPlanDetailQuery, {
     variables: { slug },
   });
@@ -71,7 +70,7 @@ export function WorkoutPlanDetail({ slug }: { slug: string }) {
             <h2 className="text-2xl font-bold capitalize tracking-tight">
               {plan.title}
             </h2>
-            {isAdmin && (
+            <AdminOnly>
               <div className="flex items-center gap-2">
                 <NavLink
                   asButton
@@ -96,7 +95,7 @@ export function WorkoutPlanDetail({ slug }: { slug: string }) {
                   }
                 />
               </div>
-            )}
+            </AdminOnly>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">

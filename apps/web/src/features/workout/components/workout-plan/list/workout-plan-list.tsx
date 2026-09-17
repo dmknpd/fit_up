@@ -7,14 +7,15 @@ import { EmptyBanner } from '@/components/atoms/EmptyBanner';
 import { Pagination } from '@/components/molecules/Pagination';
 import { Skeleton } from '@/components/ui/skeleton';
 import { WorkoutPlanListItem } from './workout-plan-list-item';
-import { GetWorkoutPlansQuery } from './workout-plan-list.queries';
-
-const PAGE_SIZE = 12;
+import {
+  GetWorkoutPlansQuery,
+  WORKOUT_PLANS_PAGE_SIZE,
+} from './workout-plan-list.queries';
 
 export const WorkoutPlanList = () => {
   const [page, setPage] = useState(1);
   const { data } = useSuspenseQuery(GetWorkoutPlansQuery, {
-    variables: { page, limit: PAGE_SIZE },
+    variables: { page, limit: WORKOUT_PLANS_PAGE_SIZE },
   });
   const { items, pagination } = data.workoutPlans;
 

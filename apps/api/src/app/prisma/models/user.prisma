@@ -17,6 +17,8 @@ model UserProfile {
 
   workoutSessions WorkoutSession[]
 
+  character Character?
+
   @@map("user_profiles")
 }
 

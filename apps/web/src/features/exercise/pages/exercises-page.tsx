@@ -6,12 +6,15 @@ import { PreloadQuery } from '@/lib/apollo/server';
 import { AdminOnly } from '@/lib/auth/auth-context';
 import { NavLink } from '@/components/atoms/NavLink';
 import { ROUTES } from '@/lib/routes';
-import { ActionMenu } from '../components/action-menu';
+import { ExerciseMenu } from '../components/exercise-menu';
 import {
   ExerciseList,
   ExerciseListSkeleton,
 } from '../components/exercise/list/exercise-list';
-import { GetExercisesQuery } from '../components/exercise/list/exercise-list.queries';
+import {
+  EXERCISES_PAGE_SIZE,
+  GetExercisesQuery,
+} from '../components/exercise/list/exercise-list.queries';
 
 export default function ExercisesPage() {
   return (
@@ -24,13 +27,13 @@ export default function ExercisesPage() {
             <PlusIcon />
             Add Exercise
           </NavLink>
-          <ActionMenu />
+          <ExerciseMenu />
         </AdminOnly>
       }
     >
       <PreloadQuery
         query={GetExercisesQuery}
-        variables={{ page: 1, limit: 12 }}
+        variables={{ page: 1, limit: EXERCISES_PAGE_SIZE }}
       >
         <Suspense fallback={<ExerciseListSkeleton />}>
           <ExerciseList />

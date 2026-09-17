@@ -1,0 +1,49 @@
+model Character {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @map("user_id") @db.Uuid
+  catId       String   @map("cat_id") @db.Uuid
+  accessoryId String?  @map("accessory_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user      UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cat       Cat         @relation(fields: [catId], references: [id], onDelete: Restrict)
+  accessory Accessory?  @relation(fields: [accessoryId], references: [id], onDelete: Restrict)
+
+  @@map("characters")
+}
+
+model Cat {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  imgPath   String    @map("img_path")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  characters Character[]
+
+  @@unique([name], where: raw("deleted_at IS NULL"))
+  @@map("cats")
+}
+
+model Accessory {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  imgPath   String    @map("img_path")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  characters Character[]
+
+  @@unique([name], where: raw("deleted_at IS NULL"))
+  @@map("accessories")
+}
+
+model XpLevel {
+  level      Int  @id
+  xpRequired Int  @map("xp_required")
+
+  @@map("xp_levels")
+}

@@ -46,38 +46,9 @@ export class CreateWorkoutPlanInput {
 }
 
 @InputType()
-export class UpdateWorkoutPlanInput {
+export class UpdateWorkoutPlanInput extends CreateWorkoutPlanInput {
   @Field(() => ID)
   @IsString()
   @IsUUID()
   id!: string;
-
-  @Field()
-  @IsString()
-  @Trim()
-  @LowerCase()
-  title!: string;
-
-  @Field({ nullable: true })
-  @IsOptional()
-  @IsString()
-  @Trim()
-  description?: string;
-
-  @Field({ nullable: true })
-  @IsOptional()
-  @IsString()
-  imagePath?: string;
-
-  @Field()
-  @IsInt()
-  @Min(0)
-  xpReward!: number;
-
-  @Field(() => [CreateWorkoutPlanExerciseInput])
-  @IsArray()
-  @ArrayMinSize(1)
-  @ValidateNested({ each: true })
-  @Type(() => CreateWorkoutPlanExerciseInput)
-  exercises!: CreateWorkoutPlanExerciseInput[];
 }

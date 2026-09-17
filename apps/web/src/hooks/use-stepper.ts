@@ -15,7 +15,7 @@ export interface StepperControls {
 
 interface UseStepperConfig<T extends Record<string, unknown>> {
   form: UseFormReturn<T>;
-  stepFields: readonly (keyof T)[][];
+  stepFields: readonly FieldPath<T>[][];
   onBeforeNext?: (step: number) => Promise<boolean>;
 }
 
@@ -28,7 +28,7 @@ export function useStepper<T extends Record<string, unknown>>({
   const totalSteps = stepFields.length;
 
   const next = useCallback(async () => {
-    const ok = await form.trigger(stepFields[step] as FieldPath<T>[]);
+    const ok = await form.trigger(stepFields[step]);
     if (!ok) return;
 
     if (onBeforeNext) {

@@ -6,6 +6,10 @@ const EXERCISES_FOLDER = 'exercises';
 const WORKOUTS_FOLDER = 'workouts';
 const AVATARS_FOLDER = 'avatars';
 
+const CHARACTER_FOLDER = 'character';
+const CATS_FOLDER = `${CHARACTER_FOLDER}/cats`;
+const ACCESSORIES_FOLDER = `${CHARACTER_FOLDER}/accessories`;
+
 async function uploadImage(file: File, folder: string): Promise<string> {
   const supabase = createSupabaseBrowserClient();
 
@@ -43,6 +47,14 @@ export async function uploadWorkoutPlanImage(file: File): Promise<string> {
 
 export async function uploadAvatar(file: File): Promise<string> {
   return uploadImage(file, AVATARS_FOLDER);
+}
+
+export async function uploadAccessoryImage(file: File): Promise<string> {
+  return uploadImage(file, ACCESSORIES_FOLDER);
+}
+
+export async function uploadCatImage(file: File): Promise<string> {
+  return uploadImage(file, CATS_FOLDER);
 }
 
 export function getPublicImageUrl(

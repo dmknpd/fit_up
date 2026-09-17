@@ -1,5 +1,5 @@
 import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
-import { Exercise } from '../../../exercises/exercises.model';
+import { Exercise } from '../../../exercise/exercise.model';
 
 @ObjectType()
 export class WorkoutPlanExercise {

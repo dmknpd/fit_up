@@ -14,6 +14,30 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n  fragment AccessoryForm_Accessory on Accessory {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": typeof types.AccessoryForm_AccessoryFragmentDoc,
+    "\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": typeof types.CreateAccessoryDocument,
+    "\n  mutation UpdateAccessory($input: UpdateAccessoryInput!) {\n    updateAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": typeof types.UpdateAccessoryDocument,
+    "\n  fragment AccessoryListItem_Accessory on Accessory {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": typeof types.AccessoryListItem_AccessoryFragmentDoc,
+    "\n  query Accessories {\n    accessories {\n      ...AccessoryListItem_Accessory\n    }\n  }\n": typeof types.AccessoriesDocument,
+    "\n  mutation DeleteAccessory($id: String!) {\n    deleteAccessory(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteAccessoryDocument,
+    "\n  fragment CatForm_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": typeof types.CatForm_CatFragmentDoc,
+    "\n  mutation CreateCat($input: CreateCatInput!) {\n    createCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n": typeof types.CreateCatDocument,
+    "\n  mutation UpdateCat($input: UpdateCatInput!) {\n    updateCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n": typeof types.UpdateCatDocument,
+    "\n  fragment CatListItem_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": typeof types.CatListItem_CatFragmentDoc,
+    "\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n": typeof types.CatsDocument,
+    "\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteCatDocument,
+    "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterPreview_CharacterFragmentDoc,
+    "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CharacterBuilderDocument,
+    "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.UpdateCharacterDocument,
+    "\n  fragment CharacterSummary_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n    xpProgress {\n      currentXp\n      level\n      nextLevelXp\n    }\n  }\n": typeof types.CharacterSummary_CharacterFragmentDoc,
+    "\n  query Character {\n    character {\n      ...CharacterSummary_Character\n    }\n  }\n": typeof types.CharacterDocument,
+    "\n  fragment XpLevelForm_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": typeof types.XpLevelForm_XpLevelFragmentDoc,
+    "\n  mutation CreateXpLevel($input: CreateXpLevelInput!) {\n    createXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": typeof types.CreateXpLevelDocument,
+    "\n  mutation UpdateXpLevel($input: UpdateXpLevelInput!) {\n    updateXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": typeof types.UpdateXpLevelDocument,
+    "\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n": typeof types.DeleteLastXpLevelDocument,
+    "\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": typeof types.XpLevelTable_XpLevelFragmentDoc,
+    "\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n": typeof types.XpLevelsDocument,
+    "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": typeof types.DashboardDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": typeof types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.CreateEquipmentDocument,
     "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.UpdateEquipmentDocument,
@@ -46,7 +70,9 @@ type Documents = {
     "\n  query MuscleGroups {\n    muscleGroups {\n      ...MuscleGroupTable_MuscleGroup\n    }\n  }\n": typeof types.MuscleGroupsDocument,
     "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n": typeof types.Onboard_ProfileFragmentDoc,
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": typeof types.CheckUsernameDocument,
-    "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      ...Onboard_Profile\n    }\n  }\n": typeof types.OnboardDocument,
+    "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.Onboard_CharacterFragmentDoc,
+    "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": typeof types.OnboardDocument,
+    "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterOptionsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": typeof types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": typeof types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": typeof types.GetMyBodyMetricsDocument,
@@ -80,6 +106,30 @@ type Documents = {
     "\n  fragment Pagination on Pagination {\n    page\n    limit\n    totalCount\n    totalPages\n  }\n": typeof types.PaginationFragmentDoc,
 };
 const documents: Documents = {
+    "\n  fragment AccessoryForm_Accessory on Accessory {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": types.AccessoryForm_AccessoryFragmentDoc,
+    "\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": types.CreateAccessoryDocument,
+    "\n  mutation UpdateAccessory($input: UpdateAccessoryInput!) {\n    updateAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": types.UpdateAccessoryDocument,
+    "\n  fragment AccessoryListItem_Accessory on Accessory {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": types.AccessoryListItem_AccessoryFragmentDoc,
+    "\n  query Accessories {\n    accessories {\n      ...AccessoryListItem_Accessory\n    }\n  }\n": types.AccessoriesDocument,
+    "\n  mutation DeleteAccessory($id: String!) {\n    deleteAccessory(id: $id) {\n      id\n    }\n  }\n": types.DeleteAccessoryDocument,
+    "\n  fragment CatForm_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": types.CatForm_CatFragmentDoc,
+    "\n  mutation CreateCat($input: CreateCatInput!) {\n    createCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n": types.CreateCatDocument,
+    "\n  mutation UpdateCat($input: UpdateCatInput!) {\n    updateCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n": types.UpdateCatDocument,
+    "\n  fragment CatListItem_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": types.CatListItem_CatFragmentDoc,
+    "\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n": types.CatsDocument,
+    "\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n": types.DeleteCatDocument,
+    "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterPreview_CharacterFragmentDoc,
+    "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CharacterBuilderDocument,
+    "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": types.UpdateCharacterDocument,
+    "\n  fragment CharacterSummary_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n    xpProgress {\n      currentXp\n      level\n      nextLevelXp\n    }\n  }\n": types.CharacterSummary_CharacterFragmentDoc,
+    "\n  query Character {\n    character {\n      ...CharacterSummary_Character\n    }\n  }\n": types.CharacterDocument,
+    "\n  fragment XpLevelForm_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": types.XpLevelForm_XpLevelFragmentDoc,
+    "\n  mutation CreateXpLevel($input: CreateXpLevelInput!) {\n    createXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": types.CreateXpLevelDocument,
+    "\n  mutation UpdateXpLevel($input: UpdateXpLevelInput!) {\n    updateXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n": types.UpdateXpLevelDocument,
+    "\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n": types.DeleteLastXpLevelDocument,
+    "\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": types.XpLevelTable_XpLevelFragmentDoc,
+    "\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n": types.XpLevelsDocument,
+    "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": types.DashboardDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.CreateEquipmentDocument,
     "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.UpdateEquipmentDocument,
@@ -112,7 +162,9 @@ const documents: Documents = {
     "\n  query MuscleGroups {\n    muscleGroups {\n      ...MuscleGroupTable_MuscleGroup\n    }\n  }\n": types.MuscleGroupsDocument,
     "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n": types.Onboard_ProfileFragmentDoc,
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": types.CheckUsernameDocument,
-    "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      ...Onboard_Profile\n    }\n  }\n": types.OnboardDocument,
+    "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.Onboard_CharacterFragmentDoc,
+    "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": types.OnboardDocument,
+    "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterOptionsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": types.GetMyBodyMetricsDocument,
@@ -160,6 +212,102 @@ const documents: Documents = {
  */
 export function graphql(source: string): unknown;
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment AccessoryForm_Accessory on Accessory {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment AccessoryForm_Accessory on Accessory {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n"): (typeof documents)["\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateAccessory($input: UpdateAccessoryInput!) {\n    updateAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateAccessory($input: UpdateAccessoryInput!) {\n    updateAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment AccessoryListItem_Accessory on Accessory {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment AccessoryListItem_Accessory on Accessory {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Accessories {\n    accessories {\n      ...AccessoryListItem_Accessory\n    }\n  }\n"): (typeof documents)["\n  query Accessories {\n    accessories {\n      ...AccessoryListItem_Accessory\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteAccessory($id: String!) {\n    deleteAccessory(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteAccessory($id: String!) {\n    deleteAccessory(id: $id) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment CatForm_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment CatForm_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateCat($input: CreateCatInput!) {\n    createCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n"): (typeof documents)["\n  mutation CreateCat($input: CreateCatInput!) {\n    createCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateCat($input: UpdateCatInput!) {\n    updateCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateCat($input: UpdateCatInput!) {\n    updateCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment CatListItem_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment CatListItem_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n"): (typeof documents)["\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment CharacterSummary_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n    xpProgress {\n      currentXp\n      level\n      nextLevelXp\n    }\n  }\n"): (typeof documents)["\n  fragment CharacterSummary_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n    xpProgress {\n      currentXp\n      level\n      nextLevelXp\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Character {\n    character {\n      ...CharacterSummary_Character\n    }\n  }\n"): (typeof documents)["\n  query Character {\n    character {\n      ...CharacterSummary_Character\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment XpLevelForm_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n"): (typeof documents)["\n  fragment XpLevelForm_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateXpLevel($input: CreateXpLevelInput!) {\n    createXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n"): (typeof documents)["\n  mutation CreateXpLevel($input: CreateXpLevelInput!) {\n    createXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateXpLevel($input: UpdateXpLevelInput!) {\n    updateXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateXpLevel($input: UpdateXpLevelInput!) {\n    updateXpLevel(input: $input) {\n      ...XpLevelForm_XpLevel\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n"): (typeof documents)["\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n"): (typeof documents)["\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n"): (typeof documents)["\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -291,7 +439,15 @@ export function graphql(source: "\n  query CheckUsername($username: String!) {\n
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      ...Onboard_Profile\n    }\n  }\n"): (typeof documents)["\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      ...Onboard_Profile\n    }\n  }\n"];
+export function graphql(source: "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

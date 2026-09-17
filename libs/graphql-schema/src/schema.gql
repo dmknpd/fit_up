@@ -2,6 +2,14 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type Accessory {
+  createdAt: DateTime!
+  id: String!
+  imgPath: String!
+  name: String!
+  updatedAt: DateTime!
+}
+
 type BodyMetric {
   createdAt: DateTime!
   id: String!
@@ -21,9 +29,48 @@ input BodyMetricFilter {
   to: DateTime
 }
 
+type Cat {
+  createdAt: DateTime!
+  id: String!
+  imgPath: String!
+  name: String!
+  updatedAt: DateTime!
+}
+
+type Character {
+  accessory: Accessory
+  cat: Cat!
+  createdAt: DateTime!
+  id: ID!
+  updatedAt: DateTime!
+  userId: String!
+  xpProgress: CharacterXpProgress!
+}
+
+type CharacterXpProgress {
+  currentXp: Int!
+  level: Int!
+  nextLevelXp: Int
+}
+
+input CreateAccessoryInput {
+  imgPath: String!
+  name: String!
+}
+
 input CreateBodyMetricInput {
   createdAt: DateTime
   weightKg: Float!
+}
+
+input CreateCatInput {
+  imgPath: String!
+  name: String!
+}
+
+input CreateCharacterInput {
+  accessoryId: String
+  catId: String!
 }
 
 input CreateEquipmentInput {
@@ -63,6 +110,10 @@ input CreateWorkoutPlanInput {
   imagePath: String
   title: String!
   xpReward: Float!
+}
+
+input CreateXpLevelInput {
+  xpRequired: Float!
 }
 
 """
@@ -141,35 +192,52 @@ type MuscleGroup {
 
 type Mutation {
   completeWorkoutSet(input: LogWorkoutSetInput!): WorkoutSessionLog!
+  createAccessory(input: CreateAccessoryInput!): Accessory!
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
+  createCat(input: CreateCatInput!): Cat!
+  createCharacter(input: CreateCharacterInput!): Character!
   createEquipment(input: CreateEquipmentInput!): Equipment!
   createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
   createWorkoutPlan(input: CreateWorkoutPlanInput!): WorkoutPlan!
+  createXpLevel(input: CreateXpLevelInput!): XpLevel!
+  deleteAccessory(id: String!): Accessory!
+  deleteCat(id: String!): Cat!
   deleteEquipment(id: String!): Equipment!
   deleteExercise(id: String!): Exercise!
   deleteExerciseType(id: String!): ExerciseType!
+  deleteLastXpLevel: XpLevel!
   deleteMuscleGroup(id: String!): MuscleGroup!
   deleteWorkoutPlan(id: String!): WorkoutPlan!
   endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
-  onboard(input: OnboardInput!): Profile!
+  onboard(input: OnboardInput!): OnboardResult!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
+  updateAccessory(input: UpdateAccessoryInput!): Accessory!
   updateAvatar(avatarPath: String!): Profile!
+  updateCat(input: UpdateCatInput!): Cat!
+  updateCharacter(input: UpdateCharacterInput!): Character!
   updateEquipment(input: UpdateEquipmentInput!): Equipment!
   updateExercise(input: UpdateExerciseInput!): Exercise!
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
   updateMuscleGroup(input: UpdateMuscleGroupInput!): MuscleGroup!
   updateProfile(input: UpdateProfileInput!): Profile!
   updateWorkoutPlan(input: UpdateWorkoutPlanInput!): WorkoutPlan!
+  updateXpLevel(input: UpdateXpLevelInput!): XpLevel!
 }
 
 input OnboardInput {
   birthday: DateTime!
+  character: CreateCharacterInput!
   heightCm: Float!
   sex: Sex!
   username: String!
   weightKg: Float!
+}
+
+type OnboardResult {
+  character: Character!
+  profile: Profile!
 }
 
 type Pagination {
@@ -191,7 +259,10 @@ type Profile {
 }
 
 type Query {
+  accessories: [Accessory!]!
   activeWorkoutSession: WorkoutSession
+  cats: [Cat!]!
+  character: Character!
   checkUsername(username: String!): Boolean!
   equipments: [Equipment!]!
   exercise(slug: String!): Exercise!
@@ -206,6 +277,8 @@ type Query {
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
   workoutSession(id: String!): WorkoutSession!
   workoutSessions(limit: Int! = 12, page: Int! = 1): WorkoutSessionsPage!
+  xpLevel(level: Int!): XpLevel!
+  xpLevels: [XpLevel!]!
 }
 
 enum Sex {
@@ -217,8 +290,25 @@ input StartWorkoutSessionInput {
   workoutPlanId: String!
 }
 
+input UpdateAccessoryInput {
+  id: ID!
+  imgPath: String!
+  name: String!
+}
+
+input UpdateCatInput {
+  id: ID!
+  imgPath: String!
+  name: String!
+}
+
+input UpdateCharacterInput {
+  accessoryId: String
+  catId: String!
+}
+
 input UpdateEquipmentInput {
-  id: String!
+  id: ID!
   name: String!
 }
 
@@ -234,12 +324,12 @@ input UpdateExerciseInput {
 }
 
 input UpdateExerciseTypeInput {
-  id: String!
+  id: ID!
   name: String!
 }
 
 input UpdateMuscleGroupInput {
-  id: String!
+  id: ID!
   name: String!
 }
 
@@ -256,6 +346,11 @@ input UpdateWorkoutPlanInput {
   imagePath: String
   title: String!
   xpReward: Float!
+}
+
+input UpdateXpLevelInput {
+  level: Float!
+  xpRequired: Float!
 }
 
 type WorkoutPlan {
@@ -313,4 +408,9 @@ type WorkoutSessionLog {
 type WorkoutSessionsPage {
   items: [WorkoutSession!]!
   pagination: Pagination!
+}
+
+type XpLevel {
+  level: Float!
+  xpRequired: Float!
 }

@@ -1,0 +1,58 @@
+model Exercise {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String
+  slug        String
+  description String?
+  imagePath   String?   @map("image_path")
+  videoUrl    String?   @map("video_url")
+  typeId      String    @map("type_id") @db.Uuid
+  equipmentId String    @map("equipment_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  type      ExerciseType @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  equipment Equipment    @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
+
+  muscleGroups MuscleGroup[]
+
+  workoutPlanExercises WorkoutPlanExercise[]
+  workoutLogs          WorkoutSessionLog[]
+
+  @@unique([name], where: raw("deleted_at IS NULL"))
+  @@unique([slug], where: raw("deleted_at IS NULL"))
+  @@map("exercises")
+}
+
+model ExerciseType {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  exercises Exercise[]
+
+  @@map("exercise_types")
+}
+
+model Equipment {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  exercises Exercise[]
+
+  @@map("equipment")
+}
+
+model MuscleGroup {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  exercises Exercise[]
+
+  @@map("muscle_groups")
+}
