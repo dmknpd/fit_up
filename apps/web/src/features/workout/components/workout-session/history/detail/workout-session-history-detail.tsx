@@ -9,9 +9,9 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/utils';
 import { ExerciseCard } from '../../../workout-plan/detail/exercise-card';
-import { WorkoutSessionXpProgress } from '../../tracking/xp-progress/workout-session-xp-progress';
 import { GetWorkoutSessionHistoryDetailQuery } from './workout-session-history-detail.queries';
 import { SessionStatusBadge } from '../workout-session-status';
+import { XpProgress } from '@/components/molecules/XpProgress';
 
 interface WorkoutSessionHistoryDetailProps {
   sessionId: string;
@@ -72,7 +72,7 @@ export function WorkoutSessionHistoryDetail({
         {durationMinutes !== null && ` · ${durationMinutes} min`}
       </p>
 
-      <WorkoutSessionXpProgress
+      <XpProgress
         totalXp={workoutPlan.xpReward}
         currentXp={session.xpAwarded}
         muted={!isCompleted}

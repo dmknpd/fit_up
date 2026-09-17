@@ -5,9 +5,9 @@ import { useSuspenseQuery } from '@apollo/client/react';
 import { EmptyBanner } from '@/components/atoms/EmptyBanner';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { WorkoutSessionXpProgress } from '@/features/workout/components/workout-session/tracking/xp-progress/workout-session-xp-progress';
 import { GetCharacterQuery } from './character-summary.queries';
 import { CharacterPreview } from './character-preview';
+import { LevelXpProgress } from './level-xp-progress';
 
 export function CharacterSummary() {
   const { data } = useSuspenseQuery(GetCharacterQuery);
@@ -38,9 +38,9 @@ export function CharacterSummary() {
         </div>
 
         <div className="mt-(--card-spacing)">
-          <WorkoutSessionXpProgress
-            label={`Level ${level}`}
-            totalXp={nextLevelXp ?? currentXp}
+          <LevelXpProgress
+            level={level}
+            nextLevelXp={nextLevelXp}
             currentXp={currentXp}
           />
         </div>

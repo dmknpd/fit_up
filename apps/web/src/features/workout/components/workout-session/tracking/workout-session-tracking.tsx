@@ -20,7 +20,6 @@ import {
   type WorkoutSessionExerciseTimerHandle,
   type ExerciseTimerState,
 } from './timer/workout-session-exercise-timer';
-import { WorkoutSessionXpProgress } from './xp-progress/workout-session-xp-progress';
 import { EndWorkoutSessionModal } from '../modals/end-workout-session-modal';
 import { WorkoutSetInputGroup } from './inputs/workout-set-input-group';
 import type { WorkoutSetInputGroupHandle } from './inputs/workout-set-input-group';
@@ -30,6 +29,7 @@ import {
   GetActiveWorkoutSessionQuery,
 } from './workout-session-tracking.queries';
 import { cn } from '@/lib/utils';
+import { XpProgress } from '@/components/molecules/XpProgress';
 
 export function WorkoutSessionTracking() {
   const { data: sessionData } = useSuspenseQuery(GetActiveWorkoutSessionQuery, {
@@ -266,7 +266,7 @@ export function WorkoutSessionTracking() {
         )}
       </div>
 
-      <WorkoutSessionXpProgress
+      <XpProgress
         totalXp={session.workoutPlan.xpReward}
         currentXp={session.xpProgress}
       />

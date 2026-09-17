@@ -5,19 +5,19 @@ import {
   ProgressValue,
 } from '@/components/ui/progress';
 
-interface WorkoutSessionXpProgressProps {
+interface XpProgressProps {
   totalXp: number;
   currentXp: number;
   label?: string;
   muted?: boolean;
 }
 
-export function WorkoutSessionXpProgress({
+export function XpProgress({
   totalXp,
   currentXp,
   label = 'XP',
   muted = false,
-}: WorkoutSessionXpProgressProps) {
+}: XpProgressProps) {
   const percent = totalXp > 0 ? Math.round((currentXp / totalXp) * 100) : 0;
   return (
     <Progress

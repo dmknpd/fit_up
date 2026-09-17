@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { ReactNode } from 'react';
 
 interface StatCardProps {
-  title: string;
+  title?: string;
   children: ReactNode;
   className?: string;
 }
@@ -11,11 +11,13 @@ interface StatCardProps {
 export function StatCard({ title, children, className }: StatCardProps) {
   return (
     <Card className={cn('bg-card', className)} size="sm">
-      <CardHeader>
-        <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          {title}
-        </CardTitle>
-      </CardHeader>
+      {title && (
+        <CardHeader>
+          <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+            {title}
+          </CardTitle>
+        </CardHeader>
+      )}
       <CardContent>{children}</CardContent>
     </Card>
   );
