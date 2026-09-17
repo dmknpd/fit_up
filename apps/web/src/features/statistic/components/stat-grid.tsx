@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Separator } from '@/components/ui/separator';
 import type { StatisticContent_BodyMetricDataFragment } from '@/lib/graphql/__generated__/graphql';
 import { StatCard } from './stat-card';
-import { DeltaBadge } from './delta/delta-badge';
+import { CurrentWeightCard } from './content/current-weight-card';
 
 interface StatGridProps {
   data: StatisticContent_BodyMetricDataFragment[];
@@ -29,18 +29,11 @@ export function StatGrid({ data }: StatGridProps) {
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <StatCard title="Current weight" className="sm:col-span-2">
-        <div className="flex items-center gap-2">
-          <div className="text-3xl font-bold tabular-nums">
-            {latest.weightKg}
-            <span className="text-lg font-normal text-muted-foreground">
-              {' '}
-              kg
-            </span>
-          </div>
-          <DeltaBadge delta={delta} />
-        </div>
-      </StatCard>
+      <CurrentWeightCard
+        weightKg={latest.weightKg}
+        delta={delta}
+        className="sm:col-span-2"
+      />
 
       <StatCard title="BMI">
         <span className="text-2xl font-bold tabular-nums">{latest.bmi}</span>
