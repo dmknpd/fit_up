@@ -11,7 +11,10 @@ import {
   ExerciseList,
   ExerciseListSkeleton,
 } from '../components/exercise/list/exercise-list';
-import { GetExercisesQuery } from '../components/exercise/list/exercise-list.queries';
+import {
+  EXERCISES_PAGE_SIZE,
+  GetExercisesQuery,
+} from '../components/exercise/list/exercise-list.queries';
 
 export default function ExercisesPage() {
   return (
@@ -30,7 +33,7 @@ export default function ExercisesPage() {
     >
       <PreloadQuery
         query={GetExercisesQuery}
-        variables={{ page: 1, limit: 12 }}
+        variables={{ page: 1, limit: EXERCISES_PAGE_SIZE }}
       >
         <Suspense fallback={<ExerciseListSkeleton />}>
           <ExerciseList />

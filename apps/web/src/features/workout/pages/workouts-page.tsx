@@ -9,7 +9,10 @@ import {
   WorkoutPlanList,
   WorkoutPlanListSkeleton,
 } from '../components/workout-plan/list/workout-plan-list';
-import { GetWorkoutPlansQuery } from '../components/workout-plan/list/workout-plan-list.queries';
+import {
+  GetWorkoutPlansQuery,
+  WORKOUT_PLANS_PAGE_SIZE,
+} from '../components/workout-plan/list/workout-plan-list.queries';
 
 export default function WorkoutsPage() {
   return (
@@ -27,7 +30,7 @@ export default function WorkoutsPage() {
     >
       <PreloadQuery
         query={GetWorkoutPlansQuery}
-        variables={{ page: 1, limit: 12 }}
+        variables={{ page: 1, limit: WORKOUT_PLANS_PAGE_SIZE }}
       >
         <Suspense fallback={<WorkoutPlanListSkeleton />}>
           <WorkoutPlanList />

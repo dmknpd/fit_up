@@ -7,14 +7,15 @@ import { EmptyBanner } from '@/components/atoms/EmptyBanner';
 import { Pagination } from '@/components/molecules/Pagination';
 import { Skeleton } from '@/components/ui/skeleton';
 import { WorkoutSessionHistoryListItem } from './workout-session-history-list-item';
-import { GetWorkoutSessionsHistoryQuery } from './workout-session-history.queries';
-
-const PAGE_SIZE = 12;
+import {
+  GetWorkoutSessionsHistoryQuery,
+  WORKOUT_SESSIONS_PAGE_SIZE,
+} from './workout-session-history.queries';
 
 export const WorkoutSessionHistoryList = () => {
   const [page, setPage] = useState(1);
   const { data } = useSuspenseQuery(GetWorkoutSessionsHistoryQuery, {
-    variables: { page, limit: PAGE_SIZE },
+    variables: { page, limit: WORKOUT_SESSIONS_PAGE_SIZE },
   });
   const { items, pagination } = data.workoutSessions;
 

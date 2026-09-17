@@ -1,5 +1,7 @@
 import { graphql } from '@/lib/graphql/__generated__';
 
+export const EXERCISES_PAGE_SIZE = 12;
+
 export const ExerciseListItem_Exercise = graphql(`
   fragment ExerciseListItem_Exercise on Exercise {
     id

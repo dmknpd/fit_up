@@ -1,5 +1,7 @@
 import { graphql } from '@/lib/graphql/__generated__';
 
+export const WORKOUT_SESSIONS_PAGE_SIZE = 12;
+
 export const WorkoutSessionHistoryItem_WorkoutSession = graphql(`
   fragment WorkoutSessionHistoryItem_WorkoutSession on WorkoutSession {
     id
