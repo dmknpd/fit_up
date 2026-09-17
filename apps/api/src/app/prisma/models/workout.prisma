@@ -11,6 +11,7 @@ model WorkoutPlan {
 
   exercises WorkoutPlanExercise[]
   sessions  WorkoutSession[]
+  quests    Quest[]
 
   @@unique([title], where: raw("deleted_at IS NULL"))
   @@unique([slug], where: raw("deleted_at IS NULL"))
