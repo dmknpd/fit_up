@@ -1,0 +1,222 @@
+import { endOfDay, endOfWeek, startOfDay } from 'date-fns';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockDeep, mockReset } from 'vitest-mock-extended';
+
+import { Prisma } from '../../prisma/generated/client';
+import { QuestGoal, QuestType } from '../../prisma/generated/enums';
+import { PrismaService } from '../../prisma/prisma.service';
+import { QuestSlotService } from '../quest-slot/quest-slot.service';
+import { UserQuestService } from './user-quest.service';
+
+describe('UserQuestService', () => {
+  let service: UserQuestService;
+
+  const prisma = mockDeep<PrismaService>();
+  const questSlotService = mockDeep<QuestSlotService>();
+
+  const now = new Date('2026-01-15T10:00:00Z');
+
+  const dailySlot = {
+    id: 'slot-1',
+    type: QuestType.daily,
+    createdAt: new Date('2026-01-01T00:00:00Z'),
+    updatedAt: new Date('2026-01-01T00:00:00Z'),
+    deletedAt: null,
+  };
+
+  const weeklySlot = {
+    ...dailySlot,
+    id: 'slot-2',
+    type: QuestType.weekly,
+  };
+
+  const quest = {
+    id: 'q-1',
+    title: 'Morning Workout',
+    slug: 'morning-workout',
+    description: null,
+    type: QuestType.daily,
+    goal: QuestGoal.workout_count,
+    targetValue: 1,
+    xpReward: 50,
+    workoutPlanId: null,
+    createdAt: new Date('2026-01-01T00:00:00Z'),
+    updatedAt: new Date('2026-01-01T00:00:00Z'),
+    deletedAt: null,
+  };
+
+  const userQuestRow = {
+    id: 'uq-1',
+    userId: 'u-1',
+    questId: 'q-1',
+    slotId: 'slot-1',
+    assignedAt: now,
+    expiresAt: endOfDay(now),
+    completedAt: null,
+    xpAwarded: 0,
+  };
+
+  const p2002 = new Prisma.PrismaClientKnownRequestError(
+    'Unique constraint failed',
+    { code: 'P2002', clientVersion: '7.9.1' },
+  );
+
+  beforeEach(() => {
+    mockReset(prisma);
+    mockReset(questSlotService);
+    service = new UserQuestService(prisma, questSlotService);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  describe('refillSlots', () => {
+    it('assigns a random quest to an empty slot with end-of-day expiry for daily', async () => {
+      vi.useFakeTimers({ now });
+      questSlotService.findMany.mockResolvedValue([dailySlot]);
+      prisma.userQuest.findMany.mockResolvedValue([]);
+      prisma.quest.findMany.mockResolvedValue([quest]);
+      prisma.userQuest.create.mockResolvedValue(userQuestRow);
+
+      await service.refillSlots('u-1');
+
+      expect(prisma.userQuest.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          questId: 'q-1',
+          slotId: 'slot-1',
+          expiresAt: endOfDay(now),
+        },
+      });
+    });
+
+    it('uses end-of-week (Sunday) expiry for weekly slots', async () => {
+      vi.useFakeTimers({ now });
+      questSlotService.findMany.mockResolvedValue([weeklySlot]);
+      prisma.userQuest.findMany.mockResolvedValue([]);
+      prisma.quest.findMany.mockResolvedValue([
+        { ...quest, type: QuestType.weekly },
+      ]);
+      prisma.userQuest.create.mockResolvedValue(userQuestRow);
+
+      await service.refillSlots('u-1');
+
+      expect(prisma.userQuest.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          questId: 'q-1',
+          slotId: 'slot-2',
+          expiresAt: endOfWeek(now, { weekStartsOn: 1 }),
+        },
+      });
+    });
+
+    it('skips a slot that already has an active quest', async () => {
+      questSlotService.findMany.mockResolvedValue([dailySlot]);
+      prisma.userQuest.findMany.mockResolvedValue([
+        { ...userQuestRow, questId: 'q-1', slotId: 'slot-1' },
+      ]);
+      prisma.quest.findMany.mockResolvedValue([quest]);
+
+      await service.refillSlots('u-1');
+
+      expect(prisma.userQuest.create).not.toHaveBeenCalled();
+    });
+
+    it('deletes expired uncompleted quests of the user before refilling', async () => {
+      vi.useFakeTimers({ now });
+      questSlotService.findMany.mockResolvedValue([dailySlot]);
+      prisma.userQuest.findMany.mockResolvedValue([]);
+      prisma.quest.findMany.mockResolvedValue([quest]);
+      prisma.userQuest.create.mockResolvedValue(userQuestRow);
+
+      await service.refillSlots('u-1');
+
+      expect(prisma.userQuest.deleteMany).toHaveBeenCalledWith({
+        where: {
+          userId: 'u-1',
+          completedAt: null,
+          expiresAt: { lt: startOfDay(now) },
+        },
+      });
+    });
+
+    it('excludes quests already active for the user from the pool', async () => {
+      vi.useFakeTimers({ now });
+      questSlotService.findMany.mockResolvedValue([dailySlot]);
+      prisma.userQuest.findMany.mockResolvedValue([
+        { ...userQuestRow, questId: 'q-active', slotId: 'slot-other' },
+      ]);
+      prisma.quest.findMany.mockResolvedValue([
+        { ...quest, id: 'q-active' },
+        quest,
+      ]);
+      prisma.userQuest.create.mockResolvedValue(userQuestRow);
+
+      await service.refillSlots('u-1');
+
+      expect(prisma.userQuest.create).toHaveBeenCalledTimes(1);
+      expect(prisma.userQuest.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          questId: 'q-1',
+          slotId: 'slot-1',
+          expiresAt: endOfDay(now),
+        },
+      });
+    });
+
+    it('does not assign the same quest to two slots', async () => {
+      vi.useFakeTimers({ now });
+      questSlotService.findMany.mockResolvedValue([
+        { ...dailySlot, id: 'slot-a' },
+        { ...dailySlot, id: 'slot-b' },
+      ]);
+      prisma.userQuest.findMany.mockResolvedValue([]);
+      prisma.quest.findMany.mockResolvedValue([quest]);
+      prisma.userQuest.create.mockResolvedValue(userQuestRow);
+
+      await service.refillSlots('u-1');
+
+      expect(prisma.userQuest.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing when the pool is empty', async () => {
+      questSlotService.findMany.mockResolvedValue([dailySlot]);
+      prisma.userQuest.findMany.mockResolvedValue([]);
+      prisma.quest.findMany.mockResolvedValue([]);
+
+      await service.refillSlots('u-1');
+
+      expect(prisma.userQuest.create).not.toHaveBeenCalled();
+    });
+
+    it('ignores a unique-constraint violation (P2002) when the slot is filled concurrently', async () => {
+      questSlotService.findMany.mockResolvedValue([dailySlot]);
+      prisma.userQuest.findMany.mockResolvedValue([]);
+      prisma.quest.findMany.mockResolvedValue([quest]);
+      prisma.userQuest.create.mockRejectedValueOnce(p2002);
+
+      await expect(service.refillSlots('u-1')).resolves.toBeUndefined();
+    });
+  });
+
+  describe('findActive', () => {
+    it('returns active quests ordered by expiry', async () => {
+      vi.useFakeTimers({ now });
+      prisma.userQuest.findMany.mockResolvedValue([userQuestRow]);
+
+      await expect(service.findActive('u-1')).resolves.toEqual([userQuestRow]);
+
+      expect(prisma.userQuest.findMany).toHaveBeenCalledWith({
+        where: {
+          userId: 'u-1',
+          completedAt: null,
+          expiresAt: { gte: startOfDay(now) },
+        },
+        orderBy: { expiresAt: 'asc' },
+      });
+    });
+  });
+});
