@@ -95,6 +95,17 @@ input CreateMuscleGroupInput {
   name: String!
 }
 
+input CreateQuestInput {
+  description: String
+  goal: QuestGoal!
+  slug: String!
+  targetValue: Int!
+  title: String!
+  type: QuestType!
+  workoutPlanId: ID
+  xpReward: Int!
+}
+
 input CreateWorkoutPlanExerciseInput {
   exerciseId: String!
   orderIndex: Float!
@@ -200,6 +211,7 @@ type Mutation {
   createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
+  createQuest(input: CreateQuestInput!): Quest!
   createWorkoutPlan(input: CreateWorkoutPlanInput!): WorkoutPlan!
   createXpLevel(input: CreateXpLevelInput!): XpLevel!
   deleteAccessory(id: String!): Accessory!
@@ -209,6 +221,7 @@ type Mutation {
   deleteExerciseType(id: String!): ExerciseType!
   deleteLastXpLevel: XpLevel!
   deleteMuscleGroup(id: String!): MuscleGroup!
+  deleteQuest(id: String!): Quest!
   deleteWorkoutPlan(id: String!): WorkoutPlan!
   endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
   onboard(input: OnboardInput!): OnboardResult!
@@ -222,6 +235,7 @@ type Mutation {
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
   updateMuscleGroup(input: UpdateMuscleGroupInput!): MuscleGroup!
   updateProfile(input: UpdateProfileInput!): Profile!
+  updateQuest(input: UpdateQuestInput!): Quest!
   updateWorkoutPlan(input: UpdateWorkoutPlanInput!): WorkoutPlan!
   updateXpLevel(input: UpdateXpLevelInput!): XpLevel!
 }
@@ -273,12 +287,38 @@ type Query {
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
   myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!
+  quest(id: String!): Quest!
+  quests: [Quest!]!
   workoutPlan(slug: String!): WorkoutPlan!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
   workoutSession(id: String!): WorkoutSession!
   workoutSessions(limit: Int! = 12, page: Int! = 1): WorkoutSessionsPage!
   xpLevel(level: Int!): XpLevel!
   xpLevels: [XpLevel!]!
+}
+
+type Quest {
+  createdAt: DateTime!
+  deletedAt: DateTime
+  description: String
+  goal: QuestGoal!
+  id: ID!
+  slug: String!
+  targetValue: Int!
+  title: String!
+  type: QuestType!
+  updatedAt: DateTime!
+  workoutPlanId: ID
+  xpReward: Int!
+}
+
+enum QuestGoal {
+  workout_count
+}
+
+enum QuestType {
+  daily
+  weekly
 }
 
 enum Sex {
@@ -337,6 +377,18 @@ input UpdateProfileInput {
   birthday: DateTime!
   heightCm: Float!
   sex: Sex!
+}
+
+input UpdateQuestInput {
+  description: String
+  goal: QuestGoal!
+  id: ID!
+  slug: String!
+  targetValue: Int!
+  title: String!
+  type: QuestType!
+  workoutPlanId: ID
+  xpReward: Int!
 }
 
 input UpdateWorkoutPlanInput {
