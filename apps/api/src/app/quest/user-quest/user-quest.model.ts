@@ -11,6 +11,9 @@ export class UserQuest {
   @Field(() => ID)
   questId!: string;
 
+  @Field(() => ID)
+  slotId!: string;
+
   @Field()
   assignedAt!: Date;
 

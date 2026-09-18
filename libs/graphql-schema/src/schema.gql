@@ -106,6 +106,10 @@ input CreateQuestInput {
   xpReward: Int!
 }
 
+input CreateQuestSlotInput {
+  type: QuestType!
+}
+
 input CreateWorkoutPlanExerciseInput {
   exerciseId: String!
   orderIndex: Float!
@@ -212,6 +216,7 @@ type Mutation {
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
   createQuest(input: CreateQuestInput!): Quest!
+  createQuestSlot(input: CreateQuestSlotInput!): QuestSlot!
   createWorkoutPlan(input: CreateWorkoutPlanInput!): WorkoutPlan!
   createXpLevel(input: CreateXpLevelInput!): XpLevel!
   deleteAccessory(id: String!): Accessory!
@@ -222,6 +227,7 @@ type Mutation {
   deleteLastXpLevel: XpLevel!
   deleteMuscleGroup(id: String!): MuscleGroup!
   deleteQuest(id: String!): Quest!
+  deleteQuestSlot(id: String!): QuestSlot!
   deleteWorkoutPlan(id: String!): WorkoutPlan!
   endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
   onboard(input: OnboardInput!): OnboardResult!
@@ -288,6 +294,7 @@ type Query {
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
   myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!
   quest(id: String!): Quest!
+  questSlots: [QuestSlot!]!
   quests: [Quest!]!
   workoutPlan(slug: String!): WorkoutPlan!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
@@ -314,6 +321,14 @@ type Quest {
 
 enum QuestGoal {
   workout_count
+}
+
+type QuestSlot {
+  createdAt: DateTime!
+  deletedAt: DateTime
+  id: ID!
+  type: QuestType!
+  updatedAt: DateTime!
 }
 
 enum QuestType {
