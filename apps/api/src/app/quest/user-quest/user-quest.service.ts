@@ -34,7 +34,7 @@ export class UserQuestService {
     });
   }
 
-  async refillSlots(userId: string) {
+  async refillQuestSlots(userId: string) {
     await this.deleteExpired(userId);
 
     const [slots, active, quests] = await Promise.all([

@@ -71,7 +71,7 @@ describe('UserQuestService', () => {
     vi.useRealTimers();
   });
 
-  describe('refillSlots', () => {
+  describe('refillQuestSlots', () => {
     it('assigns a random quest to an empty slot with end-of-day expiry for daily', async () => {
       vi.useFakeTimers({ now });
       questSlotService.findMany.mockResolvedValue([dailySlot]);
@@ -79,7 +79,7 @@ describe('UserQuestService', () => {
       prisma.quest.findMany.mockResolvedValue([quest]);
       prisma.userQuest.create.mockResolvedValue(userQuestRow);
 
-      await service.refillSlots('u-1');
+      await service.refillQuestSlots('u-1');
 
       expect(prisma.userQuest.create).toHaveBeenCalledWith({
         data: {
@@ -100,7 +100,7 @@ describe('UserQuestService', () => {
       ]);
       prisma.userQuest.create.mockResolvedValue(userQuestRow);
 
-      await service.refillSlots('u-1');
+      await service.refillQuestSlots('u-1');
 
       expect(prisma.userQuest.create).toHaveBeenCalledWith({
         data: {
@@ -119,7 +119,7 @@ describe('UserQuestService', () => {
       ]);
       prisma.quest.findMany.mockResolvedValue([quest]);
 
-      await service.refillSlots('u-1');
+      await service.refillQuestSlots('u-1');
 
       expect(prisma.userQuest.create).not.toHaveBeenCalled();
     });
@@ -131,7 +131,7 @@ describe('UserQuestService', () => {
       prisma.quest.findMany.mockResolvedValue([quest]);
       prisma.userQuest.create.mockResolvedValue(userQuestRow);
 
-      await service.refillSlots('u-1');
+      await service.refillQuestSlots('u-1');
 
       expect(prisma.userQuest.deleteMany).toHaveBeenCalledWith({
         where: {
@@ -154,7 +154,7 @@ describe('UserQuestService', () => {
       ]);
       prisma.userQuest.create.mockResolvedValue(userQuestRow);
 
-      await service.refillSlots('u-1');
+      await service.refillQuestSlots('u-1');
 
       expect(prisma.userQuest.create).toHaveBeenCalledTimes(1);
       expect(prisma.userQuest.create).toHaveBeenCalledWith({
@@ -177,7 +177,7 @@ describe('UserQuestService', () => {
       prisma.quest.findMany.mockResolvedValue([quest]);
       prisma.userQuest.create.mockResolvedValue(userQuestRow);
 
-      await service.refillSlots('u-1');
+      await service.refillQuestSlots('u-1');
 
       expect(prisma.userQuest.create).toHaveBeenCalledTimes(1);
     });
@@ -187,7 +187,7 @@ describe('UserQuestService', () => {
       prisma.userQuest.findMany.mockResolvedValue([]);
       prisma.quest.findMany.mockResolvedValue([]);
 
-      await service.refillSlots('u-1');
+      await service.refillQuestSlots('u-1');
 
       expect(prisma.userQuest.create).not.toHaveBeenCalled();
     });
@@ -198,7 +198,7 @@ describe('UserQuestService', () => {
       prisma.quest.findMany.mockResolvedValue([quest]);
       prisma.userQuest.create.mockRejectedValueOnce(p2002);
 
-      await expect(service.refillSlots('u-1')).resolves.toBeUndefined();
+      await expect(service.refillQuestSlots('u-1')).resolves.toBeUndefined();
     });
   });
 
