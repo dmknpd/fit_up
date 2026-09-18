@@ -29,7 +29,7 @@ export class UserQuestService {
         userId,
         questId: quest.id,
         slotId,
-        expiresAt: this.expiryFor(quest.type),
+        expiresAt: this.getExpirationDate(quest.type),
       },
     });
   }
@@ -83,7 +83,7 @@ export class UserQuestService {
   }
 
   // Helpers
-  private expiryFor(type: QuestType): Date {
+  private getExpirationDate(type: QuestType): Date {
     const now = new Date();
 
     if (type === QuestType.daily) {
