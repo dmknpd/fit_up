@@ -293,6 +293,7 @@ type Query {
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
   myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!
+  myQuests: [UserQuest!]!
   quest(id: String!): Quest!
   questSlots: [QuestSlot!]!
   quests: [Quest!]!
@@ -418,6 +419,18 @@ input UpdateWorkoutPlanInput {
 input UpdateXpLevelInput {
   level: Float!
   xpRequired: Float!
+}
+
+type UserQuest {
+  assignedAt: DateTime!
+  completedAt: DateTime
+  expiresAt: DateTime!
+  id: ID!
+  quest: Quest!
+  questId: ID!
+  slotId: ID!
+  userId: ID!
+  xpAwarded: Int!
 }
 
 type WorkoutPlan {

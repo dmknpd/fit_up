@@ -70,6 +70,18 @@ describe('QuestService', () => {
     });
   });
 
+  describe('findManyByIds', () => {
+    it('returns quests matching the given ids', async () => {
+      prisma.quest.findMany.mockResolvedValue([questRow]);
+
+      await expect(service.findManyByIds(['q-1'])).resolves.toEqual([questRow]);
+
+      expect(prisma.quest.findMany).toHaveBeenCalledWith({
+        where: { id: { in: ['q-1'] } },
+      });
+    });
+  });
+
   describe('findById', () => {
     it('returns the quest with the given id', async () => {
       prisma.quest.findUnique.mockResolvedValue(questRow);
