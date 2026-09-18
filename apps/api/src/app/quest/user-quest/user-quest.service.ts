@@ -111,17 +111,21 @@ export class UserQuestService {
       }
     }
 
-    for (const list of byType.values()) {
-      this.shuffle(list);
+    for (const [type, list] of byType) {
+      byType.set(type, this.shuffled(list));
     }
 
     return byType;
   }
 
-  private shuffle<T>(items: T[]): void {
-    for (let i = items.length - 1; i > 0; i--) {
+  private shuffled<T>(items: T[]): T[] {
+    const result = [...items];
+
+    for (let i = result.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [items[i], items[j]] = [items[j], items[i]];
+      [result[i], result[j]] = [result[j], result[i]];
     }
+
+    return result;
   }
 }
