@@ -192,6 +192,52 @@ describe('UserQuestService', () => {
       expect(prisma.userQuest.create).not.toHaveBeenCalled();
     });
 
+    it('excludes completed quests of the current period from the pool', async () => {
+      vi.useFakeTimers({ now });
+      questSlotService.findMany.mockResolvedValue([
+        { ...dailySlot, id: 'slot-a' },
+        { ...dailySlot, id: 'slot-b' },
+      ]);
+      prisma.userQuest.findMany.mockResolvedValue([
+        {
+          ...userQuestRow,
+          questId: 'q-done',
+          slotId: 'slot-a',
+          completedAt: now,
+        },
+      ]);
+      prisma.quest.findMany.mockResolvedValue([
+        { ...quest, id: 'q-done' },
+        { ...quest, id: 'q-2' },
+      ]);
+      prisma.userQuest.create.mockResolvedValue(userQuestRow);
+
+      await service.refillQuestSlots('u-1');
+
+      expect(prisma.userQuest.create).toHaveBeenCalledTimes(1);
+      expect(prisma.userQuest.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          questId: 'q-2',
+          slotId: 'slot-b',
+          expiresAt: endOfDay(now),
+        },
+      });
+    });
+
+    it('does not refill a slot whose quest was completed in the current period', async () => {
+      vi.useFakeTimers({ now });
+      questSlotService.findMany.mockResolvedValue([dailySlot]);
+      prisma.userQuest.findMany.mockResolvedValue([
+        { ...userQuestRow, completedAt: now },
+      ]);
+      prisma.quest.findMany.mockResolvedValue([quest]);
+
+      await service.refillQuestSlots('u-1');
+
+      expect(prisma.userQuest.create).not.toHaveBeenCalled();
+    });
+
     it('ignores a unique-constraint violation (P2002) when the slot is filled concurrently', async () => {
       questSlotService.findMany.mockResolvedValue([dailySlot]);
       prisma.userQuest.findMany.mockResolvedValue([]);
@@ -203,7 +249,7 @@ describe('UserQuestService', () => {
   });
 
   describe('findActive', () => {
-    it('returns active quests ordered by expiry', async () => {
+    it('returns current-period quests, completed ones included, ordered by expiry', async () => {
       vi.useFakeTimers({ now });
       prisma.userQuest.findMany.mockResolvedValue([userQuestRow]);
 
@@ -212,7 +258,6 @@ describe('UserQuestService', () => {
       expect(prisma.userQuest.findMany).toHaveBeenCalledWith({
         where: {
           userId: 'u-1',
-          completedAt: null,
           expiresAt: { gte: startOfDay(now) },
         },
         orderBy: { expiresAt: 'asc' },

@@ -16,7 +16,6 @@ export class UserQuestService {
     return this.prisma.userQuest.findMany({
       where: {
         userId,
-        completedAt: null,
         expiresAt: { gte: startOfDay(new Date()) },
       },
       orderBy: { expiresAt: 'asc' },
