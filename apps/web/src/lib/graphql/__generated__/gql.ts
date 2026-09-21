@@ -78,6 +78,8 @@ type Documents = {
     "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteQuestSlotDocument,
     "\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n": typeof types.QuestSlotTable_QuestSlotFragmentDoc,
     "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n": typeof types.QuestSlotsDocument,
+    "\n  fragment QuestTable_Quest on Quest {\n    id\n    title\n    slug\n    type\n    goal\n    targetValue\n    xpReward\n    createdAt\n  }\n": typeof types.QuestTable_QuestFragmentDoc,
+    "\n  query Quests {\n    quests {\n      ...QuestTable_Quest\n    }\n  }\n": typeof types.QuestsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": typeof types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": typeof types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": typeof types.GetMyBodyMetricsDocument,
@@ -175,6 +177,8 @@ const documents: Documents = {
     "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": types.DeleteQuestSlotDocument,
     "\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n": types.QuestSlotTable_QuestSlotFragmentDoc,
     "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n": types.QuestSlotsDocument,
+    "\n  fragment QuestTable_Quest on Quest {\n    id\n    title\n    slug\n    type\n    goal\n    targetValue\n    xpReward\n    createdAt\n  }\n": types.QuestTable_QuestFragmentDoc,
+    "\n  query Quests {\n    quests {\n      ...QuestTable_Quest\n    }\n  }\n": types.QuestsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": types.GetMyBodyMetricsDocument,
@@ -478,6 +482,14 @@ export function graphql(source: "\n  fragment QuestSlotTable_QuestSlot on QuestS
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n"): (typeof documents)["\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment QuestTable_Quest on Quest {\n    id\n    title\n    slug\n    type\n    goal\n    targetValue\n    xpReward\n    createdAt\n  }\n"): (typeof documents)["\n  fragment QuestTable_Quest on Quest {\n    id\n    title\n    slug\n    type\n    goal\n    targetValue\n    xpReward\n    createdAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Quests {\n    quests {\n      ...QuestTable_Quest\n    }\n  }\n"): (typeof documents)["\n  query Quests {\n    quests {\n      ...QuestTable_Quest\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
