@@ -9,6 +9,9 @@ import {
   type DataTableFeatures,
 } from '@/components/molecules/DataTable';
 import { Button } from '@/components/atoms/Button';
+import { NavLink } from '@/components/atoms/NavLink';
+import { ROUTES } from '@/lib/routes';
+import { DeleteQuestModal } from '../modals/delete-quest-modal';
 
 import type { ColumnDef } from '@tanstack/react-table';
 import type { QuestTable_QuestFragment } from '@/lib/graphql/__generated__/graphql';
@@ -54,23 +57,29 @@ export const QuestTable = () => {
       cell: (info) => {
         const quest = info.row.original;
 
-        // TODO: wire up update and delete quest modals
         return (
           <div className="flex gap-2">
-            <Button
+            <NavLink
+              asButton
               variant="secondary"
               size="icon"
+              href={ROUTES.QUESTS_EDIT(quest.id)}
               aria-label={`Edit ${quest.title}`}
             >
               <PencilIcon />
-            </Button>
-            <Button
-              variant="destructive"
-              size="icon"
-              aria-label={`Delete ${quest.title}`}
-            >
-              <TrashIcon />
-            </Button>
+            </NavLink>
+            <DeleteQuestModal
+              quest={quest}
+              trigger={
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  aria-label={`Delete ${quest.title}`}
+                >
+                  <TrashIcon />
+                </Button>
+              }
+            />
           </div>
         );
       },

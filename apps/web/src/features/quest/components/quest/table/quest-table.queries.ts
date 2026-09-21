@@ -5,10 +5,12 @@ export const QuestTable_Quest = graphql(`
     id
     title
     slug
+    description
     type
     goal
     targetValue
     xpReward
+    workoutPlanId
     createdAt
   }
 `);

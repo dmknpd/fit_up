@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { slugify } from '../../common/utils';
 import { CreateQuestInput, UpdateQuestInput } from './quest.input';
 
 @Injectable()
@@ -7,7 +8,11 @@ export class QuestService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(input: CreateQuestInput) {
-    return this.prisma.quest.create({ data: input });
+    const slug = slugify(input.title);
+
+    return this.prisma.quest.create({
+      data: { ...input, slug },
+    });
   }
 
   async findMany() {
@@ -43,9 +48,11 @@ export class QuestService {
     const { id, ...data } = input;
     await this.findByIdOrThrow(id);
 
+    const slug = slugify(data.title);
+
     return this.prisma.quest.update({
       where: { id, deletedAt: null },
-      data,
+      data: { ...data, slug },
     });
   }
 

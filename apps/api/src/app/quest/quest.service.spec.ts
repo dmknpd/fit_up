@@ -39,7 +39,6 @@ describe('QuestService', () => {
   describe('create', () => {
     const input: CreateQuestInput = {
       title: 'Morning Workout',
-      slug: 'morning-workout',
       description: 'Complete a morning workout',
       type: QuestType.daily,
       goal: QuestGoal.workout_count,
@@ -48,12 +47,14 @@ describe('QuestService', () => {
       workoutPlanId: null,
     };
 
-    it('creates a quest with the given input', async () => {
+    it('creates a quest with a generated slug', async () => {
       prisma.quest.create.mockResolvedValue(questRow);
 
       await expect(service.create(input)).resolves.toEqual(questRow);
 
-      expect(prisma.quest.create).toHaveBeenCalledWith({ data: input });
+      expect(prisma.quest.create).toHaveBeenCalledWith({
+        data: { ...input, slug: 'morning-workout' },
+      });
     });
   });
 
@@ -120,7 +121,6 @@ describe('QuestService', () => {
     const input: UpdateQuestInput = {
       id: 'q-1',
       title: 'Evening Workout',
-      slug: 'evening-workout',
       description: 'Complete an evening workout',
       type: QuestType.daily,
       goal: QuestGoal.workout_count,

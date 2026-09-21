@@ -98,7 +98,6 @@ input CreateMuscleGroupInput {
 input CreateQuestInput {
   description: String
   goal: QuestGoal!
-  slug: String!
   targetValue: Int!
   title: String!
   type: QuestType!
@@ -400,7 +399,6 @@ input UpdateQuestInput {
   description: String
   goal: QuestGoal!
   id: ID!
-  slug: String!
   targetValue: Int!
   title: String!
   type: QuestType!

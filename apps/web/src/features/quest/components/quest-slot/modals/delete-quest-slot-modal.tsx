@@ -5,8 +5,8 @@ import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
-import type { QuestSlotTable_QuestSlotFragment } from '@/lib/graphql/__generated__/graphql';
 import { graphql } from '@/lib/graphql/__generated__';
+import type { QuestSlotTable_QuestSlotFragment } from '@/lib/graphql/__generated__/graphql';
 
 const DeleteQuestSlotMutation = graphql(`
   mutation DeleteQuestSlot($id: String!) {

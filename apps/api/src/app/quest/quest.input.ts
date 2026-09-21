@@ -21,13 +21,6 @@ export class CreateQuestInput {
   @MaxLength(100)
   title!: string;
 
-  @Field()
-  @IsString()
-  @Trim()
-  @MinLength(1)
-  @MaxLength(100)
-  slug!: string;
-
   @Field(() => String, { nullable: true })
   @IsOptional()
   @IsString()
