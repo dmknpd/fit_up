@@ -142,20 +142,24 @@ describe('UserQuestService', () => {
       });
     });
 
-    it('excludes quests already active for the user from the pool', async () => {
+    it('excludes quests already used in the current period from the pool query', async () => {
       vi.useFakeTimers({ now });
       questSlotService.findMany.mockResolvedValue([dailySlot]);
       prisma.userQuest.findMany.mockResolvedValue([
         { ...userQuestRow, questId: 'q-active', slotId: 'slot-other' },
       ]);
-      prisma.quest.findMany.mockResolvedValue([
-        { ...quest, id: 'q-active' },
-        quest,
-      ]);
+      prisma.quest.findMany.mockResolvedValue([quest]);
       prisma.userQuest.create.mockResolvedValue(userQuestRow);
 
       await service.refillQuestSlots('u-1');
 
+      expect(prisma.quest.findMany).toHaveBeenCalledWith({
+        where: {
+          deletedAt: null,
+          type: { in: [QuestType.daily] },
+          id: { notIn: ['q-active'] },
+        },
+      });
       expect(prisma.userQuest.create).toHaveBeenCalledTimes(1);
       expect(prisma.userQuest.create).toHaveBeenCalledWith({
         data: {
@@ -164,6 +168,20 @@ describe('UserQuestService', () => {
           slotId: 'slot-1',
           expiresAt: endOfDay(now),
         },
+      });
+    });
+
+    it('asks only for quests of the free slot types and skips notIn when nothing was used', async () => {
+      vi.useFakeTimers({ now });
+      questSlotService.findMany.mockResolvedValue([dailySlot]);
+      prisma.userQuest.findMany.mockResolvedValue([]);
+      prisma.quest.findMany.mockResolvedValue([quest]);
+      prisma.userQuest.create.mockResolvedValue(userQuestRow);
+
+      await service.refillQuestSlots('u-1');
+
+      expect(prisma.quest.findMany).toHaveBeenCalledWith({
+        where: { deletedAt: null, type: { in: [QuestType.daily] } },
       });
     });
 
@@ -192,7 +210,7 @@ describe('UserQuestService', () => {
       expect(prisma.userQuest.create).not.toHaveBeenCalled();
     });
 
-    it('excludes completed quests of the current period from the pool', async () => {
+    it('counts completed quests of the current period as used', async () => {
       vi.useFakeTimers({ now });
       questSlotService.findMany.mockResolvedValue([
         { ...dailySlot, id: 'slot-a' },
@@ -206,14 +224,18 @@ describe('UserQuestService', () => {
           completedAt: now,
         },
       ]);
-      prisma.quest.findMany.mockResolvedValue([
-        { ...quest, id: 'q-done' },
-        { ...quest, id: 'q-2' },
-      ]);
+      prisma.quest.findMany.mockResolvedValue([{ ...quest, id: 'q-2' }]);
       prisma.userQuest.create.mockResolvedValue(userQuestRow);
 
       await service.refillQuestSlots('u-1');
 
+      expect(prisma.quest.findMany).toHaveBeenCalledWith({
+        where: {
+          deletedAt: null,
+          type: { in: [QuestType.daily] },
+          id: { notIn: ['q-done'] },
+        },
+      });
       expect(prisma.userQuest.create).toHaveBeenCalledTimes(1);
       expect(prisma.userQuest.create).toHaveBeenCalledWith({
         data: {

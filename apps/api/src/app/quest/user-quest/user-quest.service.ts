@@ -34,24 +34,36 @@ export class UserQuestService {
   }
 
   async refillQuestSlots(userId: string) {
-    await this.deleteExpired(userId);
-
-    const [slots, active, quests] = await Promise.all([
+    const [slots, current] = await Promise.all([
       this.questSlotService.findMany(),
       this.findActive(userId),
-      this.prisma.quest.findMany({ where: { deletedAt: null } }),
     ]);
 
-    const occupiedSlotIds = new Set(active.map((a) => a.slotId));
-    const activeQuestIds = new Set(active.map((a) => a.questId));
+    const occupiedSlotIds = new Set(current.map((row) => row.slotId));
+    const freeSlots = slots.filter((slot) => !occupiedSlotIds.has(slot.id));
 
-    const availableByType = this.groupAvailableByType(quests, activeQuestIds);
+    if (freeSlots.length === 0) return;
 
-    for (const slot of slots) {
-      if (occupiedSlotIds.has(slot.id)) continue;
+    const usedQuestIds = new Set(current.map((row) => row.questId));
+    const freeSlotTypes = [...new Set(freeSlots.map((slot) => slot.type))];
 
-      const pool = availableByType.get(slot.type);
-      const quest = pool?.pop();
+    const quests = await this.prisma.quest.findMany({
+      where: {
+        deletedAt: null,
+        type: { in: freeSlotTypes },
+        ...(usedQuestIds.size > 0 && { id: { notIn: [...usedQuestIds] } }),
+      },
+    });
+
+    if (quests.length === 0) return;
+
+    await this.deleteExpired(userId);
+
+    const questPool = this.buildQuestPool(quests);
+
+    for (const slot of freeSlots) {
+      const candidates = questPool.get(slot.type);
+      const quest = candidates?.pop();
 
       if (!quest) continue;
 
@@ -63,7 +75,7 @@ export class UserQuestService {
           error.code === 'P2002'
         ) {
           // If slot is occupied by a concurrent call - returning the quest to the pool
-          pool!.push(quest);
+          candidates!.push(quest);
           continue;
         }
         throw error;
@@ -92,15 +104,16 @@ export class UserQuestService {
     return endOfWeek(now, { weekStartsOn: 1 });
   }
 
-  private groupAvailableByType(
-    quests: Quest[],
-    excludedQuestIds: Set<string>,
-  ): Map<QuestType, Quest[]> {
+  private buildQuestPool(quests: Quest[]): Map<QuestType, Quest[]> {
+    const shuffled = this.shuffle(quests);
+
+    return this.groupByType(shuffled);
+  }
+
+  private groupByType(quests: Quest[]): Map<QuestType, Quest[]> {
     const byType = new Map<QuestType, Quest[]>();
 
     for (const quest of quests) {
-      if (excludedQuestIds.has(quest.id)) continue;
-
       const list = byType.get(quest.type);
 
       if (list) {
@@ -110,14 +123,10 @@ export class UserQuestService {
       }
     }
 
-    for (const [type, list] of byType) {
-      byType.set(type, this.shuffled(list));
-    }
-
     return byType;
   }
 
-  private shuffled<T>(items: T[]): T[] {
+  private shuffle<T>(items: readonly T[]): T[] {
     const result = [...items];
 
     for (let i = result.length - 1; i > 0; i--) {
