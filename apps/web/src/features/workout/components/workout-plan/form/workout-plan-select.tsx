@@ -3,7 +3,6 @@
 import { useQuery } from '@apollo/client/react';
 import { graphql } from '@/lib/graphql/__generated__/gql';
 import { FormSelect, type SelectItem } from '@/components/atoms/FormSelect';
-import type { RegisterOptions } from 'react-hook-form';
 
 const GetWorkoutPlanOptionsQuery = graphql(`
   query GetWorkoutPlanOptions {
@@ -16,13 +15,9 @@ const GetWorkoutPlanOptionsQuery = graphql(`
 
 interface WorkoutPlanSelectProps {
   name: string;
-  registerOptions?: RegisterOptions;
 }
 
-export const WorkoutPlanSelect = ({
-  name,
-  registerOptions,
-}: WorkoutPlanSelectProps) => {
+export const WorkoutPlanSelect = ({ name }: WorkoutPlanSelectProps) => {
   const { data, loading } = useQuery(GetWorkoutPlanOptionsQuery);
 
   const items: SelectItem[] = (data?.workoutPlanOptions ?? []).map((plan) => ({
@@ -37,7 +32,6 @@ export const WorkoutPlanSelect = ({
       items={items}
       placeholder="Select workout plan"
       disabled={loading}
-      registerOptions={registerOptions}
     />
   );
 };
