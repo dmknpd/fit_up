@@ -73,6 +73,11 @@ type Documents = {
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": typeof types.OnboardDocument,
     "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterOptionsDocument,
+    "\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n": typeof types.QuestSlotForm_QuestSlotFragmentDoc,
+    "\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n": typeof types.CreateQuestSlotDocument,
+    "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteQuestSlotDocument,
+    "\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n": typeof types.QuestSlotTable_QuestSlotFragmentDoc,
+    "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n": typeof types.QuestSlotsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": typeof types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": typeof types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": typeof types.GetMyBodyMetricsDocument,
@@ -165,6 +170,11 @@ const documents: Documents = {
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": types.OnboardDocument,
     "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterOptionsDocument,
+    "\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n": types.QuestSlotForm_QuestSlotFragmentDoc,
+    "\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n": types.CreateQuestSlotDocument,
+    "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": types.DeleteQuestSlotDocument,
+    "\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n": types.QuestSlotTable_QuestSlotFragmentDoc,
+    "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n": types.QuestSlotsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": types.GetMyBodyMetricsDocument,
@@ -448,6 +458,26 @@ export function graphql(source: "\n  mutation Onboard($input: OnboardInput!) {\n
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n"): (typeof documents)["\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n"): (typeof documents)["\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n"): (typeof documents)["\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
