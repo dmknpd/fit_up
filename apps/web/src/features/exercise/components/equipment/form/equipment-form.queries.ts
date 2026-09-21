@@ -4,6 +4,8 @@ export const EquipmentForm_equipment = graphql(`
   fragment EquipmentForm_equipment on Equipment {
     id
     name
+    createdAt
+    updatedAt
   }
 `);
 

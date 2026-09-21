@@ -4,6 +4,8 @@ export const ExerciseTypeForm_exerciseType = graphql(`
   fragment ExerciseTypeForm_exerciseType on ExerciseType {
     id
     name
+    createdAt
+    updatedAt
   }
 `);
 

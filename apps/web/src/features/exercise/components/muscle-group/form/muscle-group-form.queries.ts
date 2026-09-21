@@ -4,6 +4,8 @@ export const MuscleGroupForm_MuscleGroup = graphql(`
   fragment MuscleGroupForm_MuscleGroup on MuscleGroup {
     id
     name
+    createdAt
+    updatedAt
   }
 `);
 
