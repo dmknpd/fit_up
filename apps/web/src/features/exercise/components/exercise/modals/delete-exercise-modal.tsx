@@ -5,8 +5,16 @@ import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import type { ExerciseListItem_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
-import { DeleteExerciseMutation } from './delete-exercise-modal.queries';
+import { graphql } from '@/lib/graphql/__generated__';
 import { GetExercisesQuery } from '../list/exercise-list.queries';
+
+const DeleteExerciseMutation = graphql(`
+  mutation DeleteExercise($id: String!) {
+    deleteExercise(id: $id) {
+      id
+    }
+  }
+`);
 
 interface DeleteExerciseModalProps {
   trigger?: ReactElement;

@@ -6,7 +6,15 @@ import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
 import type { MuscleGroupTable_MuscleGroupFragment } from '@/lib/graphql/__generated__/graphql';
-import { DeleteMuscleGroupMutation } from './delete-muscle-group-modal.queries';
+import { graphql } from '@/lib/graphql/__generated__';
+
+const DeleteMuscleGroupMutation = graphql(`
+  mutation DeleteMuscleGroup($id: String!) {
+    deleteMuscleGroup(id: $id) {
+      id
+    }
+  }
+`);
 
 interface DeleteMuscleGroupModalProps {
   trigger?: ReactElement;

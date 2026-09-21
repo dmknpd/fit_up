@@ -6,7 +6,16 @@ import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import type { XpLevelTable_XpLevelFragment } from '@/lib/graphql/__generated__/graphql';
 import { GetXpLevelsQuery } from '../table/xp-level-table.queries';
-import { DeleteLastXpLevelMutation } from './delete-xp-level-modal.queries';
+import { graphql } from '@/lib/graphql/__generated__';
+
+const DeleteLastXpLevelMutation = graphql(`
+  mutation DeleteLastXpLevel {
+    deleteLastXpLevel {
+      level
+      xpRequired
+    }
+  }
+`);
 
 interface DeleteXpLevelModalProps {
   trigger?: ReactElement;

@@ -6,7 +6,15 @@ import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
 import type { QuestSlotTable_QuestSlotFragment } from '@/lib/graphql/__generated__/graphql';
-import { DeleteQuestSlotMutation } from './delete-quest-slot-modal.queries';
+import { graphql } from '@/lib/graphql/__generated__';
+
+const DeleteQuestSlotMutation = graphql(`
+  mutation DeleteQuestSlot($id: String!) {
+    deleteQuestSlot(id: $id) {
+      id
+    }
+  }
+`);
 
 interface DeleteQuestSlotModalProps {
   trigger?: ReactElement;
