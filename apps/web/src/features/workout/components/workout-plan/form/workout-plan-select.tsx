@@ -2,7 +2,7 @@
 
 import { useQuery } from '@apollo/client/react';
 import { graphql } from '@/lib/graphql/__generated__/gql';
-import { FormSelect, type SelectItem } from '@/components/atoms/FormSelect';
+import { FormSelect, type SelectOption } from '@/components/atoms/FormSelect';
 
 const GetWorkoutPlanOptionsQuery = graphql(`
   query GetWorkoutPlanOptions {
@@ -20,10 +20,12 @@ interface WorkoutPlanSelectProps {
 export const WorkoutPlanSelect = ({ name }: WorkoutPlanSelectProps) => {
   const { data, loading } = useQuery(GetWorkoutPlanOptionsQuery);
 
-  const items: SelectItem[] = (data?.workoutPlanOptions ?? []).map((plan) => ({
-    label: plan.title,
-    value: plan.id,
-  }));
+  const items: SelectOption[] = (data?.workoutPlanOptions ?? []).map(
+    (plan) => ({
+      label: plan.title,
+      value: plan.id,
+    }),
+  );
 
   return (
     <FormSelect

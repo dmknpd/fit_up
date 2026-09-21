@@ -113,17 +113,23 @@ export type OnboardInput = {
   weightKg: number;
 };
 
-export type QuestGoal =
-  | 'workout_count';
+export const QuestGoal = {
+  workout_count: 'workout_count'
+} as const;
 
-export type QuestType =
-  | 'daily'
-  | 'weekly';
+export type QuestGoal = typeof QuestGoal[keyof typeof QuestGoal];
+export const QuestType = {
+  daily: 'daily',
+  weekly: 'weekly'
+} as const;
 
-export type Sex =
-  | 'female'
-  | 'male';
+export type QuestType = typeof QuestType[keyof typeof QuestType];
+export const Sex = {
+  female: 'female',
+  male: 'male'
+} as const;
 
+export type Sex = typeof Sex[keyof typeof Sex];
 export type StartWorkoutSessionInput = {
   workoutPlanId: string;
 };

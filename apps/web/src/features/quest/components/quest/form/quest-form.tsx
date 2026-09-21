@@ -11,26 +11,21 @@ import { toast } from '@/components/ui/toast';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { FormTextarea } from '@/components/atoms/FormTextarea';
-import { FormSelect, type SelectItem } from '@/components/atoms/FormSelect';
+import { FormSelect } from '@/components/atoms/FormSelect';
 import { Button } from '@/components/atoms/Button';
 import { appendToCache, updateInCache } from '@/lib/apollo/cache';
 import { WorkoutPlanSelect } from '@/features/workout/components/workout-plan/form/workout-plan-select';
 import { ROUTES } from '@/lib/routes';
 import type { QuestForm_QuestFragment } from '@/lib/graphql/__generated__/graphql';
 import {
+  questGoalItems,
+  questTypeItems,
+} from '@/features/quest/constants/quest';
+import {
   CreateQuestMutation,
   QuestForm_Quest,
   UpdateQuestMutation,
 } from './quest-form.queries';
-
-const typeItems: SelectItem[] = [
-  { value: 'daily', label: 'Daily' },
-  { value: 'weekly', label: 'Weekly' },
-];
-
-const goalItems: SelectItem[] = [
-  { value: 'workout_count', label: 'Workout count' },
-];
 
 interface QuestFormProps {
   quest?: QuestForm_QuestFragment;
@@ -148,14 +143,14 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
       <FormSelect
         name="type"
         label="Type"
-        items={typeItems}
+        items={questTypeItems}
         placeholder="Select type"
       />
 
       <FormSelect
         name="goal"
         label="Goal"
-        items={goalItems}
+        items={questGoalItems}
         placeholder="Select goal"
       />
 

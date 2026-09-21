@@ -19,6 +19,7 @@ import { FormInput } from '@/components/atoms/FormInput';
 import { FormRadioGroup } from '@/components/atoms/FormRadioGroup';
 import { Button } from '@/components/atoms/Button';
 import { ROUTES } from '@/lib/routes';
+import { sexItems } from '@/lib/constants/sex';
 import { GetMyProfileQuery } from '../profile-content.queries';
 import {
   UpdateProfileForm_Profile,
@@ -87,10 +88,7 @@ export function UpdateProfileForm() {
       <FormRadioGroup
         name="sex"
         label="Sex"
-        options={[
-          { value: 'male', label: 'Male' },
-          { value: 'female', label: 'Female' },
-        ]}
+        options={sexItems}
         orientation="horizontal"
       />
 

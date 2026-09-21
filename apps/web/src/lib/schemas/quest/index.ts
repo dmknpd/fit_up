@@ -1,8 +1,5 @@
 import { z } from 'zod';
-import type { QuestGoal, QuestType } from '@/lib/graphql/__generated__/graphql';
-
-const questTypeValues: QuestType[] = ['daily', 'weekly'] as const;
-const questGoalValues: QuestGoal[] = ['workout_count'] as const;
+import { QuestGoal, QuestType } from '@/lib/graphql/__generated__/graphql';
 
 export const questSchema = z.object({
   title: z
@@ -12,9 +9,9 @@ export const questSchema = z.object({
 
   description: z.string().optional(),
 
-  type: z.enum(questTypeValues, { message: 'Type is required' }),
+  type: z.enum(QuestType, { message: 'Type is required' }),
 
-  goal: z.enum(questGoalValues, { message: 'Goal is required' }),
+  goal: z.enum(QuestGoal, { message: 'Goal is required' }),
 
   targetValue: z
     .number('Target value must be a number')
@@ -30,7 +27,7 @@ export const questSchema = z.object({
 export type QuestFormValues = z.infer<typeof questSchema>;
 
 export const questSlotSchema = z.object({
-  type: z.enum(questTypeValues, { message: 'Type is required' }),
+  type: z.enum(QuestType, { message: 'Type is required' }),
 });
 
 export type QuestSlotFormValues = z.infer<typeof questSlotSchema>;

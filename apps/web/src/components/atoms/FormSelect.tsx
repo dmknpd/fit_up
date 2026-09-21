@@ -19,15 +19,15 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-export interface SelectItem {
+export interface SelectOption<T extends string = string> {
   label: string;
-  value: string;
+  value: T;
 }
 
 interface FormSelectProps {
   name: string;
   label: string;
-  items: SelectItem[];
+  items: SelectOption[];
   placeholder: string;
   multiple?: boolean;
   disabled?: boolean;
