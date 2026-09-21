@@ -40,6 +40,10 @@ export const ROUTES = {
   CHARACTER_ACCESSORIES: '/character/accessories',
   CHARACTER_LEVELS: '/character/levels',
 
+  QUESTS: '/quests',
+  QUESTS_LIST: '/quests/list',
+  QUEST_SLOTS: '/quests/slots',
+
   NOT_FOUND: '/404',
 } as const;
 
@@ -67,6 +71,8 @@ export const ADMIN_ONLY = [
   ROUTES.MUSCLE_GROUPS,
   ROUTES.EXERCISE_CREATE,
   ROUTES.WORKOUT_CREATE,
+  ROUTES.QUESTS_LIST,
+  ROUTES.QUEST_SLOTS,
 ] as readonly string[];
 
 export function isAdminOnlyRoute(pathname: string) {
