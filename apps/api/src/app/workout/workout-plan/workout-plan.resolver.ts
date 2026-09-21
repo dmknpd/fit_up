@@ -3,7 +3,11 @@ import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
-import { WorkoutPlan, WorkoutPlansPage } from './workout-plan.model';
+import {
+  WorkoutPlan,
+  WorkoutPlanOption,
+  WorkoutPlansPage,
+} from './workout-plan.model';
 import {
   CreateWorkoutPlanInput,
   UpdateWorkoutPlanInput,
@@ -23,6 +27,11 @@ export class WorkoutPlanResolver {
   @Query(() => WorkoutPlan)
   workoutPlan(@Args('slug') slug: string) {
     return this.workoutPlanService.findOneBySlug(slug);
+  }
+
+  @Query(() => [WorkoutPlanOption])
+  workoutPlanOptions() {
+    return this.workoutPlanService.findOptions();
   }
 
   @Mutation(() => WorkoutPlan)

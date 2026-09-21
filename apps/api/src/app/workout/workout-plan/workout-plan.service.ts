@@ -117,6 +117,14 @@ export class WorkoutPlanService {
     };
   }
 
+  async findOptions() {
+    return this.prisma.workoutPlan.findMany({
+      where: { deletedAt: null },
+      select: { id: true, title: true },
+      orderBy: { title: 'asc' },
+    });
+  }
+
   async findManyByIds(ids: readonly string[]) {
     return this.prisma.workoutPlan.findMany({
       where: { id: { in: [...ids] } },

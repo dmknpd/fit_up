@@ -95,6 +95,7 @@ type Documents = {
     "\n  mutation CreateWorkoutPlan($input: CreateWorkoutPlanInput!) {\n    createWorkoutPlan(input: $input) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": typeof types.CreateWorkoutPlanDocument,
     "\n  mutation UpdateWorkoutPlan($input: UpdateWorkoutPlanInput!) {\n    updateWorkoutPlan(input: $input) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": typeof types.UpdateWorkoutPlanDocument,
     "\n  query WorkoutPlan($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": typeof types.WorkoutPlanDocument,
+    "\n  query GetWorkoutPlanOptions {\n    workoutPlanOptions {\n      id\n      title\n    }\n  }\n": typeof types.GetWorkoutPlanOptionsDocument,
     "\n  fragment WorkoutPlanListItem_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n    }\n  }\n": typeof types.WorkoutPlanListItem_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlans($page: Int, $limit: Int) {\n    workoutPlans(page: $page, limit: $limit) {\n      items {\n        ...WorkoutPlanListItem_WorkoutPlan\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.WorkoutPlansDocument,
     "\n  mutation DeleteWorkoutPlan($id: String!) {\n    deleteWorkoutPlan(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteWorkoutPlanDocument,
@@ -194,6 +195,7 @@ const documents: Documents = {
     "\n  mutation CreateWorkoutPlan($input: CreateWorkoutPlanInput!) {\n    createWorkoutPlan(input: $input) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": types.CreateWorkoutPlanDocument,
     "\n  mutation UpdateWorkoutPlan($input: UpdateWorkoutPlanInput!) {\n    updateWorkoutPlan(input: $input) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": types.UpdateWorkoutPlanDocument,
     "\n  query WorkoutPlan($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": types.WorkoutPlanDocument,
+    "\n  query GetWorkoutPlanOptions {\n    workoutPlanOptions {\n      id\n      title\n    }\n  }\n": types.GetWorkoutPlanOptionsDocument,
     "\n  fragment WorkoutPlanListItem_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n    }\n  }\n": types.WorkoutPlanListItem_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlans($page: Int, $limit: Int) {\n    workoutPlans(page: $page, limit: $limit) {\n      items {\n        ...WorkoutPlanListItem_WorkoutPlan\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.WorkoutPlansDocument,
     "\n  mutation DeleteWorkoutPlan($id: String!) {\n    deleteWorkoutPlan(id: $id) {\n      id\n    }\n  }\n": types.DeleteWorkoutPlanDocument,
@@ -550,6 +552,10 @@ export function graphql(source: "\n  mutation UpdateWorkoutPlan($input: UpdateWo
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query WorkoutPlan($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n"): (typeof documents)["\n  query WorkoutPlan($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query GetWorkoutPlanOptions {\n    workoutPlanOptions {\n      id\n      title\n    }\n  }\n"): (typeof documents)["\n  query GetWorkoutPlanOptions {\n    workoutPlanOptions {\n      id\n      title\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

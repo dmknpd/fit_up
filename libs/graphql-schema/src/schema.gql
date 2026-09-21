@@ -298,6 +298,7 @@ type Query {
   questSlots: [QuestSlot!]!
   quests: [Quest!]!
   workoutPlan(slug: String!): WorkoutPlan!
+  workoutPlanOptions: [WorkoutPlanOption!]!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
   workoutSession(id: String!): WorkoutSession!
   workoutSessions(limit: Int! = 12, page: Int! = 1): WorkoutSessionsPage!
@@ -454,6 +455,11 @@ type WorkoutPlanExercise {
   targetReps: Int
   targetSets: Float!
   workoutPlanId: String!
+}
+
+type WorkoutPlanOption {
+  id: ID!
+  title: String!
 }
 
 type WorkoutPlansPage {
