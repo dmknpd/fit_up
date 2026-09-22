@@ -6,7 +6,7 @@ import { Prisma } from '../../prisma/generated/client';
 import { QuestGoal, QuestType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
-import { UserQuestService } from './user-quest.service';
+import { UserQuestService, userQuestSelect } from './user-quest.service';
 
 describe('UserQuestService', () => {
   let service: UserQuestService;
@@ -55,6 +55,19 @@ describe('UserQuestService', () => {
     completedAt: null,
     xpAwarded: 0,
   };
+
+  /** A user quest as findActive returns it - with the joined quest relation */
+  const userQuestWithQuest = (
+    overrides: {
+      questId?: string;
+      slotId?: string;
+      completedAt?: Date | null;
+    } = {},
+  ) => ({
+    ...userQuestRow,
+    ...overrides,
+    quest: { ...quest, id: overrides.questId ?? userQuestRow.questId },
+  });
 
   const p2002 = new Prisma.PrismaClientKnownRequestError(
     'Unique constraint failed',
@@ -146,8 +159,8 @@ describe('UserQuestService', () => {
       vi.useFakeTimers({ now });
       questSlotService.findMany.mockResolvedValue([dailySlot]);
       prisma.userQuest.findMany.mockResolvedValue([
-        { ...userQuestRow, questId: 'q-active', slotId: 'slot-other' },
-      ]);
+        userQuestWithQuest({ questId: 'q-active', slotId: 'slot-other' }),
+      ] as never);
       prisma.quest.findMany.mockResolvedValue([quest]);
       prisma.userQuest.create.mockResolvedValue(userQuestRow);
 
@@ -217,13 +230,12 @@ describe('UserQuestService', () => {
         { ...dailySlot, id: 'slot-b' },
       ]);
       prisma.userQuest.findMany.mockResolvedValue([
-        {
-          ...userQuestRow,
+        userQuestWithQuest({
           questId: 'q-done',
           slotId: 'slot-a',
           completedAt: now,
-        },
-      ]);
+        }),
+      ] as never);
       prisma.quest.findMany.mockResolvedValue([{ ...quest, id: 'q-2' }]);
       prisma.userQuest.create.mockResolvedValue(userQuestRow);
 
@@ -271,7 +283,7 @@ describe('UserQuestService', () => {
   });
 
   describe('findActive', () => {
-    it('returns current-period quests, completed ones included, ordered by expiry', async () => {
+    it('returns current-period quests, completed ones included, with their quest relation and the slot order', async () => {
       vi.useFakeTimers({ now });
       prisma.userQuest.findMany.mockResolvedValue([userQuestRow]);
 
@@ -282,7 +294,8 @@ describe('UserQuestService', () => {
           userId: 'u-1',
           expiresAt: { gte: startOfDay(now) },
         },
-        orderBy: { expiresAt: 'asc' },
+        orderBy: { slot: { createdAt: 'asc' } },
+        select: userQuestSelect,
       });
     });
   });

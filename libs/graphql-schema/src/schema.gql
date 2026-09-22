@@ -426,8 +426,6 @@ type UserQuest {
   expiresAt: DateTime!
   id: ID!
   quest: Quest!
-  questId: ID!
-  slotId: ID!
   userId: ID!
   xpAwarded: Int!
 }

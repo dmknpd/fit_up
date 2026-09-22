@@ -1,4 +1,5 @@
 import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Quest } from '../quest.model';
 
 @ObjectType()
 export class UserQuest {
@@ -8,11 +9,8 @@ export class UserQuest {
   @Field(() => ID)
   userId!: string;
 
-  @Field(() => ID)
-  questId!: string;
-
-  @Field(() => ID)
-  slotId!: string;
+  @Field(() => Quest)
+  quest!: Quest;
 
   @Field()
   assignedAt!: Date;

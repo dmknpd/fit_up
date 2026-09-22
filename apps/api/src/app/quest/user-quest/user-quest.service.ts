@@ -5,6 +5,17 @@ import { QuestType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 
+export const userQuestSelect = {
+  id: true,
+  userId: true,
+  assignedAt: true,
+  expiresAt: true,
+  completedAt: true,
+  xpAwarded: true,
+  slotId: true,
+  quest: true,
+} satisfies Prisma.UserQuestSelect;
+
 @Injectable()
 export class UserQuestService {
   constructor(
@@ -18,7 +29,8 @@ export class UserQuestService {
         userId,
         expiresAt: { gte: startOfDay(new Date()) },
       },
-      orderBy: { expiresAt: 'asc' },
+      orderBy: { slot: { createdAt: 'asc' } },
+      select: userQuestSelect,
     });
   }
 
@@ -44,7 +56,7 @@ export class UserQuestService {
 
     if (freeSlots.length === 0) return;
 
-    const usedQuestIds = new Set(current.map((row) => row.questId));
+    const usedQuestIds = new Set(current.map((row) => row.quest.id));
     const freeSlotTypes = [...new Set(freeSlots.map((slot) => slot.type))];
 
     const quests = await this.prisma.quest.findMany({

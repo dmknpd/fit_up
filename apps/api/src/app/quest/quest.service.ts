@@ -22,12 +22,6 @@ export class QuestService {
     });
   }
 
-  async findManyByIds(ids: readonly string[]) {
-    return this.prisma.quest.findMany({
-      where: { id: { in: [...ids] } },
-    });
-  }
-
   async findById(id: string) {
     return this.prisma.quest.findUnique({
       where: { id, deletedAt: null },
