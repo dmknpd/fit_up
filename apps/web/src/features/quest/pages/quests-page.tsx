@@ -15,11 +15,7 @@ export default function QuestsPage() {
     <PageWrapper
       title="Quests"
       description="Complete daily and weekly challenges to earn XP"
-      actions={
-        <AdminOnly>
-          <QuestMenu />
-        </AdminOnly>
-      }
+      actions={<QuestMenu />}
     >
       <PreloadQuery query={GetMyQuestsQuery}>
         <Suspense fallback={<UserQuestListSkeleton />}>

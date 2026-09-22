@@ -19,6 +19,7 @@ import { ROUTES } from '@/lib/routes';
 import { formatDate, humanize } from '@/lib/utils';
 import { DeleteQuestModal } from '../modals/delete-quest-modal';
 import { GetQuestDetailQuery } from './quest-detail.queries';
+import { AdminOnly } from '@/lib/auth/auth-context';
 
 const getQuestFields = (quest: QuestDetail_QuestFragment) => [
   { label: 'Type', value: humanize(quest.type) },
@@ -48,27 +49,29 @@ export function QuestDetail({ slug }: QuestDetailProps) {
           <CardDescription>{quest.description}</CardDescription>
         )}
         <CardAction>
-          <div className="flex items-center gap-2">
-            <NavLink
-              asButton
-              variant="secondary"
-              size="sm"
-              href={ROUTES.QUESTS_EDIT(quest.slug)}
-            >
-              <PencilIcon data-icon="inline-start" />
-              Edit
-            </NavLink>
-            <DeleteQuestModal
-              quest={quest}
-              redirectTo={ROUTES.QUESTS_LIST}
-              trigger={
-                <Button variant="destructive" size="sm">
-                  <TrashIcon data-icon="inline-start" />
-                  Delete
-                </Button>
-              }
-            />
-          </div>
+          <AdminOnly>
+            <div className="flex items-center gap-2">
+              <NavLink
+                asButton
+                variant="secondary"
+                size="sm"
+                href={ROUTES.QUESTS_EDIT(quest.slug)}
+              >
+                <PencilIcon data-icon="inline-start" />
+                Edit
+              </NavLink>
+              <DeleteQuestModal
+                quest={quest}
+                redirectTo={ROUTES.QUESTS_LIST}
+                trigger={
+                  <Button variant="destructive" size="sm">
+                    <TrashIcon data-icon="inline-start" />
+                    Delete
+                  </Button>
+                }
+              />
+            </div>
+          </AdminOnly>
         </CardAction>
       </CardHeader>
 

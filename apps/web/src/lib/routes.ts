@@ -74,7 +74,6 @@ export const ADMIN_ONLY = [
   ROUTES.MUSCLE_GROUPS,
   ROUTES.EXERCISE_CREATE,
   ROUTES.WORKOUT_CREATE,
-  ROUTES.QUESTS_LIST,
   ROUTES.QUESTS_CREATE,
   ROUTES.QUEST_SLOTS,
 ] as readonly string[];
@@ -84,7 +83,6 @@ export function isAdminOnlyRoute(pathname: string) {
     ADMIN_ONLY.includes(pathname) ||
     /^\/workouts\/[^/]+\/edit$/.test(pathname) ||
     /^\/exercises\/[^/]+\/edit$/.test(pathname) ||
-    /^\/quests\/list\/[^/]+$/.test(pathname) ||
     /^\/quests\/list\/[^/]+\/edit$/.test(pathname)
   );
 }

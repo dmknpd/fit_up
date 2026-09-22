@@ -11,18 +11,21 @@ import {
   QuestListSkeleton,
 } from '../components/quest/list/quest-list';
 import { GetQuestsQuery } from '../components/quest/list/quest-list.queries';
+import { AdminOnly } from '@/lib/auth/auth-context';
 
 export default function QuestsListPage() {
   return (
     <PageWrapper
       title="Quests List"
-      description="Manage quest definitions and rewards"
+      description="Explore all available quests"
       actions={
         <>
-          <NavLink href={ROUTES.QUESTS_CREATE} asButton>
-            <PlusIcon />
-            Add Quest
-          </NavLink>
+          <AdminOnly>
+            <NavLink href={ROUTES.QUESTS_CREATE} asButton>
+              <PlusIcon />
+              Add Quest
+            </NavLink>
+          </AdminOnly>
           <QuestMenu />
         </>
       }
