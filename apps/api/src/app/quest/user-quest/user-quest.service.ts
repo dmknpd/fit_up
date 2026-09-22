@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { endOfDay, endOfWeek, startOfDay } from 'date-fns';
+import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
 import { Prisma, type Quest } from '../../prisma/generated/client';
 import { QuestType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -82,10 +83,7 @@ export class UserQuestService {
       try {
         await this.assign(userId, quest, slot.id);
       } catch (error) {
-        if (
-          error instanceof Prisma.PrismaClientKnownRequestError &&
-          error.code === 'P2002'
-        ) {
+        if (isUniqueConstraintViolation(error)) {
           // If slot is occupied by a concurrent call - returning the quest to the pool
           candidates!.push(quest);
           continue;

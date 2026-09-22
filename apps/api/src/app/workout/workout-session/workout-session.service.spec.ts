@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
+import { Prisma } from '../../prisma/generated/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { UserQuestService } from '../../quest/user-quest/user-quest.service';
 import { WorkoutSession } from './workout-session.model';
 import { WorkoutSessionService } from './workout-session.service';
 
@@ -11,6 +13,7 @@ describe('WorkoutSessionService', () => {
   let service: WorkoutSessionService;
 
   const prisma = mockDeep<PrismaService>();
+  const userQuestService = mockDeep<UserQuestService>();
 
   const session = {
     id: 's-1',
@@ -38,9 +41,15 @@ describe('WorkoutSessionService', () => {
     exercises,
   });
 
+  const p2002 = new Prisma.PrismaClientKnownRequestError(
+    'Unique constraint failed',
+    { code: 'P2002', clientVersion: '7.9.1' },
+  );
+
   beforeEach(() => {
     mockReset(prisma);
-    service = new WorkoutSessionService(prisma);
+    mockReset(userQuestService);
+    service = new WorkoutSessionService(prisma, userQuestService);
   });
 
   afterEach(() => {
@@ -50,6 +59,7 @@ describe('WorkoutSessionService', () => {
   describe('start', () => {
     it('starts a session when the workout plan exists', async () => {
       prisma.workoutPlan.findUnique.mockResolvedValue(planRow);
+      prisma.workoutSession.findFirst.mockResolvedValue(null);
       prisma.workoutSession.create.mockResolvedValue(session);
 
       await expect(
@@ -65,7 +75,62 @@ describe('WorkoutSessionService', () => {
       });
     });
 
+    it('refills quest slots before the session is created', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(planRow);
+      prisma.workoutSession.findFirst.mockResolvedValue(null);
+      prisma.workoutSession.create.mockResolvedValue(session);
+      userQuestService.refillQuestSlots.mockImplementation(async () => {
+        expect(prisma.workoutSession.create).not.toHaveBeenCalled();
+      });
+
+      await service.start('u-1', { workoutPlanId: 'p-1' });
+
+      expect(userQuestService.refillQuestSlots).toHaveBeenCalledWith('u-1');
+      expect(prisma.workoutSession.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns the active session on a repeated start without validating the plan or creating a new one', async () => {
+      const activeSession = { ...session, id: 's-active ' };
+
+      prisma.workoutSession.findFirst.mockResolvedValue(activeSession);
+
+      await expect(
+        service.start('u-1', { workoutPlanId: 'p-1' }),
+      ).resolves.toEqual(activeSession);
+
+      expect(prisma.workoutPlan.findUnique).not.toHaveBeenCalled();
+      expect(userQuestService.refillQuestSlots).not.toHaveBeenCalled();
+      expect(prisma.workoutSession.create).not.toHaveBeenCalled();
+    });
+
+    it('returns the session that is already active when a concurrent start wins the race', async () => {
+      const activeSession = { ...session, id: 's-active' };
+
+      prisma.workoutPlan.findUnique.mockResolvedValue(planRow);
+      prisma.workoutSession.create.mockRejectedValue(p2002);
+      prisma.workoutSession.findFirst
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(activeSession);
+
+      await expect(
+        service.start('u-1', { workoutPlanId: 'p-1' }),
+      ).resolves.toEqual(activeSession);
+
+      expect(prisma.workoutSession.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('rethrows the unique violation when no active session can be returned', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(planRow);
+      prisma.workoutSession.create.mockRejectedValue(p2002);
+      prisma.workoutSession.findFirst.mockResolvedValue(null);
+
+      await expect(service.start('u-1', { workoutPlanId: 'p-1' })).rejects.toBe(
+        p2002,
+      );
+    });
+
     it('throws NotFoundException when the workout plan does not exist', async () => {
+      prisma.workoutSession.findFirst.mockResolvedValue(null);
       prisma.workoutPlan.findUnique.mockResolvedValue(null);
 
       await expect(
@@ -73,6 +138,7 @@ describe('WorkoutSessionService', () => {
       ).rejects.toBeInstanceOf(NotFoundException);
 
       expect(prisma.workoutSession.create).not.toHaveBeenCalled();
+      expect(userQuestService.refillQuestSlots).not.toHaveBeenCalled();
     });
   });
 

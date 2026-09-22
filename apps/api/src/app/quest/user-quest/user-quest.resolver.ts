@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Query, Resolver } from '@nestjs/graphql';
+import { Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CurrentUser } from '../../auth/current-user.decorator';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { UserQuest } from './user-quest.model';
@@ -12,6 +12,13 @@ export class UserQuestResolver {
 
   @Query(() => [UserQuest])
   async myQuests(@CurrentUser('id') userId: string) {
+    return this.userQuestService.findActive(userId);
+  }
+
+  @Mutation(() => [UserQuest])
+  async refillQuestSlots(@CurrentUser('id') userId: string) {
+    await this.userQuestService.refillQuestSlots(userId);
+
     return this.userQuestService.findActive(userId);
   }
 }

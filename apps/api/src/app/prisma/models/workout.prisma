@@ -48,6 +48,9 @@ model WorkoutSession {
 
   logs WorkoutSessionLog[]
 
+  // A user can only have one session in progress at a time
+  @@unique([userId], where: raw("ended_at IS NULL"))
+
   @@map("workout_sessions")
 }
 

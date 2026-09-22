@@ -1,14 +1,22 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
+import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
 import { PrismaService } from '../../prisma/prisma.service';
+import { UserQuestService } from '../../quest/user-quest/user-quest.service';
 import { StartWorkoutSessionInput } from './workout-session.input';
 import { WorkoutSession } from './workout-session.model';
 
 @Injectable()
 export class WorkoutSessionService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly userQuestService: UserQuestService,
+  ) {}
 
   async start(userId: string, input: StartWorkoutSessionInput) {
+    const active = await this.findActive(userId);
+    if (active) return active;
+
     const plan = await this.prisma.workoutPlan.findUnique({
       where: { id: input.workoutPlanId, deletedAt: null },
       select: { id: true },
@@ -20,12 +28,10 @@ export class WorkoutSessionService {
       );
     }
 
-    return this.prisma.workoutSession.create({
-      data: {
-        userId,
-        workoutPlanId: input.workoutPlanId,
-      },
-    });
+    // Assign quests before the session starts so the workout can count towards them
+    await this.userQuestService.refillQuestSlots(userId);
+
+    return this.createSession(userId, input.workoutPlanId);
   }
 
   async findActive(userId: string) {
@@ -115,7 +121,21 @@ export class WorkoutSessionService {
     return aggregate._sum.xpAwarded ?? 0;
   }
 
-  // --- Helpers ---
+  private async createSession(userId: string, workoutPlanId: string) {
+    try {
+      return await this.prisma.workoutSession.create({
+        data: { userId, workoutPlanId },
+      });
+    } catch (error) {
+      if (!isUniqueConstraintViolation(error)) throw error;
+
+      const active = await this.findActive(userId);
+      if (active) return active;
+
+      throw error;
+    }
+  }
+
   private async calculateXpAward(
     workoutPlanId: string,
     workoutSessionId: string,
