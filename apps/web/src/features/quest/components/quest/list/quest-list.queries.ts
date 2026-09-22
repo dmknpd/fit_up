@@ -1,24 +1,21 @@
 import { graphql } from '@/lib/graphql/__generated__';
 
-export const QuestTable_Quest = graphql(`
-  fragment QuestTable_Quest on Quest {
+export const QuestListItem_Quest = graphql(`
+  fragment QuestListItem_Quest on Quest {
     id
-    title
     slug
-    description
+    title
     type
     goal
     targetValue
     xpReward
-    workoutPlanId
-    createdAt
   }
 `);
 
 export const GetQuestsQuery = graphql(`
   query Quests {
     quests {
-      ...QuestTable_Quest
+      ...QuestListItem_Quest
     }
   }
 `);

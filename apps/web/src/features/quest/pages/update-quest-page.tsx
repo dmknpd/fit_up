@@ -10,13 +10,13 @@ import {
   UpdateQuestFormSkeleton,
 } from '../components/quest/form/update-quest-form';
 
-export default function UpdateQuestPage({ id }: { id: string }) {
+export default function UpdateQuestPage({ slug }: { slug: string }) {
   return (
     <PageWrapper title="Edit Quest" actions={<BackButton />}>
       <FormCard>
-        <PreloadQuery query={GetQuestQuery} variables={{ id }}>
+        <PreloadQuery query={GetQuestQuery} variables={{ slug }}>
           <Suspense fallback={<UpdateQuestFormSkeleton />}>
-            <UpdateQuestForm id={id} />
+            <UpdateQuestForm slug={slug} />
           </Suspense>
         </PreloadQuery>
       </FormCard>

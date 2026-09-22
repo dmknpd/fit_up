@@ -44,6 +44,18 @@ export class QuestService {
     return quest;
   }
 
+  async findOneBySlug(slug: string) {
+    const quest = await this.prisma.quest.findUnique({
+      where: { slug, deletedAt: null },
+    });
+
+    if (!quest) {
+      throw new NotFoundException(`Quest with slug "${slug}" not found`);
+    }
+
+    return quest;
+  }
+
   async update(input: UpdateQuestInput) {
     const { id, ...data } = input;
     await this.findByIdOrThrow(id);

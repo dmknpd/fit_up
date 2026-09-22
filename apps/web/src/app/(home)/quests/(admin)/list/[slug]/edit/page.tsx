@@ -3,9 +3,9 @@ import UpdateQuestPage from '@/features/quest/pages/update-quest-page';
 export default async function Page({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { id } = await params;
+  const { slug } = await params;
 
-  return <UpdateQuestPage id={id} />;
+  return <UpdateQuestPage slug={slug} />;
 }

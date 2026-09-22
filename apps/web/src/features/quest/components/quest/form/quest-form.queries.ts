@@ -32,8 +32,8 @@ export const UpdateQuestMutation = graphql(`
 `);
 
 export const GetQuestQuery = graphql(`
-  query Quest($id: String!) {
-    quest(id: $id) {
+  query Quest($slug: String!) {
+    quest(slug: $slug) {
       ...QuestForm_Quest
     }
   }

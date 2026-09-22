@@ -78,13 +78,15 @@ type Documents = {
     "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteQuestSlotDocument,
     "\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n": typeof types.QuestSlotTable_QuestSlotFragmentDoc,
     "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n": typeof types.QuestSlotsDocument,
+    "\n  fragment QuestDetail_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n    updatedAt\n  }\n": typeof types.QuestDetail_QuestFragmentDoc,
+    "\n  query QuestDetail($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestDetail_Quest\n    }\n  }\n": typeof types.QuestDetailDocument,
     "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n": typeof types.QuestForm_QuestFragmentDoc,
     "\n  mutation CreateQuest($input: CreateQuestInput!) {\n    createQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.CreateQuestDocument,
     "\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.UpdateQuestDocument,
-    "\n  query Quest($id: String!) {\n    quest(id: $id) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.QuestDocument,
+    "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.QuestDocument,
+    "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n": typeof types.QuestListItem_QuestFragmentDoc,
+    "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n": typeof types.QuestsDocument,
     "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteQuestDocument,
-    "\n  fragment QuestTable_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n": typeof types.QuestTable_QuestFragmentDoc,
-    "\n  query Quests {\n    quests {\n      ...QuestTable_Quest\n    }\n  }\n": typeof types.QuestsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": typeof types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": typeof types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": typeof types.GetMyBodyMetricsDocument,
@@ -183,13 +185,15 @@ const documents: Documents = {
     "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": types.DeleteQuestSlotDocument,
     "\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n": types.QuestSlotTable_QuestSlotFragmentDoc,
     "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n": types.QuestSlotsDocument,
+    "\n  fragment QuestDetail_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n    updatedAt\n  }\n": types.QuestDetail_QuestFragmentDoc,
+    "\n  query QuestDetail($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestDetail_Quest\n    }\n  }\n": types.QuestDetailDocument,
     "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n": types.QuestForm_QuestFragmentDoc,
     "\n  mutation CreateQuest($input: CreateQuestInput!) {\n    createQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": types.CreateQuestDocument,
     "\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": types.UpdateQuestDocument,
-    "\n  query Quest($id: String!) {\n    quest(id: $id) {\n      ...QuestForm_Quest\n    }\n  }\n": types.QuestDocument,
+    "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n": types.QuestDocument,
+    "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n": types.QuestListItem_QuestFragmentDoc,
+    "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n": types.QuestsDocument,
     "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n": types.DeleteQuestDocument,
-    "\n  fragment QuestTable_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n": types.QuestTable_QuestFragmentDoc,
-    "\n  query Quests {\n    quests {\n      ...QuestTable_Quest\n    }\n  }\n": types.QuestsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": types.GetMyBodyMetricsDocument,
@@ -497,6 +501,14 @@ export function graphql(source: "\n  query QuestSlots {\n    questSlots {\n     
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  fragment QuestDetail_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment QuestDetail_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query QuestDetail($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestDetail_Quest\n    }\n  }\n"): (typeof documents)["\n  query QuestDetail($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestDetail_Quest\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n"): (typeof documents)["\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -509,19 +521,19 @@ export function graphql(source: "\n  mutation UpdateQuest($input: UpdateQuestInp
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Quest($id: String!) {\n    quest(id: $id) {\n      ...QuestForm_Quest\n    }\n  }\n"): (typeof documents)["\n  query Quest($id: String!) {\n    quest(id: $id) {\n      ...QuestForm_Quest\n    }\n  }\n"];
+export function graphql(source: "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n"): (typeof documents)["\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n"): (typeof documents)["\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n"): (typeof documents)["\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  fragment QuestTable_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n"): (typeof documents)["\n  fragment QuestTable_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  query Quests {\n    quests {\n      ...QuestTable_Quest\n    }\n  }\n"): (typeof documents)["\n  query Quests {\n    quests {\n      ...QuestTable_Quest\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

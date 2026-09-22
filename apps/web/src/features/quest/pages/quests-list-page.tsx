@@ -3,12 +3,14 @@ import { PlusIcon } from 'lucide-react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
 import { PreloadQuery } from '@/lib/apollo/server';
-import { DataTableSkeleton } from '@/components/molecules/DataTable';
 import { NavLink } from '@/components/atoms/NavLink';
 import { ROUTES } from '@/lib/routes';
 import { QuestMenu } from '../components/quest-menu';
-import { QuestTable } from '../components/quest/table/quest-table';
-import { GetQuestsQuery } from '../components/quest/table/quest-table.queries';
+import {
+  QuestList,
+  QuestListSkeleton,
+} from '../components/quest/list/quest-list';
+import { GetQuestsQuery } from '../components/quest/list/quest-list.queries';
 
 export default function QuestsListPage() {
   return (
@@ -26,8 +28,8 @@ export default function QuestsListPage() {
       }
     >
       <PreloadQuery query={GetQuestsQuery}>
-        <Suspense fallback={<DataTableSkeleton />}>
-          <QuestTable />
+        <Suspense fallback={<QuestListSkeleton />}>
+          <QuestList />
         </Suspense>
       </PreloadQuery>
     </PageWrapper>

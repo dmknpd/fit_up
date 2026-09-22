@@ -17,8 +17,8 @@ export class QuestResolver {
   }
 
   @Query(() => Quest)
-  quest(@Args('id') id: string) {
-    return this.questService.findByIdOrThrow(id);
+  quest(@Args('slug') slug: string) {
+    return this.questService.findOneBySlug(slug);
   }
 
   @Mutation(() => Quest)

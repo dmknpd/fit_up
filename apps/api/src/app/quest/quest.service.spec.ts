@@ -117,6 +117,28 @@ describe('QuestService', () => {
     });
   });
 
+  describe('findOneBySlug', () => {
+    it('returns the quest with the given slug', async () => {
+      prisma.quest.findUnique.mockResolvedValue(questRow);
+
+      await expect(service.findOneBySlug('morning-workout')).resolves.toEqual(
+        questRow,
+      );
+
+      expect(prisma.quest.findUnique).toHaveBeenCalledWith({
+        where: { slug: 'morning-workout', deletedAt: null },
+      });
+    });
+
+    it('throws NotFoundException when the quest does not exist', async () => {
+      prisma.quest.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.findOneBySlug('missing-quest'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
   describe('update', () => {
     const input: UpdateQuestInput = {
       id: 'q-1',

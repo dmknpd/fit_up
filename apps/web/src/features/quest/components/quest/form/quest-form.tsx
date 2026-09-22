@@ -50,7 +50,7 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
       },
       onCompleted: (data) => {
         toast.success(`Quest "${data?.createQuest?.title}" created`);
-        router.push(ROUTES.QUESTS_LIST);
+        router.push(ROUTES.QUEST(data.createQuest.slug));
       },
       onError: (error) => {
         if (!setServerErrors(error, setError)) {
@@ -73,7 +73,7 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
       },
       onCompleted: (data) => {
         toast.success(`Quest "${data?.updateQuest?.title}" updated`);
-        router.push(ROUTES.QUESTS_LIST);
+        router.push(ROUTES.QUEST(data.updateQuest.slug));
       },
       onError: (error) => {
         if (!setServerErrors(error, setError)) {

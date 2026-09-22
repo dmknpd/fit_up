@@ -293,7 +293,7 @@ type Query {
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
   myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!
   myQuests: [UserQuest!]!
-  quest(id: String!): Quest!
+  quest(slug: String!): Quest!
   questSlots: [QuestSlot!]!
   quests: [Quest!]!
   workoutPlan(slug: String!): WorkoutPlan!

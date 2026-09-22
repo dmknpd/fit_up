@@ -2,6 +2,8 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { format } from 'date-fns';
 
+import type { SelectOption } from '@/components/atoms/FormSelect';
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -9,3 +11,26 @@ export function cn(...inputs: ClassValue[]) {
 export function formatDate(date: string | Date): string {
   return format(new Date(date), 'dd.MM.yyyy');
 }
+
+const capitalize = (word: string) =>
+  word.charAt(0).toUpperCase() + word.slice(1);
+
+/** `workout_count` → `Workout count`*/
+export function humanize(value: string): string {
+  return value
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+    .map((word, index) => {
+      const lower = word.toLowerCase();
+      return index === 0 ? capitalize(lower) : lower;
+    })
+    .join(' ');
+}
+
+export const toSelectOptions = <T extends string>(
+  values: Record<string, T>,
+): SelectOption<T>[] =>
+  Object.values(values).map((value) => ({
+    value,
+    label: humanize(value),
+  }));

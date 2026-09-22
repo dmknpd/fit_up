@@ -6,9 +6,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { GetQuestQuery } from './quest-form.queries';
 import { QuestForm } from './quest-form';
 
-export function UpdateQuestForm({ id }: { id: string }) {
+export function UpdateQuestForm({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(GetQuestQuery, {
-    variables: { id },
+    variables: { slug },
   });
 
   return <QuestForm quest={data.quest} />;

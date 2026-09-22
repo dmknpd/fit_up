@@ -42,8 +42,9 @@ export const ROUTES = {
 
   QUESTS: '/quests',
   QUESTS_LIST: '/quests/list',
+  QUEST: (slug: string) => `/quests/list/${slug}`,
   QUESTS_CREATE: '/quests/list/create',
-  QUESTS_EDIT: (id: string) => `/quests/list/${id}/edit`,
+  QUESTS_EDIT: (slug: string) => `/quests/list/${slug}/edit`,
   QUEST_SLOTS: '/quests/slots',
 
   NOT_FOUND: '/404',
@@ -83,6 +84,7 @@ export function isAdminOnlyRoute(pathname: string) {
     ADMIN_ONLY.includes(pathname) ||
     /^\/workouts\/[^/]+\/edit$/.test(pathname) ||
     /^\/exercises\/[^/]+\/edit$/.test(pathname) ||
+    /^\/quests\/list\/[^/]+$/.test(pathname) ||
     /^\/quests\/list\/[^/]+\/edit$/.test(pathname)
   );
 }
