@@ -47,7 +47,7 @@ export class WorkoutSessionService {
     return session;
   }
 
-  async findOne(userId: string, id: string) {
+  async findOneOrThrow(userId: string, id: string) {
     const session = await this.prisma.workoutSession.findFirst({
       where: { id, userId },
     });
@@ -85,18 +85,9 @@ export class WorkoutSessionService {
   }
 
   async end(userId: string, id: string) {
-    const session = await this.prisma.workoutSession.findFirst({
-      where: { id, userId },
-      select: { id: true, endedAt: true, workoutPlanId: true },
-    });
+    const session = await this.findOneOrThrow(userId, id);
 
-    if (!session) {
-      throw new NotFoundException(`WorkoutSession with id "${id}" not found`);
-    }
-
-    if (session.endedAt) {
-      return this.findOne(userId, id);
-    }
+    if (session.endedAt) return session;
 
     const xpAwarded = await this.calculateXpAward(session.workoutPlanId, id);
 
@@ -104,6 +95,9 @@ export class WorkoutSessionService {
       where: { id },
       data: { endedAt: new Date(), xpAwarded },
     });
+
+    // Close quests this workout completes
+    await this.userQuestService.completeQuests(userId);
 
     return updated;
   }

@@ -282,6 +282,78 @@ describe('UserQuestService', () => {
     });
   });
 
+  describe('completeQuests', () => {
+    it('completes a quest once the progress since assignment reaches the target', async () => {
+      vi.useFakeTimers({ now });
+      prisma.userQuest.findMany.mockResolvedValue([
+        userQuestWithQuest(),
+      ] as never);
+      prisma.workoutSession.count.mockResolvedValue(1);
+      prisma.userQuest.updateMany.mockResolvedValue({ count: 1 });
+
+      await service.completeQuests('u-1');
+
+      expect(prisma.workoutSession.count).toHaveBeenCalledWith({
+        where: { userId: 'u-1', endedAt: { gte: now } },
+      });
+      expect(prisma.userQuest.updateMany).toHaveBeenCalledWith({
+        where: { id: 'uq-1', completedAt: null },
+        data: { completedAt: now, xpAwarded: 50 },
+      });
+    });
+
+    it('does not complete a quest while the progress is below the target', async () => {
+      prisma.userQuest.findMany.mockResolvedValue([
+        {
+          ...userQuestWithQuest(),
+          quest: { ...quest, targetValue: 3 },
+        },
+      ] as never);
+      prisma.workoutSession.count.mockResolvedValue(2);
+
+      await service.completeQuests('u-1');
+
+      expect(prisma.userQuest.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('ignores quests that are already completed', async () => {
+      prisma.userQuest.findMany.mockResolvedValue([
+        userQuestWithQuest({ completedAt: now }),
+      ] as never);
+
+      await service.completeQuests('u-1');
+
+      expect(prisma.workoutSession.count).not.toHaveBeenCalled();
+      expect(prisma.userQuest.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('evaluates every pending quest independently', async () => {
+      prisma.userQuest.findMany.mockResolvedValue([
+        userQuestWithQuest(),
+        { ...userQuestWithQuest({ questId: 'q-2' }), id: 'uq-2' },
+      ] as never);
+      prisma.workoutSession.count.mockResolvedValue(1);
+
+      await service.completeQuests('u-1');
+
+      expect(prisma.userQuest.updateMany).toHaveBeenCalledTimes(2);
+      expect(prisma.userQuest.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'uq-2', completedAt: null },
+        }),
+      );
+    });
+
+    it('does nothing when the user has no active quests', async () => {
+      prisma.userQuest.findMany.mockResolvedValue([]);
+
+      await expect(service.completeQuests('u-1')).resolves.toBeUndefined();
+
+      expect(prisma.workoutSession.count).not.toHaveBeenCalled();
+      expect(prisma.userQuest.updateMany).not.toHaveBeenCalled();
+    });
+  });
+
   describe('findActive', () => {
     it('returns current-period quests, completed ones included, with their quest relation and the slot order', async () => {
       vi.useFakeTimers({ now });

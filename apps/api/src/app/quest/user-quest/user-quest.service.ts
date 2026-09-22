@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { endOfDay, endOfWeek, startOfDay } from 'date-fns';
 import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
 import { Prisma, type Quest } from '../../prisma/generated/client';
-import { QuestType } from '../../prisma/generated/enums';
+import { QuestGoal, QuestType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 
@@ -93,6 +93,29 @@ export class UserQuestService {
     }
   }
 
+  async completeQuests(userId: string) {
+    const active = await this.findActive(userId);
+    const pending = active.filter((userQuest) => !userQuest.completedAt);
+
+    for (const userQuest of pending) {
+      const progress = await this.countGoalProgress(
+        userId,
+        userQuest.quest.goal,
+        userQuest.assignedAt,
+      );
+
+      if (progress < userQuest.quest.targetValue) continue;
+
+      await this.prisma.userQuest.updateMany({
+        where: { id: userQuest.id, completedAt: null },
+        data: {
+          completedAt: new Date(),
+          xpAwarded: userQuest.quest.xpReward,
+        },
+      });
+    }
+  }
+
   private async deleteExpired(userId: string) {
     await this.prisma.userQuest.deleteMany({
       where: {
@@ -104,6 +127,19 @@ export class UserQuestService {
   }
 
   // Helpers
+  private countGoalProgress(
+    userId: string,
+    goal: QuestGoal,
+    since: Date,
+  ): Promise<number> {
+    switch (goal) {
+      case QuestGoal.workout_count:
+        return this.prisma.workoutSession.count({
+          where: { userId, endedAt: { gte: since } },
+        });
+    }
+  }
+
   private getExpirationDate(type: QuestType): Date {
     const now = new Date();
 
