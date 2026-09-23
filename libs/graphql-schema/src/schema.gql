@@ -302,7 +302,6 @@ type Query {
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
   workoutSession(id: String!): WorkoutSession!
   workoutSessions(limit: Int! = 12, page: Int! = 1): WorkoutSessionsPage!
-  xpLevel(level: Int!): XpLevel!
   xpLevels: [XpLevel!]!
 }
 

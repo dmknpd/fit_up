@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { XpLevel } from './xp-level.model';
@@ -14,11 +14,6 @@ export class XpLevelResolver {
   @Query(() => [XpLevel])
   xpLevels() {
     return this.xpLevelService.findMany();
-  }
-
-  @Query(() => XpLevel)
-  xpLevel(@Args('level', { type: () => Int }) level: number) {
-    return this.xpLevelService.findByIdOrThrow(level);
   }
 
   @Mutation(() => XpLevel)

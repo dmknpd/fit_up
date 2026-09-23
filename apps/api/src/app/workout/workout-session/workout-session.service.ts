@@ -3,14 +3,15 @@ import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UserQuestService } from '../../quest/user-quest/user-quest.service';
+import { XpService } from '../../xp/xp.service';
 import { StartWorkoutSessionInput } from './workout-session.input';
-import { WorkoutSession } from './workout-session.model';
 
 @Injectable()
 export class WorkoutSessionService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly userQuestService: UserQuestService,
+    private readonly xpService: XpService,
   ) {}
 
   async start(userId: string, input: StartWorkoutSessionInput) {
@@ -89,7 +90,10 @@ export class WorkoutSessionService {
 
     if (session.endedAt) return session;
 
-    const xpAwarded = await this.calculateXpAward(session.workoutPlanId, id);
+    const xpAwarded = await this.xpService.calculateSessionXp(
+      session.workoutPlanId,
+      id,
+    );
 
     const updated = await this.prisma.workoutSession.update({
       where: { id },
@@ -100,19 +104,6 @@ export class WorkoutSessionService {
     await this.userQuestService.completeQuests(userId);
 
     return updated;
-  }
-
-  async xpProgress(session: WorkoutSession) {
-    return this.calculateXpAward(session.workoutPlanId, session.id);
-  }
-
-  async getTotalXp(userId: string) {
-    const aggregate = await this.prisma.workoutSession.aggregate({
-      where: { userId, endedAt: { not: null } },
-      _sum: { xpAwarded: true },
-    });
-
-    return aggregate._sum.xpAwarded ?? 0;
   }
 
   private async createSession(userId: string, workoutPlanId: string) {
@@ -128,41 +119,5 @@ export class WorkoutSessionService {
 
       throw error;
     }
-  }
-
-  private async calculateXpAward(
-    workoutPlanId: string,
-    workoutSessionId: string,
-  ) {
-    const [plan, completedSets] = await Promise.all([
-      this.prisma.workoutPlan.findUnique({
-        where: { id: workoutPlanId },
-        select: {
-          xpReward: true,
-          exercises: { select: { targetSets: true } },
-        },
-      }),
-      this.prisma.workoutSessionLog.count({
-        where: { workoutSessionId },
-      }),
-    ]);
-
-    if (!plan) {
-      return 0;
-    }
-
-    const totalTargetSets = plan.exercises.reduce(
-      (sum, exercise) => sum + exercise.targetSets,
-      0,
-    );
-
-    if (totalTargetSets <= 0) {
-      return 0;
-    }
-
-    return Math.min(
-      plan.xpReward,
-      Math.floor((plan.xpReward * completedSets) / totalTargetSets),
-    );
   }
 }

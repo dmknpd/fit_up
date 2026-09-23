@@ -12,6 +12,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { QuestModule } from './quest/quest.module';
 import { UserModule } from './user/user.module';
 import { WorkoutModule } from './workout/workout.module';
+import { XpModule } from './xp/xp.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { WorkoutModule } from './workout/workout.module';
     UserModule,
     ExercisesModule,
     WorkoutModule,
+    XpModule,
   ],
   controllers: [],
   providers: [{ provide: APP_FILTER, useClass: PrismaExceptionFilter }],
