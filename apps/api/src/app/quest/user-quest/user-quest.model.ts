@@ -23,4 +23,7 @@ export class UserQuest {
 
   @Field(() => Int)
   xpAwarded!: number;
+
+  @Field(() => Int)
+  progress!: number;
 }

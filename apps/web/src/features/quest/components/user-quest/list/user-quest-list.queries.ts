@@ -6,6 +6,7 @@ export const UserQuestListItem_UserQuest = graphql(`
     expiresAt
     completedAt
     xpAwarded
+    progress
     quest {
       ...QuestListItem_Quest
     }

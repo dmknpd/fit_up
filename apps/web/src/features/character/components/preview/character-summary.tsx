@@ -51,9 +51,9 @@ export function CharacterSummary() {
 
 export function CharacterSummarySkeleton() {
   return (
-    <Card className="mx-auto w-full max-w-sm">
+    <Card className="mx-auto w-full p-4">
       <CardContent>
-        <Skeleton className="aspect-square w-full rounded-xl" />
+        <Skeleton className="aspect-square w-full rounded-xl max-w-sm mx-auto" />
         <div className="mt-(--card-spacing) flex flex-col items-center gap-1.5">
           <Skeleton className="h-5 w-1/3" />
         </div>

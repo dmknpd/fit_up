@@ -35,6 +35,22 @@ export class UserQuestService {
     });
   }
 
+  /** Active quests with the progress they have made since being assigned. */
+  async findActiveWithProgress(userId: string) {
+    const quests = await this.findActive(userId);
+
+    return Promise.all(
+      quests.map(async (userQuest) => ({
+        ...userQuest,
+        progress: await this.countGoalProgress(
+          userId,
+          userQuest.quest.goal,
+          userQuest.assignedAt,
+        ),
+      })),
+    );
+  }
+
   private async assign(userId: string, quest: Quest, slotId: string) {
     await this.prisma.userQuest.create({
       data: {

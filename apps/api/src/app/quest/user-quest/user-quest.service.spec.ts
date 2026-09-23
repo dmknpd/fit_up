@@ -371,4 +371,43 @@ describe('UserQuestService', () => {
       });
     });
   });
+
+  describe('findActiveWithProgress', () => {
+    it('returns each quest with the progress made since it was assigned', async () => {
+      vi.useFakeTimers({ now });
+      prisma.userQuest.findMany.mockResolvedValue([
+        userQuestWithQuest(),
+        { ...userQuestWithQuest({ questId: 'q-2' }), id: 'uq-2' },
+      ] as never);
+      prisma.workoutSession.count.mockResolvedValue(2);
+
+      await expect(service.findActiveWithProgress('u-1')).resolves.toEqual([
+        { ...userQuestWithQuest(), progress: 2 },
+        { ...userQuestWithQuest({ questId: 'q-2' }), id: 'uq-2', progress: 2 },
+      ]);
+
+      expect(prisma.workoutSession.count).toHaveBeenCalledWith({
+        where: { userId: 'u-1', endedAt: { gte: now } },
+      });
+    });
+
+    it('reports zero progress for a goal that has not been advanced yet', async () => {
+      prisma.userQuest.findMany.mockResolvedValue([
+        userQuestWithQuest(),
+      ] as never);
+      prisma.workoutSession.count.mockResolvedValue(0);
+
+      await expect(service.findActiveWithProgress('u-1')).resolves.toEqual([
+        { ...userQuestWithQuest(), progress: 0 },
+      ]);
+    });
+
+    it('counts nothing when the user has no active quests', async () => {
+      prisma.userQuest.findMany.mockResolvedValue([]);
+
+      await expect(service.findActiveWithProgress('u-1')).resolves.toEqual([]);
+
+      expect(prisma.workoutSession.count).not.toHaveBeenCalled();
+    });
+  });
 });

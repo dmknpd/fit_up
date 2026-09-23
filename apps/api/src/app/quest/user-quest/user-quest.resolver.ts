@@ -14,6 +14,6 @@ export class UserQuestResolver {
   async myQuests(@CurrentUser('id') userId: string) {
     await this.userQuestService.refillQuestSlots(userId);
 
-    return this.userQuestService.findActive(userId);
+    return this.userQuestService.findActiveWithProgress(userId);
   }
 }

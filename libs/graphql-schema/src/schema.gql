@@ -424,6 +424,7 @@ type UserQuest {
   completedAt: DateTime
   expiresAt: DateTime!
   id: ID!
+  progress: Int!
   quest: Quest!
   userId: ID!
   xpAwarded: Int!

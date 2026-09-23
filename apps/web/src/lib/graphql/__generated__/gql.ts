@@ -87,7 +87,7 @@ type Documents = {
     "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n": typeof types.QuestListItem_QuestFragmentDoc,
     "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n": typeof types.QuestsDocument,
     "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteQuestDocument,
-    "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n": typeof types.UserQuestListItem_UserQuestFragmentDoc,
+    "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n": typeof types.UserQuestListItem_UserQuestFragmentDoc,
     "\n  query MyQuests {\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": typeof types.MyQuestsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": typeof types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": typeof types.StatisticContent_BodyMetricDataFragmentDoc,
@@ -196,7 +196,7 @@ const documents: Documents = {
     "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n": types.QuestListItem_QuestFragmentDoc,
     "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n": types.QuestsDocument,
     "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n": types.DeleteQuestDocument,
-    "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n": types.UserQuestListItem_UserQuestFragmentDoc,
+    "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n": types.UserQuestListItem_UserQuestFragmentDoc,
     "\n  query MyQuests {\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": types.MyQuestsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": types.StatisticContent_BodyMetricDataFragmentDoc,
@@ -541,7 +541,7 @@ export function graphql(source: "\n  mutation DeleteQuest($id: String!) {\n    d
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n"): (typeof documents)["\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n"];
+export function graphql(source: "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n"): (typeof documents)["\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
