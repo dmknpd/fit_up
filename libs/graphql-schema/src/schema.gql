@@ -230,7 +230,6 @@ type Mutation {
   deleteWorkoutPlan(id: String!): WorkoutPlan!
   endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
   onboard(input: OnboardInput!): OnboardResult!
-  refillQuestSlots: [UserQuest!]!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
   updateAccessory(input: UpdateAccessoryInput!): Accessory!
   updateAvatar(avatarPath: String!): Profile!
