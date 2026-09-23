@@ -51,6 +51,9 @@ model WorkoutSession {
   // A user can only have one session in progress at a time
   @@unique([userId], where: raw("ended_at IS NULL"))
 
+  @@index([userId, startedAt])
+  @@index([userId, endedAt])
+
   @@map("workout_sessions")
 }
 
@@ -68,7 +71,7 @@ model WorkoutSessionLog {
   workoutSession WorkoutSession @relation(fields: [workoutSessionId], references: [id], onDelete: Cascade)
   exercise       Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
 
-  @@index([workoutSessionId, exerciseId])
+  @@index([exerciseId, loggedAt])
   @@unique([workoutSessionId, exerciseId, setNumber])
   @@map("workout_session_logs")
 }
