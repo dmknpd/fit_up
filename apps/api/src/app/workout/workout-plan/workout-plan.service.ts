@@ -132,7 +132,7 @@ export class WorkoutPlanService {
     });
   }
 
-  async findOne(id: string) {
+  async findOneOrThrow(id: string) {
     const plan = await this.prisma.workoutPlan.findUnique({
       where: { id, deletedAt: null },
       include: workoutPlanInclude,
