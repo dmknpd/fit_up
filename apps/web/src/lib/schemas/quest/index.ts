@@ -21,7 +21,7 @@ export const questSchema = z.object({
     .number('XP reward must be a number')
     .min(0, 'XP reward must be at least 0'),
 
-  workoutPlanId: z.string().nullable(),
+  // workoutPlanId: z.string().nullable(),
 });
 
 export type QuestFormValues = z.infer<typeof questSchema>;

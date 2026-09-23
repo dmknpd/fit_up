@@ -94,7 +94,7 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
       goal: quest?.goal,
       targetValue: quest?.targetValue,
       xpReward: quest?.xpReward,
-      workoutPlanId: quest?.workoutPlanId ?? null,
+      // workoutPlanId: quest?.workoutPlanId ?? null,
     },
   });
 
@@ -114,7 +114,7 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
       goal: data.goal,
       targetValue: data.targetValue,
       xpReward: data.xpReward,
-      workoutPlanId: data.workoutPlanId || null,
+      // workoutPlanId: data.workoutPlanId || null,
     };
 
     if (isEdit) {
@@ -154,7 +154,7 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
         placeholder="Select goal"
       />
 
-      <WorkoutPlanSelect name="workoutPlanId" />
+      {/* <WorkoutPlanSelect name="workoutPlanId" /> */}
 
       <FormInput
         name="targetValue"

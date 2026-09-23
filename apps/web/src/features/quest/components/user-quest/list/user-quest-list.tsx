@@ -13,12 +13,12 @@ const sections = [
   {
     type: QuestType.daily,
     title: 'Daily',
-    emptyTitle: 'No daily quests right now.',
+    emptyTitle: 'No daily quests available yet.',
   },
   {
     type: QuestType.weekly,
     title: 'Weekly',
-    emptyTitle: 'No weekly quests right now.',
+    emptyTitle: 'No weekly quests available yet.',
   },
 ] as const;
 

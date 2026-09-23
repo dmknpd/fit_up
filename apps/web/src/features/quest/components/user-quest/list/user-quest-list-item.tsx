@@ -13,6 +13,7 @@ interface UserQuestListItemProps {
 
 export function UserQuestListItem({ userQuest }: UserQuestListItemProps) {
   const { quest } = userQuest;
+  const isCompleted = userQuest.completedAt !== null;
 
   return (
     <li>
@@ -25,16 +26,23 @@ export function UserQuestListItem({ userQuest }: UserQuestListItemProps) {
             <span className="text-sm text-muted-foreground">
               {humanize(quest.goal)} · target {quest.targetValue}
             </span>
-            <span
-              className="text-xs text-muted-foreground"
-              suppressHydrationWarning
-            >
-              Expires in{' '}
-              {formatDistanceToNowStrict(new Date(userQuest.expiresAt))}
-            </span>
+            {!isCompleted && (
+              <span
+                className="text-xs text-muted-foreground"
+                suppressHydrationWarning
+              >
+                Expires in{' '}
+                {formatDistanceToNowStrict(new Date(userQuest.expiresAt))}
+              </span>
+            )}
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            {isCompleted && (
+              <Badge className="bg-mint-600/10 text-mint-600 dark:bg-mint-400/15 dark:text-mint-400">
+                Completed
+              </Badge>
+            )}
             <Badge variant="secondary">{humanize(quest.type)}</Badge>
             <Badge variant="outline">{quest.xpReward} XP</Badge>
           </div>
