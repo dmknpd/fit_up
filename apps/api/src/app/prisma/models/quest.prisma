@@ -66,8 +66,8 @@ model UserQuest {
   quest Quest       @relation(fields: [questId], references: [id], onDelete: Restrict)
   slot  QuestSlot   @relation(fields: [slotId], references: [id], onDelete: Restrict)
 
-  @@index([userId, expiresAt])
   @@unique([userId, slotId], where: raw("completed_at IS NULL"))
   @@unique([userId, questId, expiresAt])
+  @@index([userId, expiresAt])
   @@map("user_quests")
 }

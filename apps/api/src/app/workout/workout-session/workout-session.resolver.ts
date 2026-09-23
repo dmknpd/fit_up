@@ -12,7 +12,6 @@ import {
 import { CurrentUser } from '../../auth/current-user.decorator';
 import type { GraphQLContext } from '../../auth/auth.types';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
-import { XpService } from '../../xp/xp.service';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { WorkoutPlan } from '../workout-plan/workout-plan.model';
 import {
@@ -26,10 +25,7 @@ import { WorkoutSessionService } from './workout-session.service';
 @Resolver(() => WorkoutSession)
 @UseGuards(GqlAuthGuard)
 export class WorkoutSessionResolver {
-  constructor(
-    private readonly workoutSessionService: WorkoutSessionService,
-    private readonly xpService: XpService,
-  ) {}
+  constructor(private readonly workoutSessionService: WorkoutSessionService) {}
 
   @Query(() => WorkoutSession)
   workoutSession(@CurrentUser('id') userId: string, @Args('id') id: string) {
@@ -80,7 +76,12 @@ export class WorkoutSessionResolver {
   }
 
   @ResolveField(() => Int)
-  xpProgress(@Parent() session: WorkoutSession) {
-    return this.xpService.calculateSessionXp(session.workoutPlanId, session.id);
+  async xpProgress(@Parent() session: WorkoutSession) {
+    const { xpAwarded } = await this.workoutSessionService.calculateProgress(
+      session.workoutPlanId,
+      session.id,
+    );
+
+    return xpAwarded;
   }
 }

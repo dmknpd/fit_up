@@ -11,23 +11,6 @@ describe('XpService', () => {
   const prisma = mockDeep<PrismaService>();
   const xpLevelService = mockDeep<XpLevelService>();
 
-  const planRow = {
-    id: 'p-1',
-    slug: 'push-day-prime',
-    title: 'Push Day Prime',
-    description: null,
-    imagePath: null,
-    xpReward: 100,
-    createdAt: new Date('2026-01-15T09:00:00Z'),
-    updatedAt: new Date('2026-01-15T09:00:00Z'),
-    deletedAt: null,
-  };
-
-  const planWithExercises = (exercises: Array<{ targetSets: number }>) => ({
-    ...planRow,
-    exercises,
-  });
-
   beforeEach(() => {
     mockReset(prisma);
     mockReset(xpLevelService);
@@ -102,36 +85,24 @@ describe('XpService', () => {
   });
 
   describe('calculateSessionXp', () => {
-    it('returns the XP share proportional to completed sets', async () => {
-      prisma.workoutPlan.findUnique.mockResolvedValue(
-        planWithExercises([{ targetSets: 3 }, { targetSets: 3 }]),
-      );
-      prisma.workoutSessionLog.count.mockResolvedValue(3);
-
-      await expect(service.calculateSessionXp('p-1', 's-1')).resolves.toBe(50);
+    it('returns the XP share proportional to the completed sets', () => {
+      expect(service.calculateSessionXp(100, 3, 6)).toBe(50);
     });
 
-    it('awards the full reward when all target sets are completed', async () => {
-      prisma.workoutPlan.findUnique.mockResolvedValue(
-        planWithExercises([{ targetSets: 3 }]),
-      );
-      prisma.workoutSessionLog.count.mockResolvedValue(5);
-
-      await expect(service.calculateSessionXp('p-1', 's-1')).resolves.toBe(100);
+    it('caps the reward at the plan reward when every target set is done', () => {
+      expect(service.calculateSessionXp(100, 5, 3)).toBe(100);
     });
 
-    it('returns 0 when the workout plan is gone', async () => {
-      prisma.workoutPlan.findUnique.mockResolvedValue(null);
-      prisma.workoutSessionLog.count.mockResolvedValue(0);
-
-      await expect(service.calculateSessionXp('p-1', 's-1')).resolves.toBe(0);
+    it('awards nothing when no set was logged', () => {
+      expect(service.calculateSessionXp(100, 0, 3)).toBe(0);
     });
 
-    it('returns 0 when the plan has no exercises', async () => {
-      prisma.workoutPlan.findUnique.mockResolvedValue(planWithExercises([]));
-      prisma.workoutSessionLog.count.mockResolvedValue(0);
+    it('awards nothing when the plan has no target sets', () => {
+      expect(service.calculateSessionXp(100, 2, 0)).toBe(0);
+    });
 
-      await expect(service.calculateSessionXp('p-1', 's-1')).resolves.toBe(0);
+    it('awards nothing when the plan has no reward', () => {
+      expect(service.calculateSessionXp(0, 3, 6)).toBe(0);
     });
   });
 });

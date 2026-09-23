@@ -8,6 +8,7 @@ import {
   type WorkoutSession,
   type WorkoutSessionLog,
 } from '../../../prisma/generated/client';
+import { WorkoutSessionStatus } from '../../../prisma/generated/enums';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { WorkoutSessionLogService } from './workout-session-log.service';
 
@@ -24,6 +25,7 @@ describe('WorkoutSessionLogService', () => {
     userId: 'u-1',
     startedAt: new Date('2026-01-15T10:00:00Z'),
     endedAt: null,
+    status: WorkoutSessionStatus.active,
     xpAwarded: 0,
   };
 

@@ -35,39 +35,18 @@ export class XpService {
     };
   }
 
-  async calculateSessionXp(
-    workoutPlanId: string,
-    workoutSessionId: string,
-  ): Promise<number> {
-    const [plan, completedSets] = await Promise.all([
-      this.prisma.workoutPlan.findUnique({
-        where: { id: workoutPlanId },
-        select: {
-          xpReward: true,
-          exercises: { select: { targetSets: true } },
-        },
-      }),
-      this.prisma.workoutSessionLog.count({
-        where: { workoutSessionId },
-      }),
-    ]);
-
-    if (!plan) {
-      return 0;
-    }
-
-    const totalTargetSets = plan.exercises.reduce(
-      (sum, exercise) => sum + exercise.targetSets,
-      0,
-    );
-
+  calculateSessionXp(
+    xpReward: number,
+    completedSets: number,
+    totalTargetSets: number,
+  ): number {
     if (totalTargetSets <= 0) {
       return 0;
     }
 
     return Math.min(
-      plan.xpReward,
-      Math.floor((plan.xpReward * completedSets) / totalTargetSets),
+      xpReward,
+      Math.floor((xpReward * completedSets) / totalTargetSets),
     );
   }
 }

@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { Prisma } from '../../prisma/generated/client';
-import { QuestGoal, QuestType } from '../../prisma/generated/enums';
+import {
+  QuestGoal,
+  QuestType,
+  WorkoutSessionStatus,
+} from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 import { UserQuestService, userQuestSelect } from './user-quest.service';
@@ -294,7 +298,11 @@ describe('UserQuestService', () => {
       await service.completeQuests('u-1');
 
       expect(prisma.workoutSession.count).toHaveBeenCalledWith({
-        where: { userId: 'u-1', endedAt: { gte: now } },
+        where: {
+          userId: 'u-1',
+          endedAt: { gte: now },
+          status: WorkoutSessionStatus.completed,
+        },
       });
       expect(prisma.userQuest.updateMany).toHaveBeenCalledWith({
         where: { id: 'uq-1', completedAt: null },
@@ -387,7 +395,11 @@ describe('UserQuestService', () => {
       ]);
 
       expect(prisma.workoutSession.count).toHaveBeenCalledWith({
-        where: { userId: 'u-1', endedAt: { gte: now } },
+        where: {
+          userId: 'u-1',
+          endedAt: { gte: now },
+          status: WorkoutSessionStatus.completed,
+        },
       });
     });
 

@@ -29,10 +29,7 @@ export function WorkoutSessionHistoryListItem({
       ? rawDurationMinutes
       : null;
 
-  const {
-    xpAwarded,
-    workoutPlan: { xpReward },
-  } = session;
+  const { xpAwarded, status } = session;
 
   return (
     <li>
@@ -50,7 +47,7 @@ export function WorkoutSessionHistoryListItem({
             </div>
 
             <div className="flex flex-col shrink-0 items-end gap-2">
-              <SessionStatusBadge xpAwarded={xpAwarded} xpReward={xpReward} />
+              <SessionStatusBadge status={status} />
               <Badge variant="secondary">{xpAwarded} XP</Badge>
             </div>
           </div>

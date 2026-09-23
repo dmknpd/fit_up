@@ -468,6 +468,7 @@ type WorkoutSession {
   id: ID!
   logs: [WorkoutSessionLog!]!
   startedAt: DateTime!
+  status: WorkoutSessionStatus!
   userId: String!
   workoutPlan: WorkoutPlan!
   workoutPlanId: String!
@@ -485,6 +486,13 @@ type WorkoutSessionLog {
   setNumber: Float!
   weight: Float
   workoutSessionId: String!
+}
+
+enum WorkoutSessionStatus {
+  aborted
+  active
+  completed
+  partial
 }
 
 type WorkoutSessionsPage {

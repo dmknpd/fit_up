@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { endOfDay, endOfWeek, startOfDay } from 'date-fns';
 import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
 import { Prisma, type Quest } from '../../prisma/generated/client';
-import { QuestGoal, QuestType } from '../../prisma/generated/enums';
+import {
+  QuestGoal,
+  QuestType,
+  WorkoutSessionStatus,
+} from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 
@@ -151,7 +155,11 @@ export class UserQuestService {
     switch (goal) {
       case QuestGoal.workout_count:
         return this.prisma.workoutSession.count({
-          where: { userId, endedAt: { gte: since } },
+          where: {
+            userId,
+            endedAt: { gte: since },
+            status: WorkoutSessionStatus.completed,
+          },
         });
     }
   }

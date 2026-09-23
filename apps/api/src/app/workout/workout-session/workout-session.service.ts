@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
+import { WorkoutSessionStatus } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UserQuestService } from '../../quest/user-quest/user-quest.service';
 import { XpService } from '../../xp/xp.service';
@@ -90,20 +91,72 @@ export class WorkoutSessionService {
 
     if (session.endedAt) return session;
 
-    const xpAwarded = await this.xpService.calculateSessionXp(
+    const { xpAwarded, status } = await this.calculateProgress(
       session.workoutPlanId,
       id,
     );
 
+    const endedAt = new Date();
+
     const updated = await this.prisma.workoutSession.update({
       where: { id },
-      data: { endedAt: new Date(), xpAwarded },
+      data: { endedAt, xpAwarded, status },
     });
 
     // Close quests this workout completes
     await this.userQuestService.completeQuests(userId);
 
     return updated;
+  }
+
+  async calculateProgress(
+    workoutPlanId: string,
+    workoutSessionId: string,
+  ): Promise<{ xpAwarded: number; status: WorkoutSessionStatus }> {
+    const [plan, completedSets] = await Promise.all([
+      this.prisma.workoutPlan.findUnique({
+        where: { id: workoutPlanId },
+        select: {
+          xpReward: true,
+          exercises: { select: { targetSets: true } },
+        },
+      }),
+      this.prisma.workoutSessionLog.count({
+        where: { workoutSessionId },
+      }),
+    ]);
+
+    const totalTargetSets =
+      plan?.exercises.reduce((sum, exercise) => sum + exercise.targetSets, 0) ??
+      0;
+
+    const xpAwarded = this.xpService.calculateSessionXp(
+      plan?.xpReward ?? 0,
+      completedSets,
+      totalTargetSets,
+    );
+
+    const status = this.resolveStatus(completedSets, totalTargetSets);
+
+    return {
+      xpAwarded,
+      status,
+    };
+  }
+
+  private resolveStatus(
+    completedSets: number,
+    totalTargetSets: number,
+  ): WorkoutSessionStatus {
+    if (completedSets === 0) {
+      return WorkoutSessionStatus.aborted;
+    }
+
+    if (totalTargetSets <= 0 || completedSets < totalTargetSets) {
+      return WorkoutSessionStatus.partial;
+    }
+
+    return WorkoutSessionStatus.completed;
   }
 
   private async createSession(userId: string, workoutPlanId: string) {
