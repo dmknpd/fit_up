@@ -17,6 +17,7 @@ import { appendToCache, updateInCache } from '@/lib/apollo/cache';
 import { WorkoutPlanSelect } from '@/features/workout/components/workout-plan/form/workout-plan-select';
 import { ROUTES } from '@/lib/routes';
 import type { QuestForm_QuestFragment } from '@/lib/graphql/__generated__/graphql';
+import { QuestGoal } from '@/lib/graphql/__generated__/graphql';
 import {
   questGoalItems,
   questTypeItems,
@@ -94,13 +95,16 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
       goal: quest?.goal,
       targetValue: quest?.targetValue,
       xpReward: quest?.xpReward,
-      // workoutPlanId: quest?.workoutPlanId ?? null,
+      workoutPlanId: quest?.workoutPlanId ?? undefined,
     },
   });
 
   const { setError, reset } = form;
   const { isDirty } = form.formState;
   const canSave = isDirty && !loading;
+
+  const goal = form.watch('goal');
+  const requiresWorkoutPlan = goal === QuestGoal.workout_plan_count;
 
   const handleCancel = () => {
     reset();
@@ -114,7 +118,7 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
       goal: data.goal,
       targetValue: data.targetValue,
       xpReward: data.xpReward,
-      // workoutPlanId: data.workoutPlanId || null,
+      workoutPlanId: requiresWorkoutPlan ? data.workoutPlanId : null,
     };
 
     if (isEdit) {
@@ -154,7 +158,7 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
         placeholder="Select goal"
       />
 
-      {/* <WorkoutPlanSelect name="workoutPlanId" /> */}
+      {requiresWorkoutPlan && <WorkoutPlanSelect name="workoutPlanId" />}
 
       <FormInput
         name="targetValue"
