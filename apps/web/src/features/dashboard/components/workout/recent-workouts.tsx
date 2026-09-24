@@ -3,7 +3,7 @@ import { SectionCard } from '@/components/molecules/SectionCard';
 import { WorkoutSessionHistoryListItem } from '@/features/workout/components/workout-session/history/workout-session-history-list-item';
 import type { WorkoutSessionHistoryItem_WorkoutSessionFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
-import { DASHBOARD_RECENT_LIMIT } from './dashboard.queries';
+import { DASHBOARD_RECENT_LIMIT } from '../dashboard.queries';
 
 interface RecentWorkoutsProps {
   sessions: WorkoutSessionHistoryItem_WorkoutSessionFragment[];

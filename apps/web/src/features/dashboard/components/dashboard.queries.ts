@@ -27,5 +27,8 @@ export const DashboardQuery = graphql(`
     myBodyMetrics(filter: {}) {
       ...StatisticContent_BodyMetricData
     }
+    myQuests {
+      ...UserQuestListItem_UserQuest
+    }
   }
 `);

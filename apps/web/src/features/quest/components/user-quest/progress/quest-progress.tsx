@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, CircleCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
