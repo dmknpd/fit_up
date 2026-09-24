@@ -292,17 +292,20 @@ describe('UserQuestService', () => {
       prisma.userQuest.findMany.mockResolvedValue([
         userQuestWithQuest(),
       ] as never);
-      prisma.workoutSession.count.mockResolvedValue(1);
+      prisma.workoutSession.findMany.mockResolvedValue([
+        { endedAt: now },
+      ] as never);
       prisma.userQuest.updateMany.mockResolvedValue({ count: 1 });
 
       await service.completeQuests('u-1');
 
-      expect(prisma.workoutSession.count).toHaveBeenCalledWith({
+      expect(prisma.workoutSession.findMany).toHaveBeenCalledWith({
         where: {
           userId: 'u-1',
-          endedAt: { gte: now },
           status: WorkoutSessionStatus.completed,
+          endedAt: { gte: now },
         },
+        select: { endedAt: true },
       });
       expect(prisma.userQuest.updateMany).toHaveBeenCalledWith({
         where: { id: 'uq-1', completedAt: null },
@@ -317,7 +320,10 @@ describe('UserQuestService', () => {
           quest: { ...quest, targetValue: 3 },
         },
       ] as never);
-      prisma.workoutSession.count.mockResolvedValue(2);
+      prisma.workoutSession.findMany.mockResolvedValue([
+        { endedAt: now },
+        { endedAt: now },
+      ] as never);
 
       await service.completeQuests('u-1');
 
@@ -331,19 +337,22 @@ describe('UserQuestService', () => {
 
       await service.completeQuests('u-1');
 
-      expect(prisma.workoutSession.count).not.toHaveBeenCalled();
+      expect(prisma.workoutSession.findMany).not.toHaveBeenCalled();
       expect(prisma.userQuest.updateMany).not.toHaveBeenCalled();
     });
 
-    it('evaluates every pending quest independently', async () => {
+    it('evaluates every pending quest independently with a single progress query', async () => {
       prisma.userQuest.findMany.mockResolvedValue([
         userQuestWithQuest(),
         { ...userQuestWithQuest({ questId: 'q-2' }), id: 'uq-2' },
       ] as never);
-      prisma.workoutSession.count.mockResolvedValue(1);
+      prisma.workoutSession.findMany.mockResolvedValue([
+        { endedAt: now },
+      ] as never);
 
       await service.completeQuests('u-1');
 
+      expect(prisma.workoutSession.findMany).toHaveBeenCalledTimes(1);
       expect(prisma.userQuest.updateMany).toHaveBeenCalledTimes(2);
       expect(prisma.userQuest.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -352,12 +361,44 @@ describe('UserQuestService', () => {
       );
     });
 
+    it('loads progress from the earliest assignment and counts each quest from its own assignedAt', async () => {
+      const earlier = new Date('2026-01-13T09:00:00Z');
+      const later = new Date('2026-01-15T09:00:00Z');
+
+      prisma.userQuest.findMany.mockResolvedValue([
+        { ...userQuestWithQuest(), id: 'uq-early', assignedAt: earlier },
+        {
+          ...userQuestWithQuest({ questId: 'q-2' }),
+          id: 'uq-late',
+          assignedAt: later,
+        },
+      ] as never);
+      prisma.workoutSession.findMany.mockResolvedValue([
+        { endedAt: earlier },
+        { endedAt: later },
+      ] as never);
+      prisma.userQuest.updateMany.mockResolvedValue({ count: 1 });
+
+      await service.completeQuests('u-1');
+
+      expect(prisma.workoutSession.findMany).toHaveBeenCalledTimes(1);
+      expect(prisma.workoutSession.findMany).toHaveBeenCalledWith({
+        where: {
+          userId: 'u-1',
+          status: WorkoutSessionStatus.completed,
+          endedAt: { gte: earlier },
+        },
+        select: { endedAt: true },
+      });
+      expect(prisma.userQuest.updateMany).toHaveBeenCalledTimes(2);
+    });
+
     it('does nothing when the user has no active quests', async () => {
       prisma.userQuest.findMany.mockResolvedValue([]);
 
       await expect(service.completeQuests('u-1')).resolves.toBeUndefined();
 
-      expect(prisma.workoutSession.count).not.toHaveBeenCalled();
+      expect(prisma.workoutSession.findMany).not.toHaveBeenCalled();
       expect(prisma.userQuest.updateMany).not.toHaveBeenCalled();
     });
   });
@@ -381,25 +422,61 @@ describe('UserQuestService', () => {
   });
 
   describe('findActiveWithProgress', () => {
-    it('returns each quest with the progress made since it was assigned', async () => {
+    it('returns each quest with the progress made since it was assigned, using a single query', async () => {
       vi.useFakeTimers({ now });
       prisma.userQuest.findMany.mockResolvedValue([
         userQuestWithQuest(),
         { ...userQuestWithQuest({ questId: 'q-2' }), id: 'uq-2' },
       ] as never);
-      prisma.workoutSession.count.mockResolvedValue(2);
+      prisma.workoutSession.findMany.mockResolvedValue([
+        { endedAt: now },
+        { endedAt: now },
+      ] as never);
 
       await expect(service.findActiveWithProgress('u-1')).resolves.toEqual([
         { ...userQuestWithQuest(), progress: 2 },
         { ...userQuestWithQuest({ questId: 'q-2' }), id: 'uq-2', progress: 2 },
       ]);
 
-      expect(prisma.workoutSession.count).toHaveBeenCalledWith({
+      expect(prisma.workoutSession.findMany).toHaveBeenCalledTimes(1);
+      expect(prisma.workoutSession.findMany).toHaveBeenCalledWith({
         where: {
           userId: 'u-1',
-          endedAt: { gte: now },
           status: WorkoutSessionStatus.completed,
+          endedAt: { gte: now },
         },
+        select: { endedAt: true },
+      });
+    });
+
+    it('queries the widest window and counts each quest from its own assignedAt', async () => {
+      const earlier = new Date('2026-01-13T09:00:00Z');
+      const later = new Date('2026-01-15T09:00:00Z');
+
+      prisma.userQuest.findMany.mockResolvedValue([
+        { ...userQuestWithQuest(), id: 'uq-early', assignedAt: earlier },
+        {
+          ...userQuestWithQuest({ questId: 'q-2' }),
+          id: 'uq-late',
+          assignedAt: later,
+        },
+      ] as never);
+      prisma.workoutSession.findMany.mockResolvedValue([
+        { endedAt: earlier },
+        { endedAt: later },
+      ] as never);
+
+      const quests = await service.findActiveWithProgress('u-1');
+
+      expect(quests.map((quest) => quest.progress)).toEqual([2, 1]);
+      expect(prisma.workoutSession.findMany).toHaveBeenCalledTimes(1);
+      expect(prisma.workoutSession.findMany).toHaveBeenCalledWith({
+        where: {
+          userId: 'u-1',
+          status: WorkoutSessionStatus.completed,
+          endedAt: { gte: earlier },
+        },
+        select: { endedAt: true },
       });
     });
 
@@ -407,7 +484,7 @@ describe('UserQuestService', () => {
       prisma.userQuest.findMany.mockResolvedValue([
         userQuestWithQuest(),
       ] as never);
-      prisma.workoutSession.count.mockResolvedValue(0);
+      prisma.workoutSession.findMany.mockResolvedValue([]);
 
       await expect(service.findActiveWithProgress('u-1')).resolves.toEqual([
         { ...userQuestWithQuest(), progress: 0 },
@@ -419,7 +496,7 @@ describe('UserQuestService', () => {
 
       await expect(service.findActiveWithProgress('u-1')).resolves.toEqual([]);
 
-      expect(prisma.workoutSession.count).not.toHaveBeenCalled();
+      expect(prisma.workoutSession.findMany).not.toHaveBeenCalled();
     });
   });
 });

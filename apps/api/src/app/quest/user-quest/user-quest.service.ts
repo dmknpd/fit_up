@@ -21,6 +21,10 @@ export const userQuestSelect = {
   quest: true,
 } satisfies Prisma.UserQuestSelect;
 
+export type UserQuestWithQuest = Prisma.UserQuestGetPayload<{
+  select: typeof userQuestSelect;
+}>;
+
 @Injectable()
 export class UserQuestService {
   constructor(
@@ -39,20 +43,17 @@ export class UserQuestService {
     });
   }
 
-  /** Active quests with the progress they have made since being assigned. */
   async findActiveWithProgress(userId: string) {
     const quests = await this.findActive(userId);
-
-    return Promise.all(
-      quests.map(async (userQuest) => ({
-        ...userQuest,
-        progress: await this.countGoalProgress(
-          userId,
-          userQuest.quest.goal,
-          userQuest.assignedAt,
-        ),
-      })),
+    const progressByUserQuestId = await this.countGoalProgressBatch(
+      userId,
+      quests,
     );
+
+    return quests.map((userQuest) => ({
+      ...userQuest,
+      progress: progressByUserQuestId.get(userQuest.id) ?? 0,
+    }));
   }
 
   private async assign(userId: string, quest: Quest, slotId: string) {
@@ -116,13 +117,13 @@ export class UserQuestService {
   async completeQuests(userId: string) {
     const active = await this.findActive(userId);
     const pending = active.filter((userQuest) => !userQuest.completedAt);
+    const progressByUserQuestId = await this.countGoalProgressBatch(
+      userId,
+      pending,
+    );
 
     for (const userQuest of pending) {
-      const progress = await this.countGoalProgress(
-        userId,
-        userQuest.quest.goal,
-        userQuest.assignedAt,
-      );
+      const progress = progressByUserQuestId.get(userQuest.id) ?? 0;
 
       if (progress < userQuest.quest.targetValue) continue;
 
@@ -147,21 +148,58 @@ export class UserQuestService {
   }
 
   // Helpers
-  private countGoalProgress(
+  /** Progress of every quest, keyed by user quest id. */
+  private async countGoalProgressBatch(
     userId: string,
-    goal: QuestGoal,
-    since: Date,
-  ): Promise<number> {
-    switch (goal) {
-      case QuestGoal.workout_count:
-        return this.prisma.workoutSession.count({
-          where: {
-            userId,
-            endedAt: { gte: since },
-            status: WorkoutSessionStatus.completed,
-          },
-        });
-    }
+    userQuests: readonly UserQuestWithQuest[],
+  ): Promise<Map<string, number>> {
+    const byGoal = this.groupBy(
+      userQuests,
+      (userQuest) => userQuest.quest.goal,
+    );
+
+    const progressByGoal = await Promise.all(
+      [...byGoal].map(([goal, quests]) => {
+        switch (goal) {
+          case QuestGoal.workout_count:
+            return this.countWorkoutCountProgress(userId, quests);
+          default: {
+            const exhaustive: never = goal;
+
+            throw new Error(`Unhandled quest goal: ${exhaustive}`);
+          }
+        }
+      }),
+    );
+
+    return new Map(progressByGoal.flat());
+  }
+
+  private async countWorkoutCountProgress(
+    userId: string,
+    quests: readonly UserQuestWithQuest[],
+  ): Promise<[string, number][]> {
+    const since = quests.reduce(
+      (min, quest) => (quest.assignedAt < min ? quest.assignedAt : min),
+      quests[0].assignedAt,
+    );
+
+    const sessions = await this.prisma.workoutSession.findMany({
+      where: {
+        userId,
+        status: WorkoutSessionStatus.completed,
+        endedAt: { gte: since },
+      },
+      select: { endedAt: true },
+    });
+
+    return quests.map((quest): [string, number] => [
+      quest.id,
+      sessions.filter(
+        (session) =>
+          session.endedAt !== null && session.endedAt >= quest.assignedAt,
+      ).length,
+    ]);
   }
 
   private getExpirationDate(type: QuestType): Date {
@@ -175,25 +213,24 @@ export class UserQuestService {
   }
 
   private buildQuestPool(quests: Quest[]): Map<QuestType, Quest[]> {
-    const shuffled = this.shuffle(quests);
-
-    return this.groupByType(shuffled);
+    return this.groupBy(this.shuffle(quests), (quest) => quest.type);
   }
 
-  private groupByType(quests: Quest[]): Map<QuestType, Quest[]> {
-    const byType = new Map<QuestType, Quest[]>();
+  private groupBy<T, K>(items: readonly T[], key: (item: T) => K): Map<K, T[]> {
+    const groups = new Map<K, T[]>();
 
-    for (const quest of quests) {
-      const list = byType.get(quest.type);
+    for (const item of items) {
+      const groupKey = key(item);
+      const list = groups.get(groupKey);
 
       if (list) {
-        list.push(quest);
+        list.push(item);
       } else {
-        byType.set(quest.type, [quest]);
+        groups.set(groupKey, [item]);
       }
     }
 
-    return byType;
+    return groups;
   }
 
   private shuffle<T>(items: readonly T[]): T[] {
