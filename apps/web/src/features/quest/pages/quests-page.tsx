@@ -2,7 +2,6 @@ import { Suspense } from 'react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
 import { PreloadQuery } from '@/lib/apollo/server';
-import { AdminOnly } from '@/lib/auth/auth-context';
 import { QuestMenu } from '../components/quest-menu';
 import {
   UserQuestList,

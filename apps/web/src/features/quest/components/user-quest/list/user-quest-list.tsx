@@ -79,16 +79,26 @@ export function UserQuestListSkeleton() {
           <ul className="flex list-none flex-col gap-3">
             {Array.from({ length: 2 }).map((_, i) => (
               <li key={i}>
-                <div className="flex items-center justify-between gap-4 rounded-xl px-4 py-3 ring-1 ring-foreground/10">
-                  <div className="flex flex-col gap-1">
-                    <Skeleton className="h-5 w-32" />
-                    <Skeleton className="h-4 w-48" />
-                    <Skeleton className="h-3 w-24" />
+                <div className="flex flex-col gap-2 rounded-xl px-4 py-3 ring-1 ring-foreground/10">
+                  <div className="flex w-full items-start justify-between gap-4">
+                    <Skeleton className="h-6 w-40" />
+
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Skeleton className="h-5 w-20 rounded-4xl" />
+                      <Skeleton className="h-5 w-14 rounded-4xl" />
+                      <Skeleton className="h-5 w-16 rounded-4xl" />
+                    </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Skeleton className="h-5 w-16 rounded-full" />
-                    <Skeleton className="h-5 w-16 rounded-full" />
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <Skeleton className="h-5 w-1/3" />
+
+                    <div className="flex items-center gap-2 pt-0.5">
+                      <Skeleton className="h-1.5 flex-1 rounded-full" />
+                      <Skeleton className="h-4 w-10" />
+                    </div>
+
+                    <Skeleton className="h-4 w-32" />
                   </div>
                 </div>
               </li>
