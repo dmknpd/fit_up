@@ -114,7 +114,8 @@ export type OnboardInput = {
 };
 
 export const QuestGoal = {
-  workout_count: 'workout_count'
+  workout_count: 'workout_count',
+  workout_plan_count: 'workout_plan_count'
 } as const;
 
 export type QuestGoal = typeof QuestGoal[keyof typeof QuestGoal];

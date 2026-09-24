@@ -148,7 +148,6 @@ export class UserQuestService {
   }
 
   // Helpers
-  /** Progress of every quest, keyed by user quest id. */
   private async countGoalProgressBatch(
     userId: string,
     userQuests: readonly UserQuestWithQuest[],
@@ -162,7 +161,9 @@ export class UserQuestService {
       [...byGoal].map(([goal, quests]) => {
         switch (goal) {
           case QuestGoal.workout_count:
-            return this.countWorkoutCountProgress(userId, quests);
+            return this.countWorkoutProgress(userId, quests);
+          case QuestGoal.workout_plan_count:
+            return this.countWorkoutPlanProgress(userId, quests);
           default: {
             const exhaustive: never = goal;
 
@@ -175,20 +176,15 @@ export class UserQuestService {
     return new Map(progressByGoal.flat());
   }
 
-  private async countWorkoutCountProgress(
+  private async countWorkoutProgress(
     userId: string,
     quests: readonly UserQuestWithQuest[],
   ): Promise<[string, number][]> {
-    const since = quests.reduce(
-      (min, quest) => (quest.assignedAt < min ? quest.assignedAt : min),
-      quests[0].assignedAt,
-    );
-
     const sessions = await this.prisma.workoutSession.findMany({
       where: {
         userId,
         status: WorkoutSessionStatus.completed,
-        endedAt: { gte: since },
+        endedAt: { gte: this.earliestAssignment(quests) },
       },
       select: { endedAt: true },
     });
@@ -200,6 +196,46 @@ export class UserQuestService {
           session.endedAt !== null && session.endedAt >= quest.assignedAt,
       ).length,
     ]);
+  }
+
+  private async countWorkoutPlanProgress(
+    userId: string,
+    quests: readonly UserQuestWithQuest[],
+  ): Promise<[string, number][]> {
+    const planIds = [
+      ...new Set(
+        quests.map((userQuest) =>
+          this.requireQuestField(userQuest.quest, 'workoutPlanId'),
+        ),
+      ),
+    ];
+
+    const sessions = await this.prisma.workoutSession.findMany({
+      where: {
+        userId,
+        status: WorkoutSessionStatus.completed,
+        workoutPlanId: { in: planIds },
+        endedAt: { gte: this.earliestAssignment(quests) },
+      },
+      select: { endedAt: true, workoutPlanId: true },
+    });
+
+    return quests.map((userQuest): [string, number] => [
+      userQuest.id,
+      sessions.filter(
+        (session) =>
+          session.workoutPlanId === userQuest.quest.workoutPlanId &&
+          session.endedAt !== null &&
+          session.endedAt >= userQuest.assignedAt,
+      ).length,
+    ]);
+  }
+
+  private earliestAssignment(quests: readonly UserQuestWithQuest[]): Date {
+    return quests.reduce(
+      (min, quest) => (quest.assignedAt < min ? quest.assignedAt : min),
+      quests[0].assignedAt,
+    );
   }
 
   private getExpirationDate(type: QuestType): Date {
@@ -214,6 +250,21 @@ export class UserQuestService {
 
   private buildQuestPool(quests: Quest[]): Map<QuestType, Quest[]> {
     return this.groupBy(this.shuffle(quests), (quest) => quest.type);
+  }
+
+  private requireQuestField<K extends keyof Quest>(
+    quest: Quest,
+    field: K,
+  ): NonNullable<Quest[K]> {
+    const value = quest[field];
+
+    if (value === null || value === undefined) {
+      throw new Error(
+        `Quest "${quest.id}" with goal "${quest.goal}" is missing required field "${String(field)}"`,
+      );
+    }
+
+    return value;
   }
 
   private groupBy<T, K>(items: readonly T[], key: (item: T) => K): Map<K, T[]> {
