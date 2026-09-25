@@ -13,12 +13,14 @@ import { QuestModule } from './quest/quest.module';
 import { UserModule } from './user/user.module';
 import { WorkoutModule } from './workout/workout.module';
 import { XpModule } from './xp/xp.module';
+import { AppCacheModule } from './cache/cache.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     GraphqlModule,
+    AppCacheModule,
     AuthModule,
     StorageModule,
     CharacterModule,
