@@ -5,8 +5,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@apollo/client/react';
 
-import { questSchema, type QuestFormValues } from '@/lib/schemas/quest';
-import { setServerErrors } from '@/lib/errors/field-errors';
+import {
+  questGoalRequiresExercise,
+  questGoalRequiresWorkoutPlan,
+  questSchema,
+  type QuestFormValues,
+} from '@/lib/schemas/quest';
 import { toast } from '@/components/ui/toast';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
@@ -14,10 +18,11 @@ import { FormTextarea } from '@/components/atoms/FormTextarea';
 import { FormSelect } from '@/components/atoms/FormSelect';
 import { Button } from '@/components/atoms/Button';
 import { appendToCache, updateInCache } from '@/lib/apollo/cache';
+import { setServerErrors } from '@/lib/errors/field-errors';
+import { ExerciseSelect } from '@/features/exercise/components/exercise/form/exercise-select';
 import { WorkoutPlanSelect } from '@/features/workout/components/workout-plan/form/workout-plan-select';
 import { ROUTES } from '@/lib/routes';
 import type { QuestForm_QuestFragment } from '@/lib/graphql/__generated__/graphql';
-import { QuestGoal } from '@/lib/graphql/__generated__/graphql';
 import {
   questGoalItems,
   questTypeItems,
@@ -96,6 +101,7 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
       targetValue: quest?.targetValue,
       xpReward: quest?.xpReward,
       workoutPlanId: quest?.workoutPlanId ?? undefined,
+      exerciseId: quest?.exerciseId ?? undefined,
     },
   });
 
@@ -104,7 +110,8 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
   const canSave = isDirty && !loading;
 
   const goal = form.watch('goal');
-  const requiresWorkoutPlan = goal === QuestGoal.workout_plan_count;
+  const requiresWorkoutPlan = !!goal && questGoalRequiresWorkoutPlan(goal);
+  const requiresExercise = !!goal && questGoalRequiresExercise(goal);
 
   const handleCancel = () => {
     reset();
@@ -119,6 +126,7 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
       targetValue: data.targetValue,
       xpReward: data.xpReward,
       workoutPlanId: requiresWorkoutPlan ? data.workoutPlanId : null,
+      exerciseId: requiresExercise ? data.exerciseId : null,
     };
 
     if (isEdit) {
@@ -159,6 +167,8 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
       />
 
       {requiresWorkoutPlan && <WorkoutPlanSelect name="workoutPlanId" />}
+
+      {requiresExercise && <ExerciseSelect name="exerciseId" />}
 
       <FormInput
         name="targetValue"

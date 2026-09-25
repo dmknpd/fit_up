@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { QuestGoal, QuestType } from '@/lib/graphql/__generated__/graphql';
 
+export const questGoalRequiresWorkoutPlan = (goal: QuestGoal) =>
+  goal === QuestGoal.workout_plan_count;
+
+export const questGoalRequiresExercise = (goal: QuestGoal) =>
+  goal === QuestGoal.exercise_sets_count ||
+  goal === QuestGoal.exercise_duration_count;
+
 export const questSchema = z
   .object({
     title: z
@@ -23,13 +30,21 @@ export const questSchema = z
       .min(0, 'XP reward must be at least 0'),
 
     workoutPlanId: z.string().optional(),
+
+    exerciseId: z.string().optional(),
   })
   .refine(
-    (data) =>
-      data.goal !== QuestGoal.workout_plan_count || !!data.workoutPlanId,
+    (data) => !questGoalRequiresWorkoutPlan(data.goal) || !!data.workoutPlanId,
     {
       path: ['workoutPlanId'],
       message: 'Workout plan is required for the workout plan count goal',
+    },
+  )
+  .refine(
+    (data) => !questGoalRequiresExercise(data.goal) || !!data.exerciseId,
+    {
+      path: ['exerciseId'],
+      message: 'Exercise is required for this goal',
     },
   );
 

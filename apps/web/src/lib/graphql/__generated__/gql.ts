@@ -80,7 +80,7 @@ type Documents = {
     "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n": typeof types.QuestSlotsDocument,
     "\n  fragment QuestDetail_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n    updatedAt\n  }\n": typeof types.QuestDetail_QuestFragmentDoc,
     "\n  query QuestDetail($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestDetail_Quest\n    }\n  }\n": typeof types.QuestDetailDocument,
-    "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n": typeof types.QuestForm_QuestFragmentDoc,
+    "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    exerciseId\n    createdAt\n  }\n": typeof types.QuestForm_QuestFragmentDoc,
     "\n  mutation CreateQuest($input: CreateQuestInput!) {\n    createQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.CreateQuestDocument,
     "\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.UpdateQuestDocument,
     "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.QuestDocument,
@@ -189,7 +189,7 @@ const documents: Documents = {
     "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n": types.QuestSlotsDocument,
     "\n  fragment QuestDetail_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n    updatedAt\n  }\n": types.QuestDetail_QuestFragmentDoc,
     "\n  query QuestDetail($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestDetail_Quest\n    }\n  }\n": types.QuestDetailDocument,
-    "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n": types.QuestForm_QuestFragmentDoc,
+    "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    exerciseId\n    createdAt\n  }\n": types.QuestForm_QuestFragmentDoc,
     "\n  mutation CreateQuest($input: CreateQuestInput!) {\n    createQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": types.CreateQuestDocument,
     "\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": types.UpdateQuestDocument,
     "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n": types.QuestDocument,
@@ -513,7 +513,7 @@ export function graphql(source: "\n  query QuestDetail($slug: String!) {\n    qu
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n"): (typeof documents)["\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n  }\n"];
+export function graphql(source: "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    exerciseId\n    createdAt\n  }\n"): (typeof documents)["\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    exerciseId\n    createdAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

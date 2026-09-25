@@ -11,6 +11,7 @@ export const QuestForm_Quest = graphql(`
     targetValue
     xpReward
     workoutPlanId
+    exerciseId
     createdAt
   }
 `);
