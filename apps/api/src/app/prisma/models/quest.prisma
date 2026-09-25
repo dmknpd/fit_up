@@ -6,6 +6,7 @@ enum QuestType {
 enum QuestGoal {
   workout_count
   workout_plan_count
+  exercise_count
 }
 
 model Quest {

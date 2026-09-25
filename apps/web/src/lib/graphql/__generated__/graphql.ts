@@ -114,6 +114,7 @@ export type OnboardInput = {
 };
 
 export const QuestGoal = {
+  exercise_count: 'exercise_count',
   workout_count: 'workout_count',
   workout_plan_count: 'workout_plan_count'
 } as const;

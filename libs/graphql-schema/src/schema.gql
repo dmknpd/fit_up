@@ -320,6 +320,7 @@ type Quest {
 }
 
 enum QuestGoal {
+  exercise_count
   workout_count
   workout_plan_count
 }

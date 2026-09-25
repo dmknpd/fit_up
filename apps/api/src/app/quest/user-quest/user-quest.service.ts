@@ -164,6 +164,8 @@ export class UserQuestService {
             return this.countWorkoutProgress(userId, quests);
           case QuestGoal.workout_plan_count:
             return this.countWorkoutPlanProgress(userId, quests);
+          case QuestGoal.exercise_count:
+            return this.countExerciseProgress(userId, quests);
           default: {
             const exhaustive: never = goal;
 
@@ -229,6 +231,37 @@ export class UserQuestService {
           session.endedAt >= userQuest.assignedAt,
       ).length,
     ]);
+  }
+
+  private async countExerciseProgress(
+    userId: string,
+    quests: readonly UserQuestWithQuest[],
+  ): Promise<[string, number][]> {
+    const sessions = await this.prisma.workoutSession.findMany({
+      where: {
+        userId,
+        status: WorkoutSessionStatus.completed,
+        endedAt: { gte: this.earliestAssignment(quests) },
+      },
+      select: {
+        endedAt: true,
+        logs: { select: { exerciseId: true } },
+      },
+    });
+
+    return quests.map((userQuest): [string, number] => {
+      const exerciseIds = new Set(
+        sessions
+          .filter(
+            (session) =>
+              session.endedAt !== null &&
+              session.endedAt >= userQuest.assignedAt,
+          )
+          .flatMap((session) => session.logs.map((log) => log.exerciseId)),
+      );
+
+      return [userQuest.id, exerciseIds.size];
+    });
   }
 
   private earliestAssignment(quests: readonly UserQuestWithQuest[]): Date {
