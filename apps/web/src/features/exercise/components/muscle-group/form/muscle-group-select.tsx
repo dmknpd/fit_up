@@ -1,8 +1,7 @@
 'use client';
 
 import { useQuery } from '@apollo/client/react';
-import { FormSelect, type SelectItem } from '@/components/atoms/FormSelect';
-import type { RegisterOptions } from 'react-hook-form';
+import { FormSelect, type SelectOption } from '@/components/atoms/FormSelect';
 import { graphql } from '@/lib/graphql/__generated__';
 
 export const GetMuscleGroupOptionsQuery = graphql(`
@@ -16,16 +15,12 @@ export const GetMuscleGroupOptionsQuery = graphql(`
 
 interface MuscleGroupSelectProps {
   name: string;
-  registerOptions?: RegisterOptions;
 }
 
-export const MuscleGroupSelect = ({
-  name,
-  registerOptions,
-}: MuscleGroupSelectProps) => {
+export const MuscleGroupSelect = ({ name }: MuscleGroupSelectProps) => {
   const { data, loading } = useQuery(GetMuscleGroupOptionsQuery);
 
-  const items: SelectItem[] = (data?.muscleGroups ?? []).map((g) => ({
+  const items: SelectOption[] = (data?.muscleGroups ?? []).map((g) => ({
     label: g.name,
     value: g.id,
   }));
@@ -38,7 +33,6 @@ export const MuscleGroupSelect = ({
       placeholder="Select muscle groups"
       multiple
       disabled={loading}
-      registerOptions={registerOptions}
     />
   );
 };

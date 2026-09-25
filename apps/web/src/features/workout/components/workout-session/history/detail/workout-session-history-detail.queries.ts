@@ -6,6 +6,7 @@ export const GetWorkoutSessionHistoryDetailQuery = graphql(`
       id
       startedAt
       endedAt
+      status
       xpAwarded
       workoutPlan {
         id

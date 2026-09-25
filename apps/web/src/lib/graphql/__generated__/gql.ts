@@ -37,15 +37,15 @@ type Documents = {
     "\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n": typeof types.DeleteLastXpLevelDocument,
     "\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": typeof types.XpLevelTable_XpLevelFragmentDoc,
     "\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n": typeof types.XpLevelsDocument,
-    "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": typeof types.DashboardDocument,
-    "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": typeof types.EquipmentForm_EquipmentFragmentDoc,
+    "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": typeof types.DashboardDocument,
+    "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": typeof types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.CreateEquipmentDocument,
     "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.UpdateEquipmentDocument,
     "\n  query GetEquipmentOptions {\n    equipments {\n      id\n      name\n    }\n  }\n": typeof types.GetEquipmentOptionsDocument,
     "\n  mutation DeleteEquipment($id: String!) {\n    deleteEquipment(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteEquipmentDocument,
     "\n  fragment EquipmentTable_Equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": typeof types.EquipmentTable_EquipmentFragmentDoc,
     "\n  query Equipments {\n    equipments {\n      ...EquipmentTable_Equipment\n    }\n  }\n": typeof types.EquipmentsDocument,
-    "\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n  }\n": typeof types.ExerciseTypeForm_ExerciseTypeFragmentDoc,
+    "\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": typeof types.ExerciseTypeForm_ExerciseTypeFragmentDoc,
     "\n  mutation CreateExerciseType($input: CreateExerciseTypeInput!) {\n    createExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n": typeof types.CreateExerciseTypeDocument,
     "\n  mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {\n    updateExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n": typeof types.UpdateExerciseTypeDocument,
     "\n  query GetExerciseTypeOptions {\n    exerciseTypes {\n      id\n      name\n    }\n  }\n": typeof types.GetExerciseTypeOptionsDocument,
@@ -61,7 +61,7 @@ type Documents = {
     "\n  fragment ExerciseListItem_Exercise on Exercise {\n    id\n    slug\n    name\n    imagePath\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n  }\n": typeof types.ExerciseListItem_ExerciseFragmentDoc,
     "\n  query Exercises($page: Int, $limit: Int) {\n    exercises(page: $page, limit: $limit) {\n      items {\n        ...ExerciseListItem_Exercise\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.ExercisesDocument,
     "\n  mutation DeleteExercise($id: String!) {\n    deleteExercise(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteExerciseDocument,
-    "\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n  }\n": typeof types.MuscleGroupForm_MuscleGroupFragmentDoc,
+    "\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": typeof types.MuscleGroupForm_MuscleGroupFragmentDoc,
     "\n  mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {\n    createMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n": typeof types.CreateMuscleGroupDocument,
     "\n  mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {\n    updateMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n": typeof types.UpdateMuscleGroupDocument,
     "\n  query GetMuscleGroupOptions {\n    muscleGroups {\n      id\n      name\n    }\n  }\n": typeof types.GetMuscleGroupOptionsDocument,
@@ -73,6 +73,22 @@ type Documents = {
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": typeof types.OnboardDocument,
     "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterOptionsDocument,
+    "\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n": typeof types.QuestSlotForm_QuestSlotFragmentDoc,
+    "\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n": typeof types.CreateQuestSlotDocument,
+    "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteQuestSlotDocument,
+    "\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n": typeof types.QuestSlotTable_QuestSlotFragmentDoc,
+    "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n": typeof types.QuestSlotsDocument,
+    "\n  fragment QuestDetail_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n    updatedAt\n  }\n": typeof types.QuestDetail_QuestFragmentDoc,
+    "\n  query QuestDetail($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestDetail_Quest\n    }\n  }\n": typeof types.QuestDetailDocument,
+    "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    exerciseId\n    createdAt\n  }\n": typeof types.QuestForm_QuestFragmentDoc,
+    "\n  mutation CreateQuest($input: CreateQuestInput!) {\n    createQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.CreateQuestDocument,
+    "\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.UpdateQuestDocument,
+    "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.QuestDocument,
+    "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n": typeof types.QuestListItem_QuestFragmentDoc,
+    "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n": typeof types.QuestsDocument,
+    "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteQuestDocument,
+    "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n": typeof types.UserQuestListItem_UserQuestFragmentDoc,
+    "\n  query MyQuests {\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": typeof types.MyQuestsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": typeof types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": typeof types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": typeof types.GetMyBodyMetricsDocument,
@@ -88,11 +104,12 @@ type Documents = {
     "\n  mutation CreateWorkoutPlan($input: CreateWorkoutPlanInput!) {\n    createWorkoutPlan(input: $input) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": typeof types.CreateWorkoutPlanDocument,
     "\n  mutation UpdateWorkoutPlan($input: UpdateWorkoutPlanInput!) {\n    updateWorkoutPlan(input: $input) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": typeof types.UpdateWorkoutPlanDocument,
     "\n  query WorkoutPlan($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": typeof types.WorkoutPlanDocument,
+    "\n  query GetWorkoutPlanOptions {\n    workoutPlanOptions {\n      id\n      title\n    }\n  }\n": typeof types.GetWorkoutPlanOptionsDocument,
     "\n  fragment WorkoutPlanListItem_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n    }\n  }\n": typeof types.WorkoutPlanListItem_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlans($page: Int, $limit: Int) {\n    workoutPlans(page: $page, limit: $limit) {\n      items {\n        ...WorkoutPlanListItem_WorkoutPlan\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.WorkoutPlansDocument,
     "\n  mutation DeleteWorkoutPlan($id: String!) {\n    deleteWorkoutPlan(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteWorkoutPlanDocument,
-    "\n  query WorkoutSessionHistoryDetail($id: String!) {\n    workoutSession(id: $id) {\n      id\n      startedAt\n      endedAt\n      xpAwarded\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        id\n        exerciseId\n        setNumber\n        reps\n        weight\n        durationSeconds\n      }\n    }\n  }\n": typeof types.WorkoutSessionHistoryDetailDocument,
-    "\n  fragment WorkoutSessionHistoryItem_WorkoutSession on WorkoutSession {\n    id\n    startedAt\n    endedAt\n    xpAwarded\n    workoutPlan {\n      id\n      title\n      xpReward\n    }\n  }\n": typeof types.WorkoutSessionHistoryItem_WorkoutSessionFragmentDoc,
+    "\n  query WorkoutSessionHistoryDetail($id: String!) {\n    workoutSession(id: $id) {\n      id\n      startedAt\n      endedAt\n      status\n      xpAwarded\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        id\n        exerciseId\n        setNumber\n        reps\n        weight\n        durationSeconds\n      }\n    }\n  }\n": typeof types.WorkoutSessionHistoryDetailDocument,
+    "\n  fragment WorkoutSessionHistoryItem_WorkoutSession on WorkoutSession {\n    id\n    startedAt\n    endedAt\n    status\n    xpAwarded\n    workoutPlan {\n      id\n      title\n    }\n  }\n": typeof types.WorkoutSessionHistoryItem_WorkoutSessionFragmentDoc,
     "\n  query WorkoutSessionsHistory($page: Int, $limit: Int) {\n    workoutSessions(page: $page, limit: $limit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.WorkoutSessionsHistoryDocument,
     "\n  fragment WorkoutSessionStart_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        name\n        slug\n        imagePath\n      }\n    }\n  }\n": typeof types.WorkoutSessionStart_WorkoutPlanFragmentDoc,
     "\n  query WorkoutSessionStartPlan($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutSessionStart_WorkoutPlan\n    }\n  }\n": typeof types.WorkoutSessionStartPlanDocument,
@@ -129,15 +146,15 @@ const documents: Documents = {
     "\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n": types.DeleteLastXpLevelDocument,
     "\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": types.XpLevelTable_XpLevelFragmentDoc,
     "\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n": types.XpLevelsDocument,
-    "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": types.DashboardDocument,
-    "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n": types.EquipmentForm_EquipmentFragmentDoc,
+    "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": types.DashboardDocument,
+    "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.CreateEquipmentDocument,
     "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.UpdateEquipmentDocument,
     "\n  query GetEquipmentOptions {\n    equipments {\n      id\n      name\n    }\n  }\n": types.GetEquipmentOptionsDocument,
     "\n  mutation DeleteEquipment($id: String!) {\n    deleteEquipment(id: $id) {\n      id\n    }\n  }\n": types.DeleteEquipmentDocument,
     "\n  fragment EquipmentTable_Equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": types.EquipmentTable_EquipmentFragmentDoc,
     "\n  query Equipments {\n    equipments {\n      ...EquipmentTable_Equipment\n    }\n  }\n": types.EquipmentsDocument,
-    "\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n  }\n": types.ExerciseTypeForm_ExerciseTypeFragmentDoc,
+    "\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": types.ExerciseTypeForm_ExerciseTypeFragmentDoc,
     "\n  mutation CreateExerciseType($input: CreateExerciseTypeInput!) {\n    createExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n": types.CreateExerciseTypeDocument,
     "\n  mutation UpdateExerciseType($input: UpdateExerciseTypeInput!) {\n    updateExerciseType(input: $input) {\n      ...ExerciseTypeForm_exerciseType\n    }\n  }\n": types.UpdateExerciseTypeDocument,
     "\n  query GetExerciseTypeOptions {\n    exerciseTypes {\n      id\n      name\n    }\n  }\n": types.GetExerciseTypeOptionsDocument,
@@ -153,7 +170,7 @@ const documents: Documents = {
     "\n  fragment ExerciseListItem_Exercise on Exercise {\n    id\n    slug\n    name\n    imagePath\n    type {\n      id\n      name\n    }\n    equipment {\n      id\n      name\n    }\n    muscleGroups {\n      id\n      name\n    }\n  }\n": types.ExerciseListItem_ExerciseFragmentDoc,
     "\n  query Exercises($page: Int, $limit: Int) {\n    exercises(page: $page, limit: $limit) {\n      items {\n        ...ExerciseListItem_Exercise\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.ExercisesDocument,
     "\n  mutation DeleteExercise($id: String!) {\n    deleteExercise(id: $id) {\n      id\n    }\n  }\n": types.DeleteExerciseDocument,
-    "\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n  }\n": types.MuscleGroupForm_MuscleGroupFragmentDoc,
+    "\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": types.MuscleGroupForm_MuscleGroupFragmentDoc,
     "\n  mutation CreateMuscleGroup($input: CreateMuscleGroupInput!) {\n    createMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n": types.CreateMuscleGroupDocument,
     "\n  mutation UpdateMuscleGroup($input: UpdateMuscleGroupInput!) {\n    updateMuscleGroup(input: $input) {\n      ...MuscleGroupForm_MuscleGroup\n    }\n  }\n": types.UpdateMuscleGroupDocument,
     "\n  query GetMuscleGroupOptions {\n    muscleGroups {\n      id\n      name\n    }\n  }\n": types.GetMuscleGroupOptionsDocument,
@@ -165,6 +182,22 @@ const documents: Documents = {
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": types.OnboardDocument,
     "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterOptionsDocument,
+    "\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n": types.QuestSlotForm_QuestSlotFragmentDoc,
+    "\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n": types.CreateQuestSlotDocument,
+    "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": types.DeleteQuestSlotDocument,
+    "\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n": types.QuestSlotTable_QuestSlotFragmentDoc,
+    "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n": types.QuestSlotsDocument,
+    "\n  fragment QuestDetail_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n    updatedAt\n  }\n": types.QuestDetail_QuestFragmentDoc,
+    "\n  query QuestDetail($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestDetail_Quest\n    }\n  }\n": types.QuestDetailDocument,
+    "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    exerciseId\n    createdAt\n  }\n": types.QuestForm_QuestFragmentDoc,
+    "\n  mutation CreateQuest($input: CreateQuestInput!) {\n    createQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": types.CreateQuestDocument,
+    "\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": types.UpdateQuestDocument,
+    "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n": types.QuestDocument,
+    "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n": types.QuestListItem_QuestFragmentDoc,
+    "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n": types.QuestsDocument,
+    "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n": types.DeleteQuestDocument,
+    "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n": types.UserQuestListItem_UserQuestFragmentDoc,
+    "\n  query MyQuests {\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": types.MyQuestsDocument,
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": types.GetMyBodyMetricsDocument,
@@ -180,11 +213,12 @@ const documents: Documents = {
     "\n  mutation CreateWorkoutPlan($input: CreateWorkoutPlanInput!) {\n    createWorkoutPlan(input: $input) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": types.CreateWorkoutPlanDocument,
     "\n  mutation UpdateWorkoutPlan($input: UpdateWorkoutPlanInput!) {\n    updateWorkoutPlan(input: $input) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": types.UpdateWorkoutPlanDocument,
     "\n  query WorkoutPlan($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanForm_WorkoutPlan\n    }\n  }\n": types.WorkoutPlanDocument,
+    "\n  query GetWorkoutPlanOptions {\n    workoutPlanOptions {\n      id\n      title\n    }\n  }\n": types.GetWorkoutPlanOptionsDocument,
     "\n  fragment WorkoutPlanListItem_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n    }\n  }\n": types.WorkoutPlanListItem_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlans($page: Int, $limit: Int) {\n    workoutPlans(page: $page, limit: $limit) {\n      items {\n        ...WorkoutPlanListItem_WorkoutPlan\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.WorkoutPlansDocument,
     "\n  mutation DeleteWorkoutPlan($id: String!) {\n    deleteWorkoutPlan(id: $id) {\n      id\n    }\n  }\n": types.DeleteWorkoutPlanDocument,
-    "\n  query WorkoutSessionHistoryDetail($id: String!) {\n    workoutSession(id: $id) {\n      id\n      startedAt\n      endedAt\n      xpAwarded\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        id\n        exerciseId\n        setNumber\n        reps\n        weight\n        durationSeconds\n      }\n    }\n  }\n": types.WorkoutSessionHistoryDetailDocument,
-    "\n  fragment WorkoutSessionHistoryItem_WorkoutSession on WorkoutSession {\n    id\n    startedAt\n    endedAt\n    xpAwarded\n    workoutPlan {\n      id\n      title\n      xpReward\n    }\n  }\n": types.WorkoutSessionHistoryItem_WorkoutSessionFragmentDoc,
+    "\n  query WorkoutSessionHistoryDetail($id: String!) {\n    workoutSession(id: $id) {\n      id\n      startedAt\n      endedAt\n      status\n      xpAwarded\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        id\n        exerciseId\n        setNumber\n        reps\n        weight\n        durationSeconds\n      }\n    }\n  }\n": types.WorkoutSessionHistoryDetailDocument,
+    "\n  fragment WorkoutSessionHistoryItem_WorkoutSession on WorkoutSession {\n    id\n    startedAt\n    endedAt\n    status\n    xpAwarded\n    workoutPlan {\n      id\n      title\n    }\n  }\n": types.WorkoutSessionHistoryItem_WorkoutSessionFragmentDoc,
     "\n  query WorkoutSessionsHistory($page: Int, $limit: Int) {\n    workoutSessions(page: $page, limit: $limit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.WorkoutSessionsHistoryDocument,
     "\n  fragment WorkoutSessionStart_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        name\n        slug\n        imagePath\n      }\n    }\n  }\n": types.WorkoutSessionStart_WorkoutPlanFragmentDoc,
     "\n  query WorkoutSessionStartPlan($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutSessionStart_WorkoutPlan\n    }\n  }\n": types.WorkoutSessionStartPlanDocument,
@@ -307,11 +341,11 @@ export function graphql(source: "\n  query XpLevels {\n    xpLevels {\n      ...
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n"): (typeof documents)["\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n"];
+export function graphql(source: "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n"): (typeof documents)["\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n"): (typeof documents)["\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n  }\n"];
+export function graphql(source: "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -339,7 +373,7 @@ export function graphql(source: "\n  query Equipments {\n    equipments {\n     
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n  }\n"): (typeof documents)["\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n  }\n"];
+export function graphql(source: "\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment ExerciseTypeForm_exerciseType on ExerciseType {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -403,7 +437,7 @@ export function graphql(source: "\n  mutation DeleteExercise($id: String!) {\n  
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n  }\n"): (typeof documents)["\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n  }\n"];
+export function graphql(source: "\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment MuscleGroupForm_MuscleGroup on MuscleGroup {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -448,6 +482,70 @@ export function graphql(source: "\n  mutation Onboard($input: OnboardInput!) {\n
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n"): (typeof documents)["\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n"): (typeof documents)["\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment QuestSlotTable_QuestSlot on QuestSlot {\n    id\n    type\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n"): (typeof documents)["\n  query QuestSlots {\n    questSlots {\n      ...QuestSlotTable_QuestSlot\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment QuestDetail_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment QuestDetail_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query QuestDetail($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestDetail_Quest\n    }\n  }\n"): (typeof documents)["\n  query QuestDetail($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestDetail_Quest\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    exerciseId\n    createdAt\n  }\n"): (typeof documents)["\n  fragment QuestForm_Quest on Quest {\n    id\n    title\n    slug\n    description\n    type\n    goal\n    targetValue\n    xpReward\n    workoutPlanId\n    exerciseId\n    createdAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateQuest($input: CreateQuestInput!) {\n    createQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n"): (typeof documents)["\n  mutation CreateQuest($input: CreateQuestInput!) {\n    createQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n"): (typeof documents)["\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n"): (typeof documents)["\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n"): (typeof documents)["\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n"): (typeof documents)["\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query MyQuests {\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n"): (typeof documents)["\n  query MyQuests {\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -511,6 +609,10 @@ export function graphql(source: "\n  query WorkoutPlan($slug: String!) {\n    wo
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  query GetWorkoutPlanOptions {\n    workoutPlanOptions {\n      id\n      title\n    }\n  }\n"): (typeof documents)["\n  query GetWorkoutPlanOptions {\n    workoutPlanOptions {\n      id\n      title\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  fragment WorkoutPlanListItem_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment WorkoutPlanListItem_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -523,11 +625,11 @@ export function graphql(source: "\n  mutation DeleteWorkoutPlan($id: String!) {\
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query WorkoutSessionHistoryDetail($id: String!) {\n    workoutSession(id: $id) {\n      id\n      startedAt\n      endedAt\n      xpAwarded\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        id\n        exerciseId\n        setNumber\n        reps\n        weight\n        durationSeconds\n      }\n    }\n  }\n"): (typeof documents)["\n  query WorkoutSessionHistoryDetail($id: String!) {\n    workoutSession(id: $id) {\n      id\n      startedAt\n      endedAt\n      xpAwarded\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        id\n        exerciseId\n        setNumber\n        reps\n        weight\n        durationSeconds\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  query WorkoutSessionHistoryDetail($id: String!) {\n    workoutSession(id: $id) {\n      id\n      startedAt\n      endedAt\n      status\n      xpAwarded\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        id\n        exerciseId\n        setNumber\n        reps\n        weight\n        durationSeconds\n      }\n    }\n  }\n"): (typeof documents)["\n  query WorkoutSessionHistoryDetail($id: String!) {\n    workoutSession(id: $id) {\n      id\n      startedAt\n      endedAt\n      status\n      xpAwarded\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        id\n        exerciseId\n        setNumber\n        reps\n        weight\n        durationSeconds\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment WorkoutSessionHistoryItem_WorkoutSession on WorkoutSession {\n    id\n    startedAt\n    endedAt\n    xpAwarded\n    workoutPlan {\n      id\n      title\n      xpReward\n    }\n  }\n"): (typeof documents)["\n  fragment WorkoutSessionHistoryItem_WorkoutSession on WorkoutSession {\n    id\n    startedAt\n    endedAt\n    xpAwarded\n    workoutPlan {\n      id\n      title\n      xpReward\n    }\n  }\n"];
+export function graphql(source: "\n  fragment WorkoutSessionHistoryItem_WorkoutSession on WorkoutSession {\n    id\n    startedAt\n    endedAt\n    status\n    xpAwarded\n    workoutPlan {\n      id\n      title\n    }\n  }\n"): (typeof documents)["\n  fragment WorkoutSessionHistoryItem_WorkoutSession on WorkoutSession {\n    id\n    startedAt\n    endedAt\n    status\n    xpAwarded\n    workoutPlan {\n      id\n      title\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

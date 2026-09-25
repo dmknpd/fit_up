@@ -1,7 +1,10 @@
-import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Field, ID, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
 import { Pagination } from '../../../common/graphql/pagination.model';
+import { WorkoutSessionStatus } from '../../prisma/generated/enums';
 import { WorkoutPlan } from '../workout-plan/workout-plan.model';
 import { WorkoutSessionLog } from './workout-session-log/workout-session-log.model';
+
+registerEnumType(WorkoutSessionStatus, { name: 'WorkoutSessionStatus' });
 
 @ObjectType()
 export class WorkoutSession {
@@ -22,6 +25,9 @@ export class WorkoutSession {
 
   @Field(() => Date, { nullable: true })
   endedAt!: Date | null;
+
+  @Field(() => WorkoutSessionStatus)
+  status!: WorkoutSessionStatus;
 
   @Field(() => Int)
   xpAwarded!: number;

@@ -6,7 +6,15 @@ import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
 import type { AccessoryListItem_AccessoryFragment } from '@/lib/graphql/__generated__/graphql';
-import { DeleteAccessoryMutation } from './delete-accessory-modal.queries';
+import { graphql } from '@/lib/graphql/__generated__';
+
+const DeleteAccessoryMutation = graphql(`
+  mutation DeleteAccessory($id: String!) {
+    deleteAccessory(id: $id) {
+      id
+    }
+  }
+`);
 
 interface DeleteAccessoryModalProps {
   trigger?: ReactElement;

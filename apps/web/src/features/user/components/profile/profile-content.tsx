@@ -15,14 +15,15 @@ import { DetailList } from '@/components/atoms/DetailList';
 import { DetailListItem } from '@/components/atoms/DetailListItem';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/utils';
+import { Sex } from '@/lib/graphql/__generated__/graphql';
 import { UpdateAvatarModal } from './avatar/update-avatar-modal';
 import { GetMyProfileQuery } from './profile-content.queries';
 
-function getSexIcon(sex: string) {
+function getSexIcon(sex: Sex) {
   switch (sex) {
-    case 'male':
+    case Sex.male:
       return <Mars className="size-4" />;
-    case 'female':
+    case Sex.female:
       return <Venus className="size-4" />;
     default:
       return <VenusAndMars className="size-4" />;

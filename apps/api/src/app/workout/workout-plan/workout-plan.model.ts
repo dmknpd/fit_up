@@ -40,3 +40,12 @@ export class WorkoutPlansPage {
   @Field(() => Pagination)
   pagination!: Pagination;
 }
+
+@ObjectType()
+export class WorkoutPlanOption {
+  @Field(() => ID)
+  id!: string;
+
+  @Field()
+  title!: string;
+}

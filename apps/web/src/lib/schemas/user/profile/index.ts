@@ -1,10 +1,8 @@
 import { z } from 'zod';
-import type { Sex } from '@/lib/graphql/__generated__/graphql';
-
-const sexValues: Sex[] = ['male', 'female'] as const;
+import { Sex } from '@/lib/graphql/__generated__/graphql';
 
 export const profileSchema = z.object({
-  sex: z.enum(sexValues, { message: 'Sex is required' }),
+  sex: z.enum(Sex, { message: 'Sex is required' }),
   birthday: z.string().min(1, 'Birthday is required'),
 
   heightCm: z

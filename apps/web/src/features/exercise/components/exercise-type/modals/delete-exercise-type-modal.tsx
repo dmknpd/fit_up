@@ -6,7 +6,15 @@ import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
 import type { ExerciseTypeTable_ExerciseTypeFragment } from '@/lib/graphql/__generated__/graphql';
-import { DeleteExerciseTypeMutation } from './delete-exercise-type-modal.queries';
+import { graphql } from '@/lib/graphql/__generated__';
+
+const DeleteExerciseTypeMutation = graphql(`
+  mutation DeleteExerciseType($id: String!) {
+    deleteExerciseType(id: $id) {
+      id
+    }
+  }
+`);
 
 interface DeleteExerciseTypeModalProps {
   trigger?: ReactElement;

@@ -6,7 +6,15 @@ import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
 import { EquipmentForm_EquipmentFragment } from '@/lib/graphql/__generated__/graphql';
-import { DeleteEquipmentMutation } from './delete-equipment-modal.queries';
+import { graphql } from '@/lib/graphql/__generated__';
+
+const DeleteEquipmentMutation = graphql(`
+  mutation DeleteEquipment($id: String!) {
+    deleteEquipment(id: $id) {
+      id
+    }
+  }
+`);
 
 interface DeleteEquipmentModalProps {
   trigger?: ReactElement;

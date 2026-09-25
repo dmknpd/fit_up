@@ -72,7 +72,7 @@ export class ExercisesService {
     });
   }
 
-  async findOne(id: string) {
+  async findOneOrThrow(id: string) {
     const exercise = await this.prisma.exercise.findUnique({
       where: { id, deletedAt: null },
       include: exerciseInclude,

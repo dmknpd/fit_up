@@ -4,16 +4,12 @@ import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { characterSelect, CharacterService } from './character.service';
-import { XpLevelService } from './xp-level/xp-level.service';
-import { WorkoutSessionService } from '../workout/workout-session/workout-session.service';
 import { CreateCharacterInput, UpdateCharacterInput } from './character.input';
 
 describe('CharacterService', () => {
   let service: CharacterService;
 
   const prisma = mockDeep<PrismaService>();
-  const workoutSessionService = mockDeep<WorkoutSessionService>();
-  const xpLevelService = mockDeep<XpLevelService>();
 
   const characterRow = {
     id: 'ch-1',
@@ -26,13 +22,7 @@ describe('CharacterService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    mockReset(workoutSessionService);
-    mockReset(xpLevelService);
-    service = new CharacterService(
-      prisma,
-      workoutSessionService,
-      xpLevelService,
-    );
+    service = new CharacterService(prisma);
   });
 
   describe('findByUserId', () => {
@@ -142,25 +132,6 @@ describe('CharacterService', () => {
         data: input,
         select: characterSelect,
       });
-    });
-  });
-
-  describe('xpProgress', () => {
-    it('combines the total XP with the level thresholds', async () => {
-      workoutSessionService.getTotalXp.mockResolvedValue(150);
-      xpLevelService.computeProgress.mockResolvedValue({
-        level: 2,
-        nextLevelXp: 300,
-      });
-
-      await expect(service.xpProgress('u-1')).resolves.toEqual({
-        currentXp: 150,
-        level: 2,
-        nextLevelXp: 300,
-      });
-
-      expect(workoutSessionService.getTotalXp).toHaveBeenCalledWith('u-1');
-      expect(xpLevelService.computeProgress).toHaveBeenCalledWith(150);
     });
   });
 });

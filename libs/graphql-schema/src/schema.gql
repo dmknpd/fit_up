@@ -95,6 +95,21 @@ input CreateMuscleGroupInput {
   name: String!
 }
 
+input CreateQuestInput {
+  description: String
+  exerciseId: ID
+  goal: QuestGoal!
+  targetValue: Int!
+  title: String!
+  type: QuestType!
+  workoutPlanId: ID
+  xpReward: Int!
+}
+
+input CreateQuestSlotInput {
+  type: QuestType!
+}
+
 input CreateWorkoutPlanExerciseInput {
   exerciseId: String!
   orderIndex: Float!
@@ -200,6 +215,8 @@ type Mutation {
   createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
+  createQuest(input: CreateQuestInput!): Quest!
+  createQuestSlot(input: CreateQuestSlotInput!): QuestSlot!
   createWorkoutPlan(input: CreateWorkoutPlanInput!): WorkoutPlan!
   createXpLevel(input: CreateXpLevelInput!): XpLevel!
   deleteAccessory(id: String!): Accessory!
@@ -209,6 +226,8 @@ type Mutation {
   deleteExerciseType(id: String!): ExerciseType!
   deleteLastXpLevel: XpLevel!
   deleteMuscleGroup(id: String!): MuscleGroup!
+  deleteQuest(id: String!): Quest!
+  deleteQuestSlot(id: String!): QuestSlot!
   deleteWorkoutPlan(id: String!): WorkoutPlan!
   endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
   onboard(input: OnboardInput!): OnboardResult!
@@ -222,6 +241,7 @@ type Mutation {
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
   updateMuscleGroup(input: UpdateMuscleGroupInput!): MuscleGroup!
   updateProfile(input: UpdateProfileInput!): Profile!
+  updateQuest(input: UpdateQuestInput!): Quest!
   updateWorkoutPlan(input: UpdateWorkoutPlanInput!): WorkoutPlan!
   updateXpLevel(input: UpdateXpLevelInput!): XpLevel!
 }
@@ -273,12 +293,53 @@ type Query {
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
   myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!
+  myQuests: [UserQuest!]!
+  quest(slug: String!): Quest!
+  questSlots: [QuestSlot!]!
+  quests: [Quest!]!
   workoutPlan(slug: String!): WorkoutPlan!
+  workoutPlanOptions: [WorkoutPlanOption!]!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
   workoutSession(id: String!): WorkoutSession!
   workoutSessions(limit: Int! = 12, page: Int! = 1): WorkoutSessionsPage!
-  xpLevel(level: Int!): XpLevel!
   xpLevels: [XpLevel!]!
+}
+
+type Quest {
+  createdAt: DateTime!
+  deletedAt: DateTime
+  description: String
+  exerciseId: ID
+  goal: QuestGoal!
+  id: ID!
+  slug: String!
+  targetValue: Int!
+  title: String!
+  type: QuestType!
+  updatedAt: DateTime!
+  workoutPlanId: ID
+  xpReward: Int!
+}
+
+enum QuestGoal {
+  exercise_count
+  exercise_duration_count
+  exercise_sets_count
+  workout_count
+  workout_plan_count
+}
+
+type QuestSlot {
+  createdAt: DateTime!
+  deletedAt: DateTime
+  id: ID!
+  type: QuestType!
+  updatedAt: DateTime!
+}
+
+enum QuestType {
+  daily
+  weekly
 }
 
 enum Sex {
@@ -339,6 +400,18 @@ input UpdateProfileInput {
   sex: Sex!
 }
 
+input UpdateQuestInput {
+  description: String
+  exerciseId: ID
+  goal: QuestGoal!
+  id: ID!
+  targetValue: Int!
+  title: String!
+  type: QuestType!
+  workoutPlanId: ID
+  xpReward: Int!
+}
+
 input UpdateWorkoutPlanInput {
   description: String
   exercises: [CreateWorkoutPlanExerciseInput!]!
@@ -351,6 +424,17 @@ input UpdateWorkoutPlanInput {
 input UpdateXpLevelInput {
   level: Float!
   xpRequired: Float!
+}
+
+type UserQuest {
+  assignedAt: DateTime!
+  completedAt: DateTime
+  expiresAt: DateTime!
+  id: ID!
+  progress: Int!
+  quest: Quest!
+  userId: ID!
+  xpAwarded: Int!
 }
 
 type WorkoutPlan {
@@ -376,6 +460,11 @@ type WorkoutPlanExercise {
   workoutPlanId: String!
 }
 
+type WorkoutPlanOption {
+  id: ID!
+  title: String!
+}
+
 type WorkoutPlansPage {
   items: [WorkoutPlan!]!
   pagination: Pagination!
@@ -386,6 +475,7 @@ type WorkoutSession {
   id: ID!
   logs: [WorkoutSessionLog!]!
   startedAt: DateTime!
+  status: WorkoutSessionStatus!
   userId: String!
   workoutPlan: WorkoutPlan!
   workoutPlanId: String!
@@ -403,6 +493,13 @@ type WorkoutSessionLog {
   setNumber: Float!
   weight: Float
   workoutSessionId: String!
+}
+
+enum WorkoutSessionStatus {
+  aborted
+  active
+  completed
+  partial
 }
 
 type WorkoutSessionsPage {

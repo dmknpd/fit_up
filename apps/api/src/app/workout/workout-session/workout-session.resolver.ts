@@ -29,7 +29,7 @@ export class WorkoutSessionResolver {
 
   @Query(() => WorkoutSession)
   workoutSession(@CurrentUser('id') userId: string, @Args('id') id: string) {
-    return this.workoutSessionService.findOne(userId, id);
+    return this.workoutSessionService.findOneOrThrow(userId, id);
   }
 
   @Query(() => WorkoutSessionsPage)
@@ -76,7 +76,12 @@ export class WorkoutSessionResolver {
   }
 
   @ResolveField(() => Int)
-  xpProgress(@Parent() session: WorkoutSession) {
-    return this.workoutSessionService.xpProgress(session);
+  async xpProgress(@Parent() session: WorkoutSession) {
+    const { xpAwarded } = await this.workoutSessionService.calculateProgress(
+      session.workoutPlanId,
+      session.id,
+    );
+
+    return xpAwarded;
   }
 }

@@ -1,14 +1,24 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
+import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
+import { WorkoutSessionStatus } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
+import { UserQuestService } from '../../quest/user-quest/user-quest.service';
+import { XpService } from '../../xp/xp.service';
 import { StartWorkoutSessionInput } from './workout-session.input';
-import { WorkoutSession } from './workout-session.model';
 
 @Injectable()
 export class WorkoutSessionService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly userQuestService: UserQuestService,
+    private readonly xpService: XpService,
+  ) {}
 
   async start(userId: string, input: StartWorkoutSessionInput) {
+    const active = await this.findActive(userId);
+    if (active) return active;
+
     const plan = await this.prisma.workoutPlan.findUnique({
       where: { id: input.workoutPlanId, deletedAt: null },
       select: { id: true },
@@ -20,12 +30,10 @@ export class WorkoutSessionService {
       );
     }
 
-    return this.prisma.workoutSession.create({
-      data: {
-        userId,
-        workoutPlanId: input.workoutPlanId,
-      },
-    });
+    // Assign quests before the session starts so the workout can count towards them
+    await this.userQuestService.refillQuestSlots(userId);
+
+    return this.createSession(userId, input.workoutPlanId);
   }
 
   async findActive(userId: string) {
@@ -41,7 +49,7 @@ export class WorkoutSessionService {
     return session;
   }
 
-  async findOne(userId: string, id: string) {
+  async findOneOrThrow(userId: string, id: string) {
     const session = await this.prisma.workoutSession.findFirst({
       where: { id, userId },
     });
@@ -79,47 +87,32 @@ export class WorkoutSessionService {
   }
 
   async end(userId: string, id: string) {
-    const session = await this.prisma.workoutSession.findFirst({
-      where: { id, userId },
-      select: { id: true, endedAt: true, workoutPlanId: true },
-    });
+    const session = await this.findOneOrThrow(userId, id);
 
-    if (!session) {
-      throw new NotFoundException(`WorkoutSession with id "${id}" not found`);
-    }
+    if (session.endedAt) return session;
 
-    if (session.endedAt) {
-      return this.findOne(userId, id);
-    }
+    const { xpAwarded, status } = await this.calculateProgress(
+      session.workoutPlanId,
+      id,
+    );
 
-    const xpAwarded = await this.calculateXpAward(session.workoutPlanId, id);
+    const endedAt = new Date();
 
     const updated = await this.prisma.workoutSession.update({
       where: { id },
-      data: { endedAt: new Date(), xpAwarded },
+      data: { endedAt, xpAwarded, status },
     });
+
+    // Close quests this workout completes
+    await this.userQuestService.completeQuests(userId);
 
     return updated;
   }
 
-  async xpProgress(session: WorkoutSession) {
-    return this.calculateXpAward(session.workoutPlanId, session.id);
-  }
-
-  async getTotalXp(userId: string) {
-    const aggregate = await this.prisma.workoutSession.aggregate({
-      where: { userId, endedAt: { not: null } },
-      _sum: { xpAwarded: true },
-    });
-
-    return aggregate._sum.xpAwarded ?? 0;
-  }
-
-  // --- Helpers ---
-  private async calculateXpAward(
+  async calculateProgress(
     workoutPlanId: string,
     workoutSessionId: string,
-  ) {
+  ): Promise<{ xpAwarded: number; status: WorkoutSessionStatus }> {
     const [plan, completedSets] = await Promise.all([
       this.prisma.workoutPlan.findUnique({
         where: { id: workoutPlanId },
@@ -133,22 +126,51 @@ export class WorkoutSessionService {
       }),
     ]);
 
-    if (!plan) {
-      return 0;
-    }
+    const totalTargetSets =
+      plan?.exercises.reduce((sum, exercise) => sum + exercise.targetSets, 0) ??
+      0;
 
-    const totalTargetSets = plan.exercises.reduce(
-      (sum, exercise) => sum + exercise.targetSets,
-      0,
+    const xpAwarded = this.xpService.calculateSessionXp(
+      plan?.xpReward ?? 0,
+      completedSets,
+      totalTargetSets,
     );
 
-    if (totalTargetSets <= 0) {
-      return 0;
+    const status = this.resolveStatus(completedSets, totalTargetSets);
+
+    return {
+      xpAwarded,
+      status,
+    };
+  }
+
+  private resolveStatus(
+    completedSets: number,
+    totalTargetSets: number,
+  ): WorkoutSessionStatus {
+    if (completedSets === 0) {
+      return WorkoutSessionStatus.aborted;
     }
 
-    return Math.min(
-      plan.xpReward,
-      Math.floor((plan.xpReward * completedSets) / totalTargetSets),
-    );
+    if (totalTargetSets <= 0 || completedSets < totalTargetSets) {
+      return WorkoutSessionStatus.partial;
+    }
+
+    return WorkoutSessionStatus.completed;
+  }
+
+  private async createSession(userId: string, workoutPlanId: string) {
+    try {
+      return await this.prisma.workoutSession.create({
+        data: { userId, workoutPlanId },
+      });
+    } catch (error) {
+      if (!isUniqueConstraintViolation(error)) throw error;
+
+      const active = await this.findActive(userId);
+      if (active) return active;
+
+      throw error;
+    }
   }
 }

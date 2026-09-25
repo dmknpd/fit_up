@@ -2,6 +2,7 @@
 
 import { FormDatePicker } from '@/components/atoms/FormDatePicker';
 import { FormRadioGroup } from '@/components/atoms/FormRadioGroup';
+import { sexItems } from '@/lib/constants/sex';
 
 export function StepBasicInfo() {
   return (
@@ -16,10 +17,7 @@ export function StepBasicInfo() {
       <FormRadioGroup
         name="sex"
         label="Sex"
-        options={[
-          { value: 'male', label: 'Male' },
-          { value: 'female', label: 'Female' },
-        ]}
+        options={sexItems}
         orientation="horizontal"
       />
 

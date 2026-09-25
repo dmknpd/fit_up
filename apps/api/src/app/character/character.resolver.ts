@@ -9,14 +9,19 @@ import {
 } from '@nestjs/graphql';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { GqlAuthGuard } from '../auth/gql-auth.guard';
-import { Character, CharacterXpProgress } from './character.model';
+import { CharacterXpProgress } from '../xp/xp.model';
+import { XpService } from '../xp/xp.service';
+import { Character } from './character.model';
 import { CreateCharacterInput, UpdateCharacterInput } from './character.input';
 import { CharacterService } from './character.service';
 
 @Resolver(() => Character)
 @UseGuards(GqlAuthGuard)
 export class CharacterResolver {
-  constructor(private readonly characterService: CharacterService) {}
+  constructor(
+    private readonly characterService: CharacterService,
+    private readonly xpService: XpService,
+  ) {}
 
   @Query(() => Character)
   character(@CurrentUser('id') userId: string) {
@@ -41,6 +46,6 @@ export class CharacterResolver {
 
   @ResolveField(() => CharacterXpProgress)
   xpProgress(@Parent() character: Character) {
-    return this.characterService.xpProgress(character.userId);
+    return this.xpService.getProgress(character.userId);
   }
 }

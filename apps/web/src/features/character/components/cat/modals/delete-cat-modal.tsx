@@ -6,7 +6,15 @@ import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
 import type { CatListItem_CatFragment } from '@/lib/graphql/__generated__/graphql';
-import { DeleteCatMutation } from './delete-cat-modal.queries';
+import { graphql } from '@/lib/graphql/__generated__';
+
+const DeleteCatMutation = graphql(`
+  mutation DeleteCat($id: String!) {
+    deleteCat(id: $id) {
+      id
+    }
+  }
+`);
 
 interface DeleteCatModalProps {
   trigger?: ReactElement;

@@ -7,6 +7,7 @@ import { differenceInMinutes } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { WorkoutSessionStatus } from '@/lib/graphql/__generated__/graphql';
 import { formatDate } from '@/lib/utils';
 import { ExerciseCard } from '../../../workout-plan/detail/exercise-card';
 import { GetWorkoutSessionHistoryDetailQuery } from './workout-session-history-detail.queries';
@@ -50,7 +51,7 @@ export function WorkoutSessionHistoryDetail({
     ? differenceInMinutes(endedAt, new Date(session.startedAt))
     : null;
 
-  const isCompleted = session.xpAwarded >= workoutPlan.xpReward;
+  const isCompleted = session.status === WorkoutSessionStatus.completed;
 
   return (
     <div className="flex flex-col gap-6 py-8">
@@ -59,10 +60,7 @@ export function WorkoutSessionHistoryDetail({
           {workoutPlan.title}
         </h1>
         <div className="flex items-center gap-2">
-          <SessionStatusBadge
-            xpAwarded={session.xpAwarded}
-            xpReward={workoutPlan.xpReward}
-          />
+          <SessionStatusBadge status={session.status} />
           <Badge variant="outline">{session.xpAwarded} XP</Badge>
         </div>
       </div>

@@ -42,8 +42,8 @@ model Accessory {
 }
 
 model XpLevel {
-  level      Int  @id
-  xpRequired Int  @map("xp_required")
+  level      Int @id
+  xpRequired Int @map("xp_required")
 
   @@map("xp_levels")
 }
