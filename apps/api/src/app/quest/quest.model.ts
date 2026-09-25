@@ -33,6 +33,9 @@ export class Quest {
   @Field(() => ID, { nullable: true })
   workoutPlanId!: string | null;
 
+  @Field(() => ID, { nullable: true })
+  exerciseId!: string | null;
+
   @Field()
   createdAt!: Date;
 

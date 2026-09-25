@@ -7,6 +7,8 @@ enum QuestGoal {
   workout_count
   workout_plan_count
   exercise_count
+  exercise_sets_count
+  exercise_duration_count
 }
 
 model Quest {
@@ -19,15 +21,13 @@ model Quest {
   targetValue   Int       @map("target_value")
   xpReward      Int       @map("xp_reward")
   workoutPlanId String?   @map("workout_plan_id") @db.Uuid
+  exerciseId    String?   @map("exercise_id") @db.Uuid
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
   deletedAt     DateTime? @map("deleted_at")
 
-  // TODO:
-  // exerciseId String? @map("exercise_id") @db.Uuid
-  // exercise   Exercise? @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
-
   workoutPlan WorkoutPlan? @relation(fields: [workoutPlanId], references: [id], onDelete: Restrict)
+  exercise    Exercise?   @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
 
   userQuests UserQuest[]
 

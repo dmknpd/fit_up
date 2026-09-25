@@ -97,6 +97,7 @@ input CreateMuscleGroupInput {
 
 input CreateQuestInput {
   description: String
+  exerciseId: ID
   goal: QuestGoal!
   targetValue: Int!
   title: String!
@@ -308,6 +309,7 @@ type Quest {
   createdAt: DateTime!
   deletedAt: DateTime
   description: String
+  exerciseId: ID
   goal: QuestGoal!
   id: ID!
   slug: String!
@@ -321,6 +323,8 @@ type Quest {
 
 enum QuestGoal {
   exercise_count
+  exercise_duration_count
+  exercise_sets_count
   workout_count
   workout_plan_count
 }
@@ -398,6 +402,7 @@ input UpdateProfileInput {
 
 input UpdateQuestInput {
   description: String
+  exerciseId: ID
   goal: QuestGoal!
   id: ID!
   targetValue: Int!

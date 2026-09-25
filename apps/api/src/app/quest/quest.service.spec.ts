@@ -22,6 +22,7 @@ describe('QuestService', () => {
     targetValue: 1,
     xpReward: 50,
     workoutPlanId: null,
+    exerciseId: null,
     createdAt: new Date('2026-01-15T10:00:00Z'),
     updatedAt: new Date('2026-01-15T10:00:00Z'),
     deletedAt: null,

@@ -166,6 +166,10 @@ export class UserQuestService {
             return this.countWorkoutPlanProgress(userId, quests);
           case QuestGoal.exercise_count:
             return this.countExerciseProgress(userId, quests);
+          case QuestGoal.exercise_sets_count:
+            return this.countExerciseSetProgress(userId, quests);
+          case QuestGoal.exercise_duration_count:
+            return this.countExerciseDurationProgress(userId, quests);
           default: {
             const exhaustive: never = goal;
 
@@ -261,6 +265,71 @@ export class UserQuestService {
       );
 
       return [userQuest.id, exerciseIds.size];
+    });
+  }
+
+  private async countExerciseSetProgress(
+    userId: string,
+    quests: readonly UserQuestWithQuest[],
+  ): Promise<[string, number][]> {
+    return this.aggregateExerciseLogProgress(userId, quests, () => 1);
+  }
+
+  private async countExerciseDurationProgress(
+    userId: string,
+    quests: readonly UserQuestWithQuest[],
+  ): Promise<[string, number][]> {
+    return this.aggregateExerciseLogProgress(
+      userId,
+      quests,
+      (log) => log.durationSeconds ?? 0,
+    );
+  }
+
+  private async aggregateExerciseLogProgress(
+    userId: string,
+    quests: readonly UserQuestWithQuest[],
+    measure: (log: { durationSeconds: number | null }) => number,
+  ): Promise<[string, number][]> {
+    const exerciseIds = [
+      ...new Set(
+        quests.map((userQuest) =>
+          this.requireQuestField(userQuest.quest, 'exerciseId'),
+        ),
+      ),
+    ];
+
+    const sessions = await this.prisma.workoutSession.findMany({
+      where: {
+        userId,
+        status: WorkoutSessionStatus.completed,
+        endedAt: { gte: this.earliestAssignment(quests) },
+      },
+      select: {
+        endedAt: true,
+        logs: {
+          where: { exerciseId: { in: exerciseIds } },
+          select: {
+            exerciseId: true,
+            durationSeconds: true,
+          },
+        },
+      },
+    });
+
+    return quests.map((userQuest): [string, number] => {
+      const exerciseId = this.requireQuestField(userQuest.quest, 'exerciseId');
+
+      const total = sessions
+        .filter(
+          (session) =>
+            session.endedAt !== null && session.endedAt >= userQuest.assignedAt,
+        )
+        .flatMap((session) => session.logs)
+        .filter((log) => log.exerciseId === exerciseId)
+        .reduce((sum, log) => sum + measure(log), 0);
+
+      return [userQuest.id, total];
     });
   }
 

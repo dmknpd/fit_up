@@ -49,6 +49,11 @@ export class CreateQuestInput {
   @IsOptional()
   @IsUUID('4')
   workoutPlanId?: string | null;
+
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  @IsUUID('4')
+  exerciseId?: string | null;
 }
 
 @InputType()
