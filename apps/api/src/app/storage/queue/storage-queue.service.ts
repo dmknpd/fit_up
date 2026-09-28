@@ -1,23 +1,26 @@
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
-import { REMOVE_FILE_JOB, STORAGE_QUEUE } from './storage-queue.constants';
+import { STORAGE_QUEUE, StorageJob } from './storage-queue.constants';
 
 @Injectable()
 export class StorageQueueService {
   private readonly logger = new Logger(StorageQueueService.name);
 
-  constructor(@InjectQueue(STORAGE_QUEUE) private readonly queue: Queue) {}
+  constructor(
+    @InjectQueue(STORAGE_QUEUE)
+    private readonly queue: Queue<unknown, boolean, StorageJob>,
+  ) {}
 
-  async remove(path: string): Promise<void> {
-    await this.removeMany([path]);
+  async delete(path: string): Promise<void> {
+    await this.deleteMany([path]);
   }
 
-  async removeMany(paths: string[]): Promise<void> {
+  async deleteMany(paths: string[]): Promise<void> {
     if (paths.length === 0) return;
 
     try {
-      await this.queue.add(REMOVE_FILE_JOB, { paths });
+      await this.queue.add(StorageJob.FileDelete, { paths });
     } catch (error) {
       this.logger.warn(
         `Failed to enqueue storage cleanup [${paths.join(', ')}]: ${

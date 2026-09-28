@@ -1,3 +1,7 @@
 export const STORAGE_QUEUE = 'storage';
 
-export const REMOVE_FILE_JOB = 'remove-file';
+export const StorageJob = {
+  FileDelete: 'file:delete',
+} as const;
+
+export type StorageJob = (typeof StorageJob)[keyof typeof StorageJob];
