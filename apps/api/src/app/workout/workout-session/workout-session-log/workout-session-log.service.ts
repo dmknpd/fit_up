@@ -1,10 +1,8 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '../../../prisma/generated/client';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { WorkoutPlanService } from '../../workout-plan/workout-plan.service';
+import { WorkoutSessionService } from '../workout-session.service';
 import {
   ExerciseLastMetricsInput,
   LogWorkoutSetInput,
@@ -12,31 +10,22 @@ import {
 
 @Injectable()
 export class WorkoutSessionLogService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly workoutSessionService: WorkoutSessionService,
+    private readonly workoutPlanService: WorkoutPlanService,
+  ) {}
 
   async completeSet(userId: string, input: LogWorkoutSetInput) {
-    const session = await this.prisma.workoutSession.findFirst({
-      where: { id: input.workoutSessionId, userId, endedAt: null },
-      select: { id: true, workoutPlanId: true },
-    });
+    const session = await this.workoutSessionService.findActiveByIdOrThrow(
+      userId,
+      input.workoutSessionId,
+    );
 
-    if (!session) {
-      throw new NotFoundException('Active workout session not found');
-    }
-
-    const planExercise = await this.prisma.workoutPlanExercise.findFirst({
-      where: {
-        workoutPlanId: session.workoutPlanId,
-        exerciseId: input.exerciseId,
-      },
-      select: { targetSets: true, restSeconds: true },
-    });
-
-    if (!planExercise) {
-      throw new NotFoundException(
-        `Exercise "${input.exerciseId}" not found in this workout plan`,
-      );
-    }
+    const planExercise = await this.workoutPlanService.findPlanExerciseOrThrow(
+      session.workoutPlanId,
+      input.exerciseId,
+    );
 
     const setCount = await this.prisma.workoutSessionLog.count({
       where: {

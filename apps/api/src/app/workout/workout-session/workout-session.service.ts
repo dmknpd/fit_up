@@ -36,6 +36,19 @@ export class WorkoutSessionService {
     return this.createSession(userId, input.workoutPlanId);
   }
 
+  async findActiveByIdOrThrow(userId: string, id: string) {
+    const session = await this.prisma.workoutSession.findFirst({
+      where: { id, userId, endedAt: null },
+      select: { id: true, workoutPlanId: true },
+    });
+
+    if (!session) {
+      throw new NotFoundException('Active workout session not found');
+    }
+
+    return session;
+  }
+
   async findActive(userId: string) {
     const session = await this.prisma.workoutSession.findFirst({
       where: { userId, endedAt: null },

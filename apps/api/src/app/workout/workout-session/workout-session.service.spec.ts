@@ -165,6 +165,29 @@ describe('WorkoutSessionService', () => {
     });
   });
 
+  describe('findActiveByIdOrThrow', () => {
+    it('returns the active session ref scoped to the user', async () => {
+      prisma.workoutSession.findFirst.mockResolvedValue(session);
+
+      await expect(
+        service.findActiveByIdOrThrow('u-1', 's-1'),
+      ).resolves.toEqual(session);
+
+      expect(prisma.workoutSession.findFirst).toHaveBeenCalledWith({
+        where: { id: 's-1', userId: 'u-1', endedAt: null },
+        select: { id: true, workoutPlanId: true },
+      });
+    });
+
+    it('throws NotFoundException when there is no active session', async () => {
+      prisma.workoutSession.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.findActiveByIdOrThrow('u-1', 's-1'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
   describe('findOneOrThrow', () => {
     it('returns the session scoped to the user', async () => {
       prisma.workoutSession.findFirst.mockResolvedValue(session);

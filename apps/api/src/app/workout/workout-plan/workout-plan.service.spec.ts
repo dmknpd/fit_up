@@ -39,6 +39,17 @@ describe('WorkoutPlanService', () => {
 
   const plan = { ...planRow, exercises: [] };
 
+  const planExercise = {
+    id: 'wpe-1',
+    workoutPlanId: 'p-1',
+    exerciseId: 'ex-1',
+    targetSets: 3,
+    targetReps: null,
+    targetDurationSeconds: null,
+    restSeconds: 60,
+    orderIndex: 1,
+  };
+
   beforeEach(() => {
     mockReset(prisma);
     mockReset(storage);
@@ -237,6 +248,29 @@ describe('WorkoutPlanService', () => {
         where: { id: { in: ['p-1', 'p-2'] } },
         include: workoutPlanInclude,
       });
+    });
+  });
+
+  describe('findPlanExerciseOrThrow', () => {
+    it('returns the target sets and rest for the exercise in the plan', async () => {
+      prisma.workoutPlanExercise.findFirst.mockResolvedValue(planExercise);
+
+      await expect(
+        service.findPlanExerciseOrThrow('p-1', 'ex-1'),
+      ).resolves.toEqual(planExercise);
+
+      expect(prisma.workoutPlanExercise.findFirst).toHaveBeenCalledWith({
+        where: { workoutPlanId: 'p-1', exerciseId: 'ex-1' },
+        select: { targetSets: true, restSeconds: true },
+      });
+    });
+
+    it('throws NotFoundException when the exercise is not in the plan', async () => {
+      prisma.workoutPlanExercise.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.findPlanExerciseOrThrow('p-1', 'ex-1'),
+      ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 
