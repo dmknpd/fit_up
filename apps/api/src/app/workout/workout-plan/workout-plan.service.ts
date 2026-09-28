@@ -132,6 +132,41 @@ export class WorkoutPlanService {
     });
   }
 
+  async assertExists(id: string): Promise<void> {
+    const plan = await this.prisma.workoutPlan.findUnique({
+      where: { id, deletedAt: null },
+      select: { id: true },
+    });
+
+    if (!plan) {
+      throw new NotFoundException(`WorkoutPlan with id "${id}" not found`);
+    }
+  }
+
+  async findProgressTargetsOrThrow(
+    id: string,
+  ): Promise<{ xpReward: number; totalTargetSets: number }> {
+    const plan = await this.prisma.workoutPlan.findUnique({
+      where: { id },
+      select: {
+        xpReward: true,
+        exercises: { select: { targetSets: true } },
+      },
+    });
+
+    if (!plan) {
+      throw new NotFoundException(`WorkoutPlan with id "${id}" not found`);
+    }
+
+    return {
+      xpReward: plan.xpReward,
+      totalTargetSets: plan.exercises.reduce(
+        (sum, exercise) => sum + exercise.targetSets,
+        0,
+      ),
+    };
+  }
+
   async findPlanExerciseOrThrow(workoutPlanId: string, exerciseId: string) {
     const planExercise = await this.prisma.workoutPlanExercise.findFirst({
       where: { workoutPlanId, exerciseId },

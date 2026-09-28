@@ -1,8 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '../../../prisma/generated/client';
 import { PrismaService } from '../../../prisma/prisma.service';
-import { WorkoutPlanService } from '../../workout-plan/workout-plan.service';
-import { WorkoutSessionService } from '../workout-session.service';
 import {
   ExerciseLastMetricsInput,
   LogWorkoutSetInput,
@@ -10,42 +8,28 @@ import {
 
 @Injectable()
 export class WorkoutSessionLogService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly workoutSessionService: WorkoutSessionService,
-    private readonly workoutPlanService: WorkoutPlanService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async completeSet(userId: string, input: LogWorkoutSetInput) {
-    const session = await this.workoutSessionService.findActiveByIdOrThrow(
-      userId,
-      input.workoutSessionId,
-    );
-
-    const planExercise = await this.workoutPlanService.findPlanExerciseOrThrow(
-      session.workoutPlanId,
-      input.exerciseId,
-    );
-
-    const setCount = await this.prisma.workoutSessionLog.count({
-      where: {
-        workoutSessionId: session.id,
-        exerciseId: input.exerciseId,
-      },
+  async countBySession(workoutSessionId: string) {
+    return this.prisma.workoutSessionLog.count({
+      where: { workoutSessionId },
     });
+  }
 
-    const setNumber = setCount + 1;
+  async countBySessionAndExercise(
+    workoutSessionId: string,
+    exerciseId: string,
+  ) {
+    return this.prisma.workoutSessionLog.count({
+      where: { workoutSessionId, exerciseId },
+    });
+  }
 
-    if (setNumber > planExercise.targetSets) {
-      throw new ConflictException(
-        `All ${planExercise.targetSets} sets for this exercise are already logged`,
-      );
-    }
-
+  async create(input: LogWorkoutSetInput, setNumber: number) {
     try {
       const log = await this.prisma.workoutSessionLog.create({
         data: {
-          workoutSessionId: session.id,
+          workoutSessionId: input.workoutSessionId,
           exerciseId: input.exerciseId,
           setNumber,
           reps: input.reps,

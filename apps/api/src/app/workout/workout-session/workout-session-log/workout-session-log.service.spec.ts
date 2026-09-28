@@ -1,4 +1,4 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { ConflictException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
@@ -7,28 +7,14 @@ import {
   type WorkoutSessionLog,
 } from '../../../prisma/generated/client';
 import { PrismaService } from '../../../prisma/prisma.service';
-import { WorkoutPlanService } from '../../workout-plan/workout-plan.service';
-import { WorkoutSessionService } from '../workout-session.service';
 import { WorkoutSessionLogService } from './workout-session-log.service';
 
 describe('WorkoutSessionLogService', () => {
   let service: WorkoutSessionLogService;
 
   const prisma = mockDeep<PrismaService>();
-  const workoutSessionService = mockDeep<WorkoutSessionService>();
-  const workoutPlanService = mockDeep<WorkoutPlanService>();
 
   const decimal = (value: number) => new Prisma.Decimal(value);
-
-  const sessionRef = {
-    id: 's-1',
-    workoutPlanId: 'p-1',
-  };
-
-  const planExerciseRef = {
-    targetSets: 3,
-    restSeconds: 60,
-  };
 
   const log: WorkoutSessionLog = {
     id: 'l-1',
@@ -44,16 +30,10 @@ describe('WorkoutSessionLogService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    mockReset(workoutSessionService);
-    mockReset(workoutPlanService);
-    service = new WorkoutSessionLogService(
-      prisma,
-      workoutSessionService,
-      workoutPlanService,
-    );
+    service = new WorkoutSessionLogService(prisma);
   });
 
-  describe('completeSet', () => {
+  describe('create', () => {
     const input = {
       workoutSessionId: 's-1',
       exerciseId: 'ex-1',
@@ -63,30 +43,14 @@ describe('WorkoutSessionLogService', () => {
       restSeconds: 90,
     };
 
-    it('logs the next set of the exercise with Decimal weight converted', async () => {
-      workoutSessionService.findActiveByIdOrThrow.mockResolvedValue(sessionRef);
-      workoutPlanService.findPlanExerciseOrThrow.mockResolvedValue(
-        planExerciseRef,
-      );
-      prisma.workoutSessionLog.count.mockResolvedValue(0);
+    it('creates the log with the given set number and converts the Decimal weight', async () => {
       prisma.workoutSessionLog.create.mockResolvedValue(log);
 
-      await expect(service.completeSet('u-1', input)).resolves.toEqual({
+      await expect(service.create(input, 1)).resolves.toEqual({
         ...log,
         weight: 60,
       });
 
-      expect(workoutSessionService.findActiveByIdOrThrow).toHaveBeenCalledWith(
-        'u-1',
-        's-1',
-      );
-      expect(workoutPlanService.findPlanExerciseOrThrow).toHaveBeenCalledWith(
-        'p-1',
-        'ex-1',
-      );
-      expect(prisma.workoutSessionLog.count).toHaveBeenCalledWith({
-        where: { workoutSessionId: 's-1', exerciseId: 'ex-1' },
-      });
       expect(prisma.workoutSessionLog.create).toHaveBeenCalledWith({
         data: {
           workoutSessionId: 's-1',
@@ -100,33 +64,7 @@ describe('WorkoutSessionLogService', () => {
       });
     });
 
-    it('continues numbering from the sets already logged', async () => {
-      workoutSessionService.findActiveByIdOrThrow.mockResolvedValue(sessionRef);
-      workoutPlanService.findPlanExerciseOrThrow.mockResolvedValue({
-        ...planExerciseRef,
-        targetSets: 5,
-      });
-      prisma.workoutSessionLog.count.mockResolvedValue(2);
-      prisma.workoutSessionLog.create.mockResolvedValue({
-        ...log,
-        setNumber: 3,
-        reps: 8,
-        weight: decimal(65),
-      });
-
-      await service.completeSet('u-1', { ...input, reps: 8, weight: 65 });
-
-      expect(prisma.workoutSessionLog.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ setNumber: 3 }),
-      });
-    });
-
     it('keeps weight as null for bodyweight sets', async () => {
-      workoutSessionService.findActiveByIdOrThrow.mockResolvedValue(sessionRef);
-      workoutPlanService.findPlanExerciseOrThrow.mockResolvedValue(
-        planExerciseRef,
-      );
-      prisma.workoutSessionLog.count.mockResolvedValue(0);
       prisma.workoutSessionLog.create.mockResolvedValue({
         ...log,
         reps: 15,
@@ -136,11 +74,10 @@ describe('WorkoutSessionLogService', () => {
       });
 
       await expect(
-        service.completeSet('u-1', {
-          ...input,
-          weight: undefined,
-          restSeconds: undefined,
-        }),
+        service.create(
+          { ...input, weight: undefined, restSeconds: undefined },
+          1,
+        ),
       ).resolves.toEqual(
         expect.objectContaining({
           weight: null,
@@ -149,60 +86,50 @@ describe('WorkoutSessionLogService', () => {
       );
     });
 
-    it('throws NotFoundException when there is no active session', async () => {
-      workoutSessionService.findActiveByIdOrThrow.mockRejectedValue(
-        new NotFoundException('Active workout session not found'),
-      );
-
-      await expect(service.completeSet('u-1', input)).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
-      expect(workoutPlanService.findPlanExerciseOrThrow).not.toHaveBeenCalled();
-      expect(prisma.workoutSessionLog.create).not.toHaveBeenCalled();
-    });
-
-    it('throws NotFoundException when the exercise is not part of the plan', async () => {
-      workoutSessionService.findActiveByIdOrThrow.mockResolvedValue(sessionRef);
-      workoutPlanService.findPlanExerciseOrThrow.mockRejectedValue(
-        new NotFoundException('Exercise "ex-1" not found in this workout plan'),
-      );
-
-      await expect(service.completeSet('u-1', input)).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
-      expect(prisma.workoutSessionLog.create).not.toHaveBeenCalled();
-    });
-
-    it('throws ConflictException when all target sets are already logged', async () => {
-      workoutSessionService.findActiveByIdOrThrow.mockResolvedValue(sessionRef);
-      workoutPlanService.findPlanExerciseOrThrow.mockResolvedValue(
-        planExerciseRef,
-      );
-      prisma.workoutSessionLog.count.mockResolvedValue(3);
-
-      await expect(service.completeSet('u-1', input)).rejects.toBeInstanceOf(
-        ConflictException,
-      );
-      expect(prisma.workoutSessionLog.create).not.toHaveBeenCalled();
-    });
-
     it('converts a unique-constraint violation (P2002) into ConflictException', async () => {
-      workoutSessionService.findActiveByIdOrThrow.mockResolvedValue(sessionRef);
-      workoutPlanService.findPlanExerciseOrThrow.mockResolvedValue(
-        planExerciseRef,
-      );
-      prisma.workoutSessionLog.count.mockResolvedValue(0);
-
       const p2002 = new Prisma.PrismaClientKnownRequestError(
         'Unique constraint failed on the fields: (`workoutSessionId`,`exerciseId`,`setNumber`)',
         { code: 'P2002', clientVersion: '7.9.1' },
       );
       prisma.workoutSessionLog.create.mockRejectedValueOnce(p2002);
 
-      await expect(service.completeSet('u-1', input)).rejects.toBeInstanceOf(
+      await expect(service.create(input, 1)).rejects.toBeInstanceOf(
         ConflictException,
       );
       expect(prisma.workoutSessionLog.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('rethrows unexpected errors', async () => {
+      const error = new Error('db exploded');
+      prisma.workoutSessionLog.create.mockRejectedValueOnce(error);
+
+      await expect(service.create(input, 1)).rejects.toBe(error);
+    });
+  });
+
+  describe('countBySession', () => {
+    it('counts every log of the session', async () => {
+      prisma.workoutSessionLog.count.mockResolvedValue(4);
+
+      await expect(service.countBySession('s-1')).resolves.toBe(4);
+
+      expect(prisma.workoutSessionLog.count).toHaveBeenCalledWith({
+        where: { workoutSessionId: 's-1' },
+      });
+    });
+  });
+
+  describe('countBySessionAndExercise', () => {
+    it('counts the logs of a single exercise within the session', async () => {
+      prisma.workoutSessionLog.count.mockResolvedValue(2);
+
+      await expect(
+        service.countBySessionAndExercise('s-1', 'ex-1'),
+      ).resolves.toBe(2);
+
+      expect(prisma.workoutSessionLog.count).toHaveBeenCalledWith({
+        where: { workoutSessionId: 's-1', exerciseId: 'ex-1' },
+      });
     });
   });
 

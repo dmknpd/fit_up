@@ -274,6 +274,58 @@ describe('WorkoutPlanService', () => {
     });
   });
 
+  describe('assertExists', () => {
+    it('resolves when the plan exists and is not deleted', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(planRow);
+
+      await expect(service.assertExists('p-1')).resolves.toBeUndefined();
+
+      expect(prisma.workoutPlan.findUnique).toHaveBeenCalledWith({
+        where: { id: 'p-1', deletedAt: null },
+        select: { id: true },
+      });
+    });
+
+    it('throws NotFoundException when the plan is missing', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(null);
+
+      await expect(service.assertExists('nope')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('findProgressTargetsOrThrow', () => {
+    it('returns the xp reward and the summed target sets', async () => {
+      const planWithTargets = {
+        ...planRow,
+        exercises: [{ targetSets: 3 }, { targetSets: 4 }],
+      };
+      prisma.workoutPlan.findUnique.mockResolvedValue(planWithTargets);
+
+      await expect(service.findProgressTargetsOrThrow('p-1')).resolves.toEqual({
+        xpReward: 100,
+        totalTargetSets: 7,
+      });
+
+      expect(prisma.workoutPlan.findUnique).toHaveBeenCalledWith({
+        where: { id: 'p-1' },
+        select: {
+          xpReward: true,
+          exercises: { select: { targetSets: true } },
+        },
+      });
+    });
+
+    it('throws NotFoundException when the plan does not exist', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.findProgressTargetsOrThrow('nope'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
   describe('findOneOrThrow', () => {
     it('returns the plan when found', async () => {
       prisma.workoutPlan.findUnique.mockResolvedValue(plan);

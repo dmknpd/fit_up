@@ -19,6 +19,7 @@ import {
   StartWorkoutSessionInput,
 } from './workout-session.input';
 import { WorkoutSession, WorkoutSessionsPage } from './workout-session.model';
+import { LogWorkoutSetInput } from './workout-session-log/workout-session-log.input';
 import { WorkoutSessionLog } from './workout-session-log/workout-session-log.model';
 import { WorkoutSessionService } from './workout-session.service';
 
@@ -59,6 +60,14 @@ export class WorkoutSessionResolver {
     @Args('input') input: EndWorkoutSessionInput,
   ) {
     return this.workoutSessionService.end(userId, input.id);
+  }
+
+  @Mutation(() => WorkoutSessionLog)
+  completeWorkoutSet(
+    @CurrentUser('id') userId: string,
+    @Args('input') input: LogWorkoutSetInput,
+  ) {
+    return this.workoutSessionService.completeSet(userId, input);
   }
 
   // Resolve Fields

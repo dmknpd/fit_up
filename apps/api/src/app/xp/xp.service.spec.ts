@@ -83,26 +83,4 @@ describe('XpService', () => {
       expect(xpLevelService.computeProgress).toHaveBeenCalledWith(150);
     });
   });
-
-  describe('calculateSessionXp', () => {
-    it('returns the XP share proportional to the completed sets', () => {
-      expect(service.calculateSessionXp(100, 3, 6)).toBe(50);
-    });
-
-    it('caps the reward at the plan reward when every target set is done', () => {
-      expect(service.calculateSessionXp(100, 5, 3)).toBe(100);
-    });
-
-    it('awards nothing when no set was logged', () => {
-      expect(service.calculateSessionXp(100, 0, 3)).toBe(0);
-    });
-
-    it('awards nothing when the plan has no target sets', () => {
-      expect(service.calculateSessionXp(100, 2, 0)).toBe(0);
-    });
-
-    it('awards nothing when the plan has no reward', () => {
-      expect(service.calculateSessionXp(0, 3, 6)).toBe(0);
-    });
-  });
 });
