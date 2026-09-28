@@ -44,13 +44,7 @@ type Character {
   id: ID!
   updatedAt: DateTime!
   userId: String!
-  xpProgress: CharacterXpProgress!
-}
-
-type CharacterXpProgress {
-  currentXp: Int!
-  level: Int!
-  nextLevelXp: Int
+  xpProgress: XpProgress!
 }
 
 input CreateAccessoryInput {
@@ -510,4 +504,10 @@ type WorkoutSessionsPage {
 type XpLevel {
   level: Float!
   xpRequired: Float!
+}
+
+type XpProgress {
+  currentXp: Int!
+  level: Int!
+  nextLevelXp: Int
 }

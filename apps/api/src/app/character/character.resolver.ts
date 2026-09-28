@@ -9,7 +9,7 @@ import {
 } from '@nestjs/graphql';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { GqlAuthGuard } from '../auth/gql-auth.guard';
-import { CharacterXpProgress } from '../xp/xp.model';
+import { XpProgress } from '../xp/xp.model';
 import { XpService } from '../xp/xp.service';
 import { Character } from './character.model';
 import { CreateCharacterInput, UpdateCharacterInput } from './character.input';
@@ -44,7 +44,7 @@ export class CharacterResolver {
     return this.characterService.update(userId, input);
   }
 
-  @ResolveField(() => CharacterXpProgress)
+  @ResolveField(() => XpProgress)
   xpProgress(@Parent() character: Character) {
     return this.xpService.getProgress(character.userId);
   }

@@ -419,6 +419,29 @@ describe('WorkoutSessionService', () => {
     });
   });
 
+  describe('sumAwardedXp', () => {
+    it('sums the awarded XP of the finished sessions', async () => {
+      prisma.workoutSession.aggregate.mockResolvedValue({
+        _sum: { xpAwarded: 150 },
+      } as never);
+
+      await expect(service.sumAwardedXp('u-1')).resolves.toBe(150);
+
+      expect(prisma.workoutSession.aggregate).toHaveBeenCalledWith({
+        where: { userId: 'u-1', endedAt: { not: null } },
+        _sum: { xpAwarded: true },
+      });
+    });
+
+    it('returns 0 when the user has no finished session', async () => {
+      prisma.workoutSession.aggregate.mockResolvedValue({
+        _sum: { xpAwarded: null },
+      } as never);
+
+      await expect(service.sumAwardedXp('u-1')).resolves.toBe(0);
+    });
+  });
+
   describe('end', () => {
     it('throws NotFoundException when the session is not found', async () => {
       prisma.workoutSession.findFirst.mockResolvedValue(null);

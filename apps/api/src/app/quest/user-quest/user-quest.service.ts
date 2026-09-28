@@ -57,6 +57,15 @@ export class UserQuestService {
     }));
   }
 
+  async sumAwardedXp(userId: string): Promise<number> {
+    const { _sum } = await this.prisma.userQuest.aggregate({
+      where: { userId, completedAt: { not: null } },
+      _sum: { xpAwarded: true },
+    });
+
+    return _sum.xpAwarded ?? 0;
+  }
+
   private async assign(userId: string, quest: Quest, slotId: string) {
     await this.prisma.userQuest.create({
       data: {

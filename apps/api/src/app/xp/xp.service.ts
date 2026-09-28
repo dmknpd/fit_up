@@ -1,31 +1,27 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { UserQuestService } from '../quest/user-quest/user-quest.service';
+import { WorkoutSessionService } from '../workout/workout-session/workout-session.service';
 import { XpLevelService } from './xp-level/xp-level.service';
-import { CharacterXpProgress } from './xp.model';
+import { XpProgress } from './xp.model';
 
 @Injectable()
 export class XpService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly workoutSessionService: WorkoutSessionService,
+    private readonly userQuestService: UserQuestService,
     private readonly xpLevelService: XpLevelService,
   ) {}
 
   async getTotalXp(userId: string): Promise<number> {
     const [workouts, quests] = await Promise.all([
-      this.prisma.workoutSession.aggregate({
-        where: { userId, endedAt: { not: null } },
-        _sum: { xpAwarded: true },
-      }),
-      this.prisma.userQuest.aggregate({
-        where: { userId, completedAt: { not: null } },
-        _sum: { xpAwarded: true },
-      }),
+      this.workoutSessionService.sumAwardedXp(userId),
+      this.userQuestService.sumAwardedXp(userId),
     ]);
 
-    return (workouts._sum.xpAwarded ?? 0) + (quests._sum.xpAwarded ?? 0);
+    return workouts + quests;
   }
 
-  async getProgress(userId: string): Promise<CharacterXpProgress> {
+  async getProgress(userId: string): Promise<XpProgress> {
     const currentXp = await this.getTotalXp(userId);
     const levelProgress = await this.xpLevelService.computeProgress(currentXp);
 

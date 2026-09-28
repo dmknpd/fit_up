@@ -1,7 +1,7 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 
 @ObjectType()
-export class CharacterXpProgress {
+export class XpProgress {
   @Field(() => Int)
   currentXp!: number;
 

@@ -417,6 +417,29 @@ describe('UserQuestService', () => {
     });
   });
 
+  describe('sumAwardedXp', () => {
+    it('sums the awarded XP of the completed quests', async () => {
+      prisma.userQuest.aggregate.mockResolvedValue({
+        _sum: { xpAwarded: 50 },
+      } as never);
+
+      await expect(service.sumAwardedXp('u-1')).resolves.toBe(50);
+
+      expect(prisma.userQuest.aggregate).toHaveBeenCalledWith({
+        where: { userId: 'u-1', completedAt: { not: null } },
+        _sum: { xpAwarded: true },
+      });
+    });
+
+    it('returns 0 when the user has no completed quest', async () => {
+      prisma.userQuest.aggregate.mockResolvedValue({
+        _sum: { xpAwarded: null },
+      } as never);
+
+      await expect(service.sumAwardedXp('u-1')).resolves.toBe(0);
+    });
+  });
+
   describe('findActiveWithProgress', () => {
     it('attaches the progress reported by the progress service', async () => {
       vi.useFakeTimers({ now });

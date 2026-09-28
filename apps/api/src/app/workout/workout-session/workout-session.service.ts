@@ -139,6 +139,15 @@ export class WorkoutSessionService {
     });
   }
 
+  async sumAwardedXp(userId: string): Promise<number> {
+    const { _sum } = await this.prisma.workoutSession.aggregate({
+      where: { userId, endedAt: { not: null } },
+      _sum: { xpAwarded: true },
+    });
+
+    return _sum.xpAwarded ?? 0;
+  }
+
   async end(userId: string, id: string) {
     const session = await this.findOneOrThrow(userId, id);
 
