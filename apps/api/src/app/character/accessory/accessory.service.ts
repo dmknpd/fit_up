@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { StorageService } from '../../storage/storage.service';
+import { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import { CreateAccessoryInput, UpdateAccessoryInput } from './accessory.input';
 
 @Injectable()
 export class AccessoryService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly storage: StorageService,
+    private readonly storageQueue: StorageQueueService,
   ) {}
 
   async create(input: CreateAccessoryInput) {
@@ -48,7 +48,7 @@ export class AccessoryService {
 
     // Best-effort: drop the previous image once it's been replaced.
     if (data.imgPath && previousAccessory.imgPath !== data.imgPath) {
-      await this.storage.removeFile(previousAccessory.imgPath);
+      await this.storageQueue.delete(previousAccessory.imgPath);
     }
 
     return accessory;

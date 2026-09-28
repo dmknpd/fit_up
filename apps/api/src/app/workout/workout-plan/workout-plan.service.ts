@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../prisma/generated/client';
-import { StorageService } from '../../storage/storage.service';
+import { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import {
   CreateWorkoutPlanInput,
@@ -27,7 +27,7 @@ export const workoutPlanInclude = {
 export class WorkoutPlanService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly storage: StorageService,
+    private readonly storageQueue: StorageQueueService,
   ) {}
 
   async create(input: CreateWorkoutPlanInput) {
@@ -87,7 +87,7 @@ export class WorkoutPlanService {
 
     // Best-effort: drop the previous image once it's been replaced.
     if (newImagePath && oldImagePath && newImagePath !== oldImagePath) {
-      await this.storage.removeFile(oldImagePath);
+      await this.storageQueue.delete(oldImagePath);
     }
 
     return plan;

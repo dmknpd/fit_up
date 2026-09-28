@@ -2,14 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProfileInput, UpdateProfileInput } from './profile.input';
 import { AlreadyExistException } from '../../../common/exception/already-exist.exception';
-import { StorageService } from '../../storage/storage.service';
+import { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import type { Prisma } from '../../prisma/generated/client';
 
 @Injectable()
 export class ProfileService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly storage: StorageService,
+    private readonly storageQueue: StorageQueueService,
   ) {}
 
   async findById(id: string) {
@@ -62,7 +62,7 @@ export class ProfileService {
 
     // Best-effort: drop the previous avatar once it's been replaced.
     if (profile.avatarPath && profile.avatarPath !== avatarPath) {
-      await this.storage.removeFile(profile.avatarPath);
+      await this.storageQueue.delete(profile.avatarPath);
     }
 
     return updatedProfile;

@@ -1,13 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { StorageService } from '../../storage/storage.service';
+import { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import { CreateCatInput, UpdateCatInput } from './cat.input';
 
 @Injectable()
 export class CatService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly storage: StorageService,
+    private readonly storageQueue: StorageQueueService,
   ) {}
 
   async create(input: CreateCatInput) {
@@ -48,7 +48,7 @@ export class CatService {
 
     // Best-effort: drop the previous image once it's been replaced.
     if (data.imgPath && previousCat.imgPath !== data.imgPath) {
-      await this.storage.removeFile(previousCat.imgPath);
+      await this.storageQueue.delete(previousCat.imgPath);
     }
 
     return cat;

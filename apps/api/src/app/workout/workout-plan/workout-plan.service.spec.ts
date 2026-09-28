@@ -4,7 +4,7 @@ import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { PrismaService } from '../../prisma/prisma.service';
-import type { StorageService } from '../../storage/storage.service';
+import type { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import {
   CreateWorkoutPlanInput,
   UpdateWorkoutPlanInput,
@@ -15,7 +15,7 @@ describe('WorkoutPlanService', () => {
   let service: WorkoutPlanService;
 
   const prisma = mockDeep<PrismaService>();
-  const storage = mockDeep<StorageService>();
+  const storageQueue = mockDeep<StorageQueueService>();
 
   const exercise = {
     exerciseId: 'ex-1',
@@ -52,8 +52,8 @@ describe('WorkoutPlanService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    mockReset(storage);
-    service = new WorkoutPlanService(prisma, storage);
+    mockReset(storageQueue);
+    service = new WorkoutPlanService(prisma, storageQueue);
   });
 
   afterEach(() => {
@@ -173,10 +173,10 @@ describe('WorkoutPlanService', () => {
         },
         include: workoutPlanInclude,
       });
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
 
-    it('removes the previous image when it is replaced', async () => {
+    it('deletes the previous image when it is replaced', async () => {
       prisma.workoutPlan.findUnique.mockResolvedValue({
         ...planRow,
         imagePath: 'old.png',
@@ -185,10 +185,10 @@ describe('WorkoutPlanService', () => {
 
       await service.update({ ...input, imagePath: 'new.png' });
 
-      expect(storage.removeFile).toHaveBeenCalledWith('old.png');
+      expect(storageQueue.delete).toHaveBeenCalledWith('old.png');
     });
 
-    it('does not remove the image when it stays the same', async () => {
+    it('does not delete the image when it stays the same', async () => {
       prisma.workoutPlan.findUnique.mockResolvedValue({
         ...planRow,
         imagePath: 'same.png',
@@ -197,7 +197,7 @@ describe('WorkoutPlanService', () => {
 
       await service.update({ ...input, imagePath: 'same.png' });
 
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
   });
 

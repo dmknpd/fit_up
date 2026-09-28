@@ -6,7 +6,7 @@ import { AlreadyExistException } from '../../../common/exception/already-exist.e
 import type { Prisma } from '../../prisma/generated/client';
 import { Sex } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
-import type { StorageService } from '../../storage/storage.service';
+import type { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import { CreateProfileInput } from './profile.input';
 import { ProfileService } from './profile.service';
 
@@ -14,7 +14,7 @@ describe('ProfileService', () => {
   let service: ProfileService;
 
   const prisma = mockDeep<PrismaService>();
-  const storage = mockDeep<StorageService>();
+  const storageQueue = mockDeep<StorageQueueService>();
 
   const profile = {
     id: 'u-1',
@@ -29,8 +29,8 @@ describe('ProfileService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    mockReset(storage);
-    service = new ProfileService(prisma, storage);
+    mockReset(storageQueue);
+    service = new ProfileService(prisma, storageQueue);
   });
 
   describe('findById', () => {
@@ -205,7 +205,7 @@ describe('ProfileService', () => {
       expect(prisma.userProfile.update).not.toHaveBeenCalled();
     });
 
-    it('removes the previous avatar file when it is replaced', async () => {
+    it('deletes the previous avatar file when it is replaced', async () => {
       prisma.userProfile.findUnique.mockResolvedValue({
         ...profile,
         avatarPath: 'avatars/old.png',
@@ -214,7 +214,7 @@ describe('ProfileService', () => {
 
       await service.updateAvatar('u-1', 'avatars/u-1.png');
 
-      expect(storage.removeFile).toHaveBeenCalledWith('avatars/old.png');
+      expect(storageQueue.delete).toHaveBeenCalledWith('avatars/old.png');
     });
 
     it('keeps the previous avatar file when the path is unchanged', async () => {
@@ -226,16 +226,16 @@ describe('ProfileService', () => {
 
       await service.updateAvatar('u-1', 'avatars/same.png');
 
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
 
-    it('does not remove anything when there was no previous avatar', async () => {
+    it('does not delete anything when there was no previous avatar', async () => {
       prisma.userProfile.findUnique.mockResolvedValue(profile);
       prisma.userProfile.update.mockResolvedValue(updatedProfile);
 
       await service.updateAvatar('u-1', 'avatars/u-1.png');
 
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
   });
 });

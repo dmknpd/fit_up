@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PrismaService } from '../../prisma/prisma.service';
-import type { StorageService } from '../../storage/storage.service';
+import type { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import { CreateAccessoryInput, UpdateAccessoryInput } from './accessory.input';
 import { AccessoryService } from './accessory.service';
 
@@ -11,7 +11,7 @@ describe('AccessoryService', () => {
   let service: AccessoryService;
 
   const prisma = mockDeep<PrismaService>();
-  const storage = mockDeep<StorageService>();
+  const storageQueue = mockDeep<StorageQueueService>();
 
   const accessoryRow = {
     id: 'a-1',
@@ -24,8 +24,8 @@ describe('AccessoryService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    mockReset(storage);
-    service = new AccessoryService(prisma, storage);
+    mockReset(storageQueue);
+    service = new AccessoryService(prisma, storageQueue);
   });
 
   afterEach(() => {
@@ -107,10 +107,10 @@ describe('AccessoryService', () => {
           imgPath: 'accessories/red-band.png',
         },
       });
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
 
-    it('removes the previous image when it is replaced', async () => {
+    it('deletes the previous image when it is replaced', async () => {
       prisma.accessory.findUnique.mockResolvedValue({
         ...accessoryRow,
         imgPath: 'accessories/old.png',
@@ -122,10 +122,10 @@ describe('AccessoryService', () => {
 
       await service.update({ ...input, imgPath: 'accessories/new.png' });
 
-      expect(storage.removeFile).toHaveBeenCalledWith('accessories/old.png');
+      expect(storageQueue.delete).toHaveBeenCalledWith('accessories/old.png');
     });
 
-    it('does not remove the image when it stays the same', async () => {
+    it('does not delete the image when it stays the same', async () => {
       prisma.accessory.findUnique.mockResolvedValue({
         ...accessoryRow,
         imgPath: 'accessories/same.png',
@@ -137,7 +137,7 @@ describe('AccessoryService', () => {
 
       await service.update({ ...input, imgPath: 'accessories/same.png' });
 
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
   });
 
@@ -159,7 +159,7 @@ describe('AccessoryService', () => {
         where: { id: 'a-1' },
         data: { deletedAt },
       });
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
   });
 });

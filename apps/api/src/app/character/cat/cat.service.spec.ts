@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PrismaService } from '../../prisma/prisma.service';
-import type { StorageService } from '../../storage/storage.service';
+import type { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import { CreateCatInput, UpdateCatInput } from './cat.input';
 import { CatService } from './cat.service';
 
@@ -11,7 +11,7 @@ describe('CatService', () => {
   let service: CatService;
 
   const prisma = mockDeep<PrismaService>();
-  const storage = mockDeep<StorageService>();
+  const storageQueue = mockDeep<StorageQueueService>();
 
   const catRow = {
     id: 'c-1',
@@ -24,8 +24,8 @@ describe('CatService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    mockReset(storage);
-    service = new CatService(prisma, storage);
+    mockReset(storageQueue);
+    service = new CatService(prisma, storageQueue);
   });
 
   afterEach(() => {
@@ -104,10 +104,10 @@ describe('CatService', () => {
         where: { id: 'c-1', deletedAt: null },
         data: { name: 'theodore', imgPath: 'cats/theodore.png' },
       });
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
 
-    it('removes the previous image when it is replaced', async () => {
+    it('deletes the previous image when it is replaced', async () => {
       prisma.cat.findUnique.mockResolvedValue({
         ...catRow,
         imgPath: 'cats/old.png',
@@ -119,10 +119,10 @@ describe('CatService', () => {
 
       await service.update({ ...input, imgPath: 'cats/new.png' });
 
-      expect(storage.removeFile).toHaveBeenCalledWith('cats/old.png');
+      expect(storageQueue.delete).toHaveBeenCalledWith('cats/old.png');
     });
 
-    it('does not remove the image when it stays the same', async () => {
+    it('does not delete the image when it stays the same', async () => {
       prisma.cat.findUnique.mockResolvedValue({
         ...catRow,
         imgPath: 'cats/same.png',
@@ -134,7 +134,7 @@ describe('CatService', () => {
 
       await service.update({ ...input, imgPath: 'cats/same.png' });
 
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
   });
 
@@ -153,7 +153,7 @@ describe('CatService', () => {
         where: { id: 'c-1' },
         data: { deletedAt },
       });
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
   });
 });
