@@ -10,6 +10,7 @@ import { StorageModule } from './storage/storage.module';
 import { ExercisesModule } from './exercise/exercise.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QuestModule } from './quest/quest.module';
+import { UserQuestModule } from './quest/user-quest/user-quest.module';
 import { UserModule } from './user/user.module';
 import { WorkoutModule } from './workout/workout.module';
 import { XpModule } from './xp/xp.module';
@@ -25,6 +26,7 @@ import { AppCacheModule } from './cache/cache.module';
     StorageModule,
     CharacterModule,
     QuestModule,
+    UserQuestModule,
     UserModule,
     ExercisesModule,
     WorkoutModule,

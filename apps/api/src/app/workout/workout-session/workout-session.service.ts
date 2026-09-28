@@ -7,7 +7,6 @@ import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
 import { WorkoutSessionStatus } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
-import { UserQuestService } from '../../quest/user-quest/user-quest.service';
 import { calculateSessionXp } from '../../xp/xp.utils';
 import { WorkoutPlanService } from '../workout-plan/workout-plan.service';
 import { LogWorkoutSetInput } from './workout-session-log/workout-session-log.input';
@@ -18,7 +17,6 @@ import { StartWorkoutSessionInput } from './workout-session.input';
 export class WorkoutSessionService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly userQuestService: UserQuestService,
     private readonly workoutPlanService: WorkoutPlanService,
     private readonly workoutSessionLogService: WorkoutSessionLogService,
   ) {}
@@ -29,8 +27,8 @@ export class WorkoutSessionService {
 
     await this.workoutPlanService.assertExists(input.workoutPlanId);
 
-    // Assign quests before the session starts so the workout can count towards them
-    await this.userQuestService.refillQuestSlots(userId);
+    // TODO(side-effect-queue)
+    // await this.userQuestService.refillQuestSlots(userId);
 
     return this.createSession(userId, input.workoutPlanId);
   }
@@ -126,6 +124,21 @@ export class WorkoutSessionService {
     };
   }
 
+  async findCompletedSince(userId: string, since: Date) {
+    return this.prisma.workoutSession.findMany({
+      where: {
+        userId,
+        status: WorkoutSessionStatus.completed,
+        endedAt: { gte: since },
+      },
+      select: {
+        endedAt: true,
+        workoutPlanId: true,
+        logs: { select: { exerciseId: true, durationSeconds: true } },
+      },
+    });
+  }
+
   async end(userId: string, id: string) {
     const session = await this.findOneOrThrow(userId, id);
 
@@ -143,8 +156,8 @@ export class WorkoutSessionService {
       data: { endedAt, xpAwarded, status },
     });
 
-    // Close quests this workout completes
-    await this.userQuestService.completeQuests(userId);
+    // TODO(side-effect-queue)
+    // await this.userQuestService.completeQuests(userId);
 
     return updated;
   }

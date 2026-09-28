@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '../prisma/generated/client';
+import { QuestType } from '../prisma/generated/enums';
 import { slugify } from '../../common/utils';
 import { CreateQuestInput, UpdateQuestInput } from './quest.input';
 
@@ -20,6 +22,22 @@ export class QuestService {
       where: { deletedAt: null },
       orderBy: { title: 'asc' },
     });
+  }
+
+  async findPool(params: {
+    types: readonly QuestType[];
+    excludeIds?: readonly string[];
+  }) {
+    const where: Prisma.QuestWhereInput = {
+      deletedAt: null,
+      type: { in: [...params.types] },
+    };
+
+    if (params.excludeIds?.length) {
+      where.id = { notIn: [...params.excludeIds] };
+    }
+
+    return this.prisma.quest.findMany({ where });
   }
 
   async findById(id: string) {

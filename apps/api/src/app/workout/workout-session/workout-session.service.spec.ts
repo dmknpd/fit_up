@@ -6,7 +6,6 @@ import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { Prisma } from '../../prisma/generated/client';
 import { WorkoutSessionStatus } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
-import { UserQuestService } from '../../quest/user-quest/user-quest.service';
 import { WorkoutPlanService } from '../workout-plan/workout-plan.service';
 import { WorkoutSessionLogService } from './workout-session-log/workout-session-log.service';
 import { WorkoutSessionService } from './workout-session.service';
@@ -15,7 +14,6 @@ describe('WorkoutSessionService', () => {
   let service: WorkoutSessionService;
 
   const prisma = mockDeep<PrismaService>();
-  const userQuestService = mockDeep<UserQuestService>();
   const workoutPlanService = mockDeep<WorkoutPlanService>();
   const workoutSessionLogService = mockDeep<WorkoutSessionLogService>();
 
@@ -48,12 +46,10 @@ describe('WorkoutSessionService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    mockReset(userQuestService);
     mockReset(workoutPlanService);
     mockReset(workoutSessionLogService);
     service = new WorkoutSessionService(
       prisma,
-      userQuestService,
       workoutPlanService,
       workoutSessionLogService,
     );
@@ -79,20 +75,6 @@ describe('WorkoutSessionService', () => {
       });
     });
 
-    it('refills quest slots before the session is created', async () => {
-      workoutPlanService.assertExists.mockResolvedValue(undefined);
-      prisma.workoutSession.findFirst.mockResolvedValue(null);
-      prisma.workoutSession.create.mockResolvedValue(session);
-      userQuestService.refillQuestSlots.mockImplementation(async () => {
-        expect(prisma.workoutSession.create).not.toHaveBeenCalled();
-      });
-
-      await service.start('u-1', { workoutPlanId: 'p-1' });
-
-      expect(userQuestService.refillQuestSlots).toHaveBeenCalledWith('u-1');
-      expect(prisma.workoutSession.create).toHaveBeenCalledTimes(1);
-    });
-
     it('returns the active session on a repeated start without validating the plan or creating a new one', async () => {
       const activeSession = { ...session, id: 's-active ' };
 
@@ -103,7 +85,6 @@ describe('WorkoutSessionService', () => {
       ).resolves.toEqual(activeSession);
 
       expect(workoutPlanService.assertExists).not.toHaveBeenCalled();
-      expect(userQuestService.refillQuestSlots).not.toHaveBeenCalled();
       expect(prisma.workoutSession.create).not.toHaveBeenCalled();
     });
 
@@ -144,7 +125,6 @@ describe('WorkoutSessionService', () => {
       ).rejects.toBeInstanceOf(NotFoundException);
 
       expect(prisma.workoutSession.create).not.toHaveBeenCalled();
-      expect(userQuestService.refillQuestSlots).not.toHaveBeenCalled();
     });
   });
 
@@ -407,6 +387,38 @@ describe('WorkoutSessionService', () => {
     });
   });
 
+  describe('findCompletedSince', () => {
+    const since = new Date('2026-01-15T00:00:00Z');
+
+    it('selects the progress inputs of every completed session since the given moment', async () => {
+      const sessions = [
+        {
+          endedAt: new Date('2026-01-15T10:00:00Z'),
+          workoutPlanId: 'p-1',
+          logs: [{ exerciseId: 'ex-1', durationSeconds: 45 }],
+        },
+      ];
+      prisma.workoutSession.findMany.mockResolvedValue(sessions as never);
+
+      await expect(service.findCompletedSince('u-1', since)).resolves.toEqual(
+        sessions,
+      );
+
+      expect(prisma.workoutSession.findMany).toHaveBeenCalledWith({
+        where: {
+          userId: 'u-1',
+          status: WorkoutSessionStatus.completed,
+          endedAt: { gte: since },
+        },
+        select: {
+          endedAt: true,
+          workoutPlanId: true,
+          logs: { select: { exerciseId: true, durationSeconds: true } },
+        },
+      });
+    });
+  });
+
   describe('end', () => {
     it('throws NotFoundException when the session is not found', async () => {
       prisma.workoutSession.findFirst.mockResolvedValue(null);
@@ -426,7 +438,6 @@ describe('WorkoutSessionService', () => {
 
       expect(prisma.workoutSession.update).not.toHaveBeenCalled();
       expect(workoutSessionLogService.countBySession).not.toHaveBeenCalled();
-      expect(userQuestService.completeQuests).not.toHaveBeenCalled();
     });
 
     it('ends an active session with the XP and status calculated for it', async () => {
@@ -458,25 +469,6 @@ describe('WorkoutSessionService', () => {
           status: WorkoutSessionStatus.partial,
         },
       });
-    });
-
-    it('evaluates quests after the session is ended', async () => {
-      const endedAt = new Date('2026-01-15T11:00:00Z');
-      vi.useFakeTimers({ now: endedAt });
-
-      workoutPlanService.findProgressTargetsOrThrow.mockResolvedValue({
-        xpReward: 100,
-        totalTargetSets: 3,
-      });
-      workoutSessionLogService.countBySession.mockResolvedValue(3);
-      prisma.workoutSession.findFirst.mockResolvedValue(session);
-      userQuestService.completeQuests.mockImplementation(async () => {
-        expect(prisma.workoutSession.update).toHaveBeenCalled();
-      });
-
-      await service.end('u-1', 's-1');
-
-      expect(userQuestService.completeQuests).toHaveBeenCalledWith('u-1');
     });
   });
 });

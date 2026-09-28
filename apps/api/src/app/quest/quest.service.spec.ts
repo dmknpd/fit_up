@@ -72,6 +72,47 @@ describe('QuestService', () => {
     });
   });
 
+  describe('findPool', () => {
+    it('returns the non-deleted quests of the given types', async () => {
+      prisma.quest.findMany.mockResolvedValue([questRow]);
+
+      await expect(
+        service.findPool({ types: [QuestType.daily] }),
+      ).resolves.toEqual([questRow]);
+
+      expect(prisma.quest.findMany).toHaveBeenCalledWith({
+        where: { deletedAt: null, type: { in: [QuestType.daily] } },
+      });
+    });
+
+    it('excludes the quest ids that are already in use', async () => {
+      prisma.quest.findMany.mockResolvedValue([questRow]);
+
+      await service.findPool({
+        types: [QuestType.daily, QuestType.weekly],
+        excludeIds: ['q-1', 'q-2'],
+      });
+
+      expect(prisma.quest.findMany).toHaveBeenCalledWith({
+        where: {
+          deletedAt: null,
+          type: { in: [QuestType.daily, QuestType.weekly] },
+          id: { notIn: ['q-1', 'q-2'] },
+        },
+      });
+    });
+
+    it('omits the exclusion filter when nothing is in use', async () => {
+      prisma.quest.findMany.mockResolvedValue([questRow]);
+
+      await service.findPool({ types: [QuestType.daily], excludeIds: [] });
+
+      expect(prisma.quest.findMany).toHaveBeenCalledWith({
+        where: { deletedAt: null, type: { in: [QuestType.daily] } },
+      });
+    });
+  });
+
   describe('findById', () => {
     it('returns the quest with the given id', async () => {
       prisma.quest.findUnique.mockResolvedValue(questRow);
