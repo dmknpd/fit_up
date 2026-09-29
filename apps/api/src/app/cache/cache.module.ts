@@ -3,6 +3,8 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { createKeyv } from '@keyv/redis';
 import { ConfigService } from '@nestjs/config';
 import { CacheService } from './cache.service';
+import { customDeserialize, customSerialize } from './cache.serializer';
+import { CacheTtl } from './cache.constants';
 
 @Global()
 @Module({
@@ -10,10 +12,17 @@ import { CacheService } from './cache.service';
     CacheModule.registerAsync({
       isGlobal: true,
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        stores: [createKeyv(configService.getOrThrow<string>('REDIS_URL'))],
-        ttl: configService.get<number>('REDIS_TTL') ?? 60_000,
-      }),
+      useFactory: (configService: ConfigService) => {
+        const store = createKeyv(configService.getOrThrow<string>('REDIS_URL'));
+
+        store.serialize = customSerialize;
+        store.deserialize = customDeserialize;
+
+        return {
+          stores: [store],
+          ttl: CacheTtl.FiveMinutes,
+        };
+      },
     }),
   ],
   providers: [CacheService],
