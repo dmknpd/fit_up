@@ -1,10 +1,18 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import type { Cache } from 'cache-manager';
+import { registerCacheService, resetCacheService } from './cache.registry';
 
 @Injectable()
-export class CacheService {
-  constructor(@Inject(CACHE_MANAGER) private readonly cache: Cache) {}
+export class CacheService implements OnModuleDestroy {
+  constructor(@Inject(CACHE_MANAGER) private readonly cache: Cache) {
+    // In the constructor, not in onModuleInit: available before any init hook.
+    registerCacheService(this);
+  }
+
+  onModuleDestroy(): void {
+    resetCacheService();
+  }
 
   get<T>(key: string): Promise<T | undefined> {
     return this.cache.get<T>(key);
