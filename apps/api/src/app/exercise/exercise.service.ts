@@ -5,6 +5,18 @@ import { CreateExerciseInput, UpdateExerciseInput } from './exercise.input';
 import { Prisma } from '../prisma/generated/client';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { slugify } from '../../common/utils';
+import { CacheTtl } from '../cache/cache.constants';
+import { Cacheable, CacheEvict } from '../cache/cache.decorators';
+import { createCacheGeneration } from '../cache/cache.generation';
+
+const pageCacheKeys = createCacheGeneration('exercise:page');
+
+export const ExerciseCacheKeys = {
+  byId: (id: string) => `exercise:id:${id}`,
+
+  page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
+  pageGeneration: pageCacheKeys.generationKey,
+} as const;
 
 const exerciseInclude = {
   type: true,
@@ -19,6 +31,7 @@ export class ExercisesService {
     private readonly storageQueue: StorageQueueService,
   ) {}
 
+  @CacheEvict(ExerciseCacheKeys.pageGeneration)
   async create(input: CreateExerciseInput) {
     const { typeId, equipmentId, muscleGroupIds, ...data } = input;
 
@@ -40,6 +53,7 @@ export class ExercisesService {
     return exercise;
   }
 
+  @Cacheable(ExerciseCacheKeys.page, CacheTtl.OneMinute)
   async findPaginated(input: PaginationArgs) {
     const { page, limit } = input;
 
@@ -72,6 +86,7 @@ export class ExercisesService {
     });
   }
 
+  @Cacheable(ExerciseCacheKeys.byId)
   async findOneOrThrow(id: string) {
     const exercise = await this.prisma.exercise.findUnique({
       where: { id, deletedAt: null },
@@ -86,18 +101,19 @@ export class ExercisesService {
   }
 
   async findOneBySlug(slug: string) {
-    const exercise = await this.prisma.exercise.findUnique({
+    const found = await this.prisma.exercise.findUnique({
       where: { slug, deletedAt: null },
-      include: exerciseInclude,
+      select: { id: true },
     });
 
-    if (!exercise) {
+    if (!found) {
       throw new NotFoundException(`Exercise with slug "${slug}" not found`);
     }
 
-    return exercise;
+    return this.findOneOrThrow(found.id);
   }
 
+  @CacheEvict(ExerciseCacheKeys.pageGeneration, ExerciseCacheKeys.byId)
   async delete(id: string) {
     const exercise = await this.prisma.exercise.update({
       where: { id },
@@ -108,6 +124,9 @@ export class ExercisesService {
     return exercise;
   }
 
+  @CacheEvict(ExerciseCacheKeys.pageGeneration, (input: UpdateExerciseInput) =>
+    ExerciseCacheKeys.byId(input.id),
+  )
   async update(input: UpdateExerciseInput) {
     const { id, typeId, equipmentId, muscleGroupIds, ...data } = input;
 
