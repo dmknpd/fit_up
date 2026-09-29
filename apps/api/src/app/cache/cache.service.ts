@@ -6,7 +6,6 @@ import { registerCacheService, resetCacheService } from './cache.registry';
 @Injectable()
 export class CacheService implements OnModuleDestroy {
   constructor(@Inject(CACHE_MANAGER) private readonly cache: Cache) {
-    // In the constructor, not in onModuleInit: available before any init hook.
     registerCacheService(this);
   }
 

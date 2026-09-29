@@ -6,10 +6,13 @@ type AsyncMethod<Args extends unknown[], Result> = (
 ) => Promise<Result>;
 
 export type CacheKey<Args extends unknown[] = unknown[]> =
-  string | ((...args: Args) => string);
+  string | ((...args: Args) => string | Promise<string>);
 
-const resolveKey = <Args extends unknown[]>(key: CacheKey<Args>, args: Args) =>
-  typeof key === 'function' ? key(...args) : key;
+/** Keys may be async: a generation-tagged key has to read a marker first. */
+const resolveKey = async <Args extends unknown[]>(
+  key: CacheKey<Args>,
+  args: Args,
+): Promise<string> => (typeof key === 'function' ? await key(...args) : key);
 
 /** Caches a method without arguments using a static cache key. */
 export function Cacheable(
@@ -23,7 +26,7 @@ export function Cacheable(
 
 /** Caches a method using a cache key derived from its arguments. */
 export function Cacheable<Args extends unknown[]>(
-  key: (...args: Args) => string,
+  key: (...args: Args) => string | Promise<string>,
   ttlMs?: number,
 ): <Result>(
   target: unknown,
@@ -47,8 +50,10 @@ export function Cacheable<Args extends unknown[]>(
     }
 
     descriptor.value = async function (this: unknown, ...args: Args) {
+      const resolvedKey = await resolveKey(key, args);
+
       return getCacheService().wrap(
-        resolveKey(key, args),
+        resolvedKey,
         () => original.apply(this, args),
         ttlMs,
       );
@@ -73,7 +78,9 @@ export function CacheEvict<Args extends unknown[] = unknown[]>(
     descriptor.value = async function (this: unknown, ...args: Args) {
       const result = await original.apply(this, args);
 
-      await getCacheService().mdel(keys.map((key) => resolveKey(key, args)));
+      await getCacheService().mdel(
+        await Promise.all(keys.map((key) => resolveKey(key, args))),
+      );
 
       return result;
     };
