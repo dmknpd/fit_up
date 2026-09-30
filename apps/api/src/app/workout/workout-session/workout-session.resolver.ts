@@ -86,6 +86,11 @@ export class WorkoutSessionResolver {
 
   @ResolveField(() => Int)
   async xpProgress(@Parent() session: WorkoutSession) {
+    // Recalculate XP only for active sessions; completed sessions use stored XP.
+    if (session.endedAt) {
+      return session.xpAwarded;
+    }
+
     const { xpAwarded } = await this.workoutSessionService.calculateProgress(
       session.workoutPlanId,
       session.id,
