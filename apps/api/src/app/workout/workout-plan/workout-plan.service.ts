@@ -8,6 +8,18 @@ import {
   UpdateWorkoutPlanInput,
 } from './workout-plan.input';
 import { slugify } from '../../../common/utils';
+import { CacheTtl } from '../../cache/cache.constants';
+import { Cacheable, CacheEvict } from '../../cache/cache.decorators';
+import { createCacheGeneration } from '../../cache/cache.generation';
+
+const pageCacheKeys = createCacheGeneration('workout-plan:page');
+
+export const WorkoutPlanCacheKeys = {
+  byId: (id: string) => `workout-plan:id:${id}`,
+
+  page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
+  pageGeneration: pageCacheKeys.generationKey,
+} as const;
 
 export const workoutPlanInclude = {
   exercises: {
@@ -30,6 +42,7 @@ export class WorkoutPlanService {
     private readonly storageQueue: StorageQueueService,
   ) {}
 
+  @CacheEvict(WorkoutPlanCacheKeys.pageGeneration)
   async create(input: CreateWorkoutPlanInput) {
     const { exercises, ...planData } = input;
 
@@ -52,6 +65,10 @@ export class WorkoutPlanService {
     return plan;
   }
 
+  @CacheEvict(
+    WorkoutPlanCacheKeys.pageGeneration,
+    (input: UpdateWorkoutPlanInput) => WorkoutPlanCacheKeys.byId(input.id),
+  )
   async update(input: UpdateWorkoutPlanInput) {
     const { id, exercises, ...data } = input;
 
@@ -93,6 +110,7 @@ export class WorkoutPlanService {
     return plan;
   }
 
+  @Cacheable(WorkoutPlanCacheKeys.page, CacheTtl.OneMinute)
   async findPaginated(input: PaginationArgs) {
     const { page, limit } = input;
 
@@ -182,6 +200,7 @@ export class WorkoutPlanService {
     return planExercise;
   }
 
+  @Cacheable(WorkoutPlanCacheKeys.byId)
   async findOneOrThrow(id: string) {
     const plan = await this.prisma.workoutPlan.findUnique({
       where: { id, deletedAt: null },
@@ -195,6 +214,7 @@ export class WorkoutPlanService {
     return plan;
   }
 
+  @CacheEvict(WorkoutPlanCacheKeys.pageGeneration, WorkoutPlanCacheKeys.byId)
   async delete(id: string) {
     const plan = await this.prisma.workoutPlan.update({
       where: { id },
@@ -206,15 +226,15 @@ export class WorkoutPlanService {
   }
 
   async findOneBySlug(slug: string) {
-    const plan = await this.prisma.workoutPlan.findUnique({
+    const found = await this.prisma.workoutPlan.findUnique({
       where: { slug, deletedAt: null },
-      include: workoutPlanInclude,
+      select: { id: true },
     });
 
-    if (!plan) {
+    if (!found) {
       throw new NotFoundException(`WorkoutPlan with slug "${slug}" not found`);
     }
 
-    return plan;
+    return this.findOneOrThrow(found.id);
   }
 }

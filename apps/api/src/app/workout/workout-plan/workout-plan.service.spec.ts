@@ -3,6 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
+import { mockCacheService } from '../../cache/cache.testing';
+import {
+  registerCacheService,
+  resetCacheService,
+} from '../../cache/cache.registry';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import {
@@ -16,6 +21,7 @@ describe('WorkoutPlanService', () => {
 
   const prisma = mockDeep<PrismaService>();
   const storageQueue = mockDeep<StorageQueueService>();
+  const cache = mockCacheService();
 
   const exercise = {
     exerciseId: 'ex-1',
@@ -53,10 +59,12 @@ describe('WorkoutPlanService', () => {
   beforeEach(() => {
     mockReset(prisma);
     mockReset(storageQueue);
+    registerCacheService(cache);
     service = new WorkoutPlanService(prisma, storageQueue);
   });
 
   afterEach(() => {
+    resetCacheService();
     vi.useRealTimers();
   });
 
@@ -349,14 +357,20 @@ describe('WorkoutPlanService', () => {
 
   describe('findOneBySlug', () => {
     it('returns the plan when found by slug', async () => {
-      prisma.workoutPlan.findUnique.mockResolvedValue(plan);
+      prisma.workoutPlan.findUnique
+        .mockResolvedValueOnce(planRow)
+        .mockResolvedValueOnce(plan);
 
       await expect(service.findOneBySlug('push-day-prime')).resolves.toEqual(
         plan,
       );
 
-      expect(prisma.workoutPlan.findUnique).toHaveBeenCalledWith({
+      expect(prisma.workoutPlan.findUnique).toHaveBeenNthCalledWith(1, {
         where: { slug: 'push-day-prime', deletedAt: null },
+        select: { id: true },
+      });
+      expect(prisma.workoutPlan.findUnique).toHaveBeenNthCalledWith(2, {
+        where: { id: 'p-1', deletedAt: null },
         include: workoutPlanInclude,
       });
     });
