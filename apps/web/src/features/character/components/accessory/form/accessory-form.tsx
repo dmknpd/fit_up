@@ -23,8 +23,9 @@ import {
   getPublicImageUrl,
   uploadAccessoryImage,
 } from '@/lib/supabase/storage';
-import { appendToCache, updateInCache } from '@/lib/apollo/cache';
+import { updateInCache } from '@/lib/apollo/cache';
 import type { AccessoryForm_AccessoryFragment } from '@/lib/graphql/__generated__/graphql';
+import { GetAccessoriesQuery } from '../list/accessory-list.queries';
 import {
   AccessoryForm_Accessory,
   CreateAccessoryMutation,
@@ -48,14 +49,7 @@ export const AccessoryForm = ({ accessory, onClose }: AccessoryFormProps) => {
   const [createAccessory, { loading: createLoading }] = useMutation(
     CreateAccessoryMutation,
     {
-      update(cache, { data }) {
-        appendToCache(
-          cache,
-          'accessories',
-          data?.createAccessory,
-          AccessoryForm_Accessory,
-        );
-      },
+      refetchQueries: [GetAccessoriesQuery],
     },
   );
 

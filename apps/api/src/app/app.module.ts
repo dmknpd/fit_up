@@ -9,16 +9,20 @@ import { GraphqlModule } from './graphql/graphql.module';
 import { StorageModule } from './storage/storage.module';
 import { ExercisesModule } from './exercise/exercise.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { QueueModule } from './queue/queue.module';
 import { QuestModule } from './quest/quest.module';
 import { UserModule } from './user/user.module';
 import { WorkoutModule } from './workout/workout.module';
 import { XpModule } from './xp/xp.module';
+import { AppCacheModule } from './cache/cache.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     GraphqlModule,
+    AppCacheModule,
+    QueueModule,
     AuthModule,
     StorageModule,
     CharacterModule,

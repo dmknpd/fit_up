@@ -1,10 +1,22 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { StorageService } from '../storage/storage.service';
+import { StorageQueueService } from '../storage/queue/storage-queue.service';
 import { CreateExerciseInput, UpdateExerciseInput } from './exercise.input';
 import { Prisma } from '../prisma/generated/client';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { slugify } from '../../common/utils';
+import { CacheTtl } from '../cache/cache.constants';
+import { Cacheable, CacheEvict } from '../cache/cache.decorators';
+import { createCacheGeneration } from '../cache/cache.generation';
+
+const pageCacheKeys = createCacheGeneration('exercise:page');
+
+export const ExerciseCacheKeys = {
+  byId: (id: string) => `exercise:id:${id}`,
+
+  page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
+  pageGeneration: pageCacheKeys.generationKey,
+} as const;
 
 const exerciseInclude = {
   type: true,
@@ -16,9 +28,10 @@ const exerciseInclude = {
 export class ExercisesService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly storage: StorageService,
+    private readonly storageQueue: StorageQueueService,
   ) {}
 
+  @CacheEvict(ExerciseCacheKeys.pageGeneration)
   async create(input: CreateExerciseInput) {
     const { typeId, equipmentId, muscleGroupIds, ...data } = input;
 
@@ -40,6 +53,7 @@ export class ExercisesService {
     return exercise;
   }
 
+  @Cacheable(ExerciseCacheKeys.page, CacheTtl.OneMinute)
   async findPaginated(input: PaginationArgs) {
     const { page, limit } = input;
 
@@ -72,7 +86,8 @@ export class ExercisesService {
     });
   }
 
-  async findOneOrThrow(id: string) {
+  @Cacheable(ExerciseCacheKeys.byId)
+  async findByIdOrThrow(id: string) {
     const exercise = await this.prisma.exercise.findUnique({
       where: { id, deletedAt: null },
       include: exerciseInclude,
@@ -86,18 +101,19 @@ export class ExercisesService {
   }
 
   async findOneBySlug(slug: string) {
-    const exercise = await this.prisma.exercise.findUnique({
+    const found = await this.prisma.exercise.findUnique({
       where: { slug, deletedAt: null },
-      include: exerciseInclude,
+      select: { id: true },
     });
 
-    if (!exercise) {
+    if (!found) {
       throw new NotFoundException(`Exercise with slug "${slug}" not found`);
     }
 
-    return exercise;
+    return this.findByIdOrThrow(found.id);
   }
 
+  @CacheEvict(ExerciseCacheKeys.pageGeneration, ExerciseCacheKeys.byId)
   async delete(id: string) {
     const exercise = await this.prisma.exercise.update({
       where: { id },
@@ -108,6 +124,9 @@ export class ExercisesService {
     return exercise;
   }
 
+  @CacheEvict(ExerciseCacheKeys.pageGeneration, (input: UpdateExerciseInput) =>
+    ExerciseCacheKeys.byId(input.id),
+  )
   async update(input: UpdateExerciseInput) {
     const { id, typeId, equipmentId, muscleGroupIds, ...data } = input;
 
@@ -141,7 +160,7 @@ export class ExercisesService {
 
     // Best-effort: drop the previous image once it's been replaced.
     if (newImagePath && oldImagePath && newImagePath !== oldImagePath) {
-      await this.storage.removeFile(oldImagePath);
+      await this.storageQueue.delete(oldImagePath);
     }
 
     return exercise;

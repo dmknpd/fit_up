@@ -24,3 +24,23 @@ export function slugify(value: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
+
+export function groupBy<T, K>(
+  items: readonly T[],
+  key: (item: T) => K,
+): Map<K, T[]> {
+  const groups = new Map<K, T[]>();
+
+  for (const item of items) {
+    const groupKey = key(item);
+    const list = groups.get(groupKey);
+
+    if (list) {
+      list.push(item);
+    } else {
+      groups.set(groupKey, [item]);
+    }
+  }
+
+  return groups;
+}

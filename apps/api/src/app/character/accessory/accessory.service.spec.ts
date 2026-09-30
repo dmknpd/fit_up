@@ -3,7 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PrismaService } from '../../prisma/prisma.service';
-import type { StorageService } from '../../storage/storage.service';
+import { mockCacheService } from '../../cache/cache.testing';
+import {
+  registerCacheService,
+  resetCacheService,
+} from '../../cache/cache.registry';
+import type { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import { CreateAccessoryInput, UpdateAccessoryInput } from './accessory.input';
 import { AccessoryService } from './accessory.service';
 
@@ -11,7 +16,8 @@ describe('AccessoryService', () => {
   let service: AccessoryService;
 
   const prisma = mockDeep<PrismaService>();
-  const storage = mockDeep<StorageService>();
+  const storageQueue = mockDeep<StorageQueueService>();
+  const cache = mockCacheService();
 
   const accessoryRow = {
     id: 'a-1',
@@ -24,11 +30,13 @@ describe('AccessoryService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    mockReset(storage);
-    service = new AccessoryService(prisma, storage);
+    mockReset(storageQueue);
+    registerCacheService(cache);
+    service = new AccessoryService(prisma, storageQueue);
   });
 
   afterEach(() => {
+    resetCacheService();
     vi.useRealTimers();
   });
 
@@ -47,34 +55,85 @@ describe('AccessoryService', () => {
     });
   });
 
-  describe('findMany', () => {
-    it('returns active accessories ordered by name', async () => {
+  describe('findPaginated', () => {
+    it('returns the requested page of active accessories ordered by createdAt', async () => {
       prisma.accessory.findMany.mockResolvedValue([accessoryRow]);
+      prisma.accessory.count.mockResolvedValue(42);
 
-      await expect(service.findMany()).resolves.toEqual([accessoryRow]);
+      await expect(
+        service.findPaginated({ page: 2, limit: 12 }),
+      ).resolves.toEqual({
+        items: [accessoryRow],
+        pagination: {
+          page: 2,
+          limit: 12,
+          totalCount: 42,
+          totalPages: 4,
+        },
+      });
 
       expect(prisma.accessory.findMany).toHaveBeenCalledWith({
         where: { deletedAt: null },
-        orderBy: { name: 'asc' },
+        skip: 12,
+        take: 12,
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(prisma.accessory.count).toHaveBeenCalledWith({
+        where: { deletedAt: null },
+      });
+    });
+
+    it('returns zero total pages when there are no accessories', async () => {
+      prisma.accessory.findMany.mockResolvedValue([]);
+      prisma.accessory.count.mockResolvedValue(0);
+
+      await expect(
+        service.findPaginated({ page: 1, limit: 12 }),
+      ).resolves.toEqual({
+        items: [],
+        pagination: {
+          page: 1,
+          limit: 12,
+          totalCount: 0,
+          totalPages: 0,
+        },
       });
     });
   });
 
-  describe('findById', () => {
+  describe('findOptions', () => {
+    it('returns active accessories ordered by name with only the picker fields', async () => {
+      prisma.accessory.findMany.mockResolvedValue([accessoryRow]);
+
+      await expect(service.findOptions()).resolves.toEqual([accessoryRow]);
+
+      expect(prisma.accessory.findMany).toHaveBeenCalledWith({
+        where: { deletedAt: null },
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, imgPath: true },
+      });
+    });
+  });
+
+  describe('findByIdOrThrow', () => {
     it('returns the accessory with the given id', async () => {
       prisma.accessory.findUnique.mockResolvedValue(accessoryRow);
 
-      await expect(service.findById('a-1')).resolves.toEqual(accessoryRow);
+      await expect(service.findByIdOrThrow('a-1')).resolves.toEqual(
+        accessoryRow,
+      );
 
       expect(prisma.accessory.findUnique).toHaveBeenCalledWith({
         where: { id: 'a-1', deletedAt: null },
       });
     });
 
-    it('returns null when the accessory does not exist', async () => {
+    it('throws NotFoundException when the accessory does not exist', async () => {
       prisma.accessory.findUnique.mockResolvedValue(null);
 
-      await expect(service.findById('a-1')).resolves.toBeNull();
+      await expect(service.findByIdOrThrow('a-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
     });
   });
 
@@ -107,10 +166,10 @@ describe('AccessoryService', () => {
           imgPath: 'accessories/red-band.png',
         },
       });
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
 
-    it('removes the previous image when it is replaced', async () => {
+    it('deletes the previous image when it is replaced', async () => {
       prisma.accessory.findUnique.mockResolvedValue({
         ...accessoryRow,
         imgPath: 'accessories/old.png',
@@ -122,10 +181,10 @@ describe('AccessoryService', () => {
 
       await service.update({ ...input, imgPath: 'accessories/new.png' });
 
-      expect(storage.removeFile).toHaveBeenCalledWith('accessories/old.png');
+      expect(storageQueue.delete).toHaveBeenCalledWith('accessories/old.png');
     });
 
-    it('does not remove the image when it stays the same', async () => {
+    it('does not delete the image when it stays the same', async () => {
       prisma.accessory.findUnique.mockResolvedValue({
         ...accessoryRow,
         imgPath: 'accessories/same.png',
@@ -137,7 +196,7 @@ describe('AccessoryService', () => {
 
       await service.update({ ...input, imgPath: 'accessories/same.png' });
 
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
   });
 
@@ -159,7 +218,7 @@ describe('AccessoryService', () => {
         where: { id: 'a-1' },
         data: { deletedAt },
       });
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
   });
 });

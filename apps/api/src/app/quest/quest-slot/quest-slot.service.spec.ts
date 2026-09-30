@@ -54,29 +54,15 @@ describe('QuestSlotService', () => {
     });
   });
 
-  describe('findById', () => {
-    it('returns the slot with the given id', async () => {
-      prisma.questSlot.findUnique.mockResolvedValue(slotRow);
-
-      await expect(service.findById('s-1')).resolves.toEqual(slotRow);
-
-      expect(prisma.questSlot.findUnique).toHaveBeenCalledWith({
-        where: { id: 's-1', deletedAt: null },
-      });
-    });
-
-    it('returns null when the slot does not exist', async () => {
-      prisma.questSlot.findUnique.mockResolvedValue(null);
-
-      await expect(service.findById('s-1')).resolves.toBeNull();
-    });
-  });
-
   describe('findByIdOrThrow', () => {
     it('returns the slot with the given id', async () => {
       prisma.questSlot.findUnique.mockResolvedValue(slotRow);
 
       await expect(service.findByIdOrThrow('s-1')).resolves.toEqual(slotRow);
+
+      expect(prisma.questSlot.findUnique).toHaveBeenCalledWith({
+        where: { id: 's-1', deletedAt: null },
+      });
     });
 
     it('throws NotFoundException when the slot does not exist', async () => {

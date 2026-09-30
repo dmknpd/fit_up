@@ -1,13 +1,22 @@
 import { Module } from '@nestjs/common';
 import { XpModule } from '../xp/xp.module';
-import { AccessoryModule } from './accessory/accessory.module';
-import { CatModule } from './cat/cat.module';
+import { AccessoryResolver } from './accessory/accessory.resolver';
+import { AccessoryService } from './accessory/accessory.service';
+import { CatResolver } from './cat/cat.resolver';
+import { CatService } from './cat/cat.service';
 import { CharacterResolver } from './character.resolver';
 import { CharacterService } from './character.service';
 
 @Module({
-  imports: [CatModule, AccessoryModule, XpModule],
-  providers: [CharacterResolver, CharacterService],
-  exports: [CatModule, AccessoryModule, CharacterService],
+  imports: [XpModule],
+  providers: [
+    CharacterResolver,
+    CharacterService,
+    CatResolver,
+    CatService,
+    AccessoryResolver,
+    AccessoryService,
+  ],
+  exports: [CharacterService],
 })
 export class CharacterModule {}

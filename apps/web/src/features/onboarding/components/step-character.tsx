@@ -16,8 +16,8 @@ export function StepCharacter() {
   const catId = watch('character.catId');
   const accessoryId = watch('character.accessoryId');
 
-  const cats = data?.cats ?? [];
-  const accessories = data?.accessories ?? [];
+  const cats = data?.catOptions ?? [];
+  const accessories = data?.accessoryOptions ?? [];
 
   if (loading) {
     return <StepCharacterSkeleton />;

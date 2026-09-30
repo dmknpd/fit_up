@@ -17,14 +17,10 @@ export class QuestSlotService {
     });
   }
 
-  async findById(id: string) {
-    return this.prisma.questSlot.findUnique({
+  async findByIdOrThrow(id: string) {
+    const slot = await this.prisma.questSlot.findUnique({
       where: { id, deletedAt: null },
     });
-  }
-
-  async findByIdOrThrow(id: string) {
-    const slot = await this.findById(id);
 
     if (!slot) {
       throw new NotFoundException(`QuestSlot with id "${id}" not found`);

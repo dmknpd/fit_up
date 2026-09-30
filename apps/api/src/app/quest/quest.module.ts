@@ -1,12 +1,24 @@
 import { Module } from '@nestjs/common';
-import { QuestSlotModule } from './quest-slot/quest-slot.module';
-import { UserQuestModule } from './user-quest/user-quest.module';
+import { WorkoutModule } from '../workout/workout.module';
+import { QuestSlotResolver } from './quest-slot/quest-slot.resolver';
+import { QuestSlotService } from './quest-slot/quest-slot.service';
 import { QuestResolver } from './quest.resolver';
 import { QuestService } from './quest.service';
+import { QuestProgressService } from './user-quest/quest-progress.service';
+import { UserQuestResolver } from './user-quest/user-quest.resolver';
+import { UserQuestService } from './user-quest/user-quest.service';
 
 @Module({
-  imports: [UserQuestModule, QuestSlotModule],
-  providers: [QuestResolver, QuestService],
-  exports: [QuestService],
+  imports: [WorkoutModule],
+  providers: [
+    QuestResolver,
+    QuestService,
+    QuestSlotResolver,
+    QuestSlotService,
+    UserQuestResolver,
+    UserQuestService,
+    QuestProgressService,
+  ],
+  exports: [UserQuestService],
 })
 export class QuestModule {}

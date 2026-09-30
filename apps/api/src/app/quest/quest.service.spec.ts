@@ -1,7 +1,12 @@
 import { NotFoundException } from '@nestjs/common';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import { mockCacheService } from '../cache/cache.testing';
+import {
+  registerCacheService,
+  resetCacheService,
+} from '../cache/cache.registry';
 import { QuestGoal, QuestType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateQuestInput, UpdateQuestInput } from './quest.input';
@@ -11,6 +16,7 @@ describe('QuestService', () => {
   let service: QuestService;
 
   const prisma = mockDeep<PrismaService>();
+  const cache = mockCacheService();
 
   const questRow = {
     id: 'q-1',
@@ -30,10 +36,12 @@ describe('QuestService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
+    registerCacheService(cache);
     service = new QuestService(prisma);
   });
 
   afterEach(() => {
+    resetCacheService();
     vi.useRealTimers();
   });
 
@@ -59,34 +67,90 @@ describe('QuestService', () => {
     });
   });
 
-  describe('findMany', () => {
-    it('returns active quests ordered by title', async () => {
+  describe('findPaginated', () => {
+    it('returns the requested page of active quests ordered by createdAt', async () => {
       prisma.quest.findMany.mockResolvedValue([questRow]);
+      prisma.quest.count.mockResolvedValue(42);
 
-      await expect(service.findMany()).resolves.toEqual([questRow]);
+      await expect(
+        service.findPaginated({ page: 2, limit: 20 }),
+      ).resolves.toEqual({
+        items: [questRow],
+        pagination: {
+          page: 2,
+          limit: 20,
+          totalCount: 42,
+          totalPages: 3,
+        },
+      });
 
       expect(prisma.quest.findMany).toHaveBeenCalledWith({
         where: { deletedAt: null },
-        orderBy: { title: 'asc' },
+        skip: 20,
+        take: 20,
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(prisma.quest.count).toHaveBeenCalledWith({
+        where: { deletedAt: null },
+      });
+    });
+
+    it('returns zero total pages when there are no quests', async () => {
+      prisma.quest.findMany.mockResolvedValue([]);
+      prisma.quest.count.mockResolvedValue(0);
+
+      await expect(
+        service.findPaginated({ page: 1, limit: 20 }),
+      ).resolves.toEqual({
+        items: [],
+        pagination: {
+          page: 1,
+          limit: 20,
+          totalCount: 0,
+          totalPages: 0,
+        },
       });
     });
   });
 
-  describe('findById', () => {
-    it('returns the quest with the given id', async () => {
-      prisma.quest.findUnique.mockResolvedValue(questRow);
+  describe('findPool', () => {
+    it('returns the non-deleted quests of the given types', async () => {
+      prisma.quest.findMany.mockResolvedValue([questRow]);
 
-      await expect(service.findById('q-1')).resolves.toEqual(questRow);
+      await expect(
+        service.findPool({ types: [QuestType.daily] }),
+      ).resolves.toEqual([questRow]);
 
-      expect(prisma.quest.findUnique).toHaveBeenCalledWith({
-        where: { id: 'q-1', deletedAt: null },
+      expect(prisma.quest.findMany).toHaveBeenCalledWith({
+        where: { deletedAt: null, type: { in: [QuestType.daily] } },
       });
     });
 
-    it('returns null when the quest does not exist', async () => {
-      prisma.quest.findUnique.mockResolvedValue(null);
+    it('excludes the quest ids that are already in use', async () => {
+      prisma.quest.findMany.mockResolvedValue([questRow]);
 
-      await expect(service.findById('q-1')).resolves.toBeNull();
+      await service.findPool({
+        types: [QuestType.daily, QuestType.weekly],
+        excludeIds: ['q-1', 'q-2'],
+      });
+
+      expect(prisma.quest.findMany).toHaveBeenCalledWith({
+        where: {
+          deletedAt: null,
+          type: { in: [QuestType.daily, QuestType.weekly] },
+          id: { notIn: ['q-1', 'q-2'] },
+        },
+      });
+    });
+
+    it('omits the exclusion filter when nothing is in use', async () => {
+      prisma.quest.findMany.mockResolvedValue([questRow]);
+
+      await service.findPool({ types: [QuestType.daily], excludeIds: [] });
+
+      expect(prisma.quest.findMany).toHaveBeenCalledWith({
+        where: { deletedAt: null, type: { in: [QuestType.daily] } },
+      });
     });
   });
 
@@ -95,6 +159,10 @@ describe('QuestService', () => {
       prisma.quest.findUnique.mockResolvedValue(questRow);
 
       await expect(service.findByIdOrThrow('q-1')).resolves.toEqual(questRow);
+
+      expect(prisma.quest.findUnique).toHaveBeenCalledWith({
+        where: { id: 'q-1', deletedAt: null },
+      });
     });
 
     it('throws NotFoundException when the quest does not exist', async () => {
@@ -107,15 +175,19 @@ describe('QuestService', () => {
   });
 
   describe('findOneBySlug', () => {
-    it('returns the quest with the given slug', async () => {
+    it('resolves the slug to an id and returns the quest', async () => {
       prisma.quest.findUnique.mockResolvedValue(questRow);
 
       await expect(service.findOneBySlug('morning-workout')).resolves.toEqual(
         questRow,
       );
 
-      expect(prisma.quest.findUnique).toHaveBeenCalledWith({
+      expect(prisma.quest.findUnique).toHaveBeenNthCalledWith(1, {
         where: { slug: 'morning-workout', deletedAt: null },
+        select: { id: true },
+      });
+      expect(prisma.quest.findUnique).toHaveBeenNthCalledWith(2, {
+        where: { id: 'q-1', deletedAt: null },
       });
     });
 

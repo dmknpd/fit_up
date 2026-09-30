@@ -2,12 +2,23 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AccessoriesPage {
+  items: [Accessory!]!
+  pagination: Pagination!
+}
+
 type Accessory {
   createdAt: DateTime!
   id: String!
   imgPath: String!
   name: String!
   updatedAt: DateTime!
+}
+
+type AccessoryOption {
+  id: String!
+  imgPath: String!
+  name: String!
 }
 
 type BodyMetric {
@@ -37,6 +48,17 @@ type Cat {
   updatedAt: DateTime!
 }
 
+type CatOption {
+  id: String!
+  imgPath: String!
+  name: String!
+}
+
+type CatsPage {
+  items: [Cat!]!
+  pagination: Pagination!
+}
+
 type Character {
   accessory: Accessory
   cat: Cat!
@@ -44,13 +66,7 @@ type Character {
   id: ID!
   updatedAt: DateTime!
   userId: String!
-  xpProgress: CharacterXpProgress!
-}
-
-type CharacterXpProgress {
-  currentXp: Int!
-  level: Int!
-  nextLevelXp: Int
+  xpProgress: XpProgress!
 }
 
 input CreateAccessoryInput {
@@ -279,9 +295,11 @@ type Profile {
 }
 
 type Query {
-  accessories: [Accessory!]!
+  accessories(limit: Int! = 12, page: Int! = 1): AccessoriesPage!
+  accessoryOptions: [AccessoryOption!]!
   activeWorkoutSession: WorkoutSession
-  cats: [Cat!]!
+  catOptions: [CatOption!]!
+  cats(limit: Int! = 12, page: Int! = 1): CatsPage!
   character: Character!
   checkUsername(username: String!): Boolean!
   equipments: [Equipment!]!
@@ -296,7 +314,7 @@ type Query {
   myQuests: [UserQuest!]!
   quest(slug: String!): Quest!
   questSlots: [QuestSlot!]!
-  quests: [Quest!]!
+  quests(limit: Int! = 12, page: Int! = 1): QuestsPage!
   workoutPlan(slug: String!): WorkoutPlan!
   workoutPlanOptions: [WorkoutPlanOption!]!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
@@ -340,6 +358,11 @@ type QuestSlot {
 enum QuestType {
   daily
   weekly
+}
+
+type QuestsPage {
+  items: [Quest!]!
+  pagination: Pagination!
 }
 
 enum Sex {
@@ -510,4 +533,10 @@ type WorkoutSessionsPage {
 type XpLevel {
   level: Float!
   xpRequired: Float!
+}
+
+type XpProgress {
+  currentXp: Int!
+  level: Int!
+  nextLevelXp: Int
 }

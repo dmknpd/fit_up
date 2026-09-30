@@ -3,8 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
+import { mockCacheService } from '../../cache/cache.testing';
+import {
+  registerCacheService,
+  resetCacheService,
+} from '../../cache/cache.registry';
 import { PrismaService } from '../../prisma/prisma.service';
-import type { StorageService } from '../../storage/storage.service';
+import type { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import {
   CreateWorkoutPlanInput,
   UpdateWorkoutPlanInput,
@@ -15,7 +20,8 @@ describe('WorkoutPlanService', () => {
   let service: WorkoutPlanService;
 
   const prisma = mockDeep<PrismaService>();
-  const storage = mockDeep<StorageService>();
+  const storageQueue = mockDeep<StorageQueueService>();
+  const cache = mockCacheService();
 
   const exercise = {
     exerciseId: 'ex-1',
@@ -39,13 +45,26 @@ describe('WorkoutPlanService', () => {
 
   const plan = { ...planRow, exercises: [] };
 
+  const planExercise = {
+    id: 'wpe-1',
+    workoutPlanId: 'p-1',
+    exerciseId: 'ex-1',
+    targetSets: 3,
+    targetReps: null,
+    targetDurationSeconds: null,
+    restSeconds: 60,
+    orderIndex: 1,
+  };
+
   beforeEach(() => {
     mockReset(prisma);
-    mockReset(storage);
-    service = new WorkoutPlanService(prisma, storage);
+    mockReset(storageQueue);
+    registerCacheService(cache);
+    service = new WorkoutPlanService(prisma, storageQueue);
   });
 
   afterEach(() => {
+    resetCacheService();
     vi.useRealTimers();
   });
 
@@ -162,10 +181,10 @@ describe('WorkoutPlanService', () => {
         },
         include: workoutPlanInclude,
       });
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
 
-    it('removes the previous image when it is replaced', async () => {
+    it('deletes the previous image when it is replaced', async () => {
       prisma.workoutPlan.findUnique.mockResolvedValue({
         ...planRow,
         imagePath: 'old.png',
@@ -174,10 +193,10 @@ describe('WorkoutPlanService', () => {
 
       await service.update({ ...input, imagePath: 'new.png' });
 
-      expect(storage.removeFile).toHaveBeenCalledWith('old.png');
+      expect(storageQueue.delete).toHaveBeenCalledWith('old.png');
     });
 
-    it('does not remove the image when it stays the same', async () => {
+    it('does not delete the image when it stays the same', async () => {
       prisma.workoutPlan.findUnique.mockResolvedValue({
         ...planRow,
         imagePath: 'same.png',
@@ -186,7 +205,7 @@ describe('WorkoutPlanService', () => {
 
       await service.update({ ...input, imagePath: 'same.png' });
 
-      expect(storage.removeFile).not.toHaveBeenCalled();
+      expect(storageQueue.delete).not.toHaveBeenCalled();
     });
   });
 
@@ -240,11 +259,86 @@ describe('WorkoutPlanService', () => {
     });
   });
 
-  describe('findOneOrThrow', () => {
+  describe('findPlanExerciseOrThrow', () => {
+    it('returns the target sets and rest for the exercise in the plan', async () => {
+      prisma.workoutPlanExercise.findFirst.mockResolvedValue(planExercise);
+
+      await expect(
+        service.findPlanExerciseOrThrow('p-1', 'ex-1'),
+      ).resolves.toEqual(planExercise);
+
+      expect(prisma.workoutPlanExercise.findFirst).toHaveBeenCalledWith({
+        where: { workoutPlanId: 'p-1', exerciseId: 'ex-1' },
+        select: { targetSets: true, restSeconds: true },
+      });
+    });
+
+    it('throws NotFoundException when the exercise is not in the plan', async () => {
+      prisma.workoutPlanExercise.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.findPlanExerciseOrThrow('p-1', 'ex-1'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('assertExists', () => {
+    it('resolves when the plan exists and is not deleted', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(planRow);
+
+      await expect(service.assertExists('p-1')).resolves.toBeUndefined();
+
+      expect(prisma.workoutPlan.findUnique).toHaveBeenCalledWith({
+        where: { id: 'p-1', deletedAt: null },
+        select: { id: true },
+      });
+    });
+
+    it('throws NotFoundException when the plan is missing', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(null);
+
+      await expect(service.assertExists('nope')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('findProgressTargetsOrThrow', () => {
+    it('returns the xp reward and the summed target sets', async () => {
+      const planWithTargets = {
+        ...planRow,
+        exercises: [{ targetSets: 3 }, { targetSets: 4 }],
+      };
+      prisma.workoutPlan.findUnique.mockResolvedValue(planWithTargets);
+
+      await expect(service.findProgressTargetsOrThrow('p-1')).resolves.toEqual({
+        xpReward: 100,
+        totalTargetSets: 7,
+      });
+
+      expect(prisma.workoutPlan.findUnique).toHaveBeenCalledWith({
+        where: { id: 'p-1' },
+        select: {
+          xpReward: true,
+          exercises: { select: { targetSets: true } },
+        },
+      });
+    });
+
+    it('throws NotFoundException when the plan does not exist', async () => {
+      prisma.workoutPlan.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.findProgressTargetsOrThrow('nope'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('findByIdOrThrow', () => {
     it('returns the plan when found', async () => {
       prisma.workoutPlan.findUnique.mockResolvedValue(plan);
 
-      await expect(service.findOneOrThrow('p-1')).resolves.toEqual(plan);
+      await expect(service.findByIdOrThrow('p-1')).resolves.toEqual(plan);
 
       expect(prisma.workoutPlan.findUnique).toHaveBeenCalledWith({
         where: { id: 'p-1', deletedAt: null },
@@ -255,7 +349,7 @@ describe('WorkoutPlanService', () => {
     it('throws NotFoundException when the plan is not found', async () => {
       prisma.workoutPlan.findUnique.mockResolvedValue(null);
 
-      await expect(service.findOneOrThrow('nope')).rejects.toBeInstanceOf(
+      await expect(service.findByIdOrThrow('nope')).rejects.toBeInstanceOf(
         NotFoundException,
       );
     });
@@ -263,14 +357,20 @@ describe('WorkoutPlanService', () => {
 
   describe('findOneBySlug', () => {
     it('returns the plan when found by slug', async () => {
-      prisma.workoutPlan.findUnique.mockResolvedValue(plan);
+      prisma.workoutPlan.findUnique
+        .mockResolvedValueOnce(planRow)
+        .mockResolvedValueOnce(plan);
 
       await expect(service.findOneBySlug('push-day-prime')).resolves.toEqual(
         plan,
       );
 
-      expect(prisma.workoutPlan.findUnique).toHaveBeenCalledWith({
+      expect(prisma.workoutPlan.findUnique).toHaveBeenNthCalledWith(1, {
         where: { slug: 'push-day-prime', deletedAt: null },
+        select: { id: true },
+      });
+      expect(prisma.workoutPlan.findUnique).toHaveBeenNthCalledWith(2, {
+        where: { id: 'p-1', deletedAt: null },
         include: workoutPlanInclude,
       });
     });

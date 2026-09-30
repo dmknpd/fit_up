@@ -1,26 +1,44 @@
 'use client';
 
+import { startTransition, useState } from 'react';
 import { useSuspenseQuery } from '@apollo/client/react';
 
 import { EmptyBanner } from '@/components/atoms/EmptyBanner';
+import { Pagination } from '@/components/molecules/Pagination';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AccessoryListItem } from './accessory-list-item';
-import { GetAccessoriesQuery } from './accessory-list.queries';
+import {
+  ACCESSORIES_PAGE_SIZE,
+  GetAccessoriesQuery,
+} from './accessory-list.queries';
 
 export const AccessoryList = () => {
-  const { data } = useSuspenseQuery(GetAccessoriesQuery);
-  const { accessories } = data;
+  const [page, setPage] = useState(1);
+  const { data } = useSuspenseQuery(GetAccessoriesQuery, {
+    variables: { page, limit: ACCESSORIES_PAGE_SIZE },
+  });
+  const { items, pagination } = data.accessories;
 
-  if (accessories.length === 0) {
+  if (items.length === 0) {
     return <EmptyBanner title="No accessories yet." />;
   }
 
   return (
-    <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {accessories.map((accessory) => (
-        <AccessoryListItem key={accessory.id} accessory={accessory} />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-4">
+      <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((accessory) => (
+          <AccessoryListItem key={accessory.id} accessory={accessory} />
+        ))}
+      </ul>
+
+      <Pagination
+        page={page}
+        totalPages={pagination.totalPages}
+        onPageChange={(nextPage) => {
+          startTransition(() => setPage(nextPage));
+        }}
+      />
+    </div>
   );
 };
 

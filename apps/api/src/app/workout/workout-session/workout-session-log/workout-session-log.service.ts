@@ -1,8 +1,4 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '../../../prisma/generated/client';
 import { PrismaService } from '../../../prisma/prisma.service';
 import {
@@ -14,49 +10,26 @@ import {
 export class WorkoutSessionLogService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async completeSet(userId: string, input: LogWorkoutSetInput) {
-    const session = await this.prisma.workoutSession.findFirst({
-      where: { id: input.workoutSessionId, userId, endedAt: null },
-      select: { id: true, workoutPlanId: true },
+  async countBySession(workoutSessionId: string) {
+    return this.prisma.workoutSessionLog.count({
+      where: { workoutSessionId },
     });
+  }
 
-    if (!session) {
-      throw new NotFoundException('Active workout session not found');
-    }
-
-    const planExercise = await this.prisma.workoutPlanExercise.findFirst({
-      where: {
-        workoutPlanId: session.workoutPlanId,
-        exerciseId: input.exerciseId,
-      },
-      select: { targetSets: true, restSeconds: true },
+  async countBySessionAndExercise(
+    workoutSessionId: string,
+    exerciseId: string,
+  ) {
+    return this.prisma.workoutSessionLog.count({
+      where: { workoutSessionId, exerciseId },
     });
+  }
 
-    if (!planExercise) {
-      throw new NotFoundException(
-        `Exercise "${input.exerciseId}" not found in this workout plan`,
-      );
-    }
-
-    const setCount = await this.prisma.workoutSessionLog.count({
-      where: {
-        workoutSessionId: session.id,
-        exerciseId: input.exerciseId,
-      },
-    });
-
-    const setNumber = setCount + 1;
-
-    if (setNumber > planExercise.targetSets) {
-      throw new ConflictException(
-        `All ${planExercise.targetSets} sets for this exercise are already logged`,
-      );
-    }
-
+  async create(input: LogWorkoutSetInput, setNumber: number) {
     try {
       const log = await this.prisma.workoutSessionLog.create({
         data: {
-          workoutSessionId: session.id,
+          workoutSessionId: input.workoutSessionId,
           exerciseId: input.exerciseId,
           setNumber,
           reps: input.reps,

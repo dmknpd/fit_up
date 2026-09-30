@@ -25,11 +25,11 @@ export class StorageService {
     });
   }
 
-  async removeFile(path: string): Promise<boolean> {
-    return this.removeFiles([path]);
+  async deleteFile(path: string): Promise<boolean> {
+    return this.deleteFiles([path]);
   }
 
-  async removeFiles(paths: string[]): Promise<boolean> {
+  async deleteFiles(paths: string[]): Promise<boolean> {
     if (paths.length === 0) return true;
 
     const { error } = await this.client.storage.from(this.bucket).remove(paths);

@@ -1,13 +1,21 @@
 import { Module } from '@nestjs/common';
 import { CharacterModule } from '../character/character.module';
-import { ProfileModule } from './profile/profile.module';
-import { BodyMetricModule } from './body-metric/body-metric.module';
+import { BodyMetricResolver } from './body-metric/body-metric.resolver';
+import { BodyMetricService } from './body-metric/body-metric.service';
+import { ProfileResolver } from './profile/profile.resolver';
+import { ProfileService } from './profile/profile.service';
 import { UserResolver } from './user.resolver';
 import { UserService } from './user.service';
 
 @Module({
-  imports: [ProfileModule, BodyMetricModule, CharacterModule],
-  providers: [UserResolver, UserService],
-  exports: [ProfileModule, BodyMetricModule],
+  imports: [CharacterModule],
+  providers: [
+    UserResolver,
+    UserService,
+    ProfileResolver,
+    ProfileService,
+    BodyMetricResolver,
+    BodyMetricService,
+  ],
 })
 export class UserModule {}

@@ -1,5 +1,6 @@
 import { Field, ID, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
 import { QuestGoal, QuestType } from '../prisma/generated/enums';
+import { Pagination } from '../../common/graphql/pagination.model';
 
 registerEnumType(QuestType, { name: 'QuestType' });
 registerEnumType(QuestGoal, { name: 'QuestGoal' });
@@ -44,4 +45,13 @@ export class Quest {
 
   @Field(() => Date, { nullable: true })
   deletedAt!: Date | null;
+}
+
+@ObjectType()
+export class QuestsPage {
+  @Field(() => [Quest])
+  items!: Quest[];
+
+  @Field(() => Pagination)
+  pagination!: Pagination;
 }

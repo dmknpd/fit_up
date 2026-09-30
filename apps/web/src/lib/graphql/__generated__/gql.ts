@@ -18,16 +18,16 @@ type Documents = {
     "\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": typeof types.CreateAccessoryDocument,
     "\n  mutation UpdateAccessory($input: UpdateAccessoryInput!) {\n    updateAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": typeof types.UpdateAccessoryDocument,
     "\n  fragment AccessoryListItem_Accessory on Accessory {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": typeof types.AccessoryListItem_AccessoryFragmentDoc,
-    "\n  query Accessories {\n    accessories {\n      ...AccessoryListItem_Accessory\n    }\n  }\n": typeof types.AccessoriesDocument,
+    "\n  query Accessories($page: Int, $limit: Int) {\n    accessories(page: $page, limit: $limit) {\n      items {\n        ...AccessoryListItem_Accessory\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.AccessoriesDocument,
     "\n  mutation DeleteAccessory($id: String!) {\n    deleteAccessory(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteAccessoryDocument,
     "\n  fragment CatForm_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": typeof types.CatForm_CatFragmentDoc,
     "\n  mutation CreateCat($input: CreateCatInput!) {\n    createCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n": typeof types.CreateCatDocument,
     "\n  mutation UpdateCat($input: UpdateCatInput!) {\n    updateCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n": typeof types.UpdateCatDocument,
     "\n  fragment CatListItem_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": typeof types.CatListItem_CatFragmentDoc,
-    "\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n": typeof types.CatsDocument,
+    "\n  query Cats($page: Int, $limit: Int) {\n    cats(page: $page, limit: $limit) {\n      items {\n        ...CatListItem_Cat\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.CatsDocument,
     "\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteCatDocument,
     "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterPreview_CharacterFragmentDoc,
-    "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CharacterBuilderDocument,
+    "\n  query CharacterBuilder {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.CharacterBuilderDocument,
     "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": typeof types.UpdateCharacterDocument,
     "\n  fragment CharacterSummary_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n    xpProgress {\n      currentXp\n      level\n      nextLevelXp\n    }\n  }\n": typeof types.CharacterSummary_CharacterFragmentDoc,
     "\n  query Character {\n    character {\n      ...CharacterSummary_Character\n    }\n  }\n": typeof types.CharacterDocument,
@@ -72,7 +72,7 @@ type Documents = {
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": typeof types.CheckUsernameDocument,
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": typeof types.OnboardDocument,
-    "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterOptionsDocument,
+    "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterOptionsDocument,
     "\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n": typeof types.QuestSlotForm_QuestSlotFragmentDoc,
     "\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n": typeof types.CreateQuestSlotDocument,
     "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteQuestSlotDocument,
@@ -85,7 +85,7 @@ type Documents = {
     "\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.UpdateQuestDocument,
     "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.QuestDocument,
     "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n": typeof types.QuestListItem_QuestFragmentDoc,
-    "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n": typeof types.QuestsDocument,
+    "\n  query Quests($page: Int, $limit: Int) {\n    quests(page: $page, limit: $limit) {\n      items {\n        ...QuestListItem_Quest\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.QuestsDocument,
     "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteQuestDocument,
     "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n": typeof types.UserQuestListItem_UserQuestFragmentDoc,
     "\n  query MyQuests {\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": typeof types.MyQuestsDocument,
@@ -127,16 +127,16 @@ const documents: Documents = {
     "\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": types.CreateAccessoryDocument,
     "\n  mutation UpdateAccessory($input: UpdateAccessoryInput!) {\n    updateAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": types.UpdateAccessoryDocument,
     "\n  fragment AccessoryListItem_Accessory on Accessory {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": types.AccessoryListItem_AccessoryFragmentDoc,
-    "\n  query Accessories {\n    accessories {\n      ...AccessoryListItem_Accessory\n    }\n  }\n": types.AccessoriesDocument,
+    "\n  query Accessories($page: Int, $limit: Int) {\n    accessories(page: $page, limit: $limit) {\n      items {\n        ...AccessoryListItem_Accessory\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.AccessoriesDocument,
     "\n  mutation DeleteAccessory($id: String!) {\n    deleteAccessory(id: $id) {\n      id\n    }\n  }\n": types.DeleteAccessoryDocument,
     "\n  fragment CatForm_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": types.CatForm_CatFragmentDoc,
     "\n  mutation CreateCat($input: CreateCatInput!) {\n    createCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n": types.CreateCatDocument,
     "\n  mutation UpdateCat($input: UpdateCatInput!) {\n    updateCat(input: $input) {\n      ...CatForm_Cat\n    }\n  }\n": types.UpdateCatDocument,
     "\n  fragment CatListItem_Cat on Cat {\n    id\n    name\n    imgPath\n    createdAt\n    updatedAt\n  }\n": types.CatListItem_CatFragmentDoc,
-    "\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n": types.CatsDocument,
+    "\n  query Cats($page: Int, $limit: Int) {\n    cats(page: $page, limit: $limit) {\n      items {\n        ...CatListItem_Cat\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.CatsDocument,
     "\n  mutation DeleteCat($id: String!) {\n    deleteCat(id: $id) {\n      id\n    }\n  }\n": types.DeleteCatDocument,
     "\n  fragment CharacterPreview_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterPreview_CharacterFragmentDoc,
-    "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CharacterBuilderDocument,
+    "\n  query CharacterBuilder {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n": types.CharacterBuilderDocument,
     "\n  mutation UpdateCharacter($input: UpdateCharacterInput!) {\n    updateCharacter(input: $input) {\n      ...CharacterPreview_Character\n    }\n  }\n": types.UpdateCharacterDocument,
     "\n  fragment CharacterSummary_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n    xpProgress {\n      currentXp\n      level\n      nextLevelXp\n    }\n  }\n": types.CharacterSummary_CharacterFragmentDoc,
     "\n  query Character {\n    character {\n      ...CharacterSummary_Character\n    }\n  }\n": types.CharacterDocument,
@@ -181,7 +181,7 @@ const documents: Documents = {
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": types.CheckUsernameDocument,
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": types.OnboardDocument,
-    "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterOptionsDocument,
+    "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterOptionsDocument,
     "\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n": types.QuestSlotForm_QuestSlotFragmentDoc,
     "\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n": types.CreateQuestSlotDocument,
     "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": types.DeleteQuestSlotDocument,
@@ -194,7 +194,7 @@ const documents: Documents = {
     "\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": types.UpdateQuestDocument,
     "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n": types.QuestDocument,
     "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n": types.QuestListItem_QuestFragmentDoc,
-    "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n": types.QuestsDocument,
+    "\n  query Quests($page: Int, $limit: Int) {\n    quests(page: $page, limit: $limit) {\n      items {\n        ...QuestListItem_Quest\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.QuestsDocument,
     "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n": types.DeleteQuestDocument,
     "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n": types.UserQuestListItem_UserQuestFragmentDoc,
     "\n  query MyQuests {\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": types.MyQuestsDocument,
@@ -265,7 +265,7 @@ export function graphql(source: "\n  fragment AccessoryListItem_Accessory on Acc
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Accessories {\n    accessories {\n      ...AccessoryListItem_Accessory\n    }\n  }\n"): (typeof documents)["\n  query Accessories {\n    accessories {\n      ...AccessoryListItem_Accessory\n    }\n  }\n"];
+export function graphql(source: "\n  query Accessories($page: Int, $limit: Int) {\n    accessories(page: $page, limit: $limit) {\n      items {\n        ...AccessoryListItem_Accessory\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"): (typeof documents)["\n  query Accessories($page: Int, $limit: Int) {\n    accessories(page: $page, limit: $limit) {\n      items {\n        ...AccessoryListItem_Accessory\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -289,7 +289,7 @@ export function graphql(source: "\n  fragment CatListItem_Cat on Cat {\n    id\n
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n"): (typeof documents)["\n  query Cats {\n    cats {\n      ...CatListItem_Cat\n    }\n  }\n"];
+export function graphql(source: "\n  query Cats($page: Int, $limit: Int) {\n    cats(page: $page, limit: $limit) {\n      items {\n        ...CatListItem_Cat\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"): (typeof documents)["\n  query Cats($page: Int, $limit: Int) {\n    cats(page: $page, limit: $limit) {\n      items {\n        ...CatListItem_Cat\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -301,7 +301,7 @@ export function graphql(source: "\n  fragment CharacterPreview_Character on Char
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  query CharacterBuilder {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"];
+export function graphql(source: "\n  query CharacterBuilder {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"): (typeof documents)["\n  query CharacterBuilder {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n    character {\n      ...CharacterPreview_Character\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -481,7 +481,7 @@ export function graphql(source: "\n  mutation Onboard($input: OnboardInput!) {\n
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  query CharacterOptions {\n    cats {\n      id\n      name\n      imgPath\n    }\n    accessories {\n      id\n      name\n      imgPath\n    }\n  }\n"];
+export function graphql(source: "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -533,7 +533,7 @@ export function graphql(source: "\n  fragment QuestListItem_Quest on Quest {\n  
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n"): (typeof documents)["\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n"];
+export function graphql(source: "\n  query Quests($page: Int, $limit: Int) {\n    quests(page: $page, limit: $limit) {\n      items {\n        ...QuestListItem_Quest\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"): (typeof documents)["\n  query Quests($page: Int, $limit: Int) {\n    quests(page: $page, limit: $limit) {\n      items {\n        ...QuestListItem_Quest\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

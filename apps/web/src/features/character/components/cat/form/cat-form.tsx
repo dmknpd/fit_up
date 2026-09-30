@@ -20,8 +20,9 @@ import {
   getPublicImageUrl,
   uploadCatImage,
 } from '@/lib/supabase/storage';
-import { appendToCache, updateInCache } from '@/lib/apollo/cache';
+import { updateInCache } from '@/lib/apollo/cache';
 import type { CatForm_CatFragment } from '@/lib/graphql/__generated__/graphql';
+import { GetCatsQuery } from '../list/cat-list.queries';
 import {
   CatForm_Cat,
   CreateCatMutation,
@@ -45,9 +46,7 @@ export const CatForm = ({ cat, onClose }: CatFormProps) => {
   const [createCat, { loading: createLoading }] = useMutation(
     CreateCatMutation,
     {
-      update(cache, { data }) {
-        appendToCache(cache, 'cats', data?.createCat, CatForm_Cat);
-      },
+      refetchQueries: [GetCatsQuery],
     },
   );
 

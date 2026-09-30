@@ -19,6 +19,7 @@ import {
   StartWorkoutSessionInput,
 } from './workout-session.input';
 import { WorkoutSession, WorkoutSessionsPage } from './workout-session.model';
+import { LogWorkoutSetInput } from './workout-session-log/workout-session-log.input';
 import { WorkoutSessionLog } from './workout-session-log/workout-session-log.model';
 import { WorkoutSessionService } from './workout-session.service';
 
@@ -29,7 +30,7 @@ export class WorkoutSessionResolver {
 
   @Query(() => WorkoutSession)
   workoutSession(@CurrentUser('id') userId: string, @Args('id') id: string) {
-    return this.workoutSessionService.findOneOrThrow(userId, id);
+    return this.workoutSessionService.findByIdOrThrow(userId, id);
   }
 
   @Query(() => WorkoutSessionsPage)
@@ -61,6 +62,14 @@ export class WorkoutSessionResolver {
     return this.workoutSessionService.end(userId, input.id);
   }
 
+  @Mutation(() => WorkoutSessionLog)
+  completeWorkoutSet(
+    @CurrentUser('id') userId: string,
+    @Args('input') input: LogWorkoutSetInput,
+  ) {
+    return this.workoutSessionService.completeSet(userId, input);
+  }
+
   // Resolve Fields
   @ResolveField(() => WorkoutPlan)
   workoutPlan(
@@ -77,6 +86,11 @@ export class WorkoutSessionResolver {
 
   @ResolveField(() => Int)
   async xpProgress(@Parent() session: WorkoutSession) {
+    // Recalculate XP only for active sessions; completed sessions use stored XP.
+    if (session.endedAt) {
+      return session.xpAwarded;
+    }
+
     const { xpAwarded } = await this.workoutSessionService.calculateProgress(
       session.workoutPlanId,
       session.id,

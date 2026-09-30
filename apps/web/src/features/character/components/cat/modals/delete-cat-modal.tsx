@@ -4,9 +4,9 @@ import type { ReactElement } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
-import { removeFromCache } from '@/lib/apollo/cache';
 import type { CatListItem_CatFragment } from '@/lib/graphql/__generated__/graphql';
 import { graphql } from '@/lib/graphql/__generated__';
+import { GetCatsQuery } from '../list/cat-list.queries';
 
 const DeleteCatMutation = graphql(`
   mutation DeleteCat($id: String!) {
@@ -23,9 +23,7 @@ interface DeleteCatModalProps {
 
 export const DeleteCatModal = ({ trigger, cat }: DeleteCatModalProps) => {
   const [deleteCat, { loading }] = useMutation(DeleteCatMutation, {
-    update(cache) {
-      removeFromCache(cache, 'cats', cat.id);
-    },
+    refetchQueries: [GetCatsQuery],
     onCompleted: () => {
       toast.success(`Cat "${cat.name}" deleted`);
     },
