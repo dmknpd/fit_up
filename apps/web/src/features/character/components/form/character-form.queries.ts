@@ -23,7 +23,7 @@ export const CharacterBuilderQuery = graphql(`
       name
       imgPath
     }
-    accessories {
+    accessoryOptions {
       id
       name
       imgPath

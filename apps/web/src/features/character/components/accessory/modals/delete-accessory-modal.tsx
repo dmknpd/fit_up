@@ -4,9 +4,9 @@ import type { ReactElement } from 'react';
 import { useMutation } from '@apollo/client/react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
-import { removeFromCache } from '@/lib/apollo/cache';
 import type { AccessoryListItem_AccessoryFragment } from '@/lib/graphql/__generated__/graphql';
 import { graphql } from '@/lib/graphql/__generated__';
+import { GetAccessoriesQuery } from '../list/accessory-list.queries';
 
 const DeleteAccessoryMutation = graphql(`
   mutation DeleteAccessory($id: String!) {
@@ -26,9 +26,7 @@ export const DeleteAccessoryModal = ({
   accessory,
 }: DeleteAccessoryModalProps) => {
   const [deleteAccessory, { loading }] = useMutation(DeleteAccessoryMutation, {
-    update(cache) {
-      removeFromCache(cache, 'accessories', accessory.id);
-    },
+    refetchQueries: [GetAccessoriesQuery],
     onCompleted: () => {
       toast.success(`Accessory "${accessory.name}" deleted`);
     },

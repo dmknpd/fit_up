@@ -12,7 +12,7 @@ export function UpdateCharacterForm() {
     <CharacterForm
       character={data.character!}
       cats={data.catOptions}
-      accessories={data.accessories}
+      accessories={data.accessoryOptions}
     />
   );
 }

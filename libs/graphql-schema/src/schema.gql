@@ -2,12 +2,23 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AccessoriesPage {
+  items: [Accessory!]!
+  pagination: Pagination!
+}
+
 type Accessory {
   createdAt: DateTime!
   id: String!
   imgPath: String!
   name: String!
   updatedAt: DateTime!
+}
+
+type AccessoryOption {
+  id: String!
+  imgPath: String!
+  name: String!
 }
 
 type BodyMetric {
@@ -284,7 +295,8 @@ type Profile {
 }
 
 type Query {
-  accessories: [Accessory!]!
+  accessories(limit: Int! = 12, page: Int! = 1): AccessoriesPage!
+  accessoryOptions: [AccessoryOption!]!
   activeWorkoutSession: WorkoutSession
   catOptions: [CatOption!]!
   cats(limit: Int! = 12, page: Int! = 1): CatsPage!
