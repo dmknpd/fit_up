@@ -1,0 +1,83 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PaginationArgs } from '../../common/graphql/pagination.args';
+import { NotificationType } from '../prisma/generated/enums';
+import { PrismaService } from '../prisma/prisma.service';
+
+export interface CreateNotificationParams {
+  userId: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+}
+
+@Injectable()
+export class NotificationService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  create(params: CreateNotificationParams) {
+    return this.prisma.notification.create({ data: params });
+  }
+
+  async findPaginated(userId: string, input: PaginationArgs) {
+    const { page, limit } = input;
+    const skip = (page - 1) * limit;
+    const where = { userId };
+
+    const [items, totalCount] = await Promise.all([
+      this.prisma.notification.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.notification.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / limit);
+
+    return {
+      items,
+      pagination: { page, limit, totalCount, totalPages },
+    };
+  }
+
+  countUnread(userId: string) {
+    return this.prisma.notification.count({
+      where: { userId, readAt: null },
+    });
+  }
+
+  async findByIdOrThrow(userId: string, id: string) {
+    const notification = await this.prisma.notification.findFirst({
+      where: { id, userId },
+    });
+
+    if (!notification) {
+      throw new NotFoundException(`Notification with id "${id}" not found`);
+    }
+
+    return notification;
+  }
+
+  async markAsRead(userId: string, id: string) {
+    const notification = await this.findByIdOrThrow(userId, id);
+
+    if (notification.readAt) {
+      return notification;
+    }
+
+    return this.prisma.notification.update({
+      where: { id },
+      data: { readAt: new Date() },
+    });
+  }
+
+  async markAllAsRead(userId: string) {
+    const { count } = await this.prisma.notification.updateMany({
+      where: { userId, readAt: null },
+      data: { readAt: new Date() },
+    });
+
+    return count;
+  }
+}

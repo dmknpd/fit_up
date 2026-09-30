@@ -1,0 +1,190 @@
+import { NotFoundException } from '@nestjs/common';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockDeep, mockReset } from 'vitest-mock-extended';
+
+import { NotificationType } from '../prisma/generated/enums';
+import { PrismaService } from '../prisma/prisma.service';
+import {
+  CreateNotificationParams,
+  NotificationService,
+} from './notification.service';
+
+describe('NotificationService', () => {
+  let service: NotificationService;
+
+  const prisma = mockDeep<PrismaService>();
+
+  const notificationRow = {
+    id: 'n-1',
+    userId: 'u-1',
+    type: NotificationType.quest_completed,
+    title: 'Quest completed',
+    message: 'You completed "Morning Workout"',
+    readAt: null,
+    createdAt: new Date('2026-01-15T10:00:00Z'),
+  };
+
+  beforeEach(() => {
+    mockReset(prisma);
+    service = new NotificationService(prisma);
+  });
+
+  describe('create', () => {
+    const params: CreateNotificationParams = {
+      userId: 'u-1',
+      type: NotificationType.quest_completed,
+      title: 'Quest completed',
+      message: 'You completed "Morning Workout"',
+    };
+
+    it('creates a notification for the given user', async () => {
+      prisma.notification.create.mockResolvedValue(notificationRow);
+
+      await expect(service.create(params)).resolves.toEqual(notificationRow);
+
+      expect(prisma.notification.create).toHaveBeenCalledWith({
+        data: params,
+      });
+    });
+  });
+
+  describe('findPaginated', () => {
+    it('returns the requested page of a users notifications ordered by createdAt', async () => {
+      prisma.notification.findMany.mockResolvedValue([notificationRow]);
+      prisma.notification.count.mockResolvedValue(42);
+
+      await expect(
+        service.findPaginated('u-1', { page: 2, limit: 20 }),
+      ).resolves.toEqual({
+        items: [notificationRow],
+        pagination: {
+          page: 2,
+          limit: 20,
+          totalCount: 42,
+          totalPages: 3,
+        },
+      });
+
+      expect(prisma.notification.findMany).toHaveBeenCalledWith({
+        where: { userId: 'u-1' },
+        skip: 20,
+        take: 20,
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(prisma.notification.count).toHaveBeenCalledWith({
+        where: { userId: 'u-1' },
+      });
+    });
+
+    it('returns zero total pages when the user has no notifications', async () => {
+      prisma.notification.findMany.mockResolvedValue([]);
+      prisma.notification.count.mockResolvedValue(0);
+
+      await expect(
+        service.findPaginated('u-1', { page: 1, limit: 20 }),
+      ).resolves.toEqual({
+        items: [],
+        pagination: {
+          page: 1,
+          limit: 20,
+          totalCount: 0,
+          totalPages: 0,
+        },
+      });
+    });
+  });
+
+  describe('countUnread', () => {
+    it('counts only the unread notifications of the user', async () => {
+      prisma.notification.count.mockResolvedValue(3);
+
+      await expect(service.countUnread('u-1')).resolves.toBe(3);
+
+      expect(prisma.notification.count).toHaveBeenCalledWith({
+        where: { userId: 'u-1', readAt: null },
+      });
+    });
+  });
+
+  describe('findByIdOrThrow', () => {
+    it('returns the notification scoped to the user', async () => {
+      prisma.notification.findFirst.mockResolvedValue(notificationRow);
+
+      await expect(service.findByIdOrThrow('u-1', 'n-1')).resolves.toEqual(
+        notificationRow,
+      );
+
+      expect(prisma.notification.findFirst).toHaveBeenCalledWith({
+        where: { id: 'n-1', userId: 'u-1' },
+      });
+    });
+
+    it('throws NotFoundException when the notification does not belong to the user', async () => {
+      prisma.notification.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.findByIdOrThrow('u-1', 'n-1'),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('markAsRead', () => {
+    it('sets readAt on an unread notification', async () => {
+      const readAt = new Date('2026-01-15T11:00:00Z');
+      vi.useFakeTimers({ now: readAt });
+      prisma.notification.findFirst.mockResolvedValue(notificationRow);
+      prisma.notification.update.mockResolvedValue({
+        ...notificationRow,
+        readAt,
+      });
+
+      await expect(service.markAsRead('u-1', 'n-1')).resolves.toEqual({
+        ...notificationRow,
+        readAt,
+      });
+
+      expect(prisma.notification.update).toHaveBeenCalledWith({
+        where: { id: 'n-1' },
+        data: { readAt },
+      });
+
+      vi.useRealTimers();
+    });
+
+    it('does not update an already read notification', async () => {
+      const readAt = new Date('2026-01-15T11:00:00Z');
+      const readRow = { ...notificationRow, readAt };
+      prisma.notification.findFirst.mockResolvedValue(readRow);
+
+      await expect(service.markAsRead('u-1', 'n-1')).resolves.toEqual(readRow);
+
+      expect(prisma.notification.update).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException when the notification does not exist', async () => {
+      prisma.notification.findFirst.mockResolvedValue(null);
+
+      await expect(service.markAsRead('u-1', 'n-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(prisma.notification.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('markAllAsRead', () => {
+    it('marks every unread notification of the user as read', async () => {
+      const readAt = new Date('2026-01-15T11:00:00Z');
+      vi.useFakeTimers({ now: readAt });
+      prisma.notification.updateMany.mockResolvedValue({ count: 4 });
+
+      await expect(service.markAllAsRead('u-1')).resolves.toBe(4);
+
+      expect(prisma.notification.updateMany).toHaveBeenCalledWith({
+        where: { userId: 'u-1', readAt: null },
+        data: { readAt },
+      });
+
+      vi.useRealTimers();
+    });
+  });
+});
