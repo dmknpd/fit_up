@@ -1,7 +1,12 @@
 import { NotFoundException } from '@nestjs/common';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import { mockCacheService } from '../cache/cache.testing';
+import {
+  registerCacheService,
+  resetCacheService,
+} from '../cache/cache.registry';
 import { QuestGoal, QuestType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateQuestInput, UpdateQuestInput } from './quest.input';
@@ -11,6 +16,7 @@ describe('QuestService', () => {
   let service: QuestService;
 
   const prisma = mockDeep<PrismaService>();
+  const cache = mockCacheService();
 
   const questRow = {
     id: 'q-1',
@@ -30,10 +36,12 @@ describe('QuestService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
+    registerCacheService(cache);
     service = new QuestService(prisma);
   });
 
   afterEach(() => {
+    resetCacheService();
     vi.useRealTimers();
   });
 
@@ -146,29 +154,15 @@ describe('QuestService', () => {
     });
   });
 
-  describe('findById', () => {
-    it('returns the quest with the given id', async () => {
-      prisma.quest.findUnique.mockResolvedValue(questRow);
-
-      await expect(service.findById('q-1')).resolves.toEqual(questRow);
-
-      expect(prisma.quest.findUnique).toHaveBeenCalledWith({
-        where: { id: 'q-1', deletedAt: null },
-      });
-    });
-
-    it('returns null when the quest does not exist', async () => {
-      prisma.quest.findUnique.mockResolvedValue(null);
-
-      await expect(service.findById('q-1')).resolves.toBeNull();
-    });
-  });
-
   describe('findByIdOrThrow', () => {
     it('returns the quest with the given id', async () => {
       prisma.quest.findUnique.mockResolvedValue(questRow);
 
       await expect(service.findByIdOrThrow('q-1')).resolves.toEqual(questRow);
+
+      expect(prisma.quest.findUnique).toHaveBeenCalledWith({
+        where: { id: 'q-1', deletedAt: null },
+      });
     });
 
     it('throws NotFoundException when the quest does not exist', async () => {
@@ -181,15 +175,19 @@ describe('QuestService', () => {
   });
 
   describe('findOneBySlug', () => {
-    it('returns the quest with the given slug', async () => {
+    it('resolves the slug to an id and returns the quest', async () => {
       prisma.quest.findUnique.mockResolvedValue(questRow);
 
       await expect(service.findOneBySlug('morning-workout')).resolves.toEqual(
         questRow,
       );
 
-      expect(prisma.quest.findUnique).toHaveBeenCalledWith({
+      expect(prisma.quest.findUnique).toHaveBeenNthCalledWith(1, {
         where: { slug: 'morning-workout', deletedAt: null },
+        select: { id: true },
+      });
+      expect(prisma.quest.findUnique).toHaveBeenNthCalledWith(2, {
+        where: { id: 'q-1', deletedAt: null },
       });
     });
 

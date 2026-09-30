@@ -4,12 +4,25 @@ import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { Prisma } from '../prisma/generated/client';
 import { QuestType } from '../prisma/generated/enums';
 import { slugify } from '../../common/utils';
+import { CacheTtl } from '../cache/cache.constants';
+import { Cacheable, CacheEvict } from '../cache/cache.decorators';
+import { createCacheGeneration } from '../cache/cache.generation';
 import { CreateQuestInput, UpdateQuestInput } from './quest.input';
+
+const pageCacheKeys = createCacheGeneration('quest:page');
+
+export const QuestCacheKeys = {
+  byId: (id: string) => `quest:id:${id}`,
+
+  page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
+  pageGeneration: pageCacheKeys.generationKey,
+} as const;
 
 @Injectable()
 export class QuestService {
   constructor(private readonly prisma: PrismaService) {}
 
+  @CacheEvict(QuestCacheKeys.pageGeneration)
   async create(input: CreateQuestInput) {
     const slug = slugify(input.title);
 
@@ -18,6 +31,7 @@ export class QuestService {
     });
   }
 
+  @Cacheable(QuestCacheKeys.page, CacheTtl.OneMinute)
   async findPaginated(input: PaginationArgs) {
     const { page, limit } = input;
     const skip = (page - 1) * limit;
@@ -59,12 +73,6 @@ export class QuestService {
     return this.findMany({ where });
   }
 
-  async findById(id: string) {
-    return this.prisma.quest.findUnique({
-      where: { id, deletedAt: null },
-    });
-  }
-
   private findMany(args: Prisma.QuestFindManyArgs = {}) {
     return this.prisma.quest.findMany({
       ...args,
@@ -72,8 +80,11 @@ export class QuestService {
     });
   }
 
+  @Cacheable(QuestCacheKeys.byId)
   async findByIdOrThrow(id: string) {
-    const quest = await this.findById(id);
+    const quest = await this.prisma.quest.findUnique({
+      where: { id, deletedAt: null },
+    });
 
     if (!quest) {
       throw new NotFoundException(`Quest with id "${id}" not found`);
@@ -83,17 +94,21 @@ export class QuestService {
   }
 
   async findOneBySlug(slug: string) {
-    const quest = await this.prisma.quest.findUnique({
+    const found = await this.prisma.quest.findUnique({
       where: { slug, deletedAt: null },
+      select: { id: true },
     });
 
-    if (!quest) {
+    if (!found) {
       throw new NotFoundException(`Quest with slug "${slug}" not found`);
     }
 
-    return quest;
+    return this.findByIdOrThrow(found.id);
   }
 
+  @CacheEvict(QuestCacheKeys.pageGeneration, (input: UpdateQuestInput) =>
+    QuestCacheKeys.byId(input.id),
+  )
   async update(input: UpdateQuestInput) {
     const { id, ...data } = input;
     await this.findByIdOrThrow(id);
@@ -106,6 +121,7 @@ export class QuestService {
     });
   }
 
+  @CacheEvict(QuestCacheKeys.pageGeneration, QuestCacheKeys.byId)
   async delete(id: string) {
     return this.prisma.quest.update({
       where: { id },
