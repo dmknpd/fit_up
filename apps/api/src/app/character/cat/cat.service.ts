@@ -3,7 +3,21 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { Prisma } from '../../prisma/generated/client';
+import { CacheTtl } from '../../cache/cache.constants';
+import { Cacheable, CacheEvict } from '../../cache/cache.decorators';
+import { createCacheGeneration } from '../../cache/cache.generation';
 import { CreateCatInput, UpdateCatInput } from './cat.input';
+
+const pageCacheKeys = createCacheGeneration('cat:page');
+
+export const CatCacheKeys = {
+  byId: (id: string) => `cat:id:${id}`,
+
+  page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
+  pageGeneration: pageCacheKeys.generationKey,
+
+  options: 'cat:options',
+} as const;
 
 @Injectable()
 export class CatService {
@@ -12,10 +26,12 @@ export class CatService {
     private readonly storageQueue: StorageQueueService,
   ) {}
 
+  @CacheEvict(CatCacheKeys.pageGeneration, CatCacheKeys.options)
   async create(input: CreateCatInput) {
     return this.prisma.cat.create({ data: input });
   }
 
+  @Cacheable(CatCacheKeys.page, CacheTtl.OneMinute)
   async findPaginated(input: PaginationArgs) {
     const { page, limit } = input;
     const skip = (page - 1) * limit;
@@ -42,6 +58,7 @@ export class CatService {
     };
   }
 
+  @Cacheable(CatCacheKeys.options, CacheTtl.OneMinute)
   async findOptions() {
     return this.findMany({
       orderBy: { name: 'asc' },
@@ -56,6 +73,7 @@ export class CatService {
     });
   }
 
+  @Cacheable(CatCacheKeys.byId)
   async findByIdOrThrow(id: string) {
     const cat = await this.prisma.cat.findUnique({
       where: { id, deletedAt: null },
@@ -68,6 +86,11 @@ export class CatService {
     return cat;
   }
 
+  @CacheEvict(
+    CatCacheKeys.pageGeneration,
+    CatCacheKeys.options,
+    (input: UpdateCatInput) => CatCacheKeys.byId(input.id),
+  )
   async update(input: UpdateCatInput) {
     const { id, ...data } = input;
     const previousCat = await this.findByIdOrThrow(id);
@@ -85,6 +108,11 @@ export class CatService {
     return cat;
   }
 
+  @CacheEvict(
+    CatCacheKeys.pageGeneration,
+    CatCacheKeys.options,
+    CatCacheKeys.byId,
+  )
   async delete(id: string) {
     return this.prisma.cat.update({
       where: { id },

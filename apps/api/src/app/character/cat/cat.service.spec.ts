@@ -3,6 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PrismaService } from '../../prisma/prisma.service';
+import { mockCacheService } from '../../cache/cache.testing';
+import {
+  registerCacheService,
+  resetCacheService,
+} from '../../cache/cache.registry';
 import type { StorageQueueService } from '../../storage/queue/storage-queue.service';
 import { CreateCatInput, UpdateCatInput } from './cat.input';
 import { CatService } from './cat.service';
@@ -12,6 +17,7 @@ describe('CatService', () => {
 
   const prisma = mockDeep<PrismaService>();
   const storageQueue = mockDeep<StorageQueueService>();
+  const cache = mockCacheService();
 
   const catRow = {
     id: 'c-1',
@@ -25,10 +31,12 @@ describe('CatService', () => {
   beforeEach(() => {
     mockReset(prisma);
     mockReset(storageQueue);
+    registerCacheService(cache);
     service = new CatService(prisma, storageQueue);
   });
 
   afterEach(() => {
+    resetCacheService();
     vi.useRealTimers();
   });
 
