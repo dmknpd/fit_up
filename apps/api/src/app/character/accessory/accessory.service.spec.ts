@@ -60,21 +60,25 @@ describe('AccessoryService', () => {
     });
   });
 
-  describe('findById', () => {
+  describe('findByIdOrThrow', () => {
     it('returns the accessory with the given id', async () => {
       prisma.accessory.findUnique.mockResolvedValue(accessoryRow);
 
-      await expect(service.findById('a-1')).resolves.toEqual(accessoryRow);
+      await expect(service.findByIdOrThrow('a-1')).resolves.toEqual(
+        accessoryRow,
+      );
 
       expect(prisma.accessory.findUnique).toHaveBeenCalledWith({
         where: { id: 'a-1', deletedAt: null },
       });
     });
 
-    it('returns null when the accessory does not exist', async () => {
+    it('throws NotFoundException when the accessory does not exist', async () => {
       prisma.accessory.findUnique.mockResolvedValue(null);
 
-      await expect(service.findById('a-1')).resolves.toBeNull();
+      await expect(service.findByIdOrThrow('a-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
     });
   });
 

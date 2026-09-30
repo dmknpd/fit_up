@@ -60,21 +60,23 @@ describe('CatService', () => {
     });
   });
 
-  describe('findById', () => {
+  describe('findByIdOrThrow', () => {
     it('returns the cat with the given id', async () => {
       prisma.cat.findUnique.mockResolvedValue(catRow);
 
-      await expect(service.findById('c-1')).resolves.toEqual(catRow);
+      await expect(service.findByIdOrThrow('c-1')).resolves.toEqual(catRow);
 
       expect(prisma.cat.findUnique).toHaveBeenCalledWith({
         where: { id: 'c-1', deletedAt: null },
       });
     });
 
-    it('returns null when the cat does not exist', async () => {
+    it('throws NotFoundException when the cat does not exist', async () => {
       prisma.cat.findUnique.mockResolvedValue(null);
 
-      await expect(service.findById('c-1')).resolves.toBeNull();
+      await expect(service.findByIdOrThrow('c-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
     });
   });
 

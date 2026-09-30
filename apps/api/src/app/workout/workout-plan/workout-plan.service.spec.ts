@@ -334,11 +334,11 @@ describe('WorkoutPlanService', () => {
     });
   });
 
-  describe('findOneOrThrow', () => {
+  describe('findByIdOrThrow', () => {
     it('returns the plan when found', async () => {
       prisma.workoutPlan.findUnique.mockResolvedValue(plan);
 
-      await expect(service.findOneOrThrow('p-1')).resolves.toEqual(plan);
+      await expect(service.findByIdOrThrow('p-1')).resolves.toEqual(plan);
 
       expect(prisma.workoutPlan.findUnique).toHaveBeenCalledWith({
         where: { id: 'p-1', deletedAt: null },
@@ -349,7 +349,7 @@ describe('WorkoutPlanService', () => {
     it('throws NotFoundException when the plan is not found', async () => {
       prisma.workoutPlan.findUnique.mockResolvedValue(null);
 
-      await expect(service.findOneOrThrow('nope')).rejects.toBeInstanceOf(
+      await expect(service.findByIdOrThrow('nope')).rejects.toBeInstanceOf(
         NotFoundException,
       );
     });

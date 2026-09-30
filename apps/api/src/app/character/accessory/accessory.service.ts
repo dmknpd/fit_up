@@ -21,14 +21,10 @@ export class AccessoryService {
     });
   }
 
-  async findById(id: string) {
-    return this.prisma.accessory.findUnique({
+  async findByIdOrThrow(id: string) {
+    const accessory = await this.prisma.accessory.findUnique({
       where: { id, deletedAt: null },
     });
-  }
-
-  async findByIdOrThrow(id: string) {
-    const accessory = await this.findById(id);
 
     if (!accessory) {
       throw new NotFoundException(`Accessory with id "${id}" not found`);

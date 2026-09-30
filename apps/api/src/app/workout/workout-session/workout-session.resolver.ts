@@ -30,7 +30,7 @@ export class WorkoutSessionResolver {
 
   @Query(() => WorkoutSession)
   workoutSession(@CurrentUser('id') userId: string, @Args('id') id: string) {
-    return this.workoutSessionService.findOneOrThrow(userId, id);
+    return this.workoutSessionService.findByIdOrThrow(userId, id);
   }
 
   @Query(() => WorkoutSessionsPage)

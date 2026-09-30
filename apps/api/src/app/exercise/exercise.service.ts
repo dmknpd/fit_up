@@ -87,7 +87,7 @@ export class ExercisesService {
   }
 
   @Cacheable(ExerciseCacheKeys.byId)
-  async findOneOrThrow(id: string) {
+  async findByIdOrThrow(id: string) {
     const exercise = await this.prisma.exercise.findUnique({
       where: { id, deletedAt: null },
       include: exerciseInclude,
@@ -110,7 +110,7 @@ export class ExercisesService {
       throw new NotFoundException(`Exercise with slug "${slug}" not found`);
     }
 
-    return this.findOneOrThrow(found.id);
+    return this.findByIdOrThrow(found.id);
   }
 
   @CacheEvict(ExerciseCacheKeys.pageGeneration, ExerciseCacheKeys.byId)

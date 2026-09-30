@@ -201,7 +201,7 @@ export class WorkoutPlanService {
   }
 
   @Cacheable(WorkoutPlanCacheKeys.byId)
-  async findOneOrThrow(id: string) {
+  async findByIdOrThrow(id: string) {
     const plan = await this.prisma.workoutPlan.findUnique({
       where: { id, deletedAt: null },
       include: workoutPlanInclude,
@@ -235,6 +235,6 @@ export class WorkoutPlanService {
       throw new NotFoundException(`WorkoutPlan with slug "${slug}" not found`);
     }
 
-    return this.findOneOrThrow(found.id);
+    return this.findByIdOrThrow(found.id);
   }
 }

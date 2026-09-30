@@ -259,11 +259,11 @@ describe('WorkoutSessionService', () => {
     });
   });
 
-  describe('findOneOrThrow', () => {
+  describe('findByIdOrThrow', () => {
     it('returns the session scoped to the user', async () => {
       prisma.workoutSession.findFirst.mockResolvedValue(session);
 
-      await expect(service.findOneOrThrow('u-1', 's-1')).resolves.toEqual(
+      await expect(service.findByIdOrThrow('u-1', 's-1')).resolves.toEqual(
         session,
       );
 
@@ -276,7 +276,7 @@ describe('WorkoutSessionService', () => {
       prisma.workoutSession.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.findOneOrThrow('u-1', 'nope'),
+        service.findByIdOrThrow('u-1', 'nope'),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
   });

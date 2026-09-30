@@ -87,7 +87,7 @@ export class WorkoutSessionService {
     return session;
   }
 
-  async findOneOrThrow(userId: string, id: string) {
+  async findByIdOrThrow(userId: string, id: string) {
     const session = await this.prisma.workoutSession.findFirst({
       where: { id, userId },
     });
@@ -149,7 +149,7 @@ export class WorkoutSessionService {
   }
 
   async end(userId: string, id: string) {
-    const session = await this.findOneOrThrow(userId, id);
+    const session = await this.findByIdOrThrow(userId, id);
 
     if (session.endedAt) return session;
 

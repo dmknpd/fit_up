@@ -21,14 +21,10 @@ export class CatService {
     });
   }
 
-  async findById(id: string) {
-    return this.prisma.cat.findUnique({
+  async findByIdOrThrow(id: string) {
+    const cat = await this.prisma.cat.findUnique({
       where: { id, deletedAt: null },
     });
-  }
-
-  async findByIdOrThrow(id: string) {
-    const cat = await this.findById(id);
 
     if (!cat) {
       throw new NotFoundException(`Cat with id "${id}" not found`);
