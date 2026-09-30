@@ -290,7 +290,7 @@ type Query {
   myQuests: [UserQuest!]!
   quest(slug: String!): Quest!
   questSlots: [QuestSlot!]!
-  quests: [Quest!]!
+  quests(limit: Int! = 12, page: Int! = 1): QuestsPage!
   workoutPlan(slug: String!): WorkoutPlan!
   workoutPlanOptions: [WorkoutPlanOption!]!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
@@ -334,6 +334,11 @@ type QuestSlot {
 enum QuestType {
   daily
   weekly
+}
+
+type QuestsPage {
+  items: [Quest!]!
+  pagination: Pagination!
 }
 
 enum Sex {

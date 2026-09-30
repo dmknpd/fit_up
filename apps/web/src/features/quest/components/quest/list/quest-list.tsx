@@ -1,25 +1,41 @@
 'use client';
 
+import { startTransition, useState } from 'react';
 import { useSuspenseQuery } from '@apollo/client/react';
 
 import { EmptyBanner } from '@/components/atoms/EmptyBanner';
+import { Pagination } from '@/components/molecules/Pagination';
 import { Skeleton } from '@/components/ui/skeleton';
 import { QuestListItem } from './quest-list-item';
-import { GetQuestsQuery } from './quest-list.queries';
+import { GetQuestsQuery, QUESTS_PAGE_SIZE } from './quest-list.queries';
 
 export const QuestList = () => {
-  const { data } = useSuspenseQuery(GetQuestsQuery);
+  const [page, setPage] = useState(1);
+  const { data } = useSuspenseQuery(GetQuestsQuery, {
+    variables: { page, limit: QUESTS_PAGE_SIZE },
+  });
+  const { items, pagination } = data.quests;
 
-  if (data.quests.length === 0) {
+  if (items.length === 0) {
     return <EmptyBanner title="No quests yet." />;
   }
 
   return (
-    <ul className="flex list-none flex-col gap-3">
-      {data.quests.map((quest) => (
-        <QuestListItem key={quest.id} quest={quest} />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-4">
+      <ul className="flex list-none flex-col gap-3">
+        {items.map((quest) => (
+          <QuestListItem key={quest.id} quest={quest} />
+        ))}
+      </ul>
+
+      <Pagination
+        page={page}
+        totalPages={pagination.totalPages}
+        onPageChange={(nextPage) => {
+          startTransition(() => setPage(nextPage));
+        }}
+      />
+    </div>
   );
 };
 

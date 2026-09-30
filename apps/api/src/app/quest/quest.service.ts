@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { Prisma } from '../prisma/generated/client';
 import { QuestType } from '../prisma/generated/enums';
 import { slugify } from '../../common/utils';
@@ -17,11 +18,30 @@ export class QuestService {
     });
   }
 
-  async findMany() {
-    return this.prisma.quest.findMany({
-      where: { deletedAt: null },
-      orderBy: { title: 'asc' },
-    });
+  async findPaginated(input: PaginationArgs) {
+    const { page, limit } = input;
+    const skip = (page - 1) * limit;
+    const where: Prisma.QuestWhereInput = { deletedAt: null };
+
+    const [items, totalCount] = await Promise.all([
+      this.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.quest.count({ where }),
+    ]);
+
+    return {
+      items,
+      pagination: {
+        page,
+        limit,
+        totalCount,
+        totalPages: Math.ceil(totalCount / limit),
+      },
+    };
   }
 
   async findPool(params: {
@@ -29,7 +49,6 @@ export class QuestService {
     excludeIds?: readonly string[];
   }) {
     const where: Prisma.QuestWhereInput = {
-      deletedAt: null,
       type: { in: [...params.types] },
     };
 
@@ -37,12 +56,19 @@ export class QuestService {
       where.id = { notIn: [...params.excludeIds] };
     }
 
-    return this.prisma.quest.findMany({ where });
+    return this.findMany({ where });
   }
 
   async findById(id: string) {
     return this.prisma.quest.findUnique({
       where: { id, deletedAt: null },
+    });
+  }
+
+  private findMany(args: Prisma.QuestFindManyArgs = {}) {
+    return this.prisma.quest.findMany({
+      ...args,
+      where: { deletedAt: null, ...args.where },
     });
   }
 

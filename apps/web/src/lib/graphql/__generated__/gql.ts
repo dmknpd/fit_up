@@ -85,7 +85,7 @@ type Documents = {
     "\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.UpdateQuestDocument,
     "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n": typeof types.QuestDocument,
     "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n": typeof types.QuestListItem_QuestFragmentDoc,
-    "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n": typeof types.QuestsDocument,
+    "\n  query Quests($page: Int, $limit: Int) {\n    quests(page: $page, limit: $limit) {\n      items {\n        ...QuestListItem_Quest\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.QuestsDocument,
     "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteQuestDocument,
     "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n": typeof types.UserQuestListItem_UserQuestFragmentDoc,
     "\n  query MyQuests {\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": typeof types.MyQuestsDocument,
@@ -194,7 +194,7 @@ const documents: Documents = {
     "\n  mutation UpdateQuest($input: UpdateQuestInput!) {\n    updateQuest(input: $input) {\n      ...QuestForm_Quest\n    }\n  }\n": types.UpdateQuestDocument,
     "\n  query Quest($slug: String!) {\n    quest(slug: $slug) {\n      ...QuestForm_Quest\n    }\n  }\n": types.QuestDocument,
     "\n  fragment QuestListItem_Quest on Quest {\n    id\n    slug\n    title\n    type\n    goal\n    targetValue\n    xpReward\n  }\n": types.QuestListItem_QuestFragmentDoc,
-    "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n": types.QuestsDocument,
+    "\n  query Quests($page: Int, $limit: Int) {\n    quests(page: $page, limit: $limit) {\n      items {\n        ...QuestListItem_Quest\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.QuestsDocument,
     "\n  mutation DeleteQuest($id: String!) {\n    deleteQuest(id: $id) {\n      id\n    }\n  }\n": types.DeleteQuestDocument,
     "\n  fragment UserQuestListItem_UserQuest on UserQuest {\n    id\n    expiresAt\n    completedAt\n    xpAwarded\n    progress\n    quest {\n      ...QuestListItem_Quest\n    }\n  }\n": types.UserQuestListItem_UserQuestFragmentDoc,
     "\n  query MyQuests {\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": types.MyQuestsDocument,
@@ -533,7 +533,7 @@ export function graphql(source: "\n  fragment QuestListItem_Quest on Quest {\n  
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n"): (typeof documents)["\n  query Quests {\n    quests {\n      ...QuestListItem_Quest\n    }\n  }\n"];
+export function graphql(source: "\n  query Quests($page: Int, $limit: Int) {\n    quests(page: $page, limit: $limit) {\n      items {\n        ...QuestListItem_Quest\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"): (typeof documents)["\n  query Quests($page: Int, $limit: Int) {\n    quests(page: $page, limit: $limit) {\n      items {\n        ...QuestListItem_Quest\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

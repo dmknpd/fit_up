@@ -2,8 +2,9 @@ import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAdminGuard } from '../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../auth/gql-auth.guard';
+import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { CreateQuestInput, UpdateQuestInput } from './quest.input';
-import { Quest } from './quest.model';
+import { Quest, QuestsPage } from './quest.model';
 import { QuestService } from './quest.service';
 
 @Resolver(() => Quest)
@@ -11,9 +12,9 @@ import { QuestService } from './quest.service';
 export class QuestResolver {
   constructor(private readonly questService: QuestService) {}
 
-  @Query(() => [Quest])
-  quests() {
-    return this.questService.findMany();
+  @Query(() => QuestsPage)
+  quests(@Args() pagination: PaginationArgs) {
+    return this.questService.findPaginated(pagination);
   }
 
   @Query(() => Quest)

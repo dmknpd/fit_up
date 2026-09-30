@@ -1,5 +1,7 @@
 import { graphql } from '@/lib/graphql/__generated__';
 
+export const QUESTS_PAGE_SIZE = 20;
+
 export const QuestListItem_Quest = graphql(`
   fragment QuestListItem_Quest on Quest {
     id
@@ -13,9 +15,14 @@ export const QuestListItem_Quest = graphql(`
 `);
 
 export const GetQuestsQuery = graphql(`
-  query Quests {
-    quests {
-      ...QuestListItem_Quest
+  query Quests($page: Int, $limit: Int) {
+    quests(page: $page, limit: $limit) {
+      items {
+        ...QuestListItem_Quest
+      }
+      pagination {
+        ...Pagination
+      }
     }
   }
 `);

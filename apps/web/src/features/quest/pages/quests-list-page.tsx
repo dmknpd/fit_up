@@ -10,7 +10,10 @@ import {
   QuestList,
   QuestListSkeleton,
 } from '../components/quest/list/quest-list';
-import { GetQuestsQuery } from '../components/quest/list/quest-list.queries';
+import {
+  GetQuestsQuery,
+  QUESTS_PAGE_SIZE,
+} from '../components/quest/list/quest-list.queries';
 import { AdminOnly } from '@/lib/auth/auth-context';
 
 export default function QuestsListPage() {
@@ -30,7 +33,10 @@ export default function QuestsListPage() {
         </>
       }
     >
-      <PreloadQuery query={GetQuestsQuery}>
+      <PreloadQuery
+        query={GetQuestsQuery}
+        variables={{ page: 1, limit: QUESTS_PAGE_SIZE }}
+      >
         <Suspense fallback={<QuestListSkeleton />}>
           <QuestList />
         </Suspense>

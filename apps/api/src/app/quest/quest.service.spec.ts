@@ -59,15 +59,48 @@ describe('QuestService', () => {
     });
   });
 
-  describe('findMany', () => {
-    it('returns active quests ordered by title', async () => {
+  describe('findPaginated', () => {
+    it('returns the requested page of active quests ordered by createdAt', async () => {
       prisma.quest.findMany.mockResolvedValue([questRow]);
+      prisma.quest.count.mockResolvedValue(42);
 
-      await expect(service.findMany()).resolves.toEqual([questRow]);
+      await expect(
+        service.findPaginated({ page: 2, limit: 20 }),
+      ).resolves.toEqual({
+        items: [questRow],
+        pagination: {
+          page: 2,
+          limit: 20,
+          totalCount: 42,
+          totalPages: 3,
+        },
+      });
 
       expect(prisma.quest.findMany).toHaveBeenCalledWith({
         where: { deletedAt: null },
-        orderBy: { title: 'asc' },
+        skip: 20,
+        take: 20,
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(prisma.quest.count).toHaveBeenCalledWith({
+        where: { deletedAt: null },
+      });
+    });
+
+    it('returns zero total pages when there are no quests', async () => {
+      prisma.quest.findMany.mockResolvedValue([]);
+      prisma.quest.count.mockResolvedValue(0);
+
+      await expect(
+        service.findPaginated({ page: 1, limit: 20 }),
+      ).resolves.toEqual({
+        items: [],
+        pagination: {
+          page: 1,
+          limit: 20,
+          totalCount: 0,
+          totalPages: 0,
+        },
       });
     });
   });
