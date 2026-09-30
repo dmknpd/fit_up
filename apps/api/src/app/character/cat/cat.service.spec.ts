@@ -47,15 +47,62 @@ describe('CatService', () => {
     });
   });
 
-  describe('findMany', () => {
-    it('returns active cats ordered by name', async () => {
+  describe('findPaginated', () => {
+    it('returns the requested page of active cats ordered by createdAt', async () => {
+      prisma.cat.findMany.mockResolvedValue([catRow]);
+      prisma.cat.count.mockResolvedValue(42);
+
+      await expect(
+        service.findPaginated({ page: 2, limit: 12 }),
+      ).resolves.toEqual({
+        items: [catRow],
+        pagination: {
+          page: 2,
+          limit: 12,
+          totalCount: 42,
+          totalPages: 4,
+        },
+      });
+
+      expect(prisma.cat.findMany).toHaveBeenCalledWith({
+        where: { deletedAt: null },
+        skip: 12,
+        take: 12,
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(prisma.cat.count).toHaveBeenCalledWith({
+        where: { deletedAt: null },
+      });
+    });
+
+    it('returns zero total pages when there are no cats', async () => {
+      prisma.cat.findMany.mockResolvedValue([]);
+      prisma.cat.count.mockResolvedValue(0);
+
+      await expect(
+        service.findPaginated({ page: 1, limit: 12 }),
+      ).resolves.toEqual({
+        items: [],
+        pagination: {
+          page: 1,
+          limit: 12,
+          totalCount: 0,
+          totalPages: 0,
+        },
+      });
+    });
+  });
+
+  describe('findOptions', () => {
+    it('returns active cats ordered by name with only the picker fields', async () => {
       prisma.cat.findMany.mockResolvedValue([catRow]);
 
-      await expect(service.findMany()).resolves.toEqual([catRow]);
+      await expect(service.findOptions()).resolves.toEqual([catRow]);
 
       expect(prisma.cat.findMany).toHaveBeenCalledWith({
         where: { deletedAt: null },
         orderBy: { name: 'asc' },
+        select: { id: true, name: true, imgPath: true },
       });
     });
   });

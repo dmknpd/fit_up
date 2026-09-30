@@ -2,7 +2,7 @@ import { graphql } from '@/lib/graphql/__generated__';
 
 export const CharacterOptionsQuery = graphql(`
   query CharacterOptions {
-    cats {
+    catOptions {
       id
       name
       imgPath

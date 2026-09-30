@@ -5,7 +5,10 @@ import { AdminOnly } from '@/lib/auth/auth-context';
 import { CharacterMenu } from '../components/character-menu';
 import { CatList, CatListSkeleton } from '../components/cat/list/cat-list';
 import { CreateCatModal } from '../components/cat/modals/create-cat-modal';
-import { GetCatsQuery } from '../components/cat/list/cat-list.queries';
+import {
+  GetCatsQuery,
+  CATS_PAGE_SIZE,
+} from '../components/cat/list/cat-list.queries';
 
 export default function CatsPage() {
   return (
@@ -22,7 +25,10 @@ export default function CatsPage() {
         </>
       }
     >
-      <PreloadQuery query={GetCatsQuery}>
+      <PreloadQuery
+        query={GetCatsQuery}
+        variables={{ page: 1, limit: CATS_PAGE_SIZE }}
+      >
         <Suspense fallback={<CatListSkeleton />}>
           <CatList />
         </Suspense>

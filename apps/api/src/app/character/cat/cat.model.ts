@@ -1,4 +1,5 @@
 import { Field, ObjectType } from '@nestjs/graphql';
+import { Pagination } from '../../../common/graphql/pagination.model';
 
 @ObjectType()
 export class Cat {
@@ -16,4 +17,25 @@ export class Cat {
 
   @Field()
   updatedAt!: Date;
+}
+
+@ObjectType()
+export class CatsPage {
+  @Field(() => [Cat])
+  items!: Cat[];
+
+  @Field(() => Pagination)
+  pagination!: Pagination;
+}
+
+@ObjectType()
+export class CatOption {
+  @Field()
+  id!: string;
+
+  @Field()
+  name!: string;
+
+  @Field()
+  imgPath!: string;
 }

@@ -1,26 +1,41 @@
 'use client';
 
+import { startTransition, useState } from 'react';
 import { useSuspenseQuery } from '@apollo/client/react';
 
 import { EmptyBanner } from '@/components/atoms/EmptyBanner';
+import { Pagination } from '@/components/molecules/Pagination';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CatListItem } from './cat-list-item';
-import { GetCatsQuery } from './cat-list.queries';
+import { CATS_PAGE_SIZE, GetCatsQuery } from './cat-list.queries';
 
 export const CatList = () => {
-  const { data } = useSuspenseQuery(GetCatsQuery);
-  const { cats } = data;
+  const [page, setPage] = useState(1);
+  const { data } = useSuspenseQuery(GetCatsQuery, {
+    variables: { page, limit: CATS_PAGE_SIZE },
+  });
+  const { items, pagination } = data.cats;
 
-  if (cats.length === 0) {
+  if (items.length === 0) {
     return <EmptyBanner title="No cats yet." />;
   }
 
   return (
-    <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {cats.map((cat) => (
-        <CatListItem key={cat.id} cat={cat} />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-4">
+      <ul className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((cat) => (
+          <CatListItem key={cat.id} cat={cat} />
+        ))}
+      </ul>
+
+      <Pagination
+        page={page}
+        totalPages={pagination.totalPages}
+        onPageChange={(nextPage) => {
+          startTransition(() => setPage(nextPage));
+        }}
+      />
+    </div>
   );
 };
 

@@ -37,6 +37,17 @@ type Cat {
   updatedAt: DateTime!
 }
 
+type CatOption {
+  id: String!
+  imgPath: String!
+  name: String!
+}
+
+type CatsPage {
+  items: [Cat!]!
+  pagination: Pagination!
+}
+
 type Character {
   accessory: Accessory
   cat: Cat!
@@ -275,7 +286,8 @@ type Profile {
 type Query {
   accessories: [Accessory!]!
   activeWorkoutSession: WorkoutSession
-  cats: [Cat!]!
+  catOptions: [CatOption!]!
+  cats(limit: Int! = 12, page: Int! = 1): CatsPage!
   character: Character!
   checkUsername(username: String!): Boolean!
   equipments: [Equipment!]!
