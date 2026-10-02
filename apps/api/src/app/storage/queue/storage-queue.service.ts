@@ -23,11 +23,18 @@ export class StorageQueueService {
   async deleteMany(paths: string[]): Promise<void> {
     if (paths.length === 0) return;
 
+    await this.enqueue(StorageJob.Delete, { paths });
+  }
+
+  private async enqueue(
+    name: StorageJob,
+    data: RemoveFileJobData,
+  ): Promise<void> {
     try {
-      await this.queue.add(StorageJob.Delete, { paths });
+      await this.queue.add(name, data);
     } catch (error) {
       this.logger.warn(
-        `Failed to enqueue storage cleanup [${paths.join(', ')}]: ${
+        `Failed to enqueue storage cleanup [${data.paths.join(', ')}]: ${
           error instanceof Error ? error.message : String(error)
         }`,
       );
