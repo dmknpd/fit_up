@@ -1,7 +1,7 @@
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
-import { CreateNotificationParams } from '../notification.service';
+import type { CreateNotificationParams } from '../../notification/notification.service';
 import {
   NOTIFICATION_QUEUE,
   NotificationJob,

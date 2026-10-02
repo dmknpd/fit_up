@@ -1,8 +1,11 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
-import { STORAGE_QUEUE, StorageJob } from './storage-queue.constants';
+import {
+  STORAGE_QUEUE,
+  StorageJob,
+} from '../../queue/storage/storage-queue.constants';
+import { RemoveFileJobData } from '../../queue/storage/storage-queue.service';
 import { StorageService } from '../storage.service';
-import { RemoveFileJobData } from './storage-queue.service';
 
 @Processor(STORAGE_QUEUE)
 export class StorageQueueProcessor extends WorkerHost {

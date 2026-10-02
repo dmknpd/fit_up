@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { endOfDay, endOfWeek, startOfDay } from 'date-fns';
 import { groupBy } from '../../../common/utils';
 import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
-import { NotificationQueueService } from '../../notification/queue/notification-queue.service';
+import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { Prisma, type Quest } from '../../prisma/generated/client';
 import { NotificationType, QuestType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';

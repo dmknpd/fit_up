@@ -1,13 +1,13 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
 import {
+  NOTIFICATION_QUEUE,
+  NotificationJob,
+} from '../../queue/notification/notification-queue.constants';
+import {
   CreateNotificationParams,
   NotificationService,
 } from '../notification.service';
-import {
-  NOTIFICATION_QUEUE,
-  NotificationJob,
-} from './notification-queue.constants';
 
 @Processor(NOTIFICATION_QUEUE)
 export class NotificationQueueProcessor extends WorkerHost {

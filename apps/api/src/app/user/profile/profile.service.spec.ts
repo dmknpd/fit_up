@@ -6,7 +6,7 @@ import { AlreadyExistException } from '../../../common/exception/already-exist.e
 import type { Prisma } from '../../prisma/generated/client';
 import { Sex } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
-import type { StorageQueueService } from '../../storage/queue/storage-queue.service';
+import type { StorageQueueService } from '../../queue/storage/storage-queue.service';
 import { CreateProfileInput } from './profile.input';
 import { ProfileService } from './profile.service';
 

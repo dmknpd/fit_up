@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProfileInput, UpdateProfileInput } from './profile.input';
 import { AlreadyExistException } from '../../../common/exception/already-exist.exception';
-import { StorageQueueService } from '../../storage/queue/storage-queue.service';
+import { StorageQueueService } from '../../queue/storage/storage-queue.service';
 import type { Prisma } from '../../prisma/generated/client';
 
 @Injectable()

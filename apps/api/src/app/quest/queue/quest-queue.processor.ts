@@ -1,8 +1,8 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
+import { QUEST_QUEUE, QuestJob } from '../../queue/quest/quest-queue.constants';
+import { QuestJobData } from '../../queue/quest/quest-queue.service';
 import { UserQuestService } from '../user-quest/user-quest.service';
-import { QUEST_QUEUE, QuestJob } from './quest-queue.constants';
-import { QuestJobData } from './quest-queue.service';
 
 @Processor(QUEST_QUEUE)
 export class QuestQueueProcessor extends WorkerHost {

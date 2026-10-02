@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { NotificationQueueProcessor } from './queue/notification-queue.processor';
-import { NotificationQueueService } from './queue/notification-queue.service';
 import { NotificationResolver } from './notification.resolver';
 import { NotificationService } from './notification.service';
 
@@ -8,9 +7,8 @@ import { NotificationService } from './notification.service';
   providers: [
     NotificationResolver,
     NotificationService,
-    NotificationQueueService,
     NotificationQueueProcessor,
   ],
-  exports: [NotificationService, NotificationQueueService],
+  exports: [NotificationService],
 })
 export class NotificationModule {}

@@ -8,7 +8,7 @@ import {
   QuestGoal,
   QuestType,
 } from '../../prisma/generated/enums';
-import { NotificationQueueService } from '../../notification/queue/notification-queue.service';
+import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 import { QuestService } from '../quest.service';
