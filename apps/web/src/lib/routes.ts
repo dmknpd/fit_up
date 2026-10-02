@@ -14,6 +14,8 @@ export const ROUTES = {
   PROFILE: '/profile',
   PROFILE_EDIT: '/profile/edit',
 
+  NOTIFICATIONS: '/notifications',
+
   EXERCISES: '/exercises',
   EXERCISE: (slug: string) => `/exercises/${slug}`,
   EXERCISE_CREATE: '/exercises/create',

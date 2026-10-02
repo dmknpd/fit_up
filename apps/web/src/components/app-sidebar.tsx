@@ -15,6 +15,7 @@ import { logout } from '@/features/auth/actions/auth';
 import { ROUTES } from '@/lib/routes';
 import {
   BarChart3,
+  Bell,
   Cat,
   Dumbbell,
   Home,
@@ -35,8 +36,9 @@ const navItems = [
   { label: 'Statistic', href: ROUTES.STATISTIC, icon: BarChart3 },
   { label: 'Exercises', href: ROUTES.EXERCISES, icon: LayoutList },
   { label: 'History', href: ROUTES.WORKOUT_HISTORIES, icon: RotateCcwClock },
-  { label: 'Profile', href: ROUTES.PROFILE, icon: User2 },
+  { label: 'Notifications', href: ROUTES.NOTIFICATIONS, icon: Bell },
   { label: 'Character', href: ROUTES.CHARACTER, icon: Cat },
+  { label: 'Profile', href: ROUTES.PROFILE, icon: User2 },
 ];
 
 function getActiveHref(pathname: string) {

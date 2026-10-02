@@ -151,7 +151,7 @@ export class UserQuestService {
         userId,
         type: NotificationType.quest_completed,
         title: 'Quest completed!',
-        message: `You completed "${userQuest.quest.title}" and earned ${userQuest.quest.xpReward} XP`,
+        message: `"${userQuest.quest.title}" — +${userQuest.quest.xpReward} XP`,
       });
     }
   }
