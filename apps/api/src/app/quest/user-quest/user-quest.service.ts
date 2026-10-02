@@ -2,8 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { endOfDay, endOfWeek, startOfDay } from 'date-fns';
 import { groupBy } from '../../../common/utils';
 import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
+import { NotificationQueueService } from '../../notification/queue/notification-queue.service';
 import { Prisma, type Quest } from '../../prisma/generated/client';
-import { QuestType } from '../../prisma/generated/enums';
+import { NotificationType, QuestType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 import { QuestService } from '../quest.service';
@@ -31,6 +32,7 @@ export class UserQuestService {
     private readonly questService: QuestService,
     private readonly questSlotService: QuestSlotService,
     private readonly questProgressService: QuestProgressService,
+    private readonly notificationQueueService: NotificationQueueService,
   ) {}
 
   async findActive(userId: string) {
@@ -134,12 +136,22 @@ export class UserQuestService {
 
       if (progress < userQuest.quest.targetValue) continue;
 
-      await this.prisma.userQuest.updateMany({
+      const { count } = await this.prisma.userQuest.updateMany({
         where: { id: userQuest.id, completedAt: null },
         data: {
           completedAt: new Date(),
           xpAwarded: userQuest.quest.xpReward,
         },
+      });
+
+      // Skipped when a concurrent call already completed the quest
+      if (count === 0) continue;
+
+      await this.notificationQueueService.create({
+        userId,
+        type: NotificationType.quest_completed,
+        title: 'Quest completed!',
+        message: `You completed "${userQuest.quest.title}" and earned ${userQuest.quest.xpReward} XP`,
       });
     }
   }
