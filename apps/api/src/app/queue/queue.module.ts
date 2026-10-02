@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { STORAGE_QUEUE } from '../storage/queue/storage-queue.constants';
+import { NOTIFICATION_QUEUE } from '../notification/queue/notification-queue.constants';
 
 @Global()
 @Module({
@@ -24,6 +25,7 @@ import { STORAGE_QUEUE } from '../storage/queue/storage-queue.constants';
       }),
     }),
     BullModule.registerQueue({ name: STORAGE_QUEUE }),
+    BullModule.registerQueue({ name: NOTIFICATION_QUEUE }),
   ],
   exports: [BullModule],
 })
