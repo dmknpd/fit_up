@@ -2,10 +2,7 @@ import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Job } from 'bullmq';
 import { STORAGE_QUEUE, StorageJob } from './storage-queue.constants';
 import { StorageService } from '../storage.service';
-
-interface RemoveFileJobData {
-  paths: string[];
-}
+import { RemoveFileJobData } from './storage-queue.service';
 
 @Processor(STORAGE_QUEUE)
 export class StorageQueueProcessor extends WorkerHost {
@@ -17,7 +14,7 @@ export class StorageQueueProcessor extends WorkerHost {
     job: Job<RemoveFileJobData, boolean, StorageJob>,
   ): Promise<boolean> {
     switch (job.name) {
-      case StorageJob.FileDelete:
+      case StorageJob.Delete:
         return this.storage.deleteFiles(job.data.paths);
       default:
         throw new Error(`Unknown job "${job.name}" on "${STORAGE_QUEUE}"`);
