@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
+import { QuestQueueService } from '../../queue/quest/quest-queue.service';
 import { WorkoutSessionStatus } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { calculateSessionXp } from '../../xp/xp.utils';
@@ -19,6 +20,7 @@ export class WorkoutSessionService {
     private readonly prisma: PrismaService,
     private readonly workoutPlanService: WorkoutPlanService,
     private readonly workoutSessionLogService: WorkoutSessionLogService,
+    private readonly questQueue: QuestQueueService,
   ) {}
 
   async start(userId: string, input: StartWorkoutSessionInput) {
@@ -27,8 +29,8 @@ export class WorkoutSessionService {
 
     await this.workoutPlanService.assertExists(input.workoutPlanId);
 
-    // TODO(side-effect-queue)
-    // await this.userQuestService.refillQuestSlots(userId);
+    // Tops up free quest slots so the user always has quests to work on
+    await this.questQueue.refill(userId);
 
     return this.createSession(userId, input.workoutPlanId);
   }
@@ -165,8 +167,8 @@ export class WorkoutSessionService {
       data: { endedAt, xpAwarded, status },
     });
 
-    // TODO(side-effect-queue)
-    // await this.userQuestService.completeQuests(userId);
+    // Checks quest progress and closes the quests that are now complete
+    await this.questQueue.complete(userId);
 
     return updated;
   }

@@ -8,10 +8,6 @@ import { QuestQueueService } from './quest/quest-queue.service';
 import { STORAGE_QUEUE } from './storage/storage-queue.constants';
 import { StorageQueueService } from './storage/storage-queue.service';
 
-/**
- * Owns the BullMQ connection, queue registration and every job producer.
- * Processors stay next to the domain modules they depend on.
- */
 @Global()
 @Module({
   imports: [

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
+import { QuestQueueService } from '../../queue/quest/quest-queue.service';
 import { Prisma } from '../../prisma/generated/client';
 import { WorkoutSessionStatus } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -16,6 +17,7 @@ describe('WorkoutSessionService', () => {
   const prisma = mockDeep<PrismaService>();
   const workoutPlanService = mockDeep<WorkoutPlanService>();
   const workoutSessionLogService = mockDeep<WorkoutSessionLogService>();
+  const questQueue = mockDeep<QuestQueueService>();
 
   const session = {
     id: 's-1',
@@ -48,10 +50,12 @@ describe('WorkoutSessionService', () => {
     mockReset(prisma);
     mockReset(workoutPlanService);
     mockReset(workoutSessionLogService);
+    mockReset(questQueue);
     service = new WorkoutSessionService(
       prisma,
       workoutPlanService,
       workoutSessionLogService,
+      questQueue,
     );
   });
 
@@ -73,6 +77,7 @@ describe('WorkoutSessionService', () => {
       expect(prisma.workoutSession.create).toHaveBeenCalledWith({
         data: { userId: 'u-1', workoutPlanId: 'p-1' },
       });
+      expect(questQueue.refill).toHaveBeenCalledWith('u-1');
     });
 
     it('returns the active session on a repeated start without validating the plan or creating a new one', async () => {
@@ -86,6 +91,7 @@ describe('WorkoutSessionService', () => {
 
       expect(workoutPlanService.assertExists).not.toHaveBeenCalled();
       expect(prisma.workoutSession.create).not.toHaveBeenCalled();
+      expect(questQueue.refill).not.toHaveBeenCalled();
     });
 
     it('returns the session that is already active when a concurrent start wins the race', async () => {
@@ -461,6 +467,7 @@ describe('WorkoutSessionService', () => {
 
       expect(prisma.workoutSession.update).not.toHaveBeenCalled();
       expect(workoutSessionLogService.countBySession).not.toHaveBeenCalled();
+      expect(questQueue.complete).not.toHaveBeenCalled();
     });
 
     it('ends an active session with the XP and status calculated for it', async () => {
@@ -492,6 +499,7 @@ describe('WorkoutSessionService', () => {
           status: WorkoutSessionStatus.partial,
         },
       });
+      expect(questQueue.complete).toHaveBeenCalledWith('u-1');
     });
   });
 });
