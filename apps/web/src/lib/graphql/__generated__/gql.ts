@@ -71,6 +71,7 @@ type Documents = {
     "\n  fragment NotificationListItem_Notification on Notification {\n    id\n    type\n    title\n    message\n    readAt\n    createdAt\n  }\n": typeof types.NotificationListItem_NotificationFragmentDoc,
     "\n  query MyNotifications($page: Int, $limit: Int) {\n    myNotifications(page: $page, limit: $limit) {\n      items {\n        ...NotificationListItem_Notification\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.MyNotificationsDocument,
     "\n  mutation MarkAllNotificationsRead {\n    markAllNotificationsRead\n  }\n": typeof types.MarkAllNotificationsReadDocument,
+    "\n  query MyUnreadNotificationsCount {\n    myUnreadNotificationsCount\n  }\n": typeof types.MyUnreadNotificationsCountDocument,
     "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n": typeof types.Onboard_ProfileFragmentDoc,
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": typeof types.CheckUsernameDocument,
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.Onboard_CharacterFragmentDoc,
@@ -183,6 +184,7 @@ const documents: Documents = {
     "\n  fragment NotificationListItem_Notification on Notification {\n    id\n    type\n    title\n    message\n    readAt\n    createdAt\n  }\n": types.NotificationListItem_NotificationFragmentDoc,
     "\n  query MyNotifications($page: Int, $limit: Int) {\n    myNotifications(page: $page, limit: $limit) {\n      items {\n        ...NotificationListItem_Notification\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.MyNotificationsDocument,
     "\n  mutation MarkAllNotificationsRead {\n    markAllNotificationsRead\n  }\n": types.MarkAllNotificationsReadDocument,
+    "\n  query MyUnreadNotificationsCount {\n    myUnreadNotificationsCount\n  }\n": types.MyUnreadNotificationsCountDocument,
     "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n": types.Onboard_ProfileFragmentDoc,
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": types.CheckUsernameDocument,
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.Onboard_CharacterFragmentDoc,
@@ -480,6 +482,10 @@ export function graphql(source: "\n  query MyNotifications($page: Int, $limit: I
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation MarkAllNotificationsRead {\n    markAllNotificationsRead\n  }\n"): (typeof documents)["\n  mutation MarkAllNotificationsRead {\n    markAllNotificationsRead\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query MyUnreadNotificationsCount {\n    myUnreadNotificationsCount\n  }\n"): (typeof documents)["\n  query MyUnreadNotificationsCount {\n    myUnreadNotificationsCount\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

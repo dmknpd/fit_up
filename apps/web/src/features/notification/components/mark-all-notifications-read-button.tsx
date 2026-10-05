@@ -7,6 +7,7 @@ import { Button } from '@/components/atoms/Button';
 import { toast } from '@/components/ui/toast';
 import { graphql } from '@/lib/graphql/__generated__';
 import { MyNotificationsQuery } from './list/notification-list.queries';
+import { MyUnreadNotificationsCountQuery } from './unread-notifications-count.queries';
 
 const MarkAllNotificationsReadMutation = graphql(`
   mutation MarkAllNotificationsRead {
@@ -19,6 +20,11 @@ export function MarkAllNotificationsReadButton() {
     MarkAllNotificationsReadMutation,
     {
       refetchQueries: [{ query: MyNotificationsQuery }],
+      update: (cache) => {
+        cache.updateQuery({ query: MyUnreadNotificationsCountQuery }, (data) =>
+          data ? { myUnreadNotificationsCount: 0 } : data,
+        );
+      },
       onCompleted: ({ markAllNotificationsRead: count }) => {
         toast.success(
           count > 0

@@ -9,6 +9,7 @@ import type {
 
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { MyNotificationsQuery } from '../components/list/notification-list.queries';
+import { MyUnreadNotificationsCountQuery } from '../components/unread-notifications-count.queries';
 import {
   NotificationRow,
   showNotificationToast,
@@ -39,6 +40,17 @@ export function useNotificationsRealtime(userId: string) {
           },
           (payload: RealtimePostgresInsertPayload<NotificationRow>) => {
             showNotificationToast(payload.new);
+
+            client.cache.updateQuery(
+              { query: MyUnreadNotificationsCountQuery },
+              (data) =>
+                data
+                  ? {
+                      myUnreadNotificationsCount:
+                        data.myUnreadNotificationsCount + 1,
+                    }
+                  : data,
+            );
 
             void client.refetchQueries({
               include: [MyNotificationsQuery],
