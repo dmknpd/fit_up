@@ -25,7 +25,7 @@ export class NotificationResolver {
   }
 
   @Mutation(() => Notification)
-  markNotificationRead(
+  markNotificationAsRead(
     @CurrentUser('id') userId: string,
     @Args('id') id: string,
   ) {
@@ -33,7 +33,15 @@ export class NotificationResolver {
   }
 
   @Mutation(() => Int)
-  markAllNotificationsRead(@CurrentUser('id') userId: string) {
+  markAllNotificationsAsRead(@CurrentUser('id') userId: string) {
     return this.notificationService.markAllAsRead(userId);
+  }
+
+  @Mutation(() => [Notification])
+  markNotificationsAsRead(
+    @CurrentUser('id') userId: string,
+    @Args('ids', { type: () => [String] }) ids: string[],
+  ) {
+    return this.notificationService.markAsReadByIds(userId, ids);
   }
 }

@@ -8,7 +8,7 @@ import type {
 } from '@supabase/supabase-js';
 
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
-import { MarkNotificationReadMutation } from '../components/mark-notification-read.mutation';
+import { MarkNotificationAsReadMutation } from '../components/mark-notification-as-read.mutation';
 import { MyNotificationsQuery } from '../components/list/notification-list.queries';
 import { MyUnreadNotificationsCountQuery } from '../components/unread-notifications-count.queries';
 import {
@@ -23,9 +23,8 @@ export function useNotificationsRealtime(userId: string) {
     (id: string) => {
       void client
         .mutate({
-          mutation: MarkNotificationReadMutation,
+          mutation: MarkNotificationAsReadMutation,
           variables: { id },
-          refetchQueries: [{ query: MyNotificationsQuery }],
           update: (cache) => {
             cache.updateQuery(
               { query: MyUnreadNotificationsCountQuery },
@@ -70,7 +69,7 @@ export function useNotificationsRealtime(userId: string) {
           },
           (payload: RealtimePostgresInsertPayload<NotificationRow>) => {
             showNotificationToast(payload.new, {
-              onClick: () => markAsRead(payload.new.id),
+              onAction: () => markAsRead(payload.new.id),
             });
 
             client.cache.updateQuery(

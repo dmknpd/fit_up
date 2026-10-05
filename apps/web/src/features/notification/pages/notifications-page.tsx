@@ -10,14 +10,14 @@ import {
   MyNotificationsQuery,
   NOTIFICATIONS_PAGE_SIZE,
 } from '../components/list/notification-list.queries';
-import { MarkAllNotificationsReadButton } from '../components/mark-all-notifications-read-button';
+import { MarkAllNotificationsAsReadButton } from '../components/mark-all-notifications-as-read-button';
 
 export default function NotificationsPage() {
   return (
     <PageWrapper
       title="Notifications"
       description="Stay up to date with your quests and workouts"
-      actions={<MarkAllNotificationsReadButton />}
+      actions={<MarkAllNotificationsAsReadButton />}
     >
       <PreloadQuery
         query={MyNotificationsQuery}

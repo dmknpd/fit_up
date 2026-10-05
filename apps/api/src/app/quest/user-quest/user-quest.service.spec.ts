@@ -323,7 +323,7 @@ describe('UserQuestService', () => {
         userId: 'u-1',
         type: NotificationType.quest_completed,
         title: 'Quest completed!',
-        message: 'You completed "Morning Workout" and earned 50 XP',
+        message: '"Morning Workout" — +50 XP',
       });
     });
 

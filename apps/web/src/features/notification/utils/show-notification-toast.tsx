@@ -16,16 +16,17 @@ export type NotificationRow = {
 };
 
 interface ShowNotificationToastOptions {
-  onClick?: () => void;
+  onAction?: () => void;
+  actionLabel?: string;
 }
 
 export function showNotificationToast(
   row: NotificationRow,
-  { onClick }: ShowNotificationToastOptions = {},
+  { onAction, actionLabel = 'Mark as read' }: ShowNotificationToastOptions,
 ) {
   const Icon = getNotificationIcon(row.type);
 
-  return toast.add({
+  const toastId = toast.add({
     title: (
       <span className="flex items-center gap-2">
         <Icon
@@ -36,6 +37,16 @@ export function showNotificationToast(
       </span>
     ),
     description: row.message,
-    onClose: onClick,
+    ...(onAction && {
+      actionProps: {
+        children: actionLabel,
+        onClick: () => {
+          onAction();
+          toast.close(toastId);
+        },
+      },
+    }),
   });
+
+  return toastId;
 }

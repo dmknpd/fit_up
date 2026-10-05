@@ -80,4 +80,15 @@ export class NotificationService {
 
     return count;
   }
+
+  async markAsReadByIds(userId: string, ids: string[]) {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    return this.prisma.notification.updateManyAndReturn({
+      where: { userId, id: { in: ids }, readAt: null },
+      data: { readAt: new Date() },
+    });
+  }
 }

@@ -246,8 +246,9 @@ type Mutation {
   deleteQuestSlot(id: String!): QuestSlot!
   deleteWorkoutPlan(id: String!): WorkoutPlan!
   endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
-  markAllNotificationsRead: Int!
-  markNotificationRead(id: String!): Notification!
+  markAllNotificationsAsRead: Int!
+  markNotificationAsRead(id: String!): Notification!
+  markNotificationsAsRead(ids: [String!]!): [Notification!]!
   onboard(input: OnboardInput!): OnboardResult!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
   updateAccessory(input: UpdateAccessoryInput!): Accessory!

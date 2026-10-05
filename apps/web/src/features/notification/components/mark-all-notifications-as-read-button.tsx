@@ -9,15 +9,15 @@ import { graphql } from '@/lib/graphql/__generated__';
 import { MyNotificationsQuery } from './list/notification-list.queries';
 import { MyUnreadNotificationsCountQuery } from './unread-notifications-count.queries';
 
-const MarkAllNotificationsReadMutation = graphql(`
-  mutation MarkAllNotificationsRead {
-    markAllNotificationsRead
+const MarkAllNotificationsAsReadMutation = graphql(`
+  mutation MarkAllNotificationsAsRead {
+    markAllNotificationsAsRead
   }
 `);
 
-export function MarkAllNotificationsReadButton() {
-  const [markAllNotificationsRead, { loading }] = useMutation(
-    MarkAllNotificationsReadMutation,
+export function MarkAllNotificationsAsReadButton() {
+  const [markAllNotificationsAsRead, { loading }] = useMutation(
+    MarkAllNotificationsAsReadMutation,
     {
       refetchQueries: [{ query: MyNotificationsQuery }],
       update: (cache) => {
@@ -25,7 +25,7 @@ export function MarkAllNotificationsReadButton() {
           data ? { myUnreadNotificationsCount: 0 } : data,
         );
       },
-      onCompleted: ({ markAllNotificationsRead: count }) => {
+      onCompleted: ({ markAllNotificationsAsRead: count }) => {
         toast.success(
           count > 0
             ? `${count} notification${count === 1 ? '' : 's'} marked as read`
@@ -39,7 +39,7 @@ export function MarkAllNotificationsReadButton() {
   );
 
   const handleClick = async () => {
-    await markAllNotificationsRead();
+    await markAllNotificationsAsRead();
   };
 
   return (

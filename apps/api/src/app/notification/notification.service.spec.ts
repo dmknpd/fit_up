@@ -187,4 +187,41 @@ describe('NotificationService', () => {
       vi.useRealTimers();
     });
   });
+
+  describe('markAsReadByIds', () => {
+    it('marks only the given unread notifications of the user as read', async () => {
+      const readAt = new Date('2026-01-15T11:00:00Z');
+      vi.useFakeTimers({ now: readAt });
+      const readRows = [
+        { ...notificationRow, id: 'n-1', readAt },
+        { ...notificationRow, id: 'n-2', readAt },
+      ];
+      prisma.notification.updateManyAndReturn.mockResolvedValue(readRows);
+
+      await expect(
+        service.markAsReadByIds('u-1', ['n-1', 'n-2']),
+      ).resolves.toEqual(readRows);
+
+      expect(prisma.notification.updateManyAndReturn).toHaveBeenCalledWith({
+        where: { userId: 'u-1', id: { in: ['n-1', 'n-2'] }, readAt: null },
+        data: { readAt },
+      });
+
+      vi.useRealTimers();
+    });
+
+    it('returns an empty list when the notifications were already read', async () => {
+      prisma.notification.updateManyAndReturn.mockResolvedValue([]);
+
+      await expect(service.markAsReadByIds('u-1', ['n-1'])).resolves.toEqual(
+        [],
+      );
+    });
+
+    it('does not touch the database when no ids are given', async () => {
+      await expect(service.markAsReadByIds('u-1', [])).resolves.toEqual([]);
+
+      expect(prisma.notification.updateManyAndReturn).not.toHaveBeenCalled();
+    });
+  });
 });
