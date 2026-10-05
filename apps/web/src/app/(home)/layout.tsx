@@ -2,6 +2,7 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AuthProvider } from '@/lib/auth/auth-context';
 import { requireProfile } from '@/lib/auth/guards';
+import { NotificationsRealtimeProvider } from '@/features/notification/components/notifications-realtime-provider';
 
 export default async function HomeLayout({
   children,
@@ -12,6 +13,7 @@ export default async function HomeLayout({
 
   return (
     <AuthProvider isAdmin={profile.isAdmin}>
+      <NotificationsRealtimeProvider userId={profile.id} />
       <SidebarProvider>
         <AppSidebar />
         <main className="flex w-full flex-1 flex-col items-center p-4">

@@ -5,12 +5,12 @@ import { PreloadQuery } from '@/lib/apollo/server';
 import {
   NotificationList,
   NotificationListSkeleton,
-} from '../components/notification/list/notification-list';
+} from '../components/list/notification-list';
 import {
   MyNotificationsQuery,
   NOTIFICATIONS_PAGE_SIZE,
-} from '../components/notification/list/notification-list.queries';
-import { MarkAllNotificationsReadButton } from '../components/notification/mark-all-notifications-read-button';
+} from '../components/list/notification-list.queries';
+import { MarkAllNotificationsReadButton } from '../components/mark-all-notifications-read-button';
 
 export default function NotificationsPage() {
   return (

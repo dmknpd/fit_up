@@ -1,18 +1,9 @@
 'use client';
 
-import type { LucideIcon } from 'lucide-react';
-import { Swords } from 'lucide-react';
-
 import { Card } from '@/components/ui/card';
-import type {
-  NotificationListItem_NotificationFragment,
-  NotificationType,
-} from '@/lib/graphql/__generated__/graphql';
+import { getNotificationIcon } from '@/features/notification/utils/get-notification-icon';
+import type { NotificationListItem_NotificationFragment } from '@/lib/graphql/__generated__/graphql';
 import { cn, formatDateTime } from '@/lib/utils';
-
-const notificationTypeConfig = {
-  quest_completed: { icon: Swords },
-} satisfies Record<NotificationType, { icon: LucideIcon }>;
 
 interface NotificationListItemProps {
   notification: NotificationListItem_NotificationFragment;
@@ -22,7 +13,7 @@ export function NotificationListItem({
   notification,
 }: NotificationListItemProps) {
   const { type, title, message, readAt, createdAt } = notification;
-  const { icon: Icon } = notificationTypeConfig[type];
+  const Icon = getNotificationIcon(type);
   const isUnread = !readAt;
 
   return (
