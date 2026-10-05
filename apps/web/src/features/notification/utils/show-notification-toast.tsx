@@ -15,10 +15,17 @@ export type NotificationRow = {
   created_at: string;
 };
 
-export function showNotificationToast(row: NotificationRow) {
+interface ShowNotificationToastOptions {
+  onClick?: () => void;
+}
+
+export function showNotificationToast(
+  row: NotificationRow,
+  { onClick }: ShowNotificationToastOptions = {},
+) {
   const Icon = getNotificationIcon(row.type);
 
-  toast.add({
+  return toast.add({
     title: (
       <span className="flex items-center gap-2">
         <Icon
@@ -29,5 +36,6 @@ export function showNotificationToast(row: NotificationRow) {
       </span>
     ),
     description: row.message,
+    onClose: onClick,
   });
 }

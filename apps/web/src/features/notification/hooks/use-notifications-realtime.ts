@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useApolloClient } from '@apollo/client/react';
 import type {
   RealtimeChannel,
@@ -8,6 +8,7 @@ import type {
 } from '@supabase/supabase-js';
 
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
+import { MarkNotificationReadMutation } from '../components/mark-notification-read.mutation';
 import { MyNotificationsQuery } from '../components/list/notification-list.queries';
 import { MyUnreadNotificationsCountQuery } from '../components/unread-notifications-count.queries';
 import {
@@ -17,6 +18,35 @@ import {
 
 export function useNotificationsRealtime(userId: string) {
   const client = useApolloClient();
+
+  const markAsRead = useCallback(
+    (id: string) => {
+      void client
+        .mutate({
+          mutation: MarkNotificationReadMutation,
+          variables: { id },
+          refetchQueries: [{ query: MyNotificationsQuery }],
+          update: (cache) => {
+            cache.updateQuery(
+              { query: MyUnreadNotificationsCountQuery },
+              (data) =>
+                data
+                  ? {
+                      myUnreadNotificationsCount: Math.max(
+                        0,
+                        data.myUnreadNotificationsCount - 1,
+                      ),
+                    }
+                  : data,
+            );
+          },
+        })
+        .catch((error: unknown) => {
+          console.error('[notifications] failed to mark as read', error);
+        });
+    },
+    [client],
+  );
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
@@ -39,7 +69,9 @@ export function useNotificationsRealtime(userId: string) {
             filter: `user_id=eq.${userId}`,
           },
           (payload: RealtimePostgresInsertPayload<NotificationRow>) => {
-            showNotificationToast(payload.new);
+            showNotificationToast(payload.new, {
+              onClick: () => markAsRead(payload.new.id),
+            });
 
             client.cache.updateQuery(
               { query: MyUnreadNotificationsCountQuery },
@@ -70,5 +102,5 @@ export function useNotificationsRealtime(userId: string) {
         void supabase.removeChannel(channel);
       }
     };
-  }, [userId, client]);
+  }, [userId, client, markAsRead]);
 }
