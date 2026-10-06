@@ -2,7 +2,10 @@ import { NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
-import { NotificationType } from '../prisma/generated/enums';
+import {
+  NotificationType,
+  WorkoutSessionStatus,
+} from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from './notification.service';
 
@@ -33,7 +36,7 @@ describe('NotificationService', () => {
       await expect(
         service.questCompleted({
           userId: 'u-1',
-          questTitle: 'Morning Workout',
+          name: 'Morning Workout',
           xpReward: 50,
         }),
       ).resolves.toEqual(notificationRow);
@@ -44,6 +47,57 @@ describe('NotificationService', () => {
           type: NotificationType.quest_completed,
           title: 'Quest completed!',
           message: '"Morning Workout" — +50 XP',
+        },
+      });
+    });
+  });
+
+  describe('workoutSessionCompleted', () => {
+    it('celebrates a fully completed session', async () => {
+      const workoutNotificationRow = {
+        ...notificationRow,
+        type: NotificationType.workout_session_completed,
+        title: 'Workout completed!',
+        message: 'You finished "Full Body Blast" workout — +120 XP. Great job!',
+      };
+      prisma.notification.create.mockResolvedValue(workoutNotificationRow);
+
+      await expect(
+        service.workoutSessionCompleted({
+          userId: 'u-1',
+          name: 'Full Body Blast',
+          status: WorkoutSessionStatus.completed,
+          xpReward: 120,
+        }),
+      ).resolves.toEqual(workoutNotificationRow);
+
+      expect(prisma.notification.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          type: NotificationType.workout_session_completed,
+          title: 'Workout completed!',
+          message:
+            'You finished "Full Body Blast" workout — +120 XP. Great job!',
+        },
+      });
+    });
+
+    it('encourages the user when only part of the session was done', async () => {
+      prisma.notification.create.mockResolvedValue(notificationRow);
+
+      await service.workoutSessionCompleted({
+        userId: 'u-1',
+        name: 'Strength',
+        status: WorkoutSessionStatus.partial,
+        xpReward: 50,
+      });
+
+      expect(prisma.notification.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          type: NotificationType.workout_session_completed,
+          title: 'Workout partially completed',
+          message: 'You got through "Strength" workout — +50 XP. Keep it up!',
         },
       });
     });

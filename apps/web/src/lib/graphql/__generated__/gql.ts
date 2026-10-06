@@ -74,7 +74,6 @@ type Documents = {
     "\n  mutation MarkNotificationAsRead($id: String!) {\n    markNotificationAsRead(id: $id) {\n      id\n      readAt\n    }\n  }\n": typeof types.MarkNotificationAsReadDocument,
     "\n  query MyUnreadNotificationsCount {\n    myUnreadNotificationsCount\n  }\n": typeof types.MyUnreadNotificationsCountDocument,
     "\n  mutation MarkNotificationsAsRead($ids: [String!]!) {\n    markNotificationsAsRead(ids: $ids) {\n      id\n      readAt\n    }\n  }\n": typeof types.MarkNotificationsAsReadDocument,
-    "\n  fragment NotificationReadState on Notification {\n    id\n    readAt\n  }\n": typeof types.NotificationReadStateFragmentDoc,
     "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n": typeof types.Onboard_ProfileFragmentDoc,
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": typeof types.CheckUsernameDocument,
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.Onboard_CharacterFragmentDoc,
@@ -124,7 +123,7 @@ type Documents = {
     "\n  query WorkoutSessionPage_Session {\n    activeWorkoutSession {\n      id\n      startedAt\n      xpProgress\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        exerciseId\n        setNumber\n      }\n    }\n  }\n": typeof types.WorkoutSessionPage_SessionDocument,
     "\n  query WorkoutSessionExerciseLastMetrics($input: ExerciseLastMetricsInput!) {\n    myExerciseLastMetrics(input: $input) {\n      weight\n      reps\n      durationSeconds\n    }\n  }\n": typeof types.WorkoutSessionExerciseLastMetricsDocument,
     "\n  mutation CompleteWorkoutSet($input: LogWorkoutSetInput!) {\n    completeWorkoutSet(input: $input) {\n      id\n    }\n  }\n": typeof types.CompleteWorkoutSetDocument,
-    "\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n": typeof types.EndWorkoutSessionDocument,
+    "\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      status\n    }\n  }\n": typeof types.EndWorkoutSessionDocument,
     "\n  query ActiveWorkoutSessionGuard {\n    activeWorkoutSession {\n      id\n    }\n  }\n": typeof types.ActiveWorkoutSessionGuardDocument,
     "\n  query GetMe {\n    me {\n      id\n      username\n    }\n  }\n": typeof types.GetMeDocument,
     "\n  fragment Pagination on Pagination {\n    page\n    limit\n    totalCount\n    totalPages\n  }\n": typeof types.PaginationFragmentDoc,
@@ -190,7 +189,6 @@ const documents: Documents = {
     "\n  mutation MarkNotificationAsRead($id: String!) {\n    markNotificationAsRead(id: $id) {\n      id\n      readAt\n    }\n  }\n": types.MarkNotificationAsReadDocument,
     "\n  query MyUnreadNotificationsCount {\n    myUnreadNotificationsCount\n  }\n": types.MyUnreadNotificationsCountDocument,
     "\n  mutation MarkNotificationsAsRead($ids: [String!]!) {\n    markNotificationsAsRead(ids: $ids) {\n      id\n      readAt\n    }\n  }\n": types.MarkNotificationsAsReadDocument,
-    "\n  fragment NotificationReadState on Notification {\n    id\n    readAt\n  }\n": types.NotificationReadStateFragmentDoc,
     "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n": types.Onboard_ProfileFragmentDoc,
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": types.CheckUsernameDocument,
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.Onboard_CharacterFragmentDoc,
@@ -240,7 +238,7 @@ const documents: Documents = {
     "\n  query WorkoutSessionPage_Session {\n    activeWorkoutSession {\n      id\n      startedAt\n      xpProgress\n      workoutPlan {\n        id\n        title\n        xpReward\n        exercises {\n          id\n          orderIndex\n          targetSets\n          targetReps\n          targetDurationSeconds\n          restSeconds\n          exercise {\n            id\n            name\n            slug\n            imagePath\n          }\n        }\n      }\n      logs {\n        exerciseId\n        setNumber\n      }\n    }\n  }\n": types.WorkoutSessionPage_SessionDocument,
     "\n  query WorkoutSessionExerciseLastMetrics($input: ExerciseLastMetricsInput!) {\n    myExerciseLastMetrics(input: $input) {\n      weight\n      reps\n      durationSeconds\n    }\n  }\n": types.WorkoutSessionExerciseLastMetricsDocument,
     "\n  mutation CompleteWorkoutSet($input: LogWorkoutSetInput!) {\n    completeWorkoutSet(input: $input) {\n      id\n    }\n  }\n": types.CompleteWorkoutSetDocument,
-    "\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n": types.EndWorkoutSessionDocument,
+    "\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      status\n    }\n  }\n": types.EndWorkoutSessionDocument,
     "\n  query ActiveWorkoutSessionGuard {\n    activeWorkoutSession {\n      id\n    }\n  }\n": types.ActiveWorkoutSessionGuardDocument,
     "\n  query GetMe {\n    me {\n      id\n      username\n    }\n  }\n": types.GetMeDocument,
     "\n  fragment Pagination on Pagination {\n    page\n    limit\n    totalCount\n    totalPages\n  }\n": types.PaginationFragmentDoc,
@@ -503,10 +501,6 @@ export function graphql(source: "\n  mutation MarkNotificationsAsRead($ids: [Str
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment NotificationReadState on Notification {\n    id\n    readAt\n  }\n"): (typeof documents)["\n  fragment NotificationReadState on Notification {\n    id\n    readAt\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
 export function graphql(source: "\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n"): (typeof documents)["\n  fragment Onboard_Profile on Profile {\n    id\n    username\n    avatarPath\n    heightCm\n    birthday\n    createdAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -703,7 +697,7 @@ export function graphql(source: "\n  mutation CompleteWorkoutSet($input: LogWork
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n"): (typeof documents)["\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      endedAt\n      xpAwarded\n    }\n  }\n"];
+export function graphql(source: "\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      status\n    }\n  }\n"): (typeof documents)["\n  mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {\n    endWorkoutSession(input: $input) {\n      id\n      status\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -2,30 +2,39 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { NotificationType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
-
-interface CreateNotificationParams {
-  userId: string;
-  type: NotificationType;
-  title: string;
-  message: string;
-}
-
-export interface QuestCompletedNotification {
-  userId: string;
-  questTitle: string;
-  xpReward: number;
-}
+import { WORKOUT_COMPLETION_CONTENT } from './notification.constants';
+import type {
+  CreateNotificationParams,
+  QuestCompletedNotification,
+  WorkoutSessionCompletedNotification,
+} from './notification.types';
 
 @Injectable()
 export class NotificationService {
   constructor(private readonly prisma: PrismaService) {}
 
-  questCompleted({ userId, questTitle, xpReward }: QuestCompletedNotification) {
+  questCompleted({ userId, name, xpReward }: QuestCompletedNotification) {
     return this.create({
       userId,
       type: NotificationType.quest_completed,
       title: 'Quest completed!',
-      message: `"${questTitle}" — +${xpReward} XP`,
+      message: `"${name}" — +${xpReward} XP`,
+    });
+  }
+
+  workoutSessionCompleted({
+    userId,
+    name,
+    status,
+    xpReward,
+  }: WorkoutSessionCompletedNotification) {
+    const { title, message } = WORKOUT_COMPLETION_CONTENT[status];
+
+    return this.create({
+      userId,
+      type: NotificationType.workout_session_completed,
+      title,
+      message: message(name, xpReward),
     });
   }
 

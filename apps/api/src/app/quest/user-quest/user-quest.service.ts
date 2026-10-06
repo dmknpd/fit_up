@@ -153,7 +153,7 @@ export class UserQuestService {
 
       await this.notificationQueueService.questCompleted({
         userId,
-        questTitle: userQuest.quest.title,
+        name: userQuest.quest.title,
         xpReward: userQuest.quest.xpReward,
       });
     }

@@ -19,11 +19,10 @@ export function useEndWorkoutSession(workoutTitle: string) {
         },
       });
     },
-    onCompleted: (data) => {
-      const xpAwarded = data.endWorkoutSession.xpAwarded;
-      const xpSuffix = xpAwarded > 0 ? `You earned ${xpAwarded} XP.` : '';
-
-      toast.success(`Workout "${workoutTitle}" ended. ${xpSuffix}`);
+    onCompleted: ({ endWorkoutSession: { status } }) => {
+      if (status === 'aborted') {
+        toast.success(`Workout "${workoutTitle}" ended.`);
+      }
 
       router.replace(ROUTES.HOME);
     },

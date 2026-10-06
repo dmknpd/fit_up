@@ -321,7 +321,7 @@ describe('UserQuestService', () => {
       });
       expect(notificationQueueService.questCompleted).toHaveBeenCalledWith({
         userId: 'u-1',
-        questTitle: 'Morning Workout',
+        name: 'Morning Workout',
         xpReward: 50,
       });
     });

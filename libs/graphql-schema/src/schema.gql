@@ -276,6 +276,7 @@ type Notification {
 
 enum NotificationType {
   quest_completed
+  workout_session_completed
 }
 
 type NotificationsPage {

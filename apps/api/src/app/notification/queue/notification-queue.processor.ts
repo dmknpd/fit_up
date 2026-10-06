@@ -13,11 +13,15 @@ export class NotificationQueueProcessor extends WorkerHost {
   }
 
   async process(job: NotificationJobPayload) {
-    switch (job.name) {
+    const { name } = job;
+
+    switch (name) {
       case NotificationJob.QuestCompleted:
         return this.notificationService.questCompleted(job.data);
+      case NotificationJob.WorkoutSessionCompleted:
+        return this.notificationService.workoutSessionCompleted(job.data);
       default:
-        throw new Error(`Unknown job "${job.name}" on "${NOTIFICATION_QUEUE}"`);
+        throw new Error(`Unknown job "${name}" on "${NOTIFICATION_QUEUE}"`);
     }
   }
 }
