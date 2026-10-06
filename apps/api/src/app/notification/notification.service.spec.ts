@@ -4,10 +4,7 @@ import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { NotificationType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
-import {
-  CreateNotificationParams,
-  NotificationService,
-} from './notification.service';
+import { NotificationService } from './notification.service';
 
 describe('NotificationService', () => {
   let service: NotificationService;
@@ -29,21 +26,25 @@ describe('NotificationService', () => {
     service = new NotificationService(prisma);
   });
 
-  describe('create', () => {
-    const params: CreateNotificationParams = {
-      userId: 'u-1',
-      type: NotificationType.quest_completed,
-      title: 'Quest completed',
-      message: 'You completed "Morning Workout"',
-    };
-
-    it('creates a notification for the given user', async () => {
+  describe('questCompleted', () => {
+    it('creates a quest_completed notification with the quest title and reward', async () => {
       prisma.notification.create.mockResolvedValue(notificationRow);
 
-      await expect(service.create(params)).resolves.toEqual(notificationRow);
+      await expect(
+        service.questCompleted({
+          userId: 'u-1',
+          questTitle: 'Morning Workout',
+          xpReward: 50,
+        }),
+      ).resolves.toEqual(notificationRow);
 
       expect(prisma.notification.create).toHaveBeenCalledWith({
-        data: params,
+        data: {
+          userId: 'u-1',
+          type: NotificationType.quest_completed,
+          title: 'Quest completed!',
+          message: '"Morning Workout" — +50 XP',
+        },
       });
     });
   });

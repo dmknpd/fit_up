@@ -1,13 +1,10 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Job } from 'bullmq';
 import {
   NOTIFICATION_QUEUE,
   NotificationJob,
+  NotificationJobPayload,
 } from '../../queue/notification/notification-queue.constants';
-import {
-  CreateNotificationParams,
-  NotificationService,
-} from '../notification.service';
+import { NotificationService } from '../notification.service';
 
 @Processor(NOTIFICATION_QUEUE)
 export class NotificationQueueProcessor extends WorkerHost {
@@ -15,10 +12,10 @@ export class NotificationQueueProcessor extends WorkerHost {
     super();
   }
 
-  async process(job: Job<CreateNotificationParams, void, NotificationJob>) {
+  async process(job: NotificationJobPayload) {
     switch (job.name) {
-      case NotificationJob.Create:
-        return this.notificationService.create(job.data);
+      case NotificationJob.QuestCompleted:
+        return this.notificationService.questCompleted(job.data);
       default:
         throw new Error(`Unknown job "${job.name}" on "${NOTIFICATION_QUEUE}"`);
     }

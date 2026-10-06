@@ -3,19 +3,30 @@ import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { NotificationType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 
-export interface CreateNotificationParams {
+interface CreateNotificationParams {
   userId: string;
   type: NotificationType;
   title: string;
   message: string;
 }
 
+export interface QuestCompletedNotification {
+  userId: string;
+  questTitle: string;
+  xpReward: number;
+}
+
 @Injectable()
 export class NotificationService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(params: CreateNotificationParams) {
-    return this.prisma.notification.create({ data: params });
+  questCompleted({ userId, questTitle, xpReward }: QuestCompletedNotification) {
+    return this.create({
+      userId,
+      type: NotificationType.quest_completed,
+      title: 'Quest completed!',
+      message: `"${questTitle}" — +${xpReward} XP`,
+    });
   }
 
   async findPaginated(userId: string, input: PaginationArgs) {
@@ -90,5 +101,9 @@ export class NotificationService {
       where: { userId, id: { in: ids }, readAt: null },
       data: { readAt: new Date() },
     });
+  }
+
+  private create(params: CreateNotificationParams) {
+    return this.prisma.notification.create({ data: params });
   }
 }

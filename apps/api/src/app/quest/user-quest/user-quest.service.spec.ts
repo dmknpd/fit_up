@@ -7,11 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { Prisma, type Quest } from '../../prisma/generated/client';
-import {
-  NotificationType,
-  QuestGoal,
-  QuestType,
-} from '../../prisma/generated/enums';
+import { QuestGoal, QuestType } from '../../prisma/generated/enums';
 import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
@@ -323,11 +319,10 @@ describe('UserQuestService', () => {
         where: { id: 'uq-1', completedAt: null },
         data: { completedAt: now, xpAwarded: 50 },
       });
-      expect(notificationQueueService.create).toHaveBeenCalledWith({
+      expect(notificationQueueService.questCompleted).toHaveBeenCalledWith({
         userId: 'u-1',
-        type: NotificationType.quest_completed,
-        title: 'Quest completed!',
-        message: '"Morning Workout" — +50 XP',
+        questTitle: 'Morning Workout',
+        xpReward: 50,
       });
     });
 
@@ -342,7 +337,7 @@ describe('UserQuestService', () => {
 
       await service.completeQuests('u-1');
 
-      expect(notificationQueueService.create).not.toHaveBeenCalled();
+      expect(notificationQueueService.questCompleted).not.toHaveBeenCalled();
     });
 
     it('does not complete a quest while the progress is below the target', async () => {

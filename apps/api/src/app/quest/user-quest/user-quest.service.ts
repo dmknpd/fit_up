@@ -8,7 +8,7 @@ import {
 import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
 import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { Prisma, type Quest } from '../../prisma/generated/client';
-import { NotificationType, QuestType } from '../../prisma/generated/enums';
+import { QuestType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 import { QuestService } from '../quest.service';
@@ -151,11 +151,10 @@ export class UserQuestService {
       // Skipped when a concurrent call already completed the quest
       if (count === 0) continue;
 
-      await this.notificationQueueService.create({
+      await this.notificationQueueService.questCompleted({
         userId,
-        type: NotificationType.quest_completed,
-        title: 'Quest completed!',
-        message: `"${userQuest.quest.title}" — +${userQuest.quest.xpReward} XP`,
+        questTitle: userQuest.quest.title,
+        xpReward: userQuest.quest.xpReward,
       });
     }
   }

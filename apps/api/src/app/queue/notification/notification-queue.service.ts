@@ -1,10 +1,11 @@
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
-import type { CreateNotificationParams } from '../../notification/notification.service';
+import type { QuestCompletedNotification } from '../../notification/notification.service';
 import {
   NOTIFICATION_QUEUE,
   NotificationJob,
+  NotificationJobData,
 } from './notification-queue.constants';
 
 @Injectable()
@@ -13,20 +14,16 @@ export class NotificationQueueService {
 
   constructor(
     @InjectQueue(NOTIFICATION_QUEUE)
-    private readonly queue: Queue<
-      CreateNotificationParams,
-      void,
-      NotificationJob
-    >,
+    private readonly queue: Queue<NotificationJobData, void, NotificationJob>,
   ) {}
 
-  async create(params: CreateNotificationParams): Promise<void> {
-    await this.enqueue(NotificationJob.Create, params);
+  async questCompleted(data: QuestCompletedNotification): Promise<void> {
+    await this.enqueue(NotificationJob.QuestCompleted, data);
   }
 
   private async enqueue(
     name: NotificationJob,
-    data: CreateNotificationParams,
+    data: NotificationJobData,
   ): Promise<void> {
     try {
       await this.queue.add(name, data);
