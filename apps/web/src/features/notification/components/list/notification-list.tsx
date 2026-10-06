@@ -6,6 +6,7 @@ import { useSuspenseQuery } from '@apollo/client/react';
 import { EmptyBanner } from '@/components/atoms/EmptyBanner';
 import { Pagination } from '@/components/molecules/Pagination';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useNotificationsReadObserver } from '../../hooks/use-mark-notifications-read-observer';
 import { NotificationListItem } from './notification-list-item';
 import {
   MyNotificationsQuery,
@@ -17,6 +18,7 @@ export const NotificationList = () => {
   const { data } = useSuspenseQuery(MyNotificationsQuery, {
     variables: { page, limit: NOTIFICATIONS_PAGE_SIZE },
   });
+  const observeOnView = useNotificationsReadObserver();
   const { items, pagination } = data.myNotifications;
 
   if (items.length === 0) {
@@ -27,7 +29,11 @@ export const NotificationList = () => {
     <div className="flex flex-col gap-4">
       <ul className="flex list-none flex-col gap-3">
         {items.map((item) => (
-          <NotificationListItem key={item.id} notification={item} />
+          <NotificationListItem
+            key={item.id}
+            notification={item}
+            observe={observeOnView}
+          />
         ))}
       </ul>
 

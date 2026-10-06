@@ -6,8 +6,8 @@ import { CheckCheck } from 'lucide-react';
 import { Button } from '@/components/atoms/Button';
 import { toast } from '@/components/ui/toast';
 import { graphql } from '@/lib/graphql/__generated__';
+import { updateUnreadNotificationsCount } from '../utils/unread-notifications-count-cache';
 import { MyNotificationsQuery } from './list/notification-list.queries';
-import { MyUnreadNotificationsCountQuery } from './unread-notifications-count.queries';
 
 const MarkAllNotificationsAsReadMutation = graphql(`
   mutation MarkAllNotificationsAsRead {
@@ -21,9 +21,7 @@ export function MarkAllNotificationsAsReadButton() {
     {
       refetchQueries: [{ query: MyNotificationsQuery }],
       update: (cache) => {
-        cache.updateQuery({ query: MyUnreadNotificationsCountQuery }, (data) =>
-          data ? { myUnreadNotificationsCount: 0 } : data,
-        );
+        updateUnreadNotificationsCount(cache, 0);
       },
       onCompleted: ({ markAllNotificationsAsRead: count }) => {
         toast.success(

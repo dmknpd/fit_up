@@ -10,7 +10,7 @@ import type {
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { MarkNotificationAsReadMutation } from '../components/mark-notification-as-read.mutation';
 import { MyNotificationsQuery } from '../components/list/notification-list.queries';
-import { MyUnreadNotificationsCountQuery } from '../components/unread-notifications-count.queries';
+import { updateUnreadNotificationsCount } from '../utils/unread-notifications-count-cache';
 import {
   NotificationRow,
   showNotificationToast,
@@ -26,18 +26,7 @@ export function useNotificationsRealtime(userId: string) {
           mutation: MarkNotificationAsReadMutation,
           variables: { id },
           update: (cache) => {
-            cache.updateQuery(
-              { query: MyUnreadNotificationsCountQuery },
-              (data) =>
-                data
-                  ? {
-                      myUnreadNotificationsCount: Math.max(
-                        0,
-                        data.myUnreadNotificationsCount - 1,
-                      ),
-                    }
-                  : data,
-            );
+            updateUnreadNotificationsCount(cache, (count) => count - 1);
           },
         })
         .catch((error: unknown) => {
@@ -72,16 +61,7 @@ export function useNotificationsRealtime(userId: string) {
               onAction: () => markAsRead(payload.new.id),
             });
 
-            client.cache.updateQuery(
-              { query: MyUnreadNotificationsCountQuery },
-              (data) =>
-                data
-                  ? {
-                      myUnreadNotificationsCount:
-                        data.myUnreadNotificationsCount + 1,
-                    }
-                  : data,
-            );
+            updateUnreadNotificationsCount(client.cache, (count) => count + 1);
 
             void client.refetchQueries({
               include: [MyNotificationsQuery],
