@@ -55,8 +55,7 @@ export const EndWorkoutSessionMutation = graphql(`
   mutation EndWorkoutSession($input: EndWorkoutSessionInput!) {
     endWorkoutSession(input: $input) {
       id
-      endedAt
-      xpAwarded
+      status
     }
   }
 `);

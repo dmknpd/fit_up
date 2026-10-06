@@ -5,6 +5,8 @@ import {
 } from '@nestjs/common';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
+import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
+import { QuestQueueService } from '../../queue/quest/quest-queue.service';
 import { WorkoutSessionStatus } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { calculateSessionXp } from '../../xp/xp.utils';
@@ -19,6 +21,8 @@ export class WorkoutSessionService {
     private readonly prisma: PrismaService,
     private readonly workoutPlanService: WorkoutPlanService,
     private readonly workoutSessionLogService: WorkoutSessionLogService,
+    private readonly questQueue: QuestQueueService,
+    private readonly notificationQueue: NotificationQueueService,
   ) {}
 
   async start(userId: string, input: StartWorkoutSessionInput) {
@@ -27,8 +31,8 @@ export class WorkoutSessionService {
 
     await this.workoutPlanService.assertExists(input.workoutPlanId);
 
-    // TODO(side-effect-queue)
-    // await this.userQuestService.refillQuestSlots(userId);
+    // Tops up free quest slots so the user always has quests to work on
+    await this.questQueue.refill(userId);
 
     return this.createSession(userId, input.workoutPlanId);
   }
@@ -90,6 +94,7 @@ export class WorkoutSessionService {
   async findByIdOrThrow(userId: string, id: string) {
     const session = await this.prisma.workoutSession.findFirst({
       where: { id, userId },
+      include: { workoutPlan: { select: { title: true } } },
     });
 
     if (!session) {
@@ -165,16 +170,23 @@ export class WorkoutSessionService {
       data: { endedAt, xpAwarded, status },
     });
 
-    // TODO(side-effect-queue)
-    // await this.userQuestService.completeQuests(userId);
+    // Skip notifications for aborted sessions.
+    if (status !== WorkoutSessionStatus.aborted) {
+      await this.notificationQueue.workoutSessionCompleted({
+        userId,
+        name: session.workoutPlan.title,
+        status,
+        xpReward: xpAwarded,
+      });
+    }
+
+    // Checks quest progress and closes the quests that are now complete
+    await this.questQueue.complete(userId);
 
     return updated;
   }
 
-  async calculateProgress(
-    workoutPlanId: string,
-    workoutSessionId: string,
-  ): Promise<{ xpAwarded: number; status: WorkoutSessionStatus }> {
+  async calculateProgress(workoutPlanId: string, workoutSessionId: string) {
     const [targets, completedSets] = await Promise.all([
       this.workoutPlanService.findProgressTargetsOrThrow(workoutPlanId),
       this.workoutSessionLogService.countBySession(workoutSessionId),
@@ -194,10 +206,7 @@ export class WorkoutSessionService {
     };
   }
 
-  private resolveStatus(
-    completedSets: number,
-    totalTargetSets: number,
-  ): WorkoutSessionStatus {
+  private resolveStatus(completedSets: number, totalTargetSets: number) {
     if (completedSets === 0) {
       return WorkoutSessionStatus.aborted;
     }

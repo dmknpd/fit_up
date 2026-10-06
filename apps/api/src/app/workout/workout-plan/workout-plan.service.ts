@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../prisma/generated/client';
-import { StorageQueueService } from '../../storage/queue/storage-queue.service';
+import { StorageQueueService } from '../../queue/storage/storage-queue.service';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import {
   CreateWorkoutPlanInput,

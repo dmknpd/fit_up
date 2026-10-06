@@ -1,9 +1,14 @@
-import { endOfDay, endOfWeek, startOfDay } from 'date-fns';
+import {
+  endOfUtcDay,
+  endOfUtcWeek,
+  startOfUtcDay,
+} from '../../../common/utils/date';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { Prisma, type Quest } from '../../prisma/generated/client';
 import { QuestGoal, QuestType } from '../../prisma/generated/enums';
+import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 import { QuestService } from '../quest.service';
@@ -17,6 +22,7 @@ describe('UserQuestService', () => {
   const questService = mockDeep<QuestService>();
   const questSlotService = mockDeep<QuestSlotService>();
   const questProgressService = mockDeep<QuestProgressService>();
+  const notificationQueueService = mockDeep<NotificationQueueService>();
 
   const now = new Date('2026-01-15T10:00:00Z');
 
@@ -56,7 +62,7 @@ describe('UserQuestService', () => {
     questId: 'q-1',
     slotId: 'slot-1',
     assignedAt: now,
-    expiresAt: endOfDay(now),
+    expiresAt: endOfUtcDay(now),
     completedAt: null,
     xpAwarded: 0,
   };
@@ -89,11 +95,13 @@ describe('UserQuestService', () => {
     mockReset(questService);
     mockReset(questSlotService);
     mockReset(questProgressService);
+    mockReset(notificationQueueService);
     service = new UserQuestService(
       prisma,
       questService,
       questSlotService,
       questProgressService,
+      notificationQueueService,
     );
   });
 
@@ -116,7 +124,7 @@ describe('UserQuestService', () => {
           userId: 'u-1',
           questId: 'q-1',
           slotId: 'slot-1',
-          expiresAt: endOfDay(now),
+          expiresAt: endOfUtcDay(now),
         },
       });
     });
@@ -137,7 +145,7 @@ describe('UserQuestService', () => {
           userId: 'u-1',
           questId: 'q-1',
           slotId: 'slot-2',
-          expiresAt: endOfWeek(now, { weekStartsOn: 1 }),
+          expiresAt: endOfUtcWeek(now),
         },
       });
     });
@@ -167,7 +175,7 @@ describe('UserQuestService', () => {
         where: {
           userId: 'u-1',
           completedAt: null,
-          expiresAt: { lt: startOfDay(now) },
+          expiresAt: { lt: startOfUtcDay(now) },
         },
       });
     });
@@ -193,7 +201,7 @@ describe('UserQuestService', () => {
           userId: 'u-1',
           questId: 'q-1',
           slotId: 'slot-1',
-          expiresAt: endOfDay(now),
+          expiresAt: endOfUtcDay(now),
         },
       });
     });
@@ -266,7 +274,7 @@ describe('UserQuestService', () => {
           userId: 'u-1',
           questId: 'q-2',
           slotId: 'slot-b',
-          expiresAt: endOfDay(now),
+          expiresAt: endOfUtcDay(now),
         },
       });
     });
@@ -311,6 +319,25 @@ describe('UserQuestService', () => {
         where: { id: 'uq-1', completedAt: null },
         data: { completedAt: now, xpAwarded: 50 },
       });
+      expect(notificationQueueService.questCompleted).toHaveBeenCalledWith({
+        userId: 'u-1',
+        name: 'Morning Workout',
+        xpReward: 50,
+      });
+    });
+
+    it('does not notify when the quest was completed by a concurrent call', async () => {
+      prisma.userQuest.findMany.mockResolvedValue([
+        userQuestWithQuest(),
+      ] as never);
+      questProgressService.computeBatch.mockResolvedValue(
+        new Map([['uq-1', 1]]),
+      );
+      prisma.userQuest.updateMany.mockResolvedValue({ count: 0 });
+
+      await service.completeQuests('u-1');
+
+      expect(notificationQueueService.questCompleted).not.toHaveBeenCalled();
     });
 
     it('does not complete a quest while the progress is below the target', async () => {
@@ -352,6 +379,8 @@ describe('UserQuestService', () => {
           ['uq-2', 1],
         ]),
       );
+
+      prisma.userQuest.updateMany.mockResolvedValue({ count: 1 });
 
       await service.completeQuests('u-1');
 
@@ -409,7 +438,7 @@ describe('UserQuestService', () => {
       expect(prisma.userQuest.findMany).toHaveBeenCalledWith({
         where: {
           userId: 'u-1',
-          expiresAt: { gte: startOfDay(now) },
+          expiresAt: { gte: startOfUtcDay(now) },
         },
         orderBy: { slot: { createdAt: 'asc' } },
         select: userQuestSelect,

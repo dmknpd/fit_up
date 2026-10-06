@@ -246,6 +246,9 @@ type Mutation {
   deleteQuestSlot(id: String!): QuestSlot!
   deleteWorkoutPlan(id: String!): WorkoutPlan!
   endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
+  markAllNotificationsAsRead: Int!
+  markNotificationAsRead(id: String!): Notification!
+  markNotificationsAsRead(ids: [String!]!): [Notification!]!
   onboard(input: OnboardInput!): OnboardResult!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
   updateAccessory(input: UpdateAccessoryInput!): Accessory!
@@ -260,6 +263,25 @@ type Mutation {
   updateQuest(input: UpdateQuestInput!): Quest!
   updateWorkoutPlan(input: UpdateWorkoutPlanInput!): WorkoutPlan!
   updateXpLevel(input: UpdateXpLevelInput!): XpLevel!
+}
+
+type Notification {
+  createdAt: DateTime!
+  id: ID!
+  message: String!
+  readAt: DateTime
+  title: String!
+  type: NotificationType!
+}
+
+enum NotificationType {
+  quest_completed
+  workout_session_completed
+}
+
+type NotificationsPage {
+  items: [Notification!]!
+  pagination: Pagination!
 }
 
 input OnboardInput {
@@ -311,7 +333,9 @@ type Query {
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
   myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!
+  myNotifications(limit: Int! = 12, page: Int! = 1): NotificationsPage!
   myQuests: [UserQuest!]!
+  myUnreadNotificationsCount: Int!
   quest(slug: String!): Quest!
   questSlots: [QuestSlot!]!
   quests(limit: Int! = 12, page: Int! = 1): QuestsPage!

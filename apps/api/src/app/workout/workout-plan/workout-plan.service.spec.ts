@@ -9,7 +9,7 @@ import {
   resetCacheService,
 } from '../../cache/cache.registry';
 import { PrismaService } from '../../prisma/prisma.service';
-import type { StorageQueueService } from '../../storage/queue/storage-queue.service';
+import type { StorageQueueService } from '../../queue/storage/storage-queue.service';
 import {
   CreateWorkoutPlanInput,
   UpdateWorkoutPlanInput,

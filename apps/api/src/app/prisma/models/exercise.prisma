@@ -7,9 +7,9 @@ model Exercise {
   videoUrl    String?   @map("video_url")
   typeId      String    @map("type_id") @db.Uuid
   equipmentId String    @map("equipment_id") @db.Uuid
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
-  deletedAt   DateTime? @map("deleted_at")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   type      ExerciseType @relation(fields: [typeId], references: [id], onDelete: Restrict)
   equipment Equipment    @relation(fields: [equipmentId], references: [id], onDelete: Restrict)
@@ -28,8 +28,8 @@ model Exercise {
 model ExerciseType {
   id        String   @id @default(uuid()) @db.Uuid
   name      String   @unique
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   exercises Exercise[]
 
@@ -39,8 +39,8 @@ model ExerciseType {
 model Equipment {
   id        String   @id @default(uuid()) @db.Uuid
   name      String   @unique
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   exercises Exercise[]
 
@@ -50,8 +50,8 @@ model Equipment {
 model MuscleGroup {
   id        String   @id @default(uuid()) @db.Uuid
   name      String   @unique
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   exercises Exercise[]
 

@@ -8,7 +8,7 @@ import {
   registerCacheService,
   resetCacheService,
 } from '../../cache/cache.registry';
-import type { StorageQueueService } from '../../storage/queue/storage-queue.service';
+import type { StorageQueueService } from '../../queue/storage/storage-queue.service';
 import { CreateCatInput, UpdateCatInput } from './cat.input';
 import { CatService } from './cat.service';
 

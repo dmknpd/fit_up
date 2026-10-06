@@ -12,6 +12,10 @@ export function formatDate(date: string | Date): string {
   return format(new Date(date), 'dd.MM.yyyy');
 }
 
+export function formatDateTime(date: string | Date): string {
+  return format(new Date(date), 'dd.MM.yyyy HH:mm');
+}
+
 const capitalize = (word: string) =>
   word.charAt(0).toUpperCase() + word.slice(1);
 

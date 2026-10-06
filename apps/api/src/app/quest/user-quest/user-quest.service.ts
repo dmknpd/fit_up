@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { endOfDay, endOfWeek, startOfDay } from 'date-fns';
 import { groupBy } from '../../../common/utils';
+import {
+  endOfUtcDay,
+  endOfUtcWeek,
+  startOfUtcDay,
+} from '../../../common/utils/date';
 import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
+import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { Prisma, type Quest } from '../../prisma/generated/client';
 import { QuestType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -31,13 +36,14 @@ export class UserQuestService {
     private readonly questService: QuestService,
     private readonly questSlotService: QuestSlotService,
     private readonly questProgressService: QuestProgressService,
+    private readonly notificationQueueService: NotificationQueueService,
   ) {}
 
   async findActive(userId: string) {
     return this.prisma.userQuest.findMany({
       where: {
         userId,
-        expiresAt: { gte: startOfDay(new Date()) },
+        expiresAt: { gte: startOfUtcDay(new Date()) },
       },
       orderBy: { slot: { createdAt: 'asc' } },
       select: userQuestSelect,
@@ -134,12 +140,21 @@ export class UserQuestService {
 
       if (progress < userQuest.quest.targetValue) continue;
 
-      await this.prisma.userQuest.updateMany({
+      const { count } = await this.prisma.userQuest.updateMany({
         where: { id: userQuest.id, completedAt: null },
         data: {
           completedAt: new Date(),
           xpAwarded: userQuest.quest.xpReward,
         },
+      });
+
+      // Skipped when a concurrent call already completed the quest
+      if (count === 0) continue;
+
+      await this.notificationQueueService.questCompleted({
+        userId,
+        name: userQuest.quest.title,
+        xpReward: userQuest.quest.xpReward,
       });
     }
   }
@@ -149,20 +164,26 @@ export class UserQuestService {
       where: {
         userId,
         completedAt: null,
-        expiresAt: { lt: startOfDay(new Date()) },
+        expiresAt: { lt: startOfUtcDay(new Date()) },
       },
     });
   }
 
   // Helpers
+  /**
+   * Quest periods are global, not per-user: a daily quest expires at the end of
+   * the current UTC day, a weekly one at the end of the current UTC week
+   * (Monday–Sunday). This keeps the reset moment identical for every user
+   * regardless of where the server runs or which time zone the user is in.
+   */
   private getExpirationDate(type: QuestType): Date {
     const now = new Date();
 
     if (type === QuestType.daily) {
-      return endOfDay(now);
+      return endOfUtcDay(now);
     }
 
-    return endOfWeek(now, { weekStartsOn: 1 });
+    return endOfUtcWeek(now);
   }
 
   private buildQuestPool(quests: Quest[]): Map<QuestType, Quest[]> {

@@ -12,9 +12,11 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { logout } from '@/features/auth/actions/auth';
+import { UnreadNotificationsBadge } from '@/features/notification/components/unread-notifications-badge';
 import { ROUTES } from '@/lib/routes';
 import {
   BarChart3,
+  Bell,
   Cat,
   Dumbbell,
   Home,
@@ -22,21 +24,36 @@ import {
   LogOut,
   RotateCcwClock,
   Swords,
+  type LucideIcon,
   User2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { ComponentType } from 'react';
 import { NavLink } from './atoms/NavLink';
 
-const navItems = [
+type NavItem = {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  badge?: ComponentType;
+};
+
+const navItems: NavItem[] = [
   { label: 'Dashboard', href: ROUTES.HOME, icon: Home },
   { label: 'Quests', href: '/quests', icon: Swords },
   { label: 'Workouts', href: ROUTES.WORKOUTS, icon: Dumbbell },
   { label: 'Statistic', href: ROUTES.STATISTIC, icon: BarChart3 },
   { label: 'Exercises', href: ROUTES.EXERCISES, icon: LayoutList },
   { label: 'History', href: ROUTES.WORKOUT_HISTORIES, icon: RotateCcwClock },
-  { label: 'Profile', href: ROUTES.PROFILE, icon: User2 },
+  {
+    label: 'Notifications',
+    href: ROUTES.NOTIFICATIONS,
+    icon: Bell,
+    badge: UnreadNotificationsBadge,
+  },
   { label: 'Character', href: ROUTES.CHARACTER, icon: Cat },
+  { label: 'Profile', href: ROUTES.PROFILE, icon: User2 },
 ];
 
 function getActiveHref(pathname: string) {
@@ -74,16 +91,19 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
+              {navItems.map(({ label, href, icon: Icon, badge: Badge }) => (
+                <SidebarMenuItem key={href}>
                   <SidebarMenuButton
-                    isActive={item.href === activeHref}
-                    tooltip={item.label}
+                    isActive={href === activeHref}
+                    tooltip={label}
                     size="lg"
-                    render={<Link href={item.href} />}
+                    render={<Link href={href} />}
                   >
-                    <item.icon />
-                    <span>{item.label}</span>
+                    <span className="relative inline-flex shrink-0">
+                      <Icon />
+                      {Badge && <Badge />}
+                    </span>
+                    <span>{label}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
