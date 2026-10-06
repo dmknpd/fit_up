@@ -1,4 +1,8 @@
-import { endOfDay, endOfWeek, startOfDay } from 'date-fns';
+import {
+  endOfUtcDay,
+  endOfUtcWeek,
+  startOfUtcDay,
+} from '../../../common/utils/date';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
@@ -62,7 +66,7 @@ describe('UserQuestService', () => {
     questId: 'q-1',
     slotId: 'slot-1',
     assignedAt: now,
-    expiresAt: endOfDay(now),
+    expiresAt: endOfUtcDay(now),
     completedAt: null,
     xpAwarded: 0,
   };
@@ -124,7 +128,7 @@ describe('UserQuestService', () => {
           userId: 'u-1',
           questId: 'q-1',
           slotId: 'slot-1',
-          expiresAt: endOfDay(now),
+          expiresAt: endOfUtcDay(now),
         },
       });
     });
@@ -145,7 +149,7 @@ describe('UserQuestService', () => {
           userId: 'u-1',
           questId: 'q-1',
           slotId: 'slot-2',
-          expiresAt: endOfWeek(now, { weekStartsOn: 1 }),
+          expiresAt: endOfUtcWeek(now),
         },
       });
     });
@@ -175,7 +179,7 @@ describe('UserQuestService', () => {
         where: {
           userId: 'u-1',
           completedAt: null,
-          expiresAt: { lt: startOfDay(now) },
+          expiresAt: { lt: startOfUtcDay(now) },
         },
       });
     });
@@ -201,7 +205,7 @@ describe('UserQuestService', () => {
           userId: 'u-1',
           questId: 'q-1',
           slotId: 'slot-1',
-          expiresAt: endOfDay(now),
+          expiresAt: endOfUtcDay(now),
         },
       });
     });
@@ -274,7 +278,7 @@ describe('UserQuestService', () => {
           userId: 'u-1',
           questId: 'q-2',
           slotId: 'slot-b',
-          expiresAt: endOfDay(now),
+          expiresAt: endOfUtcDay(now),
         },
       });
     });
@@ -439,7 +443,7 @@ describe('UserQuestService', () => {
       expect(prisma.userQuest.findMany).toHaveBeenCalledWith({
         where: {
           userId: 'u-1',
-          expiresAt: { gte: startOfDay(now) },
+          expiresAt: { gte: startOfUtcDay(now) },
         },
         orderBy: { slot: { createdAt: 'asc' } },
         select: userQuestSelect,
