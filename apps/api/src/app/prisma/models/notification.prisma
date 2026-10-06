@@ -1,5 +1,6 @@
 enum NotificationType {
   quest_completed
+  workout_session_completed
 }
 
 model Notification {
