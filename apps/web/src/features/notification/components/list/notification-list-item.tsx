@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from 'react';
 
+import { LocalDateTime } from '@/components/atoms/LocalDateTime';
 import { Card } from '@/components/ui/card';
 import type { ObserveNotificationOnView } from '@/features/notification/hooks/use-mark-notifications-read-observer';
 import { getNotificationIcon } from '@/features/notification/utils/get-notification-icon';
 import type { NotificationListItem_NotificationFragment } from '@/lib/graphql/__generated__/graphql';
-import { cn, formatDateTime } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 interface NotificationListItemProps {
   notification: NotificationListItem_NotificationFragment;
@@ -52,9 +53,10 @@ export function NotificationListItem({
             <span className="line-clamp-2 text-sm text-muted-foreground">
               {message}
             </span>
-            <span className="text-xs text-muted-foreground">
-              {formatDateTime(createdAt)}
-            </span>
+            <LocalDateTime
+              value={createdAt}
+              className="text-xs text-muted-foreground"
+            />
           </div>
 
           {isUnread && (
