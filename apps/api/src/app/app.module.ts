@@ -5,10 +5,12 @@ import { PrismaExceptionFilter } from '../common/filter/prisma-exception.filter'
 
 import { AuthModule } from './auth/auth.module';
 import { CharacterModule } from './character/character.module';
+import { CoinModule } from './coin/coin.module';
 import { GraphqlModule } from './graphql/graphql.module';
 import { StorageModule } from './storage/storage.module';
 import { ExercisesModule } from './exercise/exercise.module';
 import { NotificationModule } from './notification/notification.module';
+import { PaymentModule } from './payment/payment.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QueueModule } from './queue/queue.module';
 import { QuestModule } from './quest/quest.module';
@@ -33,6 +35,8 @@ import { AppCacheModule } from './cache/cache.module';
     ExercisesModule,
     WorkoutModule,
     XpModule,
+    CoinModule,
+    PaymentModule,
   ],
   controllers: [],
   providers: [{ provide: APP_FILTER, useClass: PrismaExceptionFilter }],
