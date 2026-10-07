@@ -49,6 +49,9 @@ export const ROUTES = {
   QUESTS_EDIT: (slug: string) => `/quests/list/${slug}/edit`,
   QUEST_SLOTS: '/quests/slots',
 
+  COINS: '/coins',
+  COIN_PACKS: '/coins/packs',
+
   NOT_FOUND: '/404',
 } as const;
 

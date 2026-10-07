@@ -26,6 +26,7 @@ import {
   Swords,
   type LucideIcon,
   User2,
+  Coins,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -54,6 +55,7 @@ const navItems: NavItem[] = [
   },
   { label: 'Character', href: ROUTES.CHARACTER, icon: Cat },
   { label: 'Profile', href: ROUTES.PROFILE, icon: User2 },
+  { label: 'Coins', href: ROUTES.COINS, icon: Coins },
 ];
 
 function getActiveHref(pathname: string) {
