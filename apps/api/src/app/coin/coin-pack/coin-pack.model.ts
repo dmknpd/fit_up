@@ -1,5 +1,8 @@
-import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Field, ID, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
 import { Pagination } from '../../../common/graphql/pagination.model';
+import { Currency } from '../../prisma/generated/enums';
+
+registerEnumType(Currency, { name: 'Currency' });
 
 @ObjectType()
 export class CoinPack {
@@ -18,8 +21,8 @@ export class CoinPack {
   @Field(() => Int)
   price!: number;
 
-  @Field()
-  currency!: string;
+  @Field(() => Currency)
+  currency!: Currency;
 
   @Field()
   createdAt!: Date;

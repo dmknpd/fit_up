@@ -9,6 +9,7 @@ import {
   resetCacheService,
 } from '../../cache/cache.registry';
 import type { StorageQueueService } from '../../queue/storage/storage-queue.service';
+import { Currency } from '../../prisma/generated/enums';
 import { CreateCoinPackInput, UpdateCoinPackInput } from './coin-pack.input';
 import { CoinPackService } from './coin-pack.service';
 
@@ -25,7 +26,7 @@ describe('CoinPackService', () => {
     imgPath: 'coin-packs/starter.png',
     coins: 100,
     price: 499,
-    currency: 'USD',
+    currency: Currency.USD,
     createdAt: new Date('2026-01-15T10:00:00Z'),
     updatedAt: new Date('2026-01-15T10:00:00Z'),
     deletedAt: null,

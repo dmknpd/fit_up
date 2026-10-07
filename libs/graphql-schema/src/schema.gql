@@ -72,7 +72,7 @@ type Character {
 type CoinPack {
   coins: Int!
   createdAt: DateTime!
-  currency: String!
+  currency: Currency!
   deletedAt: DateTime
   id: ID!
   imgPath: String!
@@ -108,7 +108,7 @@ input CreateCharacterInput {
 
 input CreateCoinPackInput {
   coins: Int!
-  currency: String!
+  currency: Currency!
   imgPath: String!
   name: String!
   price: Int!
@@ -170,6 +170,10 @@ input CreateWorkoutPlanInput {
 
 input CreateXpLevelInput {
   xpRequired: Float!
+}
+
+enum Currency {
+  USD
 }
 
 """

@@ -1,14 +1,15 @@
 import { Field, ID, InputType, Int } from '@nestjs/graphql';
 import {
+  IsEnum,
   IsInt,
   IsString,
   IsUUID,
-  Length,
   MaxLength,
   Min,
   MinLength,
 } from 'class-validator';
 import { LowerCase, Trim } from '../../../common/transform/string.transform';
+import { Currency } from '../../prisma/generated/enums';
 
 @InputType()
 export class CreateCoinPackInput {
@@ -37,11 +38,9 @@ export class CreateCoinPackInput {
   @Min(0)
   price!: number;
 
-  @Field()
-  @IsString()
-  @Trim()
-  @Length(3, 3)
-  currency!: string;
+  @Field(() => Currency)
+  @IsEnum(Currency)
+  currency!: Currency;
 }
 
 @InputType()

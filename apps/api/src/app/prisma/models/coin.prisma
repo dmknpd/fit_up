@@ -1,3 +1,7 @@
+enum Currency {
+  USD
+}
+
 enum CoinTransactionType {
   deposit
   // reward
@@ -28,7 +32,7 @@ model CoinPack {
   imgPath     String    @map("img_path")
   coins       Int
   price       Int
-  currency    String    @db.Char(3)
+  currency    Currency
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(3)
