@@ -25,7 +25,7 @@ model CoinTransaction {
 model CoinPack {
   id          String    @id @default(uuid()) @db.Uuid
   name        String
-  slug        String
+  imgPath     String    @map("img_path")
   coins       Int
   price       Int
   currency    String    @db.Char(3)
@@ -36,6 +36,5 @@ model CoinPack {
   payments Payment[]
 
   @@unique([name], where: raw("deleted_at IS NULL"))
-  @@unique([slug], where: raw("deleted_at IS NULL"))
   @@map("coin_packs")
 }

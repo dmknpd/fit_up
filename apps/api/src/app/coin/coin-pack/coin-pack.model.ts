@@ -9,7 +9,7 @@ export class CoinPack {
   name!: string;
 
   @Field()
-  slug!: string;
+  imgPath!: string;
 
   @Field(() => Int)
   coins!: number;
