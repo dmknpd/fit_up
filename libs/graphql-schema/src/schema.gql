@@ -69,6 +69,23 @@ type Character {
   xpProgress: XpProgress!
 }
 
+type CoinPack {
+  coins: Int!
+  createdAt: DateTime!
+  currency: String!
+  deletedAt: DateTime
+  id: ID!
+  imgPath: String!
+  name: String!
+  price: Int!
+  updatedAt: DateTime!
+}
+
+type CoinPacksPage {
+  items: [CoinPack!]!
+  pagination: Pagination!
+}
+
 input CreateAccessoryInput {
   imgPath: String!
   name: String!
@@ -87,6 +104,14 @@ input CreateCatInput {
 input CreateCharacterInput {
   accessoryId: String
   catId: String!
+}
+
+input CreateCoinPackInput {
+  coins: Int!
+  currency: String!
+  imgPath: String!
+  name: String!
+  price: Int!
 }
 
 input CreateEquipmentInput {
@@ -227,6 +252,7 @@ type Mutation {
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
   createCat(input: CreateCatInput!): Cat!
   createCharacter(input: CreateCharacterInput!): Character!
+  createCoinPack(input: CreateCoinPackInput!): CoinPack!
   createEquipment(input: CreateEquipmentInput!): Equipment!
   createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
@@ -237,6 +263,7 @@ type Mutation {
   createXpLevel(input: CreateXpLevelInput!): XpLevel!
   deleteAccessory(id: String!): Accessory!
   deleteCat(id: String!): Cat!
+  deleteCoinPack(id: String!): CoinPack!
   deleteEquipment(id: String!): Equipment!
   deleteExercise(id: String!): Exercise!
   deleteExerciseType(id: String!): ExerciseType!
@@ -255,6 +282,7 @@ type Mutation {
   updateAvatar(avatarPath: String!): Profile!
   updateCat(input: UpdateCatInput!): Cat!
   updateCharacter(input: UpdateCharacterInput!): Character!
+  updateCoinPack(input: UpdateCoinPackInput!): CoinPack!
   updateEquipment(input: UpdateEquipmentInput!): Equipment!
   updateExercise(input: UpdateExerciseInput!): Exercise!
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
@@ -324,6 +352,7 @@ type Query {
   cats(limit: Int! = 12, page: Int! = 1): CatsPage!
   character: Character!
   checkUsername(username: String!): Boolean!
+  coinPacks(limit: Int! = 12, page: Int! = 1): CoinPacksPage!
   equipments: [Equipment!]!
   exercise(slug: String!): Exercise!
   exerciseOptions: [ExerciseOption!]!
@@ -413,6 +442,12 @@ input UpdateCatInput {
 input UpdateCharacterInput {
   accessoryId: String
   catId: String!
+}
+
+input UpdateCoinPackInput {
+  id: ID!
+  imgPath: String!
+  name: String!
 }
 
 input UpdateEquipmentInput {

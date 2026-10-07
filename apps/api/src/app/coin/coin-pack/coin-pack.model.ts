@@ -1,4 +1,5 @@
 import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Pagination } from '../../../common/graphql/pagination.model';
 
 @ObjectType()
 export class CoinPack {
@@ -28,4 +29,13 @@ export class CoinPack {
 
   @Field(() => Date, { nullable: true })
   deletedAt!: Date | null;
+}
+
+@ObjectType()
+export class CoinPacksPage {
+  @Field(() => [CoinPack])
+  items!: CoinPack[];
+
+  @Field(() => Pagination)
+  pagination!: Pagination;
 }
