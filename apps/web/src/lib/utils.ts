@@ -31,10 +31,13 @@ export function humanize(value: string): string {
     .join(' ');
 }
 
+type LabelMode = 'humanize' | 'raw';
+
 export const toSelectOptions = <T extends string>(
   values: Record<string, T>,
+  mode: LabelMode = 'humanize',
 ): SelectOption<T>[] =>
   Object.values(values).map((value) => ({
     value,
-    label: humanize(value),
+    label: mode === 'raw' ? value : humanize(value),
   }));

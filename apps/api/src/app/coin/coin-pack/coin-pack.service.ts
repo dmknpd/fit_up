@@ -40,7 +40,7 @@ export class CoinPackService {
         where,
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ coins: 'asc' }, { createdAt: 'desc' }],
       }),
       this.prisma.coinPack.count({ where }),
     ]);

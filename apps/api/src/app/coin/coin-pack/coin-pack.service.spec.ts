@@ -63,7 +63,7 @@ describe('CoinPackService', () => {
   });
 
   describe('findPaginated', () => {
-    it('returns the requested page of active coin packs ordered by createdAt', async () => {
+    it('returns the requested page of active coin packs ordered by coins ascending', async () => {
       prisma.coinPack.findMany.mockResolvedValue([coinPackRow]);
       prisma.coinPack.count.mockResolvedValue(42);
 
@@ -83,7 +83,7 @@ describe('CoinPackService', () => {
         where: { deletedAt: null },
         skip: 12,
         take: 12,
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ coins: 'asc' }, { createdAt: 'desc' }],
       });
       expect(prisma.coinPack.count).toHaveBeenCalledWith({
         where: { deletedAt: null },

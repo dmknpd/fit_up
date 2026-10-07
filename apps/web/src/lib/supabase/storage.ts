@@ -10,6 +10,9 @@ const CHARACTER_FOLDER = 'character';
 const CATS_FOLDER = `${CHARACTER_FOLDER}/cats`;
 const ACCESSORIES_FOLDER = `${CHARACTER_FOLDER}/accessories`;
 
+const COIN_FOLDER = 'coin';
+const COIN_PACKS_FOLDER = `${COIN_FOLDER}/packs`;
+
 async function uploadImage(file: File, folder: string): Promise<string> {
   const supabase = createSupabaseBrowserClient();
 
@@ -55,6 +58,10 @@ export async function uploadAccessoryImage(file: File): Promise<string> {
 
 export async function uploadCatImage(file: File): Promise<string> {
   return uploadImage(file, CATS_FOLDER);
+}
+
+export async function uploadCoinPackImage(file: File): Promise<string> {
+  return uploadImage(file, COIN_PACKS_FOLDER);
 }
 
 export function getPublicImageUrl(
