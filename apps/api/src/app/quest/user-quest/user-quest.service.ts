@@ -170,12 +170,6 @@ export class UserQuestService {
   }
 
   // Helpers
-  /**
-   * Quest periods are global, not per-user: a daily quest expires at the end of
-   * the current UTC day, a weekly one at the end of the current UTC week
-   * (Monday–Sunday). This keeps the reset moment identical for every user
-   * regardless of where the server runs or which time zone the user is in.
-   */
   private getExpirationDate(type: QuestType): Date {
     const now = new Date();
 

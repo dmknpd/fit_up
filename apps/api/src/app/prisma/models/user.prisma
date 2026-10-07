@@ -10,6 +10,7 @@ model UserProfile {
   heightCm   Int      @map("height_cm")
   sex        Sex
   birthday   DateTime @db.Date
+  balance    Int      @default(0)
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -22,6 +23,9 @@ model UserProfile {
   userQuests UserQuest[]
 
   character Character?
+
+  payments     Payment[]
+  coinTransactions CoinTransaction[]
 
   @@map("user_profiles")
 }
