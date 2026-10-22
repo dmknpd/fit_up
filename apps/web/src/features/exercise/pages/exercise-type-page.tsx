@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { DataTableSkeleton } from '@/components/molecules/DataTable';
 import { ExerciseMenu } from '../components/exercise-menu';
@@ -10,8 +11,7 @@ import { GetExerciseTypesQuery } from '../components/exercise-type/table/exercis
 export default function ExerciseTypePage() {
   return (
     <PageWrapper
-      title="Exercise Types"
-      description="Manage exercise types and categories"
+      pageMetadata={PAGE_METADATA.EXERCISE_TYPES}
       actions={
         <>
           <CreateExerciseTypeModal />

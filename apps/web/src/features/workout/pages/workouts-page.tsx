@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { PlusIcon } from 'lucide-react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { NavLink } from '@/components/atoms/NavLink';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { AdminOnly } from '@/lib/auth/auth-context';
@@ -17,8 +18,7 @@ import {
 export default function WorkoutsPage() {
   return (
     <PageWrapper
-      title="Workouts"
-      description="Explore workout plans designed to help you reach your goals"
+      pageMetadata={PAGE_METADATA.WORKOUTS}
       actions={
         <AdminOnly>
           <NavLink href={ROUTES.WORKOUT_CREATE} asButton>

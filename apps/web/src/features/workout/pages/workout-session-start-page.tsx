@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { BackButton } from '@/components/atoms/BackButton';
 import { PreloadQuery } from '@/lib/apollo/server';
 import {
@@ -11,7 +12,10 @@ import { GetWorkoutPlanForSessionQuery } from '../components/workout-session/sta
 
 export default function WorkoutSessionStartPage({ slug }: { slug: string }) {
   return (
-    <PageWrapper title="Workout session" actions={<BackButton />}>
+    <PageWrapper
+      pageMetadata={PAGE_METADATA.WORKOUT_START}
+      actions={<BackButton />}
+    >
       <PreloadQuery query={GetWorkoutPlanForSessionQuery} variables={{ slug }}>
         <Suspense fallback={<WorkoutSessionStartSkeleton />}>
           <WorkoutSessionStart slug={slug} />

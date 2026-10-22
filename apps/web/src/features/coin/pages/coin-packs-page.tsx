@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { AdminOnly } from '@/lib/auth/auth-context';
 import { CoinMenu } from '../components/coin-menu';
@@ -16,8 +17,7 @@ import {
 export default function CoinPacksPage() {
   return (
     <PageWrapper
-      title="Coin Packs"
-      description="Manage coin packs and their pricing"
+      pageMetadata={PAGE_METADATA.COIN_PACKS}
       actions={
         <>
           <AdminOnly>

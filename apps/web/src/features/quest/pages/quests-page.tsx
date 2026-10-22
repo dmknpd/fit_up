@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { QuestMenu } from '../components/quest-menu';
 import {
@@ -11,11 +12,7 @@ import { GetMyQuestsQuery } from '../components/user-quest/list/user-quest-list.
 
 export default function QuestsPage() {
   return (
-    <PageWrapper
-      title="Quests"
-      description="Complete daily and weekly challenges to earn XP"
-      actions={<QuestMenu />}
-    >
+    <PageWrapper pageMetadata={PAGE_METADATA.QUESTS} actions={<QuestMenu />}>
       <PreloadQuery query={GetMyQuestsQuery}>
         <Suspense fallback={<UserQuestListSkeleton />}>
           <UserQuestList />

@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { DataTableSkeleton } from '@/components/molecules/DataTable';
 import { QuestMenu } from '../components/quest-menu';
@@ -11,8 +12,7 @@ import { AdminOnly } from '@/lib/auth/auth-context';
 export default function QuestSlotsPage() {
   return (
     <PageWrapper
-      title="Quest Slots"
-      description="Manage quest slots"
+      pageMetadata={PAGE_METADATA.QUEST_SLOTS}
       actions={
         <AdminOnly>
           <CreateQuestSlotModal />

@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { AdminOnly } from '@/lib/auth/auth-context';
 import { CharacterMenu } from '../components/character-menu';
@@ -13,8 +14,7 @@ import {
 export default function CatsPage() {
   return (
     <PageWrapper
-      title="Cats"
-      description="Manage cats and their details"
+      pageMetadata={PAGE_METADATA.CHARACTER_CATS}
       actions={
         <>
           <AdminOnly>

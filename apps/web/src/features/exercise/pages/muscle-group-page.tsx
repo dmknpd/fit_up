@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { DataTableSkeleton } from '@/components/molecules/DataTable';
 import { ExerciseMenu } from '../components/exercise-menu';
@@ -10,8 +11,7 @@ import { MuscleGroupTable } from '../components/muscle-group/table/muscle-group-
 export default function MuscleGroupPage() {
   return (
     <PageWrapper
-      title="Muscle Groups"
-      description="Manage muscle groups"
+      pageMetadata={PAGE_METADATA.MUSCLE_GROUPS}
       actions={
         <>
           <CreateMuscleGroupModal />

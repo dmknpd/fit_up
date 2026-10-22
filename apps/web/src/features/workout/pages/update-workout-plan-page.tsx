@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { FormCard } from '@/components/molecules/FormCard';
 import { BackButton } from '@/components/atoms/BackButton';
 import { PreloadQuery } from '@/lib/apollo/server';
@@ -12,7 +13,10 @@ import {
 
 export default function UpdateWorkoutPlanPage({ slug }: { slug: string }) {
   return (
-    <PageWrapper title="Edit Workout Plan" actions={<BackButton />}>
+    <PageWrapper
+      pageMetadata={PAGE_METADATA.WORKOUT_EDIT}
+      actions={<BackButton />}
+    >
       <FormCard>
         <PreloadQuery query={GetWorkoutPlanQuery} variables={{ slug }}>
           <Suspense fallback={<UpdateWorkoutPlanFormSkeleton />}>

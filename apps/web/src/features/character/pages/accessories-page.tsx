@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { AdminOnly } from '@/lib/auth/auth-context';
 import { CharacterMenu } from '../components/character-menu';
@@ -16,8 +17,7 @@ import {
 export default function AccessoriesPage() {
   return (
     <PageWrapper
-      title="Accessories"
-      description="Manage accessories and their details"
+      pageMetadata={PAGE_METADATA.CHARACTER_ACCESSORIES}
       actions={
         <>
           <AdminOnly>
