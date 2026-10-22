@@ -108,6 +108,31 @@ describe('ProfileService', () => {
       );
     });
 
+    it('debits below zero without the balance guard when allowNegative is set', async () => {
+      prisma.userProfile.update.mockResolvedValue({
+        ...profile,
+        balance: -100,
+      });
+
+      await expect(
+        service.updateBalance('u-1', -100, undefined, true),
+      ).resolves.toEqual({ ...profile, balance: -100 });
+
+      expect(prisma.userProfile.update).toHaveBeenCalledWith({
+        where: { id: 'u-1' },
+        data: { balance: { increment: -100 } },
+      });
+    });
+
+    it('still throws NotFoundException for a missing profile when allowNegative is set', async () => {
+      prisma.userProfile.update.mockRejectedValue(recordNotFound);
+      prisma.userProfile.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.updateBalance('nope', -10, undefined, true),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
     it('throws NotFoundException when the profile is missing', async () => {
       prisma.userProfile.update.mockRejectedValue(recordNotFound);
       prisma.userProfile.findUnique.mockResolvedValue(null);

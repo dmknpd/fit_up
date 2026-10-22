@@ -79,6 +79,7 @@ export class ProfileService {
     userId: string,
     delta: number,
     tx?: Prisma.TransactionClient,
+    allowNegative = false,
   ) {
     const db = tx ?? this.prisma;
 
@@ -92,7 +93,7 @@ export class ProfileService {
 
     const where: Prisma.UserProfileWhereUniqueInput = { id: userId };
 
-    if (delta < 0) {
+    if (delta < 0 && !allowNegative) {
       where.balance = { gte: -delta };
     }
 

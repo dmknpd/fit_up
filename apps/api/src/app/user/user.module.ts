@@ -17,5 +17,6 @@ import { UserService } from './user.service';
     BodyMetricResolver,
     BodyMetricService,
   ],
+  exports: [ProfileService],
 })
 export class UserModule {}

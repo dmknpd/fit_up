@@ -26,3 +26,4 @@
 
 - **Never commit.** Do not run `git commit`, `git push`, or any other VCS write operations. You may use read-only git commands (e.g., `git status`, `git log`, `git diff`) to understand the current state.
 - **Ask before acting.** Before making any changes — editing files, running commands that modify state, creating or deleting files — ask the user for confirmation first. Read-only operations (reading files, exploring the workspace, checking status) do not require confirmation.
+- **Minimal comments.** Write code comments only for the truly important, non-obvious things, and keep them short.

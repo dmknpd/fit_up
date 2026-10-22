@@ -1,16 +1,18 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import type { Prisma } from '../../prisma/generated/client';
 import { CoinTransactionType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ProfileService } from '../../user/profile/profile.service';
 import { CoinTransactionService } from './coin-transaction.service';
 
 describe('CoinTransactionService', () => {
   let service: CoinTransactionService;
 
   const prisma = mockDeep<PrismaService>();
+  const profileService = mockDeep<ProfileService>();
 
   const transactionRow = {
     id: 'ct-1',
@@ -23,7 +25,8 @@ describe('CoinTransactionService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    service = new CoinTransactionService(prisma);
+    mockReset(profileService);
+    service = new CoinTransactionService(prisma, profileService);
 
     prisma.$transaction.mockImplementation(async (callback) =>
       callback(prisma as unknown as Prisma.TransactionClient),
@@ -73,6 +76,174 @@ describe('CoinTransactionService', () => {
           totalPages: 0,
         },
       });
+    });
+  });
+
+  describe('createDeposit', () => {
+    it('creates a deposit transaction and credits the balance inside a transaction', async () => {
+      prisma.coinTransaction.create.mockResolvedValue(transactionRow);
+
+      await expect(
+        service.createDeposit({
+          userId: 'u-1',
+          amount: 100,
+          paymentId: 'p-1',
+        }),
+      ).resolves.toEqual(transactionRow);
+
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(prisma.coinTransaction.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          amount: 100,
+          type: CoinTransactionType.deposit,
+          paymentId: 'p-1',
+        },
+      });
+      expect(profileService.updateBalance).toHaveBeenCalledWith(
+        'u-1',
+        100,
+        prisma,
+        false,
+      );
+    });
+
+    it('rejects a non-positive amount', async () => {
+      await expect(
+        service.createDeposit({
+          userId: 'u-1',
+          amount: -10,
+          paymentId: 'p-1',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(profileService.updateBalance).not.toHaveBeenCalled();
+    });
+
+    it('rejects a non-integer amount', async () => {
+      await expect(
+        service.createDeposit({
+          userId: 'u-1',
+          amount: 1.5,
+          paymentId: 'p-1',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('propagates balance errors so the transaction is rolled back', async () => {
+      prisma.coinTransaction.create.mockResolvedValue(transactionRow);
+      profileService.updateBalance.mockRejectedValue(
+        new BadRequestException('Insufficient balance'),
+      );
+
+      await expect(
+        service.createDeposit({
+          userId: 'u-1',
+          amount: 100,
+          paymentId: 'p-1',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+  });
+
+  describe('createRefund', () => {
+    it('creates a refund transaction and debits the balance', async () => {
+      const refundRow = {
+        ...transactionRow,
+        amount: -100,
+        type: CoinTransactionType.refund,
+      };
+      prisma.coinTransaction.create.mockResolvedValue(refundRow);
+
+      await expect(
+        service.createRefund({
+          userId: 'u-1',
+          amount: -100,
+          paymentId: 'p-1',
+        }),
+      ).resolves.toEqual(refundRow);
+
+      expect(prisma.coinTransaction.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          amount: -100,
+          type: CoinTransactionType.refund,
+          paymentId: 'p-1',
+        },
+      });
+      expect(profileService.updateBalance).toHaveBeenCalledWith(
+        'u-1',
+        -100,
+        prisma,
+        true,
+      );
+    });
+
+    it('rejects a non-negative amount', async () => {
+      await expect(
+        service.createRefund({
+          userId: 'u-1',
+          amount: 10,
+          paymentId: 'p-1',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('createAdjustment', () => {
+    const adjustmentRow = {
+      ...transactionRow,
+      amount: 50,
+      type: CoinTransactionType.adjustment,
+      paymentId: null,
+    };
+
+    it.each([50, -50])(
+      'applies a %i adjustment without a payment',
+      async (amount) => {
+        prisma.coinTransaction.create.mockResolvedValue({
+          ...adjustmentRow,
+          amount,
+        });
+
+        await service.createAdjustment({ userId: 'u-1', amount });
+
+        expect(prisma.coinTransaction.create).toHaveBeenCalledWith({
+          data: {
+            userId: 'u-1',
+            amount,
+            type: CoinTransactionType.adjustment,
+            paymentId: null,
+          },
+        });
+        expect(profileService.updateBalance).toHaveBeenCalledWith(
+          'u-1',
+          amount,
+          prisma,
+          true,
+        );
+      },
+    );
+
+    it('rejects a zero amount', async () => {
+      await expect(
+        service.createAdjustment({ userId: 'u-1', amount: 0 }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+
+    it('rejects a non-integer amount', async () => {
+      await expect(
+        service.createAdjustment({ userId: 'u-1', amount: 2.5 }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(prisma.$transaction).not.toHaveBeenCalled();
     });
   });
 });
