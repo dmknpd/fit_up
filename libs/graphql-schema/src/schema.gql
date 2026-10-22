@@ -86,6 +86,26 @@ type CoinPacksPage {
   pagination: Pagination!
 }
 
+type CoinTransaction {
+  amount: Int!
+  createdAt: DateTime!
+  id: ID!
+  paymentId: ID
+  type: CoinTransactionType!
+  userId: ID!
+}
+
+enum CoinTransactionType {
+  adjustment
+  deposit
+  refund
+}
+
+type CoinTransactionsPage {
+  items: [CoinTransaction!]!
+  pagination: Pagination!
+}
+
 input CreateAccessoryInput {
   imgPath: String!
   name: String!
@@ -365,6 +385,7 @@ type Query {
   me: Profile
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
+  myCoinTransactions(limit: Int! = 12, page: Int! = 1): CoinTransactionsPage!
   myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!
   myNotifications(limit: Int! = 12, page: Int! = 1): NotificationsPage!
   myQuests: [UserQuest!]!

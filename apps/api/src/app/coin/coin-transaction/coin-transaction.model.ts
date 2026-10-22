@@ -1,4 +1,5 @@
 import { Field, ID, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { Pagination } from '../../../common/graphql/pagination.model';
 import { CoinTransactionType } from '../../prisma/generated/enums';
 
 registerEnumType(CoinTransactionType, { name: 'CoinTransactionType' });
@@ -22,4 +23,13 @@ export class CoinTransaction {
 
   @Field()
   createdAt!: Date;
+}
+
+@ObjectType()
+export class CoinTransactionsPage {
+  @Field(() => [CoinTransaction])
+  items!: CoinTransaction[];
+
+  @Field(() => Pagination)
+  pagination!: Pagination;
 }
