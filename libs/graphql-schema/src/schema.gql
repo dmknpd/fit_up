@@ -357,6 +357,38 @@ type Pagination {
   totalPages: Int!
 }
 
+type Payment {
+  checkoutUrl: String!
+  coinPack: CoinPack!
+  coinPackId: ID!
+  createdAt: DateTime!
+  id: ID!
+  paidAt: DateTime
+  provider: PaymentProvider!
+  providerPaymentId: String!
+  status: PaymentStatus!
+  updatedAt: DateTime!
+  userId: ID!
+}
+
+enum PaymentProvider {
+  stripe
+}
+
+enum PaymentStatus {
+  canceled
+  expired
+  failed
+  pending
+  refunded
+  succeeded
+}
+
+type PaymentsPage {
+  items: [Payment!]!
+  pagination: Pagination!
+}
+
 type Profile {
   avatarPath: String
   birthday: DateTime!
@@ -388,6 +420,7 @@ type Query {
   myCoinTransactions(limit: Int! = 12, page: Int! = 1): CoinTransactionsPage!
   myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!
   myNotifications(limit: Int! = 12, page: Int! = 1): NotificationsPage!
+  myPayments(limit: Int! = 12, page: Int! = 1): PaymentsPage!
   myQuests: [UserQuest!]!
   myUnreadNotificationsCount: Int!
   quest(slug: String!): Quest!
