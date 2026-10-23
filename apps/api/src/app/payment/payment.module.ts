@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { CoinModule } from '../coin/coin.module';
+import { StripeModule } from '../stripe/stripe.module';
 import { PaymentResolver } from './payment.resolver';
 import { PaymentService } from './payment.service';
-import { StripeModule } from './stripe/stripe.module';
 
 @Module({
   imports: [CoinModule, StripeModule],

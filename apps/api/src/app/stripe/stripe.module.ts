@@ -11,7 +11,7 @@ import { StripeService } from './stripe.service';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) =>
         new Stripe(configService.getOrThrow<string>('STRIPE_SECRET_KEY'), {
-          apiVersion: Stripe.API_VERSION,
+          apiVersion: '2026-09-30.endive',
           typescript: true,
         }),
     },
