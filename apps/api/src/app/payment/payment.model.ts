@@ -23,10 +23,10 @@ export class Payment {
   @Field(() => PaymentStatus)
   status!: PaymentStatus;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   providerPaymentId!: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   checkoutUrl!: string | null;
 
   @Field(() => Date, { nullable: true })
@@ -49,4 +49,13 @@ export class PaymentsPage {
 
   @Field(() => Pagination)
   pagination!: Pagination;
+}
+
+@ObjectType()
+export class CoinPackCheckout {
+  @Field(() => ID)
+  paymentId!: string;
+
+  @Field()
+  checkoutUrl!: string;
 }

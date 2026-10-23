@@ -15,3 +15,13 @@ export interface ProviderCheckout {
   providerPaymentId: string;
   checkoutUrl: string;
 }
+
+export interface CoinPackCheckoutInfo {
+  paymentId: string;
+  checkoutUrl: string;
+}
+
+export interface FulfillPaymentParams {
+  paymentId: string;
+  providerPaymentId: string;
+}

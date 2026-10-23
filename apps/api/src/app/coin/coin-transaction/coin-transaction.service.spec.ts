@@ -108,6 +108,34 @@ describe('CoinTransactionService', () => {
       );
     });
 
+    it("joins the caller's transaction instead of opening its own", async () => {
+      const tx = mockDeep<Prisma.TransactionClient>();
+      tx.coinTransaction.create.mockResolvedValue(transactionRow);
+
+      await expect(
+        service.createDeposit(
+          { userId: 'u-1', amount: 100, paymentId: 'p-1' },
+          tx,
+        ),
+      ).resolves.toEqual(transactionRow);
+
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(tx.coinTransaction.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          amount: 100,
+          type: CoinTransactionType.deposit,
+          paymentId: 'p-1',
+        },
+      });
+      expect(profileService.updateBalance).toHaveBeenCalledWith(
+        'u-1',
+        100,
+        tx,
+        false,
+      );
+    });
+
     it('rejects a non-positive amount', async () => {
       await expect(
         service.createDeposit({
@@ -182,6 +210,31 @@ describe('CoinTransactionService', () => {
       );
     });
 
+    it("joins the caller's transaction instead of opening its own", async () => {
+      const tx = mockDeep<Prisma.TransactionClient>();
+      const refundRow = {
+        ...transactionRow,
+        amount: -100,
+        type: CoinTransactionType.refund,
+      };
+      tx.coinTransaction.create.mockResolvedValue(refundRow);
+
+      await expect(
+        service.createRefund(
+          { userId: 'u-1', amount: -100, paymentId: 'p-1' },
+          tx,
+        ),
+      ).resolves.toEqual(refundRow);
+
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(profileService.updateBalance).toHaveBeenCalledWith(
+        'u-1',
+        -100,
+        tx,
+        true,
+      );
+    });
+
     it('rejects a non-negative amount', async () => {
       await expect(
         service.createRefund({
@@ -229,6 +282,31 @@ describe('CoinTransactionService', () => {
         );
       },
     );
+
+    it("joins the caller's transaction instead of opening its own", async () => {
+      const tx = mockDeep<Prisma.TransactionClient>();
+      tx.coinTransaction.create.mockResolvedValue(adjustmentRow);
+
+      await expect(
+        service.createAdjustment({ userId: 'u-1', amount: 50 }, tx),
+      ).resolves.toEqual(adjustmentRow);
+
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(tx.coinTransaction.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          amount: 50,
+          type: CoinTransactionType.adjustment,
+          paymentId: null,
+        },
+      });
+      expect(profileService.updateBalance).toHaveBeenCalledWith(
+        'u-1',
+        50,
+        tx,
+        true,
+      );
+    });
 
     it('rejects a zero amount', async () => {
       await expect(

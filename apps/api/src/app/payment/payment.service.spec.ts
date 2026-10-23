@@ -1,0 +1,275 @@
+import { NotFoundException } from '@nestjs/common';
+import type { ConfigService } from '@nestjs/config';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { mockDeep, mockReset } from 'vitest-mock-extended';
+
+import { CoinPackService } from '../coin/coin-pack/coin-pack.service';
+import { CoinTransactionService } from '../coin/coin-transaction/coin-transaction.service';
+import type { Prisma } from '../prisma/generated/client';
+import {
+  Currency,
+  PaymentProvider,
+  PaymentStatus,
+} from '../prisma/generated/enums';
+import { PrismaService } from '../prisma/prisma.service';
+import { PaymentService } from './payment.service';
+import { StripeService } from './stripe/stripe.service';
+
+describe('PaymentService', () => {
+  let service: PaymentService;
+
+  const prisma = mockDeep<PrismaService>();
+  const coinTransactionService = mockDeep<CoinTransactionService>();
+  const coinPackService = mockDeep<CoinPackService>();
+  const stripeService = mockDeep<StripeService>();
+  const configService = {
+    getOrThrow: () => 'http://localhost:3000',
+  } as unknown as ConfigService;
+
+  const coinPack = {
+    id: '0f7cbb0f-0a55-4a5e-a4a1-c5f2f9f9a1d1',
+    name: 'starter',
+    imgPath: 'coin-packs/starter.png',
+    coins: 100,
+    price: 5,
+    currency: Currency.USD,
+    createdAt: new Date('2026-01-15T10:00:00Z'),
+    updatedAt: new Date('2026-01-15T10:00:00Z'),
+    deletedAt: null,
+  };
+
+  const pendingPayment = {
+    id: '1a2b3c4d-0000-4000-8000-000000000001',
+    userId: '2a2b3c4d-0000-4000-8000-000000000002',
+    coinPackId: coinPack.id,
+    provider: PaymentProvider.stripe,
+    status: PaymentStatus.pending,
+    providerPaymentId: null,
+    checkoutUrl: null,
+    paidAt: null,
+    createdAt: new Date('2026-01-15T10:05:00Z'),
+    updatedAt: new Date('2026-01-15T10:05:00Z'),
+  };
+
+  const foundPayment: Prisma.PaymentGetPayload<{
+    include: { coinPack: true };
+  }> = { ...pendingPayment, coinPack };
+
+  beforeEach(() => {
+    mockReset(prisma);
+    mockReset(coinTransactionService);
+    mockReset(coinPackService);
+    mockReset(stripeService);
+    service = new PaymentService(
+      coinTransactionService,
+      coinPackService,
+      prisma,
+      configService,
+      stripeService,
+    );
+
+    prisma.$transaction.mockImplementation(async (callback) =>
+      callback(prisma as unknown as Prisma.TransactionClient),
+    );
+  });
+
+  describe('createStripeCoinPackPayment', () => {
+    beforeEach(() => {
+      coinPackService.findByIdOrThrow.mockResolvedValue(coinPack);
+      prisma.payment.create.mockResolvedValue(pendingPayment);
+    });
+
+    it('creates a pending payment and returns the provider checkout url', async () => {
+      stripeService.createCoinPackCheckout.mockResolvedValue({
+        providerPaymentId: 'cs_test_1',
+        checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_1',
+      });
+
+      await expect(
+        service.createStripeCoinPackPayment(pendingPayment.userId, coinPack.id),
+      ).resolves.toEqual({
+        paymentId: pendingPayment.id,
+        checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_1',
+      });
+
+      expect(prisma.payment.create).toHaveBeenCalledWith({
+        data: {
+          userId: pendingPayment.userId,
+          coinPackId: coinPack.id,
+          provider: PaymentProvider.stripe,
+        },
+      });
+      expect(stripeService.createCoinPackCheckout).toHaveBeenCalledWith({
+        paymentId: pendingPayment.id,
+        coinPackId: coinPack.id,
+        name: coinPack.name,
+        coins: coinPack.coins,
+        price: coinPack.price,
+        currency: coinPack.currency,
+        successUrl:
+          'http://localhost:3000/payment/result?checkout=success&session_id={CHECKOUT_SESSION_ID}',
+        cancelUrl: 'http://localhost:3000/payment/result?checkout=cancel',
+      });
+      expect(prisma.payment.update).toHaveBeenCalledWith({
+        where: { id: pendingPayment.id },
+        data: {
+          providerPaymentId: 'cs_test_1',
+          checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_1',
+        },
+      });
+    });
+
+    it('marks the payment as failed when the provider call fails', async () => {
+      stripeService.createCoinPackCheckout.mockRejectedValue(
+        new Error('stripe is down'),
+      );
+      prisma.payment.update.mockResolvedValue({
+        ...pendingPayment,
+        status: PaymentStatus.failed,
+      });
+
+      await expect(
+        service.createStripeCoinPackPayment(pendingPayment.userId, coinPack.id),
+      ).rejects.toThrow('stripe is down');
+
+      expect(prisma.payment.update).toHaveBeenCalledWith({
+        where: { id: pendingPayment.id },
+        data: { status: PaymentStatus.failed },
+      });
+    });
+
+    it('still surfaces the provider error when marking as failed breaks', async () => {
+      stripeService.createCoinPackCheckout.mockRejectedValue(
+        new Error('stripe is down'),
+      );
+      prisma.payment.update.mockRejectedValue(new Error('db is down'));
+
+      await expect(
+        service.createStripeCoinPackPayment(pendingPayment.userId, coinPack.id),
+      ).rejects.toThrow('stripe is down');
+    });
+
+    it('does not touch payments when the coin pack is unknown', async () => {
+      coinPackService.findByIdOrThrow.mockRejectedValue(new Error('not found'));
+
+      await expect(
+        service.createStripeCoinPackPayment(pendingPayment.userId, coinPack.id),
+      ).rejects.toThrow('not found');
+
+      expect(stripeService.createCoinPackCheckout).not.toHaveBeenCalled();
+      expect(prisma.payment.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('findByIdOrThrow', () => {
+    it('returns the payment with its coin pack', async () => {
+      prisma.payment.findUnique.mockResolvedValue(foundPayment);
+
+      await expect(service.findByIdOrThrow(pendingPayment.id)).resolves.toEqual(
+        foundPayment,
+      );
+
+      expect(prisma.payment.findUnique).toHaveBeenCalledWith({
+        where: { id: pendingPayment.id },
+        include: { coinPack: true },
+      });
+    });
+
+    it('reads through the given transaction client', async () => {
+      const tx = mockDeep<Prisma.TransactionClient>();
+      tx.payment.findUnique.mockResolvedValue(foundPayment);
+
+      await service.findByIdOrThrow(pendingPayment.id, tx);
+
+      expect(prisma.payment.findUnique).not.toHaveBeenCalled();
+      expect(tx.payment.findUnique).toHaveBeenCalledWith({
+        where: { id: pendingPayment.id },
+        include: { coinPack: true },
+      });
+    });
+
+    it('throws when the payment does not exist', async () => {
+      prisma.payment.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.findByIdOrThrow(pendingPayment.id),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('fulfill', () => {
+    const params = {
+      paymentId: pendingPayment.id,
+      providerPaymentId: 'cs_test_1',
+    };
+
+    it('marks the payment as paid and credits the coins in one transaction', async () => {
+      prisma.payment.findUnique.mockResolvedValue(foundPayment);
+      prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+
+      await expect(service.fulfill(params)).resolves.toBe(true);
+
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(prisma.payment.updateMany).toHaveBeenCalledWith({
+        where: {
+          id: pendingPayment.id,
+          status: PaymentStatus.pending,
+        },
+        data: {
+          status: PaymentStatus.succeeded,
+          paidAt: expect.any(Date),
+          providerPaymentId: 'cs_test_1',
+        },
+      });
+      expect(coinTransactionService.createDeposit).toHaveBeenCalledWith(
+        {
+          userId: pendingPayment.userId,
+          amount: coinPack.coins,
+          paymentId: pendingPayment.id,
+        },
+        prisma,
+      );
+    });
+
+    it('does nothing when the payment is no longer pending', async () => {
+      const succeededPayment: Prisma.PaymentGetPayload<{
+        include: { coinPack: true };
+      }> = { ...foundPayment, status: PaymentStatus.succeeded };
+      prisma.payment.findUnique.mockResolvedValue(succeededPayment);
+
+      await expect(service.fulfill(params)).resolves.toBe(false);
+
+      expect(prisma.payment.updateMany).not.toHaveBeenCalled();
+      expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
+    });
+
+    it('does nothing when another worker has already claimed the payment', async () => {
+      prisma.payment.findUnique.mockResolvedValue(foundPayment);
+      prisma.payment.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(service.fulfill(params)).resolves.toBe(false);
+
+      expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
+    });
+
+    it('throws when the payment is unknown', async () => {
+      prisma.payment.findUnique.mockResolvedValue(null);
+
+      await expect(service.fulfill(params)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+
+      expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
+    });
+
+    it('propagates ledger errors so the payment stays pending', async () => {
+      prisma.payment.findUnique.mockResolvedValue(foundPayment);
+      prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+      coinTransactionService.createDeposit.mockRejectedValue(
+        new Error('ledger is down'),
+      );
+
+      await expect(service.fulfill(params)).rejects.toThrow('ledger is down');
+    });
+  });
+});

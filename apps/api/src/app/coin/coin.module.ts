@@ -13,6 +13,6 @@ import { UserModule } from '../user/user.module';
     CoinTransactionResolver,
     CoinTransactionService,
   ],
-  exports: [CoinTransactionService],
+  exports: [CoinTransactionService, CoinPackService],
 })
 export class CoinModule {}

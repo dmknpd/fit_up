@@ -81,6 +81,11 @@ type CoinPack {
   updatedAt: DateTime!
 }
 
+type CoinPackCheckout {
+  checkoutUrl: String!
+  paymentId: ID!
+}
+
 type CoinPacksPage {
   items: [CoinPack!]!
   pagination: Pagination!
@@ -132,6 +137,10 @@ input CreateCoinPackInput {
   imgPath: String!
   name: String!
   price: Int!
+}
+
+input CreateCoinPackPaymentInput {
+  coinPackId: ID!
 }
 
 input CreateEquipmentInput {
@@ -277,6 +286,7 @@ type Mutation {
   createCat(input: CreateCatInput!): Cat!
   createCharacter(input: CreateCharacterInput!): Character!
   createCoinPack(input: CreateCoinPackInput!): CoinPack!
+  createCoinPackPayment(input: CreateCoinPackPaymentInput!): CoinPackCheckout!
   createEquipment(input: CreateEquipmentInput!): Equipment!
   createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
@@ -358,14 +368,14 @@ type Pagination {
 }
 
 type Payment {
-  checkoutUrl: String!
+  checkoutUrl: String
   coinPack: CoinPack!
   coinPackId: ID!
   createdAt: DateTime!
   id: ID!
   paidAt: DateTime
   provider: PaymentProvider!
-  providerPaymentId: String!
+  providerPaymentId: String
   status: PaymentStatus!
   updatedAt: DateTime!
   userId: ID!
