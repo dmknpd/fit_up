@@ -27,17 +27,15 @@ model CoinTransaction {
 }
 
 model CoinPack {
-  id              String    @id @default(uuid()) @db.Uuid
-  name            String
-  imgPath         String    @map("img_path")
-  coins           Int
-  price           Int
-  currency        Currency
-  stripeProductId String    @unique @map("stripe_product_id")
-  stripePriceId   String    @unique @map("stripe_price_id")
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(3)
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  imgPath   String    @map("img_path")
+  coins     Int
+  price     Int
+  currency  Currency
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   payments Payment[]
 

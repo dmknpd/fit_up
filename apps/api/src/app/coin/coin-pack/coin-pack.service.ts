@@ -1,9 +1,6 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { AlreadyExistException } from '../../../common/exception/already-exist.exception';
 import { StorageQueueService } from '../../queue/storage/storage-queue.service';
-import { StripeService } from '../../stripe/stripe.service';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { Prisma } from '../../prisma/generated/client';
 import { CacheTtl } from '../../cache/cache.constants';
@@ -22,51 +19,14 @@ export const CoinPackCacheKeys = {
 
 @Injectable()
 export class CoinPackService {
-  private readonly logger = new Logger(CoinPackService.name);
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly storageQueue: StorageQueueService,
-    private readonly stripeService: StripeService,
   ) {}
 
   @CacheEvict(CoinPackCacheKeys.pageGeneration)
   async create(input: CreateCoinPackInput) {
-    const existing = await this.prisma.coinPack.findFirst({
-      where: { name: input.name, deletedAt: null },
-      select: { id: true },
-    });
-
-    if (existing) {
-      throw new AlreadyExistException('name');
-    }
-
-    const id = randomUUID();
-    const stripeIds = await this.stripeService.createProductAndPriceForCoinPack(
-      {
-        id,
-        ...input,
-      },
-    );
-
-    try {
-      return await this.prisma.coinPack.create({
-        data: { id, ...input, ...stripeIds },
-      });
-    } catch (error) {
-      await this.stripeService
-        .deactivateProductAndPrice(
-          stripeIds.stripeProductId,
-          stripeIds.stripePriceId,
-        )
-        .catch((deactivateError) => {
-          this.logger.error(
-            `Failed to deactivate Stripe objects of coin pack "${id}": ${deactivateError instanceof Error ? deactivateError.message : String(deactivateError)}`,
-          );
-        });
-
-      throw error;
-    }
+    return this.prisma.coinPack.create({ data: input });
   }
 
   @Cacheable(CoinPackCacheKeys.page, CacheTtl.OneMinute)

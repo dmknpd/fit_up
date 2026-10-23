@@ -18,8 +18,8 @@ model Payment {
   coinPackId        String          @map("coin_pack_id") @db.Uuid
   provider          PaymentProvider
   status            PaymentStatus   @default(pending)
-  providerPaymentId String          @map("provider_payment_id")
-  checkoutUrl       String          @map("checkout_url")
+  providerPaymentId String?         @map("provider_payment_id")
+  checkoutUrl       String?         @map("checkout_url")
   paidAt            DateTime?       @map("paid_at") @db.Timestamptz(3)
   createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)

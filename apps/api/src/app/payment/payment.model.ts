@@ -23,11 +23,11 @@ export class Payment {
   @Field(() => PaymentStatus)
   status!: PaymentStatus;
 
-  @Field()
-  providerPaymentId!: string;
+  @Field({ nullable: true })
+  providerPaymentId!: string | null;
 
-  @Field()
-  checkoutUrl!: string;
+  @Field({ nullable: true })
+  checkoutUrl!: string | null;
 
   @Field(() => Date, { nullable: true })
   paidAt!: Date | null;
