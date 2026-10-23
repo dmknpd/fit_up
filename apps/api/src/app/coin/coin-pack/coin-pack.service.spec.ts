@@ -9,6 +9,8 @@ import {
   resetCacheService,
 } from '../../cache/cache.registry';
 import type { StorageQueueService } from '../../queue/storage/storage-queue.service';
+import type { StripeService } from '../../stripe/stripe.service';
+import { AlreadyExistException } from '../../../common/exception/already-exist.exception';
 import { Currency } from '../../prisma/generated/enums';
 import { CreateCoinPackInput, UpdateCoinPackInput } from './coin-pack.input';
 import { CoinPackService } from './coin-pack.service';
@@ -18,6 +20,7 @@ describe('CoinPackService', () => {
 
   const prisma = mockDeep<PrismaService>();
   const storageQueue = mockDeep<StorageQueueService>();
+  const stripe = mockDeep<StripeService>();
   const cache = mockCacheService();
 
   const coinPackRow = {
@@ -27,6 +30,8 @@ describe('CoinPackService', () => {
     coins: 100,
     price: 499,
     currency: Currency.USD,
+    stripeProductId: 'prod_1',
+    stripePriceId: 'price_1',
     createdAt: new Date('2026-01-15T10:00:00Z'),
     updatedAt: new Date('2026-01-15T10:00:00Z'),
     deletedAt: null,
@@ -35,8 +40,9 @@ describe('CoinPackService', () => {
   beforeEach(() => {
     mockReset(prisma);
     mockReset(storageQueue);
+    mockReset(stripe);
     registerCacheService(cache);
-    service = new CoinPackService(prisma, storageQueue);
+    service = new CoinPackService(prisma, storageQueue, stripe);
   });
 
   afterEach(() => {
@@ -53,12 +59,65 @@ describe('CoinPackService', () => {
       currency: 'USD',
     };
 
-    it('creates a coin pack with the given input', async () => {
-      prisma.coinPack.create.mockResolvedValue(coinPackRow);
+    const stripeIds = {
+      stripeProductId: 'prod_1',
+      stripePriceId: 'price_1',
+    };
 
+    beforeEach(() => {
+      prisma.coinPack.findFirst.mockResolvedValue(null);
+      stripe.createProductAndPriceForCoinPack.mockResolvedValue(stripeIds);
+      stripe.deactivateProductAndPrice.mockResolvedValue(undefined);
+      prisma.coinPack.create.mockResolvedValue(coinPackRow);
+    });
+
+    it('creates Stripe objects first and then the coin pack linked to them', async () => {
       await expect(service.create(input)).resolves.toEqual(coinPackRow);
 
-      expect(prisma.coinPack.create).toHaveBeenCalledWith({ data: input });
+      expect(prisma.coinPack.findFirst).toHaveBeenCalledWith({
+        where: { name: 'starter pack', deletedAt: null },
+        select: { id: true },
+      });
+      expect(stripe.createProductAndPriceForCoinPack).toHaveBeenCalledWith({
+        id: expect.any(String),
+        ...input,
+      });
+      expect(prisma.coinPack.create).toHaveBeenCalledWith({
+        data: { id: expect.any(String), ...input, ...stripeIds },
+      });
+    });
+
+    it('uses the same id for the Stripe idempotency keys and the row', async () => {
+      await service.create(input);
+
+      const stripeSource =
+        stripe.createProductAndPriceForCoinPack.mock.calls[0][0];
+      const createArgs = prisma.coinPack.create.mock.calls[0][0];
+
+      expect(createArgs.data).toMatchObject({ id: stripeSource.id });
+    });
+
+    it('rejects a taken name without calling Stripe', async () => {
+      prisma.coinPack.findFirst.mockResolvedValue(coinPackRow);
+
+      await expect(service.create(input)).rejects.toBeInstanceOf(
+        AlreadyExistException,
+      );
+
+      expect(stripe.createProductAndPriceForCoinPack).not.toHaveBeenCalled();
+      expect(prisma.coinPack.create).not.toHaveBeenCalled();
+    });
+
+    it('deactivates the Stripe objects when the coin pack cannot be saved', async () => {
+      const dbError = new Error('database is down');
+      prisma.coinPack.create.mockRejectedValue(dbError);
+
+      await expect(service.create(input)).rejects.toBe(dbError);
+
+      expect(stripe.deactivateProductAndPrice).toHaveBeenCalledWith(
+        stripeIds.stripeProductId,
+        stripeIds.stripePriceId,
+      );
     });
   });
 
