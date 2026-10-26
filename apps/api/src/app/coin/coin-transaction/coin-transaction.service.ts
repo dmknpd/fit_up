@@ -20,7 +20,7 @@ export class CoinTransactionService {
 
   async createDeposit(
     input: CreatePaymentCoinTransactionInput,
-    tx?: Prisma.TransactionClient,
+    tx: Prisma.TransactionClient,
   ) {
     if (!Number.isInteger(input.amount) || input.amount <= 0) {
       throw new BadRequestException(
@@ -33,7 +33,7 @@ export class CoinTransactionService {
 
   async createRefund(
     input: CreatePaymentCoinTransactionInput,
-    tx?: Prisma.TransactionClient,
+    tx: Prisma.TransactionClient,
   ) {
     if (!Number.isInteger(input.amount) || input.amount >= 0) {
       throw new BadRequestException('Refund amount must be a negative integer');
@@ -44,7 +44,7 @@ export class CoinTransactionService {
 
   async createAdjustment(
     input: CreateNonPaymentCoinTransactionInput,
-    tx?: Prisma.TransactionClient,
+    tx: Prisma.TransactionClient,
   ) {
     if (!Number.isInteger(input.amount) || input.amount === 0) {
       throw new BadRequestException(
@@ -64,26 +64,22 @@ export class CoinTransactionService {
 
   private async create(
     input: CreateCoinTransactionInput,
-    tx?: Prisma.TransactionClient,
+    tx: Prisma.TransactionClient,
   ) {
     const { userId, amount, type, paymentId } = input;
 
-    const run = async (client: Prisma.TransactionClient) => {
-      const coinTransaction = await client.coinTransaction.create({
-        data: { userId, amount, type, paymentId },
-      });
+    const coinTransaction = await tx.coinTransaction.create({
+      data: { userId, amount, type, paymentId },
+    });
 
-      await this.profileService.updateBalance(
-        userId,
-        amount,
-        client,
-        OVERDRAFT_TYPES.has(type),
-      );
+    await this.profileService.updateBalance(
+      userId,
+      amount,
+      tx,
+      OVERDRAFT_TYPES.has(type),
+    );
 
-      return coinTransaction;
-    };
-
-    return tx ? run(tx) : this.prisma.$transaction(run);
+    return coinTransaction;
   }
 
   async findPaginated(userId: string, input: PaginationArgs) {
