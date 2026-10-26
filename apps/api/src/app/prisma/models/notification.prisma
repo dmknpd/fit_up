@@ -1,6 +1,7 @@
 enum NotificationType {
   quest_completed
   workout_session_completed
+  coin_deposit
 }
 
 model Notification {
