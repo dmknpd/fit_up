@@ -10,6 +10,7 @@ import {
   PaymentStatus,
 } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationQueueService } from '../queue/notification/notification-queue.service';
 import type {
   CheckoutSessionResult,
   CoinPackCheckoutInfo,
@@ -31,6 +32,7 @@ export class PaymentService {
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
     private readonly stripeService: StripeService,
+    private readonly notificationQueue: NotificationQueueService,
   ) {}
 
   async createStripeCoinPackPayment(
@@ -107,7 +109,7 @@ export class PaymentService {
     amountTotal,
     currency,
   }: FulfillPaymentParams): Promise<boolean> {
-    return this.prisma.$transaction(async (tx) => {
+    const deposit = await this.prisma.$transaction(async (tx) => {
       const payment = await this.findByIdOrThrow(paymentId, tx);
 
       if (payment.status !== PaymentStatus.pending) {
@@ -115,7 +117,7 @@ export class PaymentService {
           `Skipping fulfillment of payment "${paymentId}": status is "${payment.status}"`,
         );
 
-        return false;
+        return null;
       }
 
       if (!this.matchesCheckout(payment.coinPack, amountTotal, currency)) {
@@ -123,7 +125,7 @@ export class PaymentService {
           `Refusing to fulfill payment "${paymentId}": provider charged ${amountTotal} ${currency}, expected ${toMinorUnits(payment.coinPack.price)} ${payment.coinPack.currency}`,
         );
 
-        return false;
+        return null;
       }
 
       const { count } = await tx.payment.updateMany({
@@ -136,7 +138,7 @@ export class PaymentService {
       });
 
       if (count === 0) {
-        return false;
+        return null;
       }
 
       await this.coinTransactionService.createDeposit(
@@ -148,8 +150,21 @@ export class PaymentService {
         tx,
       );
 
-      return true;
+      return {
+        userId: payment.userId,
+        coins: payment.coinPack.coins,
+        packName: payment.coinPack.name,
+      };
     });
+
+    if (!deposit) {
+      return false;
+    }
+
+    // Enqueued only after the commit: a rollback must not notify about coins that never arrived.
+    await this.notificationQueue.coinDeposit(deposit);
+
+    return true;
   }
 
   private matchesCheckout(

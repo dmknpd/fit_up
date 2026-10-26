@@ -12,6 +12,7 @@ import {
   PaymentStatus,
 } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationQueueService } from '../queue/notification/notification-queue.service';
 import { PaymentService } from './payment.service';
 import { StripeService } from './stripe/stripe.service';
 
@@ -22,6 +23,7 @@ describe('PaymentService', () => {
   const coinTransactionService = mockDeep<CoinTransactionService>();
   const coinPackService = mockDeep<CoinPackService>();
   const stripeService = mockDeep<StripeService>();
+  const notificationQueue = mockDeep<NotificationQueueService>();
   const configService = {
     getOrThrow: () => 'http://localhost:3000',
   } as unknown as ConfigService;
@@ -60,12 +62,14 @@ describe('PaymentService', () => {
     mockReset(coinTransactionService);
     mockReset(coinPackService);
     mockReset(stripeService);
+    mockReset(notificationQueue);
     service = new PaymentService(
       coinTransactionService,
       coinPackService,
       prisma,
       configService,
       stripeService,
+      notificationQueue,
     );
 
     prisma.$transaction.mockImplementation(async (callback) =>
@@ -253,6 +257,45 @@ describe('PaymentService', () => {
         },
         prisma,
       );
+      expect(notificationQueue.coinDeposit).toHaveBeenCalledWith({
+        userId: pendingPayment.userId,
+        coins: coinPack.coins,
+        packName: coinPack.name,
+      });
+    });
+
+    it('enqueues the notification only after the transaction has committed', async () => {
+      prisma.payment.findUnique.mockResolvedValue(foundPayment);
+      prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+
+      let committed = false;
+      prisma.$transaction.mockImplementation(async (callback) => {
+        const result = await callback(
+          prisma as unknown as Prisma.TransactionClient,
+        );
+        committed = true;
+
+        return result;
+      });
+      notificationQueue.coinDeposit.mockImplementation(async () => {
+        expect(committed).toBe(true);
+      });
+
+      await expect(service.fulfill(params)).resolves.toBe(true);
+
+      expect(notificationQueue.coinDeposit).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not notify about coins that were rolled back', async () => {
+      prisma.payment.findUnique.mockResolvedValue(foundPayment);
+      prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+      coinTransactionService.createDeposit.mockRejectedValue(
+        new Error('ledger is down'),
+      );
+
+      await expect(service.fulfill(params)).rejects.toThrow('ledger is down');
+
+      expect(notificationQueue.coinDeposit).not.toHaveBeenCalled();
     });
 
     it('does nothing when the payment is no longer pending', async () => {
@@ -265,6 +308,7 @@ describe('PaymentService', () => {
 
       expect(prisma.payment.updateMany).not.toHaveBeenCalled();
       expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
+      expect(notificationQueue.coinDeposit).not.toHaveBeenCalled();
     });
 
     it('does nothing when another worker has already claimed the payment', async () => {
@@ -274,6 +318,7 @@ describe('PaymentService', () => {
       await expect(service.fulfill(params)).resolves.toBe(false);
 
       expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
+      expect(notificationQueue.coinDeposit).not.toHaveBeenCalled();
     });
 
     it('throws when the payment is unknown', async () => {
