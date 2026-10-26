@@ -37,11 +37,13 @@ type Documents = {
     "\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n": typeof types.DeleteLastXpLevelDocument,
     "\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": typeof types.XpLevelTable_XpLevelFragmentDoc,
     "\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n": typeof types.XpLevelsDocument,
+    "\n  query CoinBalance {\n    me {\n      id\n      balance\n    }\n  }\n": typeof types.CoinBalanceDocument,
     "\n  fragment CoinPackForm_CoinPack on CoinPack {\n    id\n    name\n    imgPath\n    coins\n    price\n    currency\n    createdAt\n    updatedAt\n  }\n": typeof types.CoinPackForm_CoinPackFragmentDoc,
     "\n  mutation CreateCoinPack($input: CreateCoinPackInput!) {\n    createCoinPack(input: $input) {\n      ...CoinPackForm_CoinPack\n    }\n  }\n": typeof types.CreateCoinPackDocument,
     "\n  mutation UpdateCoinPack($input: UpdateCoinPackInput!) {\n    updateCoinPack(input: $input) {\n      ...CoinPackForm_CoinPack\n    }\n  }\n": typeof types.UpdateCoinPackDocument,
     "\n  fragment CoinPackListItem_CoinPack on CoinPack {\n    id\n    name\n    imgPath\n    coins\n    price\n    currency\n    createdAt\n    updatedAt\n  }\n": typeof types.CoinPackListItem_CoinPackFragmentDoc,
     "\n  query CoinPacks($page: Int, $limit: Int) {\n    coinPacks(page: $page, limit: $limit) {\n      items {\n        ...CoinPackListItem_CoinPack\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.CoinPacksDocument,
+    "\n  mutation CreateCoinPackPayment($input: CreateCoinPackPaymentInput!) {\n    createCoinPackPayment(input: $input) {\n      paymentId\n      checkoutUrl\n    }\n  }\n": typeof types.CreateCoinPackPaymentDocument,
     "\n  mutation DeleteCoinPack($id: String!) {\n    deleteCoinPack(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteCoinPackDocument,
     "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": typeof types.DashboardDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": typeof types.EquipmentForm_EquipmentFragmentDoc,
@@ -158,11 +160,13 @@ const documents: Documents = {
     "\n  mutation DeleteLastXpLevel {\n    deleteLastXpLevel {\n      level\n      xpRequired\n    }\n  }\n": types.DeleteLastXpLevelDocument,
     "\n  fragment XpLevelTable_XpLevel on XpLevel {\n    level\n    xpRequired\n  }\n": types.XpLevelTable_XpLevelFragmentDoc,
     "\n  query XpLevels {\n    xpLevels {\n      ...XpLevelTable_XpLevel\n    }\n  }\n": types.XpLevelsDocument,
+    "\n  query CoinBalance {\n    me {\n      id\n      balance\n    }\n  }\n": types.CoinBalanceDocument,
     "\n  fragment CoinPackForm_CoinPack on CoinPack {\n    id\n    name\n    imgPath\n    coins\n    price\n    currency\n    createdAt\n    updatedAt\n  }\n": types.CoinPackForm_CoinPackFragmentDoc,
     "\n  mutation CreateCoinPack($input: CreateCoinPackInput!) {\n    createCoinPack(input: $input) {\n      ...CoinPackForm_CoinPack\n    }\n  }\n": types.CreateCoinPackDocument,
     "\n  mutation UpdateCoinPack($input: UpdateCoinPackInput!) {\n    updateCoinPack(input: $input) {\n      ...CoinPackForm_CoinPack\n    }\n  }\n": types.UpdateCoinPackDocument,
     "\n  fragment CoinPackListItem_CoinPack on CoinPack {\n    id\n    name\n    imgPath\n    coins\n    price\n    currency\n    createdAt\n    updatedAt\n  }\n": types.CoinPackListItem_CoinPackFragmentDoc,
     "\n  query CoinPacks($page: Int, $limit: Int) {\n    coinPacks(page: $page, limit: $limit) {\n      items {\n        ...CoinPackListItem_CoinPack\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.CoinPacksDocument,
+    "\n  mutation CreateCoinPackPayment($input: CreateCoinPackPaymentInput!) {\n    createCoinPackPayment(input: $input) {\n      paymentId\n      checkoutUrl\n    }\n  }\n": types.CreateCoinPackPaymentDocument,
     "\n  mutation DeleteCoinPack($id: String!) {\n    deleteCoinPack(id: $id) {\n      id\n    }\n  }\n": types.DeleteCoinPackDocument,
     "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": types.DashboardDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": types.EquipmentForm_EquipmentFragmentDoc,
@@ -365,6 +369,10 @@ export function graphql(source: "\n  query XpLevels {\n    xpLevels {\n      ...
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "\n  query CoinBalance {\n    me {\n      id\n      balance\n    }\n  }\n"): (typeof documents)["\n  query CoinBalance {\n    me {\n      id\n      balance\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "\n  fragment CoinPackForm_CoinPack on CoinPack {\n    id\n    name\n    imgPath\n    coins\n    price\n    currency\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment CoinPackForm_CoinPack on CoinPack {\n    id\n    name\n    imgPath\n    coins\n    price\n    currency\n    createdAt\n    updatedAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
@@ -382,6 +390,10 @@ export function graphql(source: "\n  fragment CoinPackListItem_CoinPack on CoinP
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query CoinPacks($page: Int, $limit: Int) {\n    coinPacks(page: $page, limit: $limit) {\n      items {\n        ...CoinPackListItem_CoinPack\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"): (typeof documents)["\n  query CoinPacks($page: Int, $limit: Int) {\n    coinPacks(page: $page, limit: $limit) {\n      items {\n        ...CoinPackListItem_CoinPack\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateCoinPackPayment($input: CreateCoinPackPaymentInput!) {\n    createCoinPackPayment(input: $input) {\n      paymentId\n      checkoutUrl\n    }\n  }\n"): (typeof documents)["\n  mutation CreateCoinPackPayment($input: CreateCoinPackPaymentInput!) {\n    createCoinPackPayment(input: $input) {\n      paymentId\n      checkoutUrl\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

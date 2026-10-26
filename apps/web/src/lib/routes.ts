@@ -52,6 +52,8 @@ export const ROUTES = {
   COINS: '/coins',
   COIN_PACKS: '/coins/packs',
 
+  PAYMENT_RESULT: '/payment/result',
+
   NOT_FOUND: '/404',
 } as const;
 

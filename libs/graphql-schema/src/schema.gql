@@ -401,6 +401,7 @@ type PaymentsPage {
 
 type Profile {
   avatarPath: String
+  balance: Int!
   birthday: DateTime!
   createdAt: DateTime!
   heightCm: Float!

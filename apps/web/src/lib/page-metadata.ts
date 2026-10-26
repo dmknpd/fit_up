@@ -128,7 +128,12 @@ export const PAGE_METADATA = {
   },
   COIN_PACKS: {
     title: 'Coin Packs',
-    description: 'Manage coin packs and their pricing',
+    description: 'Choose a coin pack to purchase',
+  },
+
+  PAYMENT_RESULT: {
+    title: 'Payment Result',
+    description: 'Payment result',
   },
 
   LOGIN: {

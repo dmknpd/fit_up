@@ -8,13 +8,15 @@ import {
   Card,
   CardAction,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatNumber } from '@/lib/utils';
 import { getPublicImageUrl } from '@/lib/supabase/storage';
-import { useIsAdmin } from '@/lib/auth/auth-context';
+import { AdminOnly, useIsAdmin } from '@/lib/auth/auth-context';
 import type { CoinPackListItem_CoinPackFragment } from '@/lib/graphql/__generated__/graphql';
+import { BuyCoinPackModal } from '../modals/buy-coin-pack-modal';
 import { DeleteCoinPackModal } from '../modals/delete-coin-pack-modal';
 import { UpdateCoinPackModal } from '../modals/update-coin-pack-modal';
 
@@ -51,10 +53,11 @@ export function CoinPackListItem({ coinPack }: CoinPackListItemProps) {
             {coinPack.name}
           </CardTitle>
           <CardDescription>
-            {coinPack.coins} coins · {coinPack.price} {coinPack.currency}
+            {formatNumber(coinPack.coins)} coins · {coinPack.price}{' '}
+            {coinPack.currency}
           </CardDescription>
           <CardDescription className="mb-2">
-            Created {formatDate(coinPack.createdAt)}
+            <AdminOnly>Created {formatDate(coinPack.createdAt)}</AdminOnly>
           </CardDescription>
           {isAdmin && (
             <CardAction className="flex gap-2">
@@ -87,6 +90,21 @@ export function CoinPackListItem({ coinPack }: CoinPackListItemProps) {
             </CardAction>
           )}
         </CardHeader>
+
+        <CardFooter className="mt-auto">
+          <BuyCoinPackModal
+            coinPack={coinPack}
+            trigger={
+              <Button
+                type="button"
+                className="w-full"
+                aria-label={`Buy ${coinPack.name}`}
+              >
+                Buy
+              </Button>
+            }
+          />
+        </CardFooter>
       </Card>
     </li>
   );
