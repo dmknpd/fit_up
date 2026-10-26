@@ -4,6 +4,7 @@ import { NotificationType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { WORKOUT_COMPLETION_CONTENT } from './notification.constants';
 import type {
+  CoinDepositNotification,
   CreateNotificationParams,
   QuestCompletedNotification,
   WorkoutSessionCompletedNotification,
@@ -35,6 +36,15 @@ export class NotificationService {
       type: NotificationType.workout_session_completed,
       title,
       message: message(name, xpReward),
+    });
+  }
+
+  coinDeposit({ userId, coins, packName }: CoinDepositNotification) {
+    return this.create({
+      userId,
+      type: NotificationType.coin_deposit,
+      title: 'Coins added!',
+      message: `"${packName}" — +${coins} coins to your balance`,
     });
   }
 

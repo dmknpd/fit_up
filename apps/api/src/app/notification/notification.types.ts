@@ -7,6 +7,12 @@ export interface QuestCompletedNotification {
   xpReward: number;
 }
 
+export interface CoinDepositNotification {
+  userId: string;
+  coins: number;
+  packName: string;
+}
+
 export type NotifiedWorkoutStatus = Exclude<
   WorkoutSessionStatus,
   'active' | 'aborted'

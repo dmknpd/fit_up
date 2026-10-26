@@ -103,6 +103,27 @@ describe('NotificationService', () => {
     });
   });
 
+  describe('coinDeposit', () => {
+    it('reports the deposited coins and the pack name', async () => {
+      prisma.notification.create.mockResolvedValue(notificationRow);
+
+      await service.coinDeposit({
+        userId: 'u-1',
+        coins: 500,
+        packName: 'Big Pack',
+      });
+
+      expect(prisma.notification.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          type: NotificationType.coin_deposit,
+          title: 'Coins added!',
+          message: '"Big Pack" — +500 coins to your balance',
+        },
+      });
+    });
+  });
+
   describe('findPaginated', () => {
     it('returns the requested page of a users notifications ordered by createdAt', async () => {
       prisma.notification.findMany.mockResolvedValue([notificationRow]);
