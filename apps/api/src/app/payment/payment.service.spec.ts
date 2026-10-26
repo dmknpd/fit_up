@@ -271,5 +271,123 @@ describe('PaymentService', () => {
 
       await expect(service.fulfill(params)).rejects.toThrow('ledger is down');
     });
+
+    it('refuses to fulfill when the provider charged another amount', async () => {
+      prisma.payment.findUnique.mockResolvedValue(foundPayment);
+
+      await expect(
+        service.fulfill({ ...params, amountTotal: 1, currency: 'usd' }),
+      ).resolves.toBe(false);
+
+      expect(prisma.payment.updateMany).not.toHaveBeenCalled();
+      expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
+    });
+
+    it('refuses to fulfill when the provider charged another currency', async () => {
+      prisma.payment.findUnique.mockResolvedValue(foundPayment);
+
+      await expect(
+        service.fulfill({ ...params, amountTotal: 500, currency: 'eur' }),
+      ).resolves.toBe(false);
+
+      expect(prisma.payment.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('fulfills when the provider amount matches the coin pack', async () => {
+      prisma.payment.findUnique.mockResolvedValue(foundPayment);
+      prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+
+      await expect(
+        service.fulfill({ ...params, amountTotal: 500, currency: 'usd' }),
+      ).resolves.toBe(true);
+
+      expect(coinTransactionService.createDeposit).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('handleCheckoutSession', () => {
+    const succeededSession = {
+      paymentId: pendingPayment.id,
+      providerPaymentId: 'pi_test_1',
+      outcome: 'succeeded' as const,
+      amountTotal: 500,
+      currency: 'usd',
+    };
+
+    it('credits the coins of a paid session', async () => {
+      prisma.payment.findUnique.mockResolvedValue(foundPayment);
+      prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+
+      await expect(
+        service.handleCheckoutSession(succeededSession),
+      ).resolves.toBe(true);
+
+      expect(prisma.payment.updateMany).toHaveBeenCalledWith({
+        where: { id: pendingPayment.id, status: PaymentStatus.pending },
+        data: {
+          status: PaymentStatus.succeeded,
+          paidAt: expect.any(Date),
+          providerPaymentId: 'pi_test_1',
+        },
+      });
+      expect(coinTransactionService.createDeposit).toHaveBeenCalledTimes(1);
+    });
+
+    it('marks the payment as failed for a failed async payment', async () => {
+      prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+
+      await expect(
+        service.handleCheckoutSession({
+          ...succeededSession,
+          outcome: 'failed',
+        }),
+      ).resolves.toBe(true);
+
+      expect(prisma.payment.updateMany).toHaveBeenCalledWith({
+        where: { id: pendingPayment.id, status: PaymentStatus.pending },
+        data: { status: PaymentStatus.failed },
+      });
+      expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
+    });
+
+    it('marks the payment as expired for an expired session', async () => {
+      prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+
+      await expect(
+        service.handleCheckoutSession({
+          ...succeededSession,
+          outcome: 'expired',
+        }),
+      ).resolves.toBe(true);
+
+      expect(prisma.payment.updateMany).toHaveBeenCalledWith({
+        where: { id: pendingPayment.id, status: PaymentStatus.pending },
+        data: { status: PaymentStatus.expired },
+      });
+    });
+
+    it('ignores a failure for a payment that is no longer pending', async () => {
+      prisma.payment.updateMany.mockResolvedValue({ count: 0 });
+
+      await expect(
+        service.handleCheckoutSession({
+          ...succeededSession,
+          outcome: 'failed',
+        }),
+      ).resolves.toBe(false);
+    });
+
+    it('ignores a redelivered webhook for an already fulfilled payment', async () => {
+      const succeededPayment: Prisma.PaymentGetPayload<{
+        include: { coinPack: true };
+      }> = { ...foundPayment, status: PaymentStatus.succeeded };
+      prisma.payment.findUnique.mockResolvedValue(succeededPayment);
+
+      await expect(
+        service.handleCheckoutSession(succeededSession),
+      ).resolves.toBe(false);
+
+      expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
+    });
   });
 });

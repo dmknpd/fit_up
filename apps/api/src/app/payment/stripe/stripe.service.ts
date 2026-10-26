@@ -1,19 +1,27 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import Stripe from 'stripe';
 import type {
+  CheckoutSessionResult,
   CoinPackCheckoutParams,
   ProviderCheckout,
 } from '../payment.types';
-import { STRIPE_CLIENT } from './stripe.constants';
-
-// CoinPack.price is stored in major currency units, Stripe expects minor units.
-const toMinorUnits = (price: number) => price * 100;
+import { toMinorUnits } from '../payment.utils';
+import { CHECKOUT_EVENT_OUTCOMES, STRIPE_CLIENT } from './stripe.constants';
 
 @Injectable()
 export class StripeService {
   private readonly logger = new Logger(StripeService.name);
 
-  constructor(@Inject(STRIPE_CLIENT) readonly client: Stripe) {}
+  constructor(
+    @Inject(STRIPE_CLIENT) readonly client: Stripe,
+    private readonly configService: ConfigService,
+  ) {}
 
   async createCoinPackCheckout(
     params: CoinPackCheckoutParams,
@@ -62,5 +70,84 @@ export class StripeService {
 
       throw error;
     }
+  }
+
+  private constructWebhookEvent(
+    payload: Buffer,
+    signature: string,
+  ): Stripe.Event {
+    const secret = this.configService.getOrThrow<string>(
+      'STRIPE_WEBHOOK_SECRET',
+    );
+
+    try {
+      return this.client.webhooks.constructEvent(payload, signature, secret);
+    } catch (error) {
+      if (error instanceof Stripe.errors.StripeSignatureVerificationError) {
+        this.logger.warn(`Rejected Stripe webhook: ${error.message}`);
+
+        throw new BadRequestException('Invalid Stripe signature');
+      }
+
+      throw error;
+    }
+  }
+
+  parseWebhookEvent(
+    payload: Buffer,
+    signature: string,
+  ): CheckoutSessionResult | null {
+    const event = this.constructWebhookEvent(payload, signature);
+    const result = this.parseCheckoutEvent(event);
+
+    if (!result) {
+      this.logger.log(`Ignoring Stripe event "${event.type}" ("${event.id}")`);
+    }
+
+    return result;
+  }
+
+  private parseCheckoutEvent(
+    event: Stripe.Event,
+  ): CheckoutSessionResult | null {
+    const outcome =
+      CHECKOUT_EVENT_OUTCOMES[
+        event.type as keyof typeof CHECKOUT_EVENT_OUTCOMES
+      ];
+
+    if (!outcome) {
+      return null;
+    }
+
+    const session = event.data.object as Stripe.Checkout.Session;
+
+    if (
+      event.type === 'checkout.session.completed' &&
+      session.payment_status === 'unpaid'
+    ) {
+      return null;
+    }
+
+    const paymentId =
+      session.client_reference_id ?? session.metadata?.['paymentId'];
+
+    if (!paymentId) {
+      this.logger.warn(
+        `Skipping Stripe event "${event.id}" (${event.type}): no payment id`,
+      );
+
+      return null;
+    }
+
+    return {
+      paymentId,
+      providerPaymentId:
+        typeof session.payment_intent === 'string'
+          ? session.payment_intent
+          : null,
+      outcome,
+      amountTotal: session.amount_total,
+      currency: session.currency,
+    };
   }
 }

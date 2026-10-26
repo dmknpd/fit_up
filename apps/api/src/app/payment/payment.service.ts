@@ -4,12 +4,19 @@ import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { CoinPackService } from '../coin/coin-pack/coin-pack.service';
 import { CoinTransactionService } from '../coin/coin-transaction/coin-transaction.service';
 import { Prisma } from '../prisma/generated/client';
-import { PaymentProvider, PaymentStatus } from '../prisma/generated/enums';
+import {
+  Currency,
+  PaymentProvider,
+  PaymentStatus,
+} from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import type {
+  CheckoutSessionResult,
   CoinPackCheckoutInfo,
   FulfillPaymentParams,
+  NonSucceededCheckoutOutcome,
 } from './payment.types';
+import { toMinorUnits } from './payment.utils';
 import { StripeService } from './stripe/stripe.service';
 
 const PAYMENT_RESULT_PATH = '/payment/result';
@@ -79,24 +86,26 @@ export class PaymentService {
     }
   }
 
-  async findByIdOrThrow(id: string, tx?: Prisma.TransactionClient) {
-    const db = tx ?? this.prisma;
-
-    const payment = await db.payment.findUnique({
-      where: { id },
-      include: { coinPack: true },
-    });
-
-    if (!payment) {
-      throw new NotFoundException(`Payment with id "${id}" not found`);
+  async handleCheckoutSession(result: CheckoutSessionResult): Promise<boolean> {
+    switch (result.outcome) {
+      case 'succeeded':
+        return this.fulfill({
+          paymentId: result.paymentId,
+          providerPaymentId: result.providerPaymentId,
+          amountTotal: result.amountTotal,
+          currency: result.currency,
+        });
+      case 'failed':
+      case 'expired':
+        return this.markNotSucceeded(result.paymentId, result.outcome);
     }
-
-    return payment;
   }
 
   async fulfill({
     paymentId,
     providerPaymentId,
+    amountTotal,
+    currency,
   }: FulfillPaymentParams): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const payment = await this.findByIdOrThrow(paymentId, tx);
@@ -109,12 +118,20 @@ export class PaymentService {
         return false;
       }
 
+      if (!this.matchesCheckout(payment.coinPack, amountTotal, currency)) {
+        this.logger.error(
+          `Refusing to fulfill payment "${paymentId}": provider charged ${amountTotal} ${currency}, expected ${toMinorUnits(payment.coinPack.price)} ${payment.coinPack.currency}`,
+        );
+
+        return false;
+      }
+
       const { count } = await tx.payment.updateMany({
         where: { id: paymentId, status: PaymentStatus.pending },
         data: {
           status: PaymentStatus.succeeded,
           paidAt: new Date(),
-          providerPaymentId,
+          ...(providerPaymentId ? { providerPaymentId } : {}),
         },
       });
 
@@ -133,6 +150,57 @@ export class PaymentService {
 
       return true;
     });
+  }
+
+  private matchesCheckout(
+    coinPack: { price: number; currency: Currency },
+    amountTotal?: number | null,
+    currency?: string | null,
+  ): boolean {
+    if (amountTotal != null && amountTotal !== toMinorUnits(coinPack.price)) {
+      return false;
+    }
+
+    if (currency != null && currency.toUpperCase() !== coinPack.currency) {
+      return false;
+    }
+
+    return true;
+  }
+
+  private async markNotSucceeded(
+    paymentId: string,
+    outcome: NonSucceededCheckoutOutcome,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.payment.updateMany({
+      where: { id: paymentId, status: PaymentStatus.pending },
+      data: { status: outcome },
+    });
+
+    if (count === 0) {
+      this.logger.warn(
+        `Skipping "${outcome}" of payment "${paymentId}": no pending payment found`,
+      );
+
+      return false;
+    }
+
+    return true;
+  }
+
+  async findByIdOrThrow(id: string, tx?: Prisma.TransactionClient) {
+    const db = tx ?? this.prisma;
+
+    const payment = await db.payment.findUnique({
+      where: { id },
+      include: { coinPack: true },
+    });
+
+    if (!payment) {
+      throw new NotFoundException(`Payment with id "${id}" not found`);
+    }
+
+    return payment;
   }
 
   async findPaginated(userId: string, input: PaginationArgs) {

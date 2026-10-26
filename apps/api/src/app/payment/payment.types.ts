@@ -21,7 +21,21 @@ export interface CoinPackCheckoutInfo {
   checkoutUrl: string;
 }
 
+export type CheckoutOutcome = 'succeeded' | 'failed' | 'expired';
+
+export type NonSucceededCheckoutOutcome = Exclude<CheckoutOutcome, 'succeeded'>;
+
+export interface CheckoutSessionResult {
+  paymentId: string;
+  providerPaymentId: string | null;
+  outcome: CheckoutOutcome;
+  amountTotal: number | null;
+  currency: string | null;
+}
+
 export interface FulfillPaymentParams {
   paymentId: string;
-  providerPaymentId: string;
+  providerPaymentId: string | null;
+  amountTotal?: number | null;
+  currency?: string | null;
 }
