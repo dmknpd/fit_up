@@ -2,8 +2,6 @@ import {
   BadRequestException,
   Controller,
   Headers,
-  HttpCode,
-  HttpStatus,
   Logger,
   Post,
   Req,
@@ -23,7 +21,6 @@ export class StripeWebhookController {
   ) {}
 
   @Post('webhook')
-  @HttpCode(HttpStatus.OK)
   async handleWebhook(
     @Req() request: RawBodyRequest<Request>,
     @Headers('stripe-signature') signature?: string,

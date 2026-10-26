@@ -98,13 +98,8 @@ export class StripeService {
     signature: string,
   ): CheckoutSessionResult | null {
     const event = this.constructWebhookEvent(payload, signature);
-    const result = this.parseCheckoutEvent(event);
 
-    if (!result) {
-      this.logger.log(`Ignoring Stripe event "${event.type}" ("${event.id}")`);
-    }
-
-    return result;
+    return this.parseCheckoutEvent(event);
   }
 
   private parseCheckoutEvent(
@@ -125,6 +120,10 @@ export class StripeService {
       event.type === 'checkout.session.completed' &&
       session.payment_status === 'unpaid'
     ) {
+      this.logger.log(
+        `Stripe event "${event.id}": session "${session.id}" completed but unpaid, awaiting async payment`,
+      );
+
       return null;
     }
 
