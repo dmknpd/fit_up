@@ -107,8 +107,9 @@ describe('PaymentService', () => {
         price: coinPack.price,
         currency: coinPack.currency,
         successUrl:
-          'http://localhost:3000/payment/result?checkout=success&session_id={CHECKOUT_SESSION_ID}',
-        cancelUrl: 'http://localhost:3000/payment/result?checkout=cancel',
+          'http://localhost:3000/payment/result?checkout=success&payment_id=1a2b3c4d-0000-4000-8000-000000000001&session_id={CHECKOUT_SESSION_ID}',
+        cancelUrl:
+          'http://localhost:3000/payment/result?checkout=cancel&payment_id=1a2b3c4d-0000-4000-8000-000000000001',
       });
       expect(prisma.payment.update).toHaveBeenCalledWith({
         where: { id: pendingPayment.id },
@@ -194,6 +195,29 @@ describe('PaymentService', () => {
       await expect(
         service.findByIdOrThrow(pendingPayment.id),
       ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
+  describe('findByIdForUser', () => {
+    it('returns the payment with its coin pack', async () => {
+      prisma.payment.findFirst.mockResolvedValue(foundPayment);
+
+      await expect(
+        service.findByIdForUser(pendingPayment.userId, pendingPayment.id),
+      ).resolves.toEqual(foundPayment);
+
+      expect(prisma.payment.findFirst).toHaveBeenCalledWith({
+        where: { id: pendingPayment.id, userId: pendingPayment.userId },
+        include: { coinPack: true },
+      });
+    });
+
+    it('returns null when the payment does not belong to the user', async () => {
+      prisma.payment.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.findByIdForUser('other-user', pendingPayment.id),
+      ).resolves.toBeNull();
     });
   });
 

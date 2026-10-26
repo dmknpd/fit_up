@@ -56,8 +56,8 @@ export class PaymentService {
         coins: coinPack.coins,
         price: coinPack.price,
         currency: coinPack.currency,
-        successUrl: `${appUrl}${PAYMENT_RESULT_PATH}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
-        cancelUrl: `${appUrl}${PAYMENT_RESULT_PATH}?checkout=cancel`,
+        successUrl: `${appUrl}${PAYMENT_RESULT_PATH}?checkout=success&payment_id=${payment.id}&session_id={CHECKOUT_SESSION_ID}`,
+        cancelUrl: `${appUrl}${PAYMENT_RESULT_PATH}?checkout=cancel&payment_id=${payment.id}`,
       });
 
       await this.prisma.payment.update({
@@ -201,6 +201,13 @@ export class PaymentService {
     }
 
     return payment;
+  }
+
+  async findByIdForUser(userId: string, id: string) {
+    return this.prisma.payment.findFirst({
+      where: { id, userId },
+      include: { coinPack: true },
+    });
   }
 
   async findPaginated(userId: string, input: PaginationArgs) {
