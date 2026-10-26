@@ -431,6 +431,7 @@ type Query {
   myCoinTransactions(limit: Int! = 12, page: Int! = 1): CoinTransactionsPage!
   myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!
   myNotifications(limit: Int! = 12, page: Int! = 1): NotificationsPage!
+  myPayment(id: ID!): Payment
   myPayments(limit: Int! = 12, page: Int! = 1): PaymentsPage!
   myQuests: [UserQuest!]!
   myUnreadNotificationsCount: Int!

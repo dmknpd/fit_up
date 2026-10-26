@@ -87,6 +87,7 @@ type Documents = {
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": typeof types.OnboardDocument,
     "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterOptionsDocument,
+    "\n  query PaymentResult($id: ID!) {\n    myPayment(id: $id) {\n      id\n      status\n      paidAt\n      coinPack {\n        id\n        name\n        coins\n      }\n    }\n  }\n": typeof types.PaymentResultDocument,
     "\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n": typeof types.QuestSlotForm_QuestSlotFragmentDoc,
     "\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n": typeof types.CreateQuestSlotDocument,
     "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteQuestSlotDocument,
@@ -210,6 +211,7 @@ const documents: Documents = {
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": types.OnboardDocument,
     "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterOptionsDocument,
+    "\n  query PaymentResult($id: ID!) {\n    myPayment(id: $id) {\n      id\n      status\n      paidAt\n      coinPack {\n        id\n        name\n        coins\n      }\n    }\n  }\n": types.PaymentResultDocument,
     "\n  fragment QuestSlotForm_QuestSlot on QuestSlot {\n    id\n    type\n  }\n": types.QuestSlotForm_QuestSlotFragmentDoc,
     "\n  mutation CreateQuestSlot($input: CreateQuestSlotInput!) {\n    createQuestSlot(input: $input) {\n      ...QuestSlotForm_QuestSlot\n    }\n  }\n": types.CreateQuestSlotDocument,
     "\n  mutation DeleteQuestSlot($id: String!) {\n    deleteQuestSlot(id: $id) {\n      id\n    }\n  }\n": types.DeleteQuestSlotDocument,
@@ -566,6 +568,10 @@ export function graphql(source: "\n  mutation Onboard($input: OnboardInput!) {\n
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query PaymentResult($id: ID!) {\n    myPayment(id: $id) {\n      id\n      status\n      paidAt\n      coinPack {\n        id\n        name\n        coins\n      }\n    }\n  }\n"): (typeof documents)["\n  query PaymentResult($id: ID!) {\n    myPayment(id: $id) {\n      id\n      status\n      paidAt\n      coinPack {\n        id\n        name\n        coins\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
