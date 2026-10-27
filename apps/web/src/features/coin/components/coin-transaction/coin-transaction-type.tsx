@@ -23,8 +23,8 @@ export const CoinTransactionTypeIcon = ({
   const { icon: Icon } = coinTransactionTypeConfig[type];
 
   return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-      <Icon className="size-4" aria-hidden />
+    <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+      <Icon className="size-6" aria-hidden />
     </span>
   );
 };

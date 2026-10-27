@@ -19,15 +19,15 @@ export function QuestListItem({ quest }: QuestListItemProps) {
         <Card className="cursor-pointer gap-0 py-0 transition-transform hover:scale-[1.02]">
           <div className="flex items-center justify-between gap-4 px-(--card-spacing) py-3">
             <div className="flex min-w-0 flex-col gap-1">
-              <span className="truncate font-medium capitalize">
+              <h3 className="truncate text-lg font-medium capitalize">
                 {quest.title}
-              </span>
+              </h3>
               <span className="text-sm text-muted-foreground">
                 {humanize(quest.goal)} · target {quest.targetValue}
               </span>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex flex-col shrink-0 items-end gap-2">
               <Badge variant="secondary">{humanize(quest.type)}</Badge>
               <Badge variant="outline">{quest.xpReward} XP</Badge>
             </div>

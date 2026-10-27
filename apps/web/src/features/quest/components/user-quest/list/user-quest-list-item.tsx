@@ -28,7 +28,7 @@ export function UserQuestListItem({ userQuest, href }: UserQuestListItemProps) {
     >
       <div className="flex flex-col justify-between gap-2 px-(--card-spacing) py-3">
         <div className="flex justify-between w-full">
-          <h4 className="truncate font-semibold capitalize text-base">
+          <h4 className="truncate font-semibold capitalize text-lg">
             {quest.title}
           </h4>
           <div className="flex shrink-0 items-center gap-2">
@@ -38,7 +38,7 @@ export function UserQuestListItem({ userQuest, href }: UserQuestListItemProps) {
           </div>
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-sm text-muted-foreground">
+          <span className="text-base text-muted-foreground">
             {humanize(quest.goal)} · target {quest.targetValue}
           </span>
 

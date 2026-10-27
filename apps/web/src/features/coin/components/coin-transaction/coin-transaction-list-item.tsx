@@ -29,7 +29,7 @@ export function CoinTransactionListItem({
             <CoinTransactionTypeIcon type={type} />
 
             <div className="flex min-w-0 flex-col gap-1">
-              <span className="truncate font-medium">{label}</span>
+              <h3 className="truncate text-lg font-medium">{label}</h3>
               <span className="text-sm text-muted-foreground">
                 {formatDateTime(createdAt)}
               </span>

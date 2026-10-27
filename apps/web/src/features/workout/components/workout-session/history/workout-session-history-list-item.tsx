@@ -37,9 +37,9 @@ export function WorkoutSessionHistoryListItem({
         <Card className="cursor-pointer gap-0 py-0 transition-transform hover:scale-[1.02]">
           <div className="flex items-center justify-between gap-4 px-(--card-spacing) py-3">
             <div className="flex min-w-0 flex-col gap-1">
-              <span className="truncate font-medium capitalize">
+              <h3 className="truncate text-lg font-medium capitalize">
                 {session.workoutPlan.title}
-              </span>
+              </h3>
               <span className="text-sm text-muted-foreground">
                 {formatDate(session.startedAt)}
                 {durationMinutes !== null && ` · ${durationMinutes} min`}
