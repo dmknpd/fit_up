@@ -47,7 +47,6 @@ describe('PaymentService', () => {
     provider: PaymentProvider.stripe,
     status: PaymentStatus.pending,
     providerPaymentId: null,
-    checkoutUrl: null,
     paidAt: null,
     createdAt: new Date('2026-01-15T10:05:00Z'),
     updatedAt: new Date('2026-01-15T10:05:00Z'),
@@ -85,7 +84,6 @@ describe('PaymentService', () => {
 
     it('creates a pending payment and returns the provider checkout url', async () => {
       stripeService.createCoinPackCheckout.mockResolvedValue({
-        providerPaymentId: 'cs_test_1',
         checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_1',
       });
 
@@ -115,13 +113,7 @@ describe('PaymentService', () => {
         cancelUrl:
           'http://localhost:3000/payment/result?checkout=cancel&payment_id=1a2b3c4d-0000-4000-8000-000000000001',
       });
-      expect(prisma.payment.update).toHaveBeenCalledWith({
-        where: { id: pendingPayment.id },
-        data: {
-          providerPaymentId: 'cs_test_1',
-          checkoutUrl: 'https://checkout.stripe.com/c/pay/cs_test_1',
-        },
-      });
+      expect(prisma.payment.update).not.toHaveBeenCalled();
     });
 
     it('marks the payment as failed when the provider call fails', async () => {
@@ -228,7 +220,7 @@ describe('PaymentService', () => {
   describe('fulfill', () => {
     const params = {
       paymentId: pendingPayment.id,
-      providerPaymentId: 'cs_test_1',
+      providerPaymentId: 'pi_test_1',
     };
 
     it('marks the payment as paid and credits the coins in one transaction', async () => {
@@ -246,7 +238,7 @@ describe('PaymentService', () => {
         data: {
           status: PaymentStatus.succeeded,
           paidAt: expect.any(Date),
-          providerPaymentId: 'cs_test_1',
+          providerPaymentId: 'pi_test_1',
         },
       });
       expect(coinTransactionService.createDeposit).toHaveBeenCalledWith(

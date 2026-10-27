@@ -26,9 +26,6 @@ export class Payment {
   @Field(() => String, { nullable: true })
   providerPaymentId!: string | null;
 
-  @Field(() => String, { nullable: true })
-  checkoutUrl!: string | null;
-
   @Field(() => Date, { nullable: true })
   paidAt!: Date | null;
 

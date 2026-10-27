@@ -12,7 +12,6 @@ export interface CoinPackCheckoutParams {
 }
 
 export interface ProviderCheckout {
-  providerPaymentId: string;
   checkoutUrl: string;
 }
 

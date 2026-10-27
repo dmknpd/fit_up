@@ -67,7 +67,7 @@ export class StripeService {
         );
       }
 
-      return { providerPaymentId: session.id, checkoutUrl: session.url };
+      return { checkoutUrl: session.url };
     } catch (error) {
       this.logger.error(
         `Failed to create Stripe checkout for payment "${params.paymentId}" (coin pack "${params.coinPackId}"): ${error instanceof Error ? error.message : String(error)}`,

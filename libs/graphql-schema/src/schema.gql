@@ -369,7 +369,6 @@ type Pagination {
 }
 
 type Payment {
-  checkoutUrl: String
   coinPack: CoinPack!
   coinPackId: ID!
   createdAt: DateTime!

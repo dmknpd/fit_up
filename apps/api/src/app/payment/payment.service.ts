@@ -62,14 +62,6 @@ export class PaymentService {
         cancelUrl: `${appUrl}${PAYMENT_RESULT_PATH}?checkout=cancel&payment_id=${payment.id}`,
       });
 
-      await this.prisma.payment.update({
-        where: { id: payment.id },
-        data: {
-          providerPaymentId: checkout.providerPaymentId,
-          checkoutUrl: checkout.checkoutUrl,
-        },
-      });
-
       return { paymentId: payment.id, checkoutUrl: checkout.checkoutUrl };
     } catch (error) {
       await this.prisma.payment
