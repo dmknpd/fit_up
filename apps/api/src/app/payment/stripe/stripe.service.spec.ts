@@ -170,5 +170,10 @@ describe('StripeService', () => {
     it('ignores unrelated event types', () => {
       expect(parse('payment_intent.succeeded', {})).toBeNull();
     });
+
+    it('ignores unrelated events even when they carry a session-like payload', () => {
+      expect(parse('payment_intent.succeeded', checkoutSession())).toBeNull();
+      expect(parse('charge.refunded', checkoutSession())).toBeNull();
+    });
   });
 });

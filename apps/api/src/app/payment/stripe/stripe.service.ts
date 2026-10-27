@@ -12,7 +12,12 @@ import type {
   ProviderCheckout,
 } from '../payment.types';
 import { toMinorUnits } from '../payment.utils';
-import { CHECKOUT_EVENT_OUTCOMES, STRIPE_CLIENT } from './stripe.constants';
+import type { StripeCheckoutEvent } from './stripe.constants';
+import {
+  CHECKOUT_EVENT_OUTCOMES,
+  isHandledCheckoutEvent,
+  STRIPE_CLIENT,
+} from './stripe.constants';
 
 @Injectable()
 export class StripeService {
@@ -99,22 +104,22 @@ export class StripeService {
   ): CheckoutSessionResult | null {
     const event = this.constructWebhookEvent(payload, signature);
 
-    return this.parseCheckoutEvent(event);
+    if (isHandledCheckoutEvent(event)) {
+      return this.parseCheckoutEvent(event);
+    }
+
+    this.logger.debug(
+      `Ignoring unhandled Stripe event "${event.id}" (${event.type})`,
+    );
+
+    return null;
   }
 
   private parseCheckoutEvent(
-    event: Stripe.Event,
+    event: StripeCheckoutEvent,
   ): CheckoutSessionResult | null {
-    const outcome =
-      CHECKOUT_EVENT_OUTCOMES[
-        event.type as keyof typeof CHECKOUT_EVENT_OUTCOMES
-      ];
-
-    if (!outcome) {
-      return null;
-    }
-
-    const session = event.data.object as Stripe.Checkout.Session;
+    const outcome = CHECKOUT_EVENT_OUTCOMES[event.type];
+    const session = event.data.object;
 
     if (
       event.type === 'checkout.session.completed' &&
