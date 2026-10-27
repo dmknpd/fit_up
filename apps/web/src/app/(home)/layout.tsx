@@ -12,7 +12,7 @@ export default async function HomeLayout({
   const profile = await requireProfile();
 
   return (
-    <AuthProvider isAdmin={profile.isAdmin}>
+    <AuthProvider isAdmin={profile.isAdmin} userId={profile.id}>
       <NotificationsRealtimeProvider userId={profile.id} />
       <SidebarProvider>
         <AppSidebar />

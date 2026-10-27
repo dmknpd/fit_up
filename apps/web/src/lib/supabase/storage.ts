@@ -48,8 +48,11 @@ export async function uploadWorkoutPlanImage(file: File): Promise<string> {
   return uploadImage(file, WORKOUTS_FOLDER);
 }
 
-export async function uploadAvatar(file: File): Promise<string> {
-  return uploadImage(file, AVATARS_FOLDER);
+export async function uploadAvatar(
+  file: File,
+  userId: string,
+): Promise<string> {
+  return uploadImage(file, `${AVATARS_FOLDER}/${userId}`);
 }
 
 export async function uploadAccessoryImage(file: File): Promise<string> {

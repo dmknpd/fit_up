@@ -10,6 +10,7 @@ import {
 } from '@/components/molecules/ImageUpload';
 import { toast } from '@/components/ui/toast';
 import { updateInCache } from '@/lib/apollo/cache';
+import { useUserId } from '@/lib/auth/auth-context';
 import {
   deleteImage,
   getPublicImageUrl,
@@ -32,6 +33,7 @@ export const UpdateAvatarForm = ({
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const uploadRef = useRef<ImageUploadHandle>(null);
+  const userId = useUserId();
 
   const avatarUrl = getPublicImageUrl(avatarPath);
 
@@ -62,7 +64,7 @@ export const UpdateAvatarForm = ({
     try {
       setUploading(true);
 
-      uploadedPath = await uploadAvatar(file);
+      uploadedPath = await uploadAvatar(file, userId);
 
       await updateAvatar({ variables: { avatarPath: uploadedPath } });
 

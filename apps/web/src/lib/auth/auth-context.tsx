@@ -4,16 +4,20 @@ import { createContext, useContext, type ReactNode } from 'react';
 
 type AuthContextValue = {
   isAdmin: boolean;
+  userId: string;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({
   isAdmin,
+  userId,
   children,
 }: AuthContextValue & { children: ReactNode }) {
   return (
-    <AuthContext.Provider value={{ isAdmin }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ isAdmin, userId }}>
+      {children}
+    </AuthContext.Provider>
   );
 }
 
@@ -29,6 +33,10 @@ function useAuth(): AuthContextValue {
 
 export function useIsAdmin(): boolean {
   return useAuth().isAdmin;
+}
+
+export function useUserId(): string {
+  return useAuth().userId;
 }
 
 export function AdminOnly({ children }: { children: ReactNode }) {
