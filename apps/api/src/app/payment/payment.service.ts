@@ -13,9 +13,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { NotificationQueueService } from '../queue/notification/notification-queue.service';
 import type {
   CheckoutFailureOutcome,
-  CheckoutSessionResult,
+  CheckoutWebhookEvent,
   CoinPackCheckoutInfo,
   FulfillPaymentParams,
+  PaymentWebhookEvent,
 } from './payment.types';
 import { toMinorUnits } from './payment.utils';
 import { StripeService } from './stripe/stripe.service';
@@ -80,19 +81,24 @@ export class PaymentService {
     }
   }
 
-  async handleCheckoutSession(result: CheckoutSessionResult): Promise<boolean> {
-    switch (result.outcome) {
-      case 'succeeded':
-        return this.fulfill({
-          paymentId: result.paymentId,
-          providerPaymentId: result.providerPaymentId,
-          amountTotal: result.amountTotal,
-          currency: result.currency,
-        });
-      case 'failed':
-      case 'expired':
-        return this.markCheckoutFailed(result.paymentId, result.outcome);
+  async handleWebhookEvent(event: PaymentWebhookEvent): Promise<boolean> {
+    switch (event.kind) {
+      case 'checkout':
+        return this.handleCheckout(event);
     }
+  }
+
+  private async handleCheckout(event: CheckoutWebhookEvent): Promise<boolean> {
+    if (event.outcome === 'succeeded') {
+      return this.fulfill({
+        paymentId: event.paymentId,
+        providerPaymentId: event.providerPaymentId,
+        amountTotal: event.amountTotal,
+        currency: event.currency,
+      });
+    }
+
+    return this.markCheckoutFailed(event.paymentId, event.outcome);
   }
 
   async fulfill({

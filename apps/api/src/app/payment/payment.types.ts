@@ -27,13 +27,17 @@ export type CheckoutOutcome = Extract<
 
 export type CheckoutFailureOutcome = Exclude<CheckoutOutcome, 'succeeded'>;
 
-export interface CheckoutSessionResult {
+export interface CheckoutWebhookEvent {
+  kind: 'checkout';
   paymentId: string;
   providerPaymentId: string | null;
   outcome: CheckoutOutcome;
   amountTotal: number | null;
   currency: string | null;
 }
+
+// Providers normalize their payloads into these events before PaymentService sees them.
+export type PaymentWebhookEvent = CheckoutWebhookEvent;
 
 export interface FulfillPaymentParams {
   paymentId: string;

@@ -33,19 +33,19 @@ export class StripeWebhookController {
       throw new BadRequestException('Missing "stripe-signature" header');
     }
 
-    const result = this.stripeService.parseWebhookEvent(
+    const event = this.stripeService.parseWebhookEvent(
       request.rawBody,
       signature,
     );
 
-    if (!result) {
+    if (!event) {
       return { received: true };
     }
 
-    const handled = await this.paymentService.handleCheckoutSession(result);
+    const handled = await this.paymentService.handleWebhookEvent(event);
 
     this.logger.log(
-      `Stripe webhook for payment "${result.paymentId}": handled=${handled}`,
+      `Stripe webhook "${event.kind}" for payment "${event.paymentId}": handled=${handled}`,
     );
 
     return { received: true };

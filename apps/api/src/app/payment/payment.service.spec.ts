@@ -366,8 +366,9 @@ describe('PaymentService', () => {
     });
   });
 
-  describe('handleCheckoutSession', () => {
+  describe('handleWebhookEvent', () => {
     const succeededSession = {
+      kind: 'checkout' as const,
       paymentId: pendingPayment.id,
       providerPaymentId: 'pi_test_1',
       outcome: 'succeeded' as const,
@@ -379,9 +380,9 @@ describe('PaymentService', () => {
       prisma.payment.findUnique.mockResolvedValue(foundPayment);
       prisma.payment.updateMany.mockResolvedValue({ count: 1 });
 
-      await expect(
-        service.handleCheckoutSession(succeededSession),
-      ).resolves.toBe(true);
+      await expect(service.handleWebhookEvent(succeededSession)).resolves.toBe(
+        true,
+      );
 
       expect(prisma.payment.updateMany).toHaveBeenCalledWith({
         where: { id: pendingPayment.id, status: PaymentStatus.pending },
@@ -398,7 +399,7 @@ describe('PaymentService', () => {
       prisma.payment.updateMany.mockResolvedValue({ count: 1 });
 
       await expect(
-        service.handleCheckoutSession({
+        service.handleWebhookEvent({
           ...succeededSession,
           outcome: 'failed',
         }),
@@ -415,7 +416,7 @@ describe('PaymentService', () => {
       prisma.payment.updateMany.mockResolvedValue({ count: 1 });
 
       await expect(
-        service.handleCheckoutSession({
+        service.handleWebhookEvent({
           ...succeededSession,
           outcome: 'expired',
         }),
@@ -431,7 +432,7 @@ describe('PaymentService', () => {
       prisma.payment.updateMany.mockResolvedValue({ count: 0 });
 
       await expect(
-        service.handleCheckoutSession({
+        service.handleWebhookEvent({
           ...succeededSession,
           outcome: 'failed',
         }),
@@ -444,9 +445,9 @@ describe('PaymentService', () => {
       }> = { ...foundPayment, status: PaymentStatus.succeeded };
       prisma.payment.findUnique.mockResolvedValue(succeededPayment);
 
-      await expect(
-        service.handleCheckoutSession(succeededSession),
-      ).resolves.toBe(false);
+      await expect(service.handleWebhookEvent(succeededSession)).resolves.toBe(
+        false,
+      );
 
       expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
     });

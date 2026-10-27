@@ -7,8 +7,9 @@ import {
 import { ConfigService } from '@nestjs/config';
 import Stripe from 'stripe';
 import type {
-  CheckoutSessionResult,
+  CheckoutWebhookEvent,
   CoinPackCheckoutParams,
+  PaymentWebhookEvent,
   ProviderCheckout,
 } from '../payment.types';
 import { toMinorUnits } from '../payment.utils';
@@ -101,7 +102,7 @@ export class StripeService {
   parseWebhookEvent(
     payload: Buffer,
     signature: string,
-  ): CheckoutSessionResult | null {
+  ): PaymentWebhookEvent | null {
     const event = this.constructWebhookEvent(payload, signature);
 
     if (isHandledCheckoutEvent(event)) {
@@ -117,7 +118,7 @@ export class StripeService {
 
   private parseCheckoutEvent(
     event: StripeCheckoutEvent,
-  ): CheckoutSessionResult | null {
+  ): CheckoutWebhookEvent | null {
     const outcome = CHECKOUT_EVENT_OUTCOMES[event.type];
     const session = event.data.object;
 
@@ -144,6 +145,7 @@ export class StripeService {
     }
 
     return {
+      kind: 'checkout',
       paymentId,
       providerPaymentId:
         typeof session.payment_intent === 'string'

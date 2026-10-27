@@ -97,6 +97,7 @@ describe('StripeService', () => {
 
     it('maps a paid completed session to a succeeded checkout', () => {
       expect(parse('checkout.session.completed', checkoutSession())).toEqual({
+        kind: 'checkout',
         paymentId: 'payment-1',
         providerPaymentId: 'pi_test_1',
         outcome: 'succeeded',
