@@ -51,6 +51,7 @@ export const ROUTES = {
 
   COINS: '/coins',
   COIN_PACKS: '/coins/packs',
+  PAYMENTS: '/coins/payments',
 
   PAYMENT_RESULT: '/payment/result',
 

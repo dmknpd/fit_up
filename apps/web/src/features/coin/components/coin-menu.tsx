@@ -1,6 +1,6 @@
 'use client';
 
-import { Coins, HandCoins } from 'lucide-react';
+import { Coins, CreditCard, HandCoins } from 'lucide-react';
 
 import {
   ActionMenu,
@@ -15,7 +15,10 @@ const groups: ActionMenuGroup[] = [
   },
   {
     label: 'Reference Data',
-    links: [{ label: 'Coin Packs', href: ROUTES.COIN_PACKS, icon: HandCoins }],
+    links: [
+      { label: 'Coin Packs', href: ROUTES.COIN_PACKS, icon: HandCoins },
+      { label: 'Payments', href: ROUTES.PAYMENTS, icon: CreditCard },
+    ],
   },
 ];
 
