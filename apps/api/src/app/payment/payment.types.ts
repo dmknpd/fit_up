@@ -1,4 +1,4 @@
-import type { Currency } from '../prisma/generated/enums';
+import type { Currency, PaymentStatus } from '../prisma/generated/enums';
 
 export interface CoinPackCheckoutParams {
   paymentId: string;
@@ -21,9 +21,12 @@ export interface CoinPackCheckoutInfo {
   checkoutUrl: string;
 }
 
-export type CheckoutOutcome = 'succeeded' | 'failed' | 'expired';
+export type CheckoutOutcome = Extract<
+  PaymentStatus,
+  'succeeded' | 'failed' | 'expired'
+>;
 
-export type NonSucceededCheckoutOutcome = Exclude<CheckoutOutcome, 'succeeded'>;
+export type CheckoutFailureOutcome = Exclude<CheckoutOutcome, 'succeeded'>;
 
 export interface CheckoutSessionResult {
   paymentId: string;

@@ -12,10 +12,10 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationQueueService } from '../queue/notification/notification-queue.service';
 import type {
+  CheckoutFailureOutcome,
   CheckoutSessionResult,
   CoinPackCheckoutInfo,
   FulfillPaymentParams,
-  NonSucceededCheckoutOutcome,
 } from './payment.types';
 import { toMinorUnits } from './payment.utils';
 import { StripeService } from './stripe/stripe.service';
@@ -99,7 +99,7 @@ export class PaymentService {
         });
       case 'failed':
       case 'expired':
-        return this.markNotSucceeded(result.paymentId, result.outcome);
+        return this.markCheckoutFailed(result.paymentId, result.outcome);
     }
   }
 
@@ -183,9 +183,9 @@ export class PaymentService {
     return true;
   }
 
-  private async markNotSucceeded(
+  private async markCheckoutFailed(
     paymentId: string,
-    outcome: NonSucceededCheckoutOutcome,
+    outcome: CheckoutFailureOutcome,
   ): Promise<boolean> {
     const { count } = await this.prisma.payment.updateMany({
       where: { id: paymentId, status: PaymentStatus.pending },
