@@ -45,7 +45,7 @@ type Documents = {
     "\n  query CoinPacks($page: Int, $limit: Int) {\n    coinPacks(page: $page, limit: $limit) {\n      items {\n        ...CoinPackListItem_CoinPack\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.CoinPacksDocument,
     "\n  mutation CreateCoinPackPayment($input: CreateCoinPackPaymentInput!) {\n    createCoinPackPayment(input: $input) {\n      paymentId\n      checkoutUrl\n    }\n  }\n": typeof types.CreateCoinPackPaymentDocument,
     "\n  mutation DeleteCoinPack($id: String!) {\n    deleteCoinPack(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteCoinPackDocument,
-    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n  }\n": typeof types.CoinTransactionListItem_CoinTransactionFragmentDoc,
+    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n  }\n": typeof types.CoinTransactionListItem_CoinTransactionFragmentDoc,
     "\n  query MyCoinTransactions($page: Int!, $limit: Int!) {\n    myCoinTransactions(page: $page, limit: $limit) {\n      items {\n        ...CoinTransactionListItem_CoinTransaction\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.MyCoinTransactionsDocument,
     "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": typeof types.DashboardDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": typeof types.EquipmentForm_EquipmentFragmentDoc,
@@ -89,6 +89,8 @@ type Documents = {
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": typeof types.OnboardDocument,
     "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterOptionsDocument,
+    "\n  fragment PaymentDetail_Payment on Payment {\n    status\n    createdAt\n    paidAt\n    updatedAt\n    coinPack {\n      id\n      name\n      coins\n      price\n      currency\n    }\n  }\n": typeof types.PaymentDetail_PaymentFragmentDoc,
+    "\n  query PaymentDetail($id: ID!) {\n    myPayment(id: $id) {\n      ...PaymentDetail_Payment\n    }\n  }\n": typeof types.PaymentDetailDocument,
     "\n  fragment PaymentListItem_Payment on Payment {\n    id\n    status\n    createdAt\n    paidAt\n    coinPack {\n      id\n      name\n      coins\n      price\n      currency\n    }\n  }\n": typeof types.PaymentListItem_PaymentFragmentDoc,
     "\n  query MyPayments($page: Int!, $limit: Int!) {\n    myPayments(page: $page, limit: $limit) {\n      items {\n        ...PaymentListItem_Payment\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.MyPaymentsDocument,
     "\n  query PaymentResult($id: ID!) {\n    myPayment(id: $id) {\n      id\n      status\n      paidAt\n      coinPack {\n        id\n        name\n        coins\n      }\n    }\n  }\n": typeof types.PaymentResultDocument,
@@ -173,7 +175,7 @@ const documents: Documents = {
     "\n  query CoinPacks($page: Int, $limit: Int) {\n    coinPacks(page: $page, limit: $limit) {\n      items {\n        ...CoinPackListItem_CoinPack\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.CoinPacksDocument,
     "\n  mutation CreateCoinPackPayment($input: CreateCoinPackPaymentInput!) {\n    createCoinPackPayment(input: $input) {\n      paymentId\n      checkoutUrl\n    }\n  }\n": types.CreateCoinPackPaymentDocument,
     "\n  mutation DeleteCoinPack($id: String!) {\n    deleteCoinPack(id: $id) {\n      id\n    }\n  }\n": types.DeleteCoinPackDocument,
-    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n  }\n": types.CoinTransactionListItem_CoinTransactionFragmentDoc,
+    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n  }\n": types.CoinTransactionListItem_CoinTransactionFragmentDoc,
     "\n  query MyCoinTransactions($page: Int!, $limit: Int!) {\n    myCoinTransactions(page: $page, limit: $limit) {\n      items {\n        ...CoinTransactionListItem_CoinTransaction\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.MyCoinTransactionsDocument,
     "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": types.DashboardDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": types.EquipmentForm_EquipmentFragmentDoc,
@@ -217,6 +219,8 @@ const documents: Documents = {
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": types.OnboardDocument,
     "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterOptionsDocument,
+    "\n  fragment PaymentDetail_Payment on Payment {\n    status\n    createdAt\n    paidAt\n    updatedAt\n    coinPack {\n      id\n      name\n      coins\n      price\n      currency\n    }\n  }\n": types.PaymentDetail_PaymentFragmentDoc,
+    "\n  query PaymentDetail($id: ID!) {\n    myPayment(id: $id) {\n      ...PaymentDetail_Payment\n    }\n  }\n": types.PaymentDetailDocument,
     "\n  fragment PaymentListItem_Payment on Payment {\n    id\n    status\n    createdAt\n    paidAt\n    coinPack {\n      id\n      name\n      coins\n      price\n      currency\n    }\n  }\n": types.PaymentListItem_PaymentFragmentDoc,
     "\n  query MyPayments($page: Int!, $limit: Int!) {\n    myPayments(page: $page, limit: $limit) {\n      items {\n        ...PaymentListItem_Payment\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.MyPaymentsDocument,
     "\n  query PaymentResult($id: ID!) {\n    myPayment(id: $id) {\n      id\n      status\n      paidAt\n      coinPack {\n        id\n        name\n        coins\n      }\n    }\n  }\n": types.PaymentResultDocument,
@@ -411,7 +415,7 @@ export function graphql(source: "\n  mutation DeleteCoinPack($id: String!) {\n  
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n  }\n"): (typeof documents)["\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n  }\n"];
+export function graphql(source: "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n  }\n"): (typeof documents)["\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -584,6 +588,14 @@ export function graphql(source: "\n  mutation Onboard($input: OnboardInput!) {\n
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment PaymentDetail_Payment on Payment {\n    status\n    createdAt\n    paidAt\n    updatedAt\n    coinPack {\n      id\n      name\n      coins\n      price\n      currency\n    }\n  }\n"): (typeof documents)["\n  fragment PaymentDetail_Payment on Payment {\n    status\n    createdAt\n    paidAt\n    updatedAt\n    coinPack {\n      id\n      name\n      coins\n      price\n      currency\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query PaymentDetail($id: ID!) {\n    myPayment(id: $id) {\n      ...PaymentDetail_Payment\n    }\n  }\n"): (typeof documents)["\n  query PaymentDetail($id: ID!) {\n    myPayment(id: $id) {\n      ...PaymentDetail_Payment\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

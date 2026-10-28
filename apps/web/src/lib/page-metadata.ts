@@ -135,6 +135,11 @@ export const PAGE_METADATA = {
     description: 'Your coin pack purchases and their status',
   },
 
+  PAYMENT: {
+    title: 'Payment',
+    description: 'Payment details',
+  },
+
   PAYMENT_RESULT: {
     title: 'Payment Result',
     description: 'Payment result',
