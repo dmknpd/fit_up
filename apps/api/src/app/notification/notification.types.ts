@@ -7,7 +7,7 @@ export interface QuestCompletedNotification {
   xpReward: number;
 }
 
-export interface CoinDepositNotification {
+export interface CoinNotification {
   userId: string;
   coins: number;
   packName: string;

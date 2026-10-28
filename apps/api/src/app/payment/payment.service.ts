@@ -107,7 +107,7 @@ export class PaymentService {
   private async handleRefund({
     providerPaymentId,
   }: RefundWebhookEvent): Promise<boolean> {
-    const refundedPaymentId = await this.prisma.$transaction(async (tx) => {
+    const refund = await this.prisma.$transaction(async (tx) => {
       const payment = await tx.payment.findUnique({
         where: {
           provider_providerPaymentId: {
@@ -152,16 +152,28 @@ export class PaymentService {
         tx,
       );
 
-      return payment.id;
+      return {
+        paymentId: payment.id,
+        userId: payment.userId,
+        coins: payment.coinPack.coins,
+        packName: payment.coinPack.name,
+      };
     });
 
-    if (!refundedPaymentId) {
+    if (!refund) {
       return false;
     }
 
     this.logger.log(
-      `Refunded payment "${refundedPaymentId}" and revoked its coins`,
+      `Refunded payment "${refund.paymentId}" and revoked its coins`,
     );
+
+    // Enqueued only after the commit: a rollback must not notify about coins that never left.
+    await this.notificationQueue.coinRefund({
+      userId: refund.userId,
+      coins: refund.coins,
+      packName: refund.packName,
+    });
 
     return true;
   }

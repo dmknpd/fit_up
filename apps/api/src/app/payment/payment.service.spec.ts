@@ -510,6 +510,49 @@ describe('PaymentService', () => {
           },
           prisma,
         );
+        expect(notificationQueue.coinRefund).toHaveBeenCalledWith({
+          userId: succeededPayment.userId,
+          coins: coinPack.coins,
+          packName: coinPack.name,
+        });
+      });
+
+      it('enqueues the refund notification only after the transaction has committed', async () => {
+        prisma.payment.findUnique.mockResolvedValue(succeededPayment);
+        prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+
+        let committed = false;
+        prisma.$transaction.mockImplementation(async (callback) => {
+          const result = await callback(
+            prisma as unknown as Prisma.TransactionClient,
+          );
+          committed = true;
+
+          return result;
+        });
+        notificationQueue.coinRefund.mockImplementation(async () => {
+          expect(committed).toBe(true);
+        });
+
+        await expect(service.handleWebhookEvent(refundEvent)).resolves.toBe(
+          true,
+        );
+
+        expect(notificationQueue.coinRefund).toHaveBeenCalledTimes(1);
+      });
+
+      it('does not notify about coins that were rolled back', async () => {
+        prisma.payment.findUnique.mockResolvedValue(succeededPayment);
+        prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+        coinTransactionService.createRefund.mockRejectedValue(
+          new Error('ledger is down'),
+        );
+
+        await expect(service.handleWebhookEvent(refundEvent)).rejects.toThrow(
+          'ledger is down',
+        );
+
+        expect(notificationQueue.coinRefund).not.toHaveBeenCalled();
       });
 
       it('does nothing when the provider payment is unknown', async () => {
@@ -521,6 +564,7 @@ describe('PaymentService', () => {
 
         expect(prisma.payment.updateMany).not.toHaveBeenCalled();
         expect(coinTransactionService.createRefund).not.toHaveBeenCalled();
+        expect(notificationQueue.coinRefund).not.toHaveBeenCalled();
       });
 
       it('does nothing when the payment was never fulfilled', async () => {
@@ -535,6 +579,7 @@ describe('PaymentService', () => {
 
         expect(prisma.payment.updateMany).not.toHaveBeenCalled();
         expect(coinTransactionService.createRefund).not.toHaveBeenCalled();
+        expect(notificationQueue.coinRefund).not.toHaveBeenCalled();
       });
 
       it('does nothing when another worker has already refunded', async () => {
@@ -546,6 +591,7 @@ describe('PaymentService', () => {
         );
 
         expect(coinTransactionService.createRefund).not.toHaveBeenCalled();
+        expect(notificationQueue.coinRefund).not.toHaveBeenCalled();
       });
 
       it('propagates ledger errors so the payment stays succeeded', async () => {

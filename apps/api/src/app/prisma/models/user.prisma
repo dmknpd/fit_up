@@ -24,7 +24,7 @@ model UserProfile {
 
   character Character?
 
-  payments     Payment[]
+  payments         Payment[]
   coinTransactions CoinTransaction[]
 
   @@map("user_profiles")

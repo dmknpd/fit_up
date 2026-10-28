@@ -338,6 +338,7 @@ type Notification {
 
 enum NotificationType {
   coin_deposit
+  coin_refund
   quest_completed
   workout_session_completed
 }

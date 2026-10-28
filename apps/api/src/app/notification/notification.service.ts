@@ -4,7 +4,7 @@ import { NotificationType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { WORKOUT_COMPLETION_CONTENT } from './notification.constants';
 import type {
-  CoinDepositNotification,
+  CoinNotification,
   CreateNotificationParams,
   QuestCompletedNotification,
   WorkoutSessionCompletedNotification,
@@ -14,6 +14,7 @@ import type {
 export class NotificationService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Quests
   questCompleted({ userId, name, xpReward }: QuestCompletedNotification) {
     return this.create({
       userId,
@@ -23,6 +24,7 @@ export class NotificationService {
     });
   }
 
+  // Workouts
   workoutSessionCompleted({
     userId,
     name,
@@ -39,12 +41,22 @@ export class NotificationService {
     });
   }
 
-  coinDeposit({ userId, coins, packName }: CoinDepositNotification) {
+  // Coins
+  coinDeposit({ userId, coins, packName }: CoinNotification) {
     return this.create({
       userId,
       type: NotificationType.coin_deposit,
       title: 'Coins added!',
       message: `"${packName}" — +${coins} coins to your balance`,
+    });
+  }
+
+  coinRefund({ userId, coins, packName }: CoinNotification) {
+    return this.create({
+      userId,
+      type: NotificationType.coin_refund,
+      title: 'Coins refunded',
+      message: `"${packName}" — -${coins} coins from your balance`,
     });
   }
 

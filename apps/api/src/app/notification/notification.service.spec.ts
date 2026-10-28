@@ -124,6 +124,27 @@ describe('NotificationService', () => {
     });
   });
 
+  describe('coinRefund', () => {
+    it('reports the revoked coins and the pack name', async () => {
+      prisma.notification.create.mockResolvedValue(notificationRow);
+
+      await service.coinRefund({
+        userId: 'u-1',
+        coins: 500,
+        packName: 'Big Pack',
+      });
+
+      expect(prisma.notification.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          type: NotificationType.coin_refund,
+          title: 'Coins refunded',
+          message: '"Big Pack" — -500 coins from your balance',
+        },
+      });
+    });
+  });
+
   describe('findPaginated', () => {
     it('returns the requested page of a users notifications ordered by createdAt', async () => {
       prisma.notification.findMany.mockResolvedValue([notificationRow]);

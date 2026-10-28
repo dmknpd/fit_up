@@ -131,6 +131,7 @@ export type LogWorkoutSetInput = {
 
 export const NotificationType = {
   coin_deposit: 'coin_deposit',
+  coin_refund: 'coin_refund',
   quest_completed: 'quest_completed',
   workout_session_completed: 'workout_session_completed'
 } as const;
