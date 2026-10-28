@@ -21,6 +21,12 @@ type AccessoryOption {
   name: String!
 }
 
+input AdjustUserCoinsInput {
+  amount: Int!
+  note: String!
+  userId: ID!
+}
+
 type BodyMetric {
   createdAt: DateTime!
   id: String!
@@ -95,6 +101,7 @@ type CoinTransaction {
   amount: Int!
   createdAt: DateTime!
   id: ID!
+  note: String
   paymentId: ID
   type: CoinTransactionType!
   userId: ID!
@@ -280,6 +287,7 @@ type MuscleGroup {
 }
 
 type Mutation {
+  adjustUserCoins(input: AdjustUserCoinsInput!): CoinTransaction!
   completeWorkoutSet(input: LogWorkoutSetInput!): WorkoutSessionLog!
   createAccessory(input: CreateAccessoryInput!): Accessory!
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!

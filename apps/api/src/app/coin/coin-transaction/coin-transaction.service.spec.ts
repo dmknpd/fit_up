@@ -21,6 +21,7 @@ describe('CoinTransactionService', () => {
     amount: 100,
     type: CoinTransactionType.deposit,
     paymentId: 'p-1',
+    note: null,
     createdAt: new Date('2026-01-15T10:00:00Z'),
   };
 
@@ -94,6 +95,7 @@ describe('CoinTransactionService', () => {
           amount: 100,
           type: CoinTransactionType.deposit,
           paymentId: 'p-1',
+          note: null,
         },
       });
       expect(profileService.updateBalance).toHaveBeenCalledWith(
@@ -165,6 +167,7 @@ describe('CoinTransactionService', () => {
           amount: -100,
           type: CoinTransactionType.refund,
           paymentId: 'p-1',
+          note: null,
         },
       });
       expect(profileService.updateBalance).toHaveBeenCalledWith(
@@ -193,7 +196,14 @@ describe('CoinTransactionService', () => {
       amount: 50,
       type: CoinTransactionType.adjustment,
       paymentId: null,
+      note: 'compensation for failed workout sync',
     };
+
+    beforeEach(() => {
+      prisma.$transaction.mockImplementation((fn) =>
+        (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
+      );
+    });
 
     it.each([50, -50])(
       'applies a %i adjustment without a payment',
@@ -203,14 +213,21 @@ describe('CoinTransactionService', () => {
           amount,
         });
 
-        await service.createAdjustment({ userId: 'u-1', amount }, tx);
+        await service.createAdjustment({
+          userId: 'u-1',
+          amount,
+          note: 'compensation for failed workout sync',
+        });
 
+        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+        expect(prisma.coinTransaction.create).not.toHaveBeenCalled();
         expect(tx.coinTransaction.create).toHaveBeenCalledWith({
           data: {
             userId: 'u-1',
             amount,
             type: CoinTransactionType.adjustment,
             paymentId: null,
+            note: 'compensation for failed workout sync',
           },
         });
         expect(profileService.updateBalance).toHaveBeenCalledWith(
@@ -222,19 +239,33 @@ describe('CoinTransactionService', () => {
       },
     );
 
-    it('rejects a zero amount', async () => {
+    it('returns the created transaction', async () => {
+      tx.coinTransaction.create.mockResolvedValue(adjustmentRow);
+
       await expect(
-        service.createAdjustment({ userId: 'u-1', amount: 0 }, tx),
+        service.createAdjustment({
+          userId: 'u-1',
+          amount: 50,
+          note: 'compensation for failed workout sync',
+        }),
+      ).resolves.toEqual(adjustmentRow);
+    });
+
+    it('rejects a zero amount without opening a transaction', async () => {
+      await expect(
+        service.createAdjustment({ userId: 'u-1', amount: 0, note: 'fix' }),
       ).rejects.toBeInstanceOf(BadRequestException);
 
+      expect(prisma.$transaction).not.toHaveBeenCalled();
       expect(tx.coinTransaction.create).not.toHaveBeenCalled();
     });
 
-    it('rejects a non-integer amount', async () => {
+    it('rejects a non-integer amount without opening a transaction', async () => {
       await expect(
-        service.createAdjustment({ userId: 'u-1', amount: 2.5 }, tx),
+        service.createAdjustment({ userId: 'u-1', amount: 2.5, note: 'fix' }),
       ).rejects.toBeInstanceOf(BadRequestException);
 
+      expect(prisma.$transaction).not.toHaveBeenCalled();
       expect(tx.coinTransaction.create).not.toHaveBeenCalled();
     });
   });

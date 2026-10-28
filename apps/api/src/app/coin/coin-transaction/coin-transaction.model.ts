@@ -21,6 +21,9 @@ export class CoinTransaction {
   @Field(() => ID, { nullable: true })
   paymentId!: string | null;
 
+  @Field(() => String, { nullable: true })
+  note!: string | null;
+
   @Field()
   createdAt!: Date;
 }

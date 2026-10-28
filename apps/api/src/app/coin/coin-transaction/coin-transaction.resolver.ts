@@ -1,8 +1,10 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CurrentUser } from '../../auth/current-user.decorator';
+import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
+import { AdjustUserCoinsInput } from './coin-transaction.input';
 import {
   CoinTransaction,
   CoinTransactionsPage,
@@ -22,5 +24,11 @@ export class CoinTransactionResolver {
     @Args() pagination: PaginationArgs,
   ) {
     return this.coinTransactionService.findPaginated(userId, pagination);
+  }
+
+  @Mutation(() => CoinTransaction)
+  @UseGuards(GqlAdminGuard)
+  adjustUserCoins(@Args('input') input: AdjustUserCoinsInput) {
+    return this.coinTransactionService.createAdjustment(input);
   }
 }

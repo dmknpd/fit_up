@@ -6,7 +6,7 @@ import { CoinTransactionType } from '../../prisma/generated/enums';
 import { ProfileService } from '../../user/profile/profile.service';
 import { OVERDRAFT_TYPES } from './coin-transaction.constants';
 import type {
-  CreateNonPaymentCoinTransactionInput,
+  CreateAdjustmentInput,
   CreateCoinTransactionInput,
   CreatePaymentCoinTransactionInput,
 } from './coin-transaction.types';
@@ -42,23 +42,22 @@ export class CoinTransactionService {
     return this.create({ ...input, type: CoinTransactionType.refund }, tx);
   }
 
-  async createAdjustment(
-    input: CreateNonPaymentCoinTransactionInput,
-    tx: Prisma.TransactionClient,
-  ) {
+  async createAdjustment(input: CreateAdjustmentInput) {
     if (!Number.isInteger(input.amount) || input.amount === 0) {
       throw new BadRequestException(
         'Adjustment amount must be a non-zero integer',
       );
     }
 
-    return this.create(
-      {
-        ...input,
-        type: CoinTransactionType.adjustment,
-        paymentId: null,
-      },
-      tx,
+    return this.prisma.$transaction((tx) =>
+      this.create(
+        {
+          ...input,
+          type: CoinTransactionType.adjustment,
+          paymentId: null,
+        },
+        tx,
+      ),
     );
   }
 
@@ -66,10 +65,10 @@ export class CoinTransactionService {
     input: CreateCoinTransactionInput,
     tx: Prisma.TransactionClient,
   ) {
-    const { userId, amount, type, paymentId } = input;
+    const { userId, amount, type, paymentId, note = null } = input;
 
     const coinTransaction = await tx.coinTransaction.create({
-      data: { userId, amount, type, paymentId },
+      data: { userId, amount, type, paymentId, note },
     });
 
     await this.profileService.updateBalance(

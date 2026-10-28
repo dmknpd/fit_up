@@ -5,6 +5,7 @@ export interface CreateCoinTransactionInput {
   amount: number;
   type: CoinTransactionType;
   paymentId: string | null;
+  note?: string | null;
 }
 
 export interface CreatePaymentCoinTransactionInput {
@@ -13,7 +14,8 @@ export interface CreatePaymentCoinTransactionInput {
   paymentId: string;
 }
 
-export interface CreateNonPaymentCoinTransactionInput {
+export interface CreateAdjustmentInput {
   userId: string;
   amount: number;
+  note: string;
 }
