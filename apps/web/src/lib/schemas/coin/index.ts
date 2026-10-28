@@ -18,3 +18,17 @@ export const coinPackSchema = z.object({
 });
 
 export type CoinPackFormValues = z.infer<typeof coinPackSchema>;
+
+export const adjustCoinsSchema = z.object({
+  amount: z
+    .number('Amount is required')
+    .int('Amount must be a whole number')
+    .refine((value) => value !== 0, 'Amount cannot be zero'),
+  note: z
+    .string()
+    .trim()
+    .min(1, 'Note is required')
+    .max(300, 'Note must be less than 300 characters'),
+});
+
+export type AdjustCoinsFormValues = z.infer<typeof adjustCoinsSchema>;

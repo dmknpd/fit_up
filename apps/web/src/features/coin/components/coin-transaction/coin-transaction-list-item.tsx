@@ -1,7 +1,8 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { Coins, CreditCard } from 'lucide-react';
+import { Coins, CreditCard, StickyNote, type LucideIcon } from 'lucide-react';
 
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +21,7 @@ interface CoinTransactionListItemProps {
 export function CoinTransactionListItem({
   transaction,
 }: CoinTransactionListItemProps) {
-  const { amount, type, createdAt, paymentId } = transaction;
+  const { amount, type, createdAt, paymentId, note } = transaction;
   const { label } = coinTransactionTypeConfig[type];
   const formattedAmount = `${amount > 0 ? '+' : '-'}${formatNumber(Math.abs(amount))}`;
 
@@ -37,12 +38,16 @@ export function CoinTransactionListItem({
 
           <div className="flex min-w-0 flex-col gap-1">
             <h3 className="truncate text-lg font-medium">{label}</h3>
-            {paymentId && (
-              <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
-                <CreditCard className="size-3.5 shrink-0" aria-hidden />
-                <span className="sr-only">Payment</span>
-                <span className="truncate font-mono">{paymentId}</span>
-              </span>
+            {paymentId ? (
+              <CoinTransactionMeta icon={CreditCard} srLabel="Payment">
+                {paymentId}
+              </CoinTransactionMeta>
+            ) : (
+              note && (
+                <CoinTransactionMeta icon={StickyNote} srLabel="Note">
+                  {note}
+                </CoinTransactionMeta>
+              )
             )}
             <span className="text-sm text-muted-foreground">
               {formatDateTime(createdAt)}
@@ -71,5 +76,25 @@ export function CoinTransactionListItem({
         card
       )}
     </li>
+  );
+}
+
+interface CoinTransactionMetaProps {
+  icon: LucideIcon;
+  srLabel: string;
+  children: ReactNode;
+}
+
+function CoinTransactionMeta({
+  icon: Icon,
+  srLabel,
+  children,
+}: CoinTransactionMetaProps) {
+  return (
+    <span className="flex min-w-0 gap-1 text-xs text-muted-foreground">
+      <Icon className="size-3.5 shrink-0" aria-hidden />
+      <span className="sr-only">{srLabel}</span>
+      <span className="truncate font-mono">{children}</span>
+    </span>
   );
 }
