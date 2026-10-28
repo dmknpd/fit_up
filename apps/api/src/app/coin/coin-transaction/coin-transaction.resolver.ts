@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CurrentUser } from '../../auth/current-user.decorator';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
@@ -21,6 +21,15 @@ export class CoinTransactionResolver {
   @Query(() => CoinTransactionsPage)
   myCoinTransactions(
     @CurrentUser('id') userId: string,
+    @Args() pagination: PaginationArgs,
+  ) {
+    return this.coinTransactionService.findPaginated(userId, pagination);
+  }
+
+  @Query(() => CoinTransactionsPage)
+  @UseGuards(GqlAdminGuard)
+  userCoinTransactions(
+    @Args('userId', { type: () => ID }) userId: string,
     @Args() pagination: PaginationArgs,
   ) {
     return this.coinTransactionService.findPaginated(userId, pagination);
