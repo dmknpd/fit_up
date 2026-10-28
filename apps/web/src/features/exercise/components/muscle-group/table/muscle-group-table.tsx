@@ -16,12 +16,13 @@ import type { ColumnDef } from '@tanstack/react-table';
 import type { MuscleGroupTable_MuscleGroupFragment } from '@/lib/graphql/__generated__/graphql';
 import { GetMuscleGroupsQuery } from './muscle-group-table.queries';
 
-type Row = MuscleGroupTable_MuscleGroupFragment;
-
 export const MuscleGroupTable = () => {
   const { data } = useSuspenseQuery(GetMuscleGroupsQuery);
 
-  const columns: ColumnDef<DataTableFeatures, Row>[] = [
+  const columns: ColumnDef<
+    DataTableFeatures,
+    MuscleGroupTable_MuscleGroupFragment
+  >[] = [
     {
       accessorKey: 'name',
       header: 'Name',

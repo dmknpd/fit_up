@@ -24,6 +24,6 @@ export class AdjustUserCoinsInput {
   @IsString()
   @Trim()
   @IsNotEmpty()
-  @MaxLength(500)
+  @MaxLength(300)
   note!: string;
 }

@@ -134,6 +134,10 @@ export const PAGE_METADATA = {
     title: 'Payments',
     description: 'Your coin pack purchases and their status',
   },
+  COIN_USERS: {
+    title: 'Users',
+    description: 'All users and their coin balances',
+  },
 
   PAYMENT: {
     title: 'Payment',
