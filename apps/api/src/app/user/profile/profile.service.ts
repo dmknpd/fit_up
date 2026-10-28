@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProfileInput, UpdateProfileInput } from './profile.input';
+import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { AlreadyExistException } from '../../../common/exception/already-exist.exception';
 import { isRecordNotFound } from '../../../common/utils/prisma-error';
 import { StorageQueueService } from '../../queue/storage/storage-queue.service';
@@ -31,6 +32,30 @@ export class ProfileService {
     }
 
     return profile;
+  }
+
+  async findPaginated(input: PaginationArgs) {
+    const { page, limit } = input;
+    const skip = (page - 1) * limit;
+
+    const [items, totalCount] = await Promise.all([
+      this.prisma.userProfile.findMany({
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.userProfile.count(),
+    ]);
+
+    return {
+      items,
+      pagination: {
+        page,
+        limit,
+        totalCount,
+        totalPages: Math.ceil(totalCount / limit),
+      },
+    };
   }
 
   async create(

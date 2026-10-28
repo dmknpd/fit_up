@@ -420,6 +420,11 @@ type Profile {
   username: String!
 }
 
+type ProfilesPage {
+  items: [Profile!]!
+  pagination: Pagination!
+}
+
 type Query {
   accessories(limit: Int! = 12, page: Int! = 1): AccessoriesPage!
   accessoryOptions: [AccessoryOption!]!
@@ -448,6 +453,8 @@ type Query {
   questSlots: [QuestSlot!]!
   quests(limit: Int! = 12, page: Int! = 1): QuestsPage!
   userCoinTransactions(limit: Int! = 12, page: Int! = 1, userId: ID!): CoinTransactionsPage!
+  userProfile(userId: ID!): Profile!
+  users(limit: Int! = 12, page: Int! = 1): ProfilesPage!
   workoutPlan(slug: String!): WorkoutPlan!
   workoutPlanOptions: [WorkoutPlanOption!]!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!

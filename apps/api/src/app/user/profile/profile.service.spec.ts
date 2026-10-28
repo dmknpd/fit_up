@@ -67,6 +67,27 @@ describe('ProfileService', () => {
     });
   });
 
+  describe('findPaginated', () => {
+    it('returns the requested page of profiles ordered by newest first', async () => {
+      prisma.userProfile.findMany.mockResolvedValue([profile]);
+      prisma.userProfile.count.mockResolvedValue(30);
+
+      await expect(
+        service.findPaginated({ page: 2, limit: 12 }),
+      ).resolves.toEqual({
+        items: [profile],
+        pagination: { page: 2, limit: 12, totalCount: 30, totalPages: 3 },
+      });
+
+      expect(prisma.userProfile.findMany).toHaveBeenCalledWith({
+        skip: 12,
+        take: 12,
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(prisma.userProfile.count).toHaveBeenCalledWith();
+    });
+  });
+
   describe('updateBalance', () => {
     const creditedProfile = { ...profile, balance: 50 };
     const recordNotFound = new Prisma.PrismaClientKnownRequestError(

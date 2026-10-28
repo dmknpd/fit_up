@@ -1,4 +1,5 @@
 import { Field, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { Pagination } from '../../../common/graphql/pagination.model';
 import { Sex } from '../../prisma/generated/enums';
 
 registerEnumType(Sex, { name: 'Sex' });
@@ -31,4 +32,13 @@ export class Profile {
 
   @Field()
   updatedAt!: Date;
+}
+
+@ObjectType()
+export class ProfilesPage {
+  @Field(() => [Profile])
+  items!: Profile[];
+
+  @Field(() => Pagination)
+  pagination!: Pagination;
 }
