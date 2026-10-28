@@ -36,10 +36,14 @@ export interface CheckoutWebhookEvent {
   currency: string | null;
 }
 
-// Providers normalize their payloads into these events before PaymentService sees them.
-export type PaymentWebhookEvent = CheckoutWebhookEvent;
+export interface RefundWebhookEvent {
+  kind: 'refund';
+  providerPaymentId: string;
+}
 
-export interface FulfillPaymentParams {
+export type PaymentWebhookEvent = CheckoutWebhookEvent | RefundWebhookEvent;
+
+export interface FulfillCheckoutParams {
   paymentId: string;
   providerPaymentId: string | null;
   amountTotal?: number | null;

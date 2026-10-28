@@ -217,7 +217,7 @@ describe('PaymentService', () => {
     });
   });
 
-  describe('fulfill', () => {
+  describe('fulfillCheckout', () => {
     const params = {
       paymentId: pendingPayment.id,
       providerPaymentId: 'pi_test_1',
@@ -227,7 +227,7 @@ describe('PaymentService', () => {
       prisma.payment.findUnique.mockResolvedValue(foundPayment);
       prisma.payment.updateMany.mockResolvedValue({ count: 1 });
 
-      await expect(service.fulfill(params)).resolves.toBe(true);
+      await expect(service.fulfillCheckout(params)).resolves.toBe(true);
 
       expect(prisma.$transaction).toHaveBeenCalledTimes(1);
       expect(prisma.payment.updateMany).toHaveBeenCalledWith({
@@ -273,7 +273,7 @@ describe('PaymentService', () => {
         expect(committed).toBe(true);
       });
 
-      await expect(service.fulfill(params)).resolves.toBe(true);
+      await expect(service.fulfillCheckout(params)).resolves.toBe(true);
 
       expect(notificationQueue.coinDeposit).toHaveBeenCalledTimes(1);
     });
@@ -285,7 +285,9 @@ describe('PaymentService', () => {
         new Error('ledger is down'),
       );
 
-      await expect(service.fulfill(params)).rejects.toThrow('ledger is down');
+      await expect(service.fulfillCheckout(params)).rejects.toThrow(
+        'ledger is down',
+      );
 
       expect(notificationQueue.coinDeposit).not.toHaveBeenCalled();
     });
@@ -296,7 +298,7 @@ describe('PaymentService', () => {
       }> = { ...foundPayment, status: PaymentStatus.succeeded };
       prisma.payment.findUnique.mockResolvedValue(succeededPayment);
 
-      await expect(service.fulfill(params)).resolves.toBe(false);
+      await expect(service.fulfillCheckout(params)).resolves.toBe(false);
 
       expect(prisma.payment.updateMany).not.toHaveBeenCalled();
       expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
@@ -307,7 +309,7 @@ describe('PaymentService', () => {
       prisma.payment.findUnique.mockResolvedValue(foundPayment);
       prisma.payment.updateMany.mockResolvedValue({ count: 0 });
 
-      await expect(service.fulfill(params)).resolves.toBe(false);
+      await expect(service.fulfillCheckout(params)).resolves.toBe(false);
 
       expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
       expect(notificationQueue.coinDeposit).not.toHaveBeenCalled();
@@ -316,7 +318,7 @@ describe('PaymentService', () => {
     it('throws when the payment is unknown', async () => {
       prisma.payment.findUnique.mockResolvedValue(null);
 
-      await expect(service.fulfill(params)).rejects.toBeInstanceOf(
+      await expect(service.fulfillCheckout(params)).rejects.toBeInstanceOf(
         NotFoundException,
       );
 
@@ -330,25 +332,35 @@ describe('PaymentService', () => {
         new Error('ledger is down'),
       );
 
-      await expect(service.fulfill(params)).rejects.toThrow('ledger is down');
+      await expect(service.fulfillCheckout(params)).rejects.toThrow(
+        'ledger is down',
+      );
     });
 
-    it('refuses to fulfill when the provider charged another amount', async () => {
+    it('refuses to fulfill checkout when the provider charged another amount', async () => {
       prisma.payment.findUnique.mockResolvedValue(foundPayment);
 
       await expect(
-        service.fulfill({ ...params, amountTotal: 1, currency: 'usd' }),
+        service.fulfillCheckout({
+          ...params,
+          amountTotal: 1,
+          currency: 'usd',
+        }),
       ).resolves.toBe(false);
 
       expect(prisma.payment.updateMany).not.toHaveBeenCalled();
       expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
     });
 
-    it('refuses to fulfill when the provider charged another currency', async () => {
+    it('refuses to fulfill checkout when the provider charged another currency', async () => {
       prisma.payment.findUnique.mockResolvedValue(foundPayment);
 
       await expect(
-        service.fulfill({ ...params, amountTotal: 500, currency: 'eur' }),
+        service.fulfillCheckout({
+          ...params,
+          amountTotal: 500,
+          currency: 'eur',
+        }),
       ).resolves.toBe(false);
 
       expect(prisma.payment.updateMany).not.toHaveBeenCalled();
@@ -359,7 +371,11 @@ describe('PaymentService', () => {
       prisma.payment.updateMany.mockResolvedValue({ count: 1 });
 
       await expect(
-        service.fulfill({ ...params, amountTotal: 500, currency: 'usd' }),
+        service.fulfillCheckout({
+          ...params,
+          amountTotal: 500,
+          currency: 'usd',
+        }),
       ).resolves.toBe(true);
 
       expect(coinTransactionService.createDeposit).toHaveBeenCalledTimes(1);
@@ -450,6 +466,99 @@ describe('PaymentService', () => {
       );
 
       expect(coinTransactionService.createDeposit).not.toHaveBeenCalled();
+    });
+
+    describe('refund', () => {
+      const refundEvent = {
+        kind: 'refund' as const,
+        providerPaymentId: 'pi_test_1',
+      };
+
+      const succeededPayment: Prisma.PaymentGetPayload<{
+        include: { coinPack: true };
+      }> = { ...foundPayment, status: PaymentStatus.succeeded };
+
+      it('marks the payment as refunded and revokes its coins', async () => {
+        prisma.payment.findUnique.mockResolvedValue(succeededPayment);
+        prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+
+        await expect(service.handleWebhookEvent(refundEvent)).resolves.toBe(
+          true,
+        );
+
+        expect(prisma.payment.findUnique).toHaveBeenCalledWith({
+          where: {
+            provider_providerPaymentId: {
+              provider: PaymentProvider.stripe,
+              providerPaymentId: 'pi_test_1',
+            },
+          },
+          include: { coinPack: true },
+        });
+        expect(prisma.payment.updateMany).toHaveBeenCalledWith({
+          where: {
+            id: succeededPayment.id,
+            status: PaymentStatus.succeeded,
+          },
+          data: { status: PaymentStatus.refunded },
+        });
+        expect(coinTransactionService.createRefund).toHaveBeenCalledWith(
+          {
+            userId: succeededPayment.userId,
+            amount: -coinPack.coins,
+            paymentId: succeededPayment.id,
+          },
+          prisma,
+        );
+      });
+
+      it('does nothing when the provider payment is unknown', async () => {
+        prisma.payment.findUnique.mockResolvedValue(null);
+
+        await expect(service.handleWebhookEvent(refundEvent)).resolves.toBe(
+          false,
+        );
+
+        expect(prisma.payment.updateMany).not.toHaveBeenCalled();
+        expect(coinTransactionService.createRefund).not.toHaveBeenCalled();
+      });
+
+      it('does nothing when the payment was never fulfilled', async () => {
+        prisma.payment.findUnique.mockResolvedValue({
+          ...foundPayment,
+          status: PaymentStatus.failed,
+        });
+
+        await expect(service.handleWebhookEvent(refundEvent)).resolves.toBe(
+          false,
+        );
+
+        expect(prisma.payment.updateMany).not.toHaveBeenCalled();
+        expect(coinTransactionService.createRefund).not.toHaveBeenCalled();
+      });
+
+      it('does nothing when another worker has already refunded', async () => {
+        prisma.payment.findUnique.mockResolvedValue(succeededPayment);
+        prisma.payment.updateMany.mockResolvedValue({ count: 0 });
+
+        await expect(service.handleWebhookEvent(refundEvent)).resolves.toBe(
+          false,
+        );
+
+        expect(coinTransactionService.createRefund).not.toHaveBeenCalled();
+      });
+
+      it('propagates ledger errors so the payment stays succeeded', async () => {
+        prisma.payment.findUnique.mockResolvedValue(succeededPayment);
+        prisma.payment.updateMany.mockResolvedValue({ count: 1 });
+        coinTransactionService.createRefund.mockRejectedValue(
+          new Error('ledger is down'),
+        );
+
+        await expect(service.handleWebhookEvent(refundEvent)).rejects.toThrow(
+          'ledger is down',
+        );
+      });
     });
   });
 });

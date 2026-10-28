@@ -11,12 +11,17 @@ import type {
   CoinPackCheckoutParams,
   PaymentWebhookEvent,
   ProviderCheckout,
+  RefundWebhookEvent,
 } from '../payment.types';
 import { toMinorUnits } from '../payment.utils';
-import type { StripeCheckoutEvent } from './stripe.constants';
+import type {
+  StripeCheckoutEvent,
+  StripeRefundEvent,
+} from './stripe.constants';
 import {
   CHECKOUT_EVENT_OUTCOMES,
-  isHandledCheckoutEvent,
+  isCheckoutEvent,
+  isRefundEvent,
   STRIPE_CLIENT,
 } from './stripe.constants';
 
@@ -105,8 +110,12 @@ export class StripeService {
   ): PaymentWebhookEvent | null {
     const event = this.constructWebhookEvent(payload, signature);
 
-    if (isHandledCheckoutEvent(event)) {
+    if (isCheckoutEvent(event)) {
       return this.parseCheckoutEvent(event);
+    }
+
+    if (isRefundEvent(event)) {
+      return this.parseRefundEvent(event);
     }
 
     this.logger.debug(
@@ -155,5 +164,34 @@ export class StripeService {
       amountTotal: session.amount_total,
       currency: session.currency,
     };
+  }
+
+  private parseRefundEvent(
+    event: StripeRefundEvent,
+  ): RefundWebhookEvent | null {
+    const charge = event.data.object;
+
+    if (!charge.refunded) {
+      this.logger.log(
+        `Stripe event "${event.id}": charge "${charge.id}" is only partially refunded, ignoring`,
+      );
+
+      return null;
+    }
+
+    const providerPaymentId =
+      typeof charge.payment_intent === 'string'
+        ? charge.payment_intent
+        : charge.payment_intent?.id;
+
+    if (!providerPaymentId) {
+      this.logger.warn(
+        `Skipping Stripe event "${event.id}" (${event.type}): no payment intent`,
+      );
+
+      return null;
+    }
+
+    return { kind: 'refund', providerPaymentId };
   }
 }

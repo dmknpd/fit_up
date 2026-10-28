@@ -2,7 +2,6 @@ import {
   BadRequestException,
   Controller,
   Headers,
-  Logger,
   Post,
   Req,
 } from '@nestjs/common';
@@ -13,8 +12,6 @@ import { StripeService } from './stripe.service';
 
 @Controller('payments/stripe')
 export class StripeWebhookController {
-  private readonly logger = new Logger(StripeWebhookController.name);
-
   constructor(
     private readonly stripeService: StripeService,
     private readonly paymentService: PaymentService,
@@ -42,11 +39,7 @@ export class StripeWebhookController {
       return { received: true };
     }
 
-    const handled = await this.paymentService.handleWebhookEvent(event);
-
-    this.logger.log(
-      `Stripe webhook "${event.kind}" for payment "${event.paymentId}": handled=${handled}`,
-    );
+    await this.paymentService.handleWebhookEvent(event);
 
     return { received: true };
   }

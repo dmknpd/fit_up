@@ -21,6 +21,15 @@ const checkoutSession = (
     ...overrides,
   }) as unknown as Stripe.Checkout.Session;
 
+const charge = (overrides: Partial<Stripe.Charge> = {}): Stripe.Charge =>
+  ({
+    id: 'ch_test_1',
+    object: 'charge',
+    payment_intent: 'pi_test_1',
+    refunded: true,
+    ...overrides,
+  }) as unknown as Stripe.Charge;
+
 const stripeEvent = (type: string, object: unknown): Stripe.Event =>
   ({
     id: 'evt_1',
@@ -174,7 +183,37 @@ describe('StripeService', () => {
 
     it('ignores unrelated events even when they carry a session-like payload', () => {
       expect(parse('payment_intent.succeeded', checkoutSession())).toBeNull();
-      expect(parse('charge.refunded', checkoutSession())).toBeNull();
+      expect(parse('customer.created', checkoutSession())).toBeNull();
+    });
+  });
+
+  describe('parseWebhookEvent (refunds)', () => {
+    it('maps a fully refunded charge to a refund', () => {
+      expect(parse('charge.refunded', charge())).toEqual({
+        kind: 'refund',
+        providerPaymentId: 'pi_test_1',
+      });
+    });
+
+    it('accepts an expanded payment intent', () => {
+      expect(
+        parse(
+          'charge.refunded',
+          charge({
+            payment_intent: { id: 'pi_test_2' } as Stripe.PaymentIntent,
+          }),
+        ),
+      ).toEqual({ kind: 'refund', providerPaymentId: 'pi_test_2' });
+    });
+
+    it('ignores a partially refunded charge', () => {
+      expect(parse('charge.refunded', charge({ refunded: false }))).toBeNull();
+    });
+
+    it('skips a charge without a payment intent', () => {
+      expect(
+        parse('charge.refunded', charge({ payment_intent: null })),
+      ).toBeNull();
     });
   });
 });

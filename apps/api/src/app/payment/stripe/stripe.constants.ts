@@ -16,10 +16,16 @@ export const CHECKOUT_EVENT_OUTCOMES = {
   'checkout.session.expired': 'expired',
 } as const satisfies Record<StripeCheckoutEvent['type'], CheckoutOutcome>;
 
-export const HANDLED_CHECKOUT_EVENTS: ReadonlySet<string> = new Set(
+export const CHECKOUT_EVENT_TYPES: ReadonlySet<string> = new Set(
   Object.keys(CHECKOUT_EVENT_OUTCOMES),
 );
 
-export const isHandledCheckoutEvent = (
+export const isCheckoutEvent = (
   event: Stripe.Event,
-): event is StripeCheckoutEvent => HANDLED_CHECKOUT_EVENTS.has(event.type);
+): event is StripeCheckoutEvent => CHECKOUT_EVENT_TYPES.has(event.type);
+
+export type StripeRefundEvent = Stripe.ChargeRefundedEvent;
+
+export const isRefundEvent = (
+  event: Stripe.Event,
+): event is StripeRefundEvent => event.type === 'charge.refunded';

@@ -15,8 +15,9 @@ import type {
   CheckoutFailureOutcome,
   CheckoutWebhookEvent,
   CoinPackCheckoutInfo,
-  FulfillPaymentParams,
+  FulfillCheckoutParams,
   PaymentWebhookEvent,
+  RefundWebhookEvent,
 } from './payment.types';
 import { toMinorUnits } from './payment.utils';
 import { StripeService } from './stripe/stripe.service';
@@ -85,12 +86,14 @@ export class PaymentService {
     switch (event.kind) {
       case 'checkout':
         return this.handleCheckout(event);
+      case 'refund':
+        return this.handleRefund(event);
     }
   }
 
   private async handleCheckout(event: CheckoutWebhookEvent): Promise<boolean> {
     if (event.outcome === 'succeeded') {
-      return this.fulfill({
+      return this.fulfillCheckout({
         paymentId: event.paymentId,
         providerPaymentId: event.providerPaymentId,
         amountTotal: event.amountTotal,
@@ -98,21 +101,83 @@ export class PaymentService {
       });
     }
 
-    return this.markCheckoutFailed(event.paymentId, event.outcome);
+    return this.closeCheckout(event.paymentId, event.outcome);
   }
 
-  async fulfill({
+  private async handleRefund({
+    providerPaymentId,
+  }: RefundWebhookEvent): Promise<boolean> {
+    const refundedPaymentId = await this.prisma.$transaction(async (tx) => {
+      const payment = await tx.payment.findUnique({
+        where: {
+          provider_providerPaymentId: {
+            provider: PaymentProvider.stripe,
+            providerPaymentId,
+          },
+        },
+        include: { coinPack: true },
+      });
+
+      if (!payment) {
+        this.logger.warn(
+          `Skipping refund of provider payment "${providerPaymentId}": no matching payment`,
+        );
+
+        return null;
+      }
+
+      if (payment.status !== PaymentStatus.succeeded) {
+        this.logger.warn(
+          `Skipping refund of payment "${payment.id}": status is "${payment.status}"`,
+        );
+
+        return null;
+      }
+
+      const { count } = await tx.payment.updateMany({
+        where: { id: payment.id, status: PaymentStatus.succeeded },
+        data: { status: PaymentStatus.refunded },
+      });
+
+      if (count === 0) {
+        return null;
+      }
+
+      await this.coinTransactionService.createRefund(
+        {
+          userId: payment.userId,
+          amount: -payment.coinPack.coins,
+          paymentId: payment.id,
+        },
+        tx,
+      );
+
+      return payment.id;
+    });
+
+    if (!refundedPaymentId) {
+      return false;
+    }
+
+    this.logger.log(
+      `Refunded payment "${refundedPaymentId}" and revoked its coins`,
+    );
+
+    return true;
+  }
+
+  async fulfillCheckout({
     paymentId,
     providerPaymentId,
     amountTotal,
     currency,
-  }: FulfillPaymentParams): Promise<boolean> {
+  }: FulfillCheckoutParams): Promise<boolean> {
     const deposit = await this.prisma.$transaction(async (tx) => {
       const payment = await this.findByIdOrThrow(paymentId, tx);
 
       if (payment.status !== PaymentStatus.pending) {
         this.logger.warn(
-          `Skipping fulfillment of payment "${paymentId}": status is "${payment.status}"`,
+          `Skipping checkout fulfillment for payment "${paymentId}": status is "${payment.status}"`,
         );
 
         return null;
@@ -120,7 +185,7 @@ export class PaymentService {
 
       if (!this.matchesCheckout(payment.coinPack, amountTotal, currency)) {
         this.logger.error(
-          `Refusing to fulfill payment "${paymentId}": provider charged ${amountTotal} ${currency}, expected ${toMinorUnits(payment.coinPack.price)} ${payment.coinPack.currency}`,
+          `Refusing to fulfill checkout for payment "${paymentId}": provider charged ${amountTotal} ${currency}, expected ${toMinorUnits(payment.coinPack.price)} ${payment.coinPack.currency}`,
         );
 
         return null;
@@ -159,6 +224,10 @@ export class PaymentService {
       return false;
     }
 
+    this.logger.log(
+      `Fulfilled checkout for payment "${paymentId}" and credited ${deposit.coins} coins`,
+    );
+
     // Enqueued only after the commit: a rollback must not notify about coins that never arrived.
     await this.notificationQueue.coinDeposit(deposit);
 
@@ -181,7 +250,7 @@ export class PaymentService {
     return true;
   }
 
-  private async markCheckoutFailed(
+  private async closeCheckout(
     paymentId: string,
     outcome: CheckoutFailureOutcome,
   ): Promise<boolean> {
@@ -197,6 +266,10 @@ export class PaymentService {
 
       return false;
     }
+
+    this.logger.log(
+      `Closed checkout for payment "${paymentId}" as "${outcome}"`,
+    );
 
     return true;
   }
