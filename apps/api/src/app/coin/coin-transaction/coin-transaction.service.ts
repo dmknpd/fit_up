@@ -3,6 +3,7 @@ import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../prisma/generated/client';
 import { CoinTransactionType } from '../../prisma/generated/enums';
+import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { ProfileService } from '../../user/profile/profile.service';
 import { OVERDRAFT_TYPES } from './coin-transaction.constants';
 import type {
@@ -16,6 +17,7 @@ export class CoinTransactionService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly profileService: ProfileService,
+    private readonly notificationQueue: NotificationQueueService,
   ) {}
 
   async createDeposit(
@@ -49,7 +51,7 @@ export class CoinTransactionService {
       );
     }
 
-    return this.prisma.$transaction((tx) =>
+    const adjustment = await this.prisma.$transaction((tx) =>
       this.create(
         {
           ...input,
@@ -59,6 +61,15 @@ export class CoinTransactionService {
         tx,
       ),
     );
+
+    // Enqueued only after the commit: a rollback must not notify about coins that never arrived.
+    await this.notificationQueue.coinAdjustment({
+      userId: adjustment.userId,
+      amount: adjustment.amount,
+      note: input.note,
+    });
+
+    return adjustment;
   }
 
   private async create(

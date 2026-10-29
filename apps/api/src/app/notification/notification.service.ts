@@ -4,6 +4,7 @@ import { NotificationType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { WORKOUT_COMPLETION_CONTENT } from './notification.constants';
 import type {
+  CoinAdjustmentNotification,
   CoinNotification,
   CreateNotificationParams,
   QuestCompletedNotification,
@@ -57,6 +58,18 @@ export class NotificationService {
       type: NotificationType.coin_refund,
       title: 'Coins refunded',
       message: `"${packName}" — -${coins} coins from your balance`,
+    });
+  }
+
+  coinAdjustment({ userId, amount, note }: CoinAdjustmentNotification) {
+    const sign = amount > 0 ? '+' : '';
+    const direction = amount > 0 ? 'to' : 'from';
+
+    return this.create({
+      userId,
+      type: NotificationType.coin_adjustment,
+      title: 'Coins adjusted',
+      message: `"${note}" — ${sign}${amount} coins ${direction} your balance`,
     });
   }
 

@@ -13,6 +13,12 @@ export interface CoinNotification {
   packName: string;
 }
 
+export interface CoinAdjustmentNotification {
+  userId: string;
+  amount: number;
+  note: string;
+}
+
 export type NotifiedWorkoutStatus = Exclude<
   WorkoutSessionStatus,
   'active' | 'aborted'

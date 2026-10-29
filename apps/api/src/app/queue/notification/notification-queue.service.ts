@@ -2,6 +2,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import type {
+  CoinAdjustmentNotification,
   CoinNotification,
   QuestCompletedNotification,
   WorkoutSessionCompletedNotification,
@@ -40,6 +41,10 @@ export class NotificationQueueService {
 
   async coinRefund(data: CoinNotification): Promise<void> {
     await this.enqueue(NotificationJob.CoinRefund, data);
+  }
+
+  async coinAdjustment(data: CoinAdjustmentNotification): Promise<void> {
+    await this.enqueue(NotificationJob.CoinAdjustment, data);
   }
 
   private async enqueue(

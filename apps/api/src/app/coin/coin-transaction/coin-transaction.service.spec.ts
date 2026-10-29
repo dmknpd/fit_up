@@ -5,6 +5,7 @@ import { mockDeep, mockReset } from 'vitest-mock-extended';
 import type { Prisma } from '../../prisma/generated/client';
 import { CoinTransactionType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { ProfileService } from '../../user/profile/profile.service';
 import { CoinTransactionService } from './coin-transaction.service';
 
@@ -13,6 +14,7 @@ describe('CoinTransactionService', () => {
 
   const prisma = mockDeep<PrismaService>();
   const profileService = mockDeep<ProfileService>();
+  const notificationQueue = mockDeep<NotificationQueueService>();
   const tx = mockDeep<Prisma.TransactionClient>();
 
   const transactionRow = {
@@ -28,8 +30,13 @@ describe('CoinTransactionService', () => {
   beforeEach(() => {
     mockReset(prisma);
     mockReset(profileService);
+    mockReset(notificationQueue);
     mockReset(tx);
-    service = new CoinTransactionService(prisma, profileService);
+    service = new CoinTransactionService(
+      prisma,
+      profileService,
+      notificationQueue,
+    );
   });
 
   describe('findPaginated', () => {

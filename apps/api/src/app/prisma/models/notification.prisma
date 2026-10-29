@@ -3,6 +3,7 @@ enum NotificationType {
   workout_session_completed
   coin_deposit
   coin_refund
+  coin_adjustment
 }
 
 model Notification {

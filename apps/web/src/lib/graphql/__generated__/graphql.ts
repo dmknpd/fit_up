@@ -136,6 +136,7 @@ export type LogWorkoutSetInput = {
 };
 
 export const NotificationType = {
+  coin_adjustment: 'coin_adjustment',
   coin_deposit: 'coin_deposit',
   coin_refund: 'coin_refund',
   quest_completed: 'quest_completed',

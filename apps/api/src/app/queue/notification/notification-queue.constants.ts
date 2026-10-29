@@ -1,5 +1,6 @@
 import type { Job } from 'bullmq';
 import type {
+  CoinAdjustmentNotification,
   CoinNotification,
   QuestCompletedNotification,
   WorkoutSessionCompletedNotification,
@@ -12,6 +13,7 @@ export const NotificationJob = {
   WorkoutSessionCompleted: `${NOTIFICATION_QUEUE}:workout-session-completed`,
   CoinDeposit: `${NOTIFICATION_QUEUE}:coin-deposit`,
   CoinRefund: `${NOTIFICATION_QUEUE}:coin-refund`,
+  CoinAdjustment: `${NOTIFICATION_QUEUE}:coin-adjustment`,
 } as const;
 
 export type NotificationJob =
@@ -22,6 +24,7 @@ export type NotificationJobDataMap = {
   [NotificationJob.WorkoutSessionCompleted]: WorkoutSessionCompletedNotification;
   [NotificationJob.CoinDeposit]: CoinNotification;
   [NotificationJob.CoinRefund]: CoinNotification;
+  [NotificationJob.CoinAdjustment]: CoinAdjustmentNotification;
 };
 
 export type NotificationJobData = NotificationJobDataMap[NotificationJob];
