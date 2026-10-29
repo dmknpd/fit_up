@@ -11,12 +11,8 @@ import { CreateAccessoryInput, UpdateAccessoryInput } from './accessory.input';
 const pageCacheKeys = createCacheGeneration('accessory:page');
 
 export const AccessoryCacheKeys = {
-  byId: (id: string) => `accessory:id:${id}`,
-
   page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
   pageGeneration: pageCacheKeys.generationKey,
-
-  options: 'accessory:options',
 } as const;
 
 @Injectable()
@@ -26,7 +22,7 @@ export class AccessoryService {
     private readonly storageQueue: StorageQueueService,
   ) {}
 
-  @CacheEvict(AccessoryCacheKeys.pageGeneration, AccessoryCacheKeys.options)
+  @CacheEvict(AccessoryCacheKeys.pageGeneration)
   async create(input: CreateAccessoryInput) {
     return this.prisma.accessory.create({ data: input });
   }
@@ -58,7 +54,6 @@ export class AccessoryService {
     };
   }
 
-  @Cacheable(AccessoryCacheKeys.options, CacheTtl.OneMinute)
   async findOptions() {
     return this.findMany({
       orderBy: { name: 'asc' },
@@ -73,7 +68,6 @@ export class AccessoryService {
     });
   }
 
-  @Cacheable(AccessoryCacheKeys.byId)
   async findByIdOrThrow(id: string) {
     const accessory = await this.prisma.accessory.findUnique({
       where: { id, deletedAt: null },
@@ -86,11 +80,7 @@ export class AccessoryService {
     return accessory;
   }
 
-  @CacheEvict(
-    AccessoryCacheKeys.pageGeneration,
-    AccessoryCacheKeys.options,
-    (input: UpdateAccessoryInput) => AccessoryCacheKeys.byId(input.id),
-  )
+  @CacheEvict(AccessoryCacheKeys.pageGeneration)
   async update(input: UpdateAccessoryInput) {
     const { id, ...data } = input;
     const previousAccessory = await this.findByIdOrThrow(id);
@@ -108,11 +98,7 @@ export class AccessoryService {
     return accessory;
   }
 
-  @CacheEvict(
-    AccessoryCacheKeys.pageGeneration,
-    AccessoryCacheKeys.options,
-    AccessoryCacheKeys.byId,
-  )
+  @CacheEvict(AccessoryCacheKeys.pageGeneration)
   async delete(id: string) {
     return this.prisma.accessory.update({
       where: { id },

@@ -16,12 +16,8 @@ import { CreateCatInput, UpdateCatInput } from './cat.input';
 const pageCacheKeys = createCacheGeneration('cat:page');
 
 export const CatCacheKeys = {
-  byId: (id: string) => `cat:id:${id}`,
-
   page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
   pageGeneration: pageCacheKeys.generationKey,
-
-  options: 'cat:options',
 } as const;
 
 @Injectable()
@@ -31,7 +27,7 @@ export class CatService {
     private readonly storageQueue: StorageQueueService,
   ) {}
 
-  @CacheEvict(CatCacheKeys.pageGeneration, CatCacheKeys.options)
+  @CacheEvict(CatCacheKeys.pageGeneration)
   async create(input: CreateCatInput) {
     return this.prisma.cat.create({ data: input });
   }
@@ -63,7 +59,6 @@ export class CatService {
     };
   }
 
-  @Cacheable(CatCacheKeys.options, CacheTtl.OneMinute)
   async findOptions() {
     return this.findMany({
       orderBy: { name: 'asc' },
@@ -78,7 +73,6 @@ export class CatService {
     });
   }
 
-  @Cacheable(CatCacheKeys.byId)
   async findByIdOrThrow(id: string) {
     const cat = await this.prisma.cat.findUnique({
       where: { id, deletedAt: null },
@@ -104,9 +98,7 @@ export class CatService {
     return cat;
   }
 
-  @CacheEvict(CatCacheKeys.pageGeneration, CatCacheKeys.options, (id: string) =>
-    CatCacheKeys.byId(id),
-  )
+  @CacheEvict(CatCacheKeys.pageGeneration)
   async setDefault(id: string) {
     await this.findByIdOrThrow(id);
 
@@ -123,11 +115,7 @@ export class CatService {
     });
   }
 
-  @CacheEvict(
-    CatCacheKeys.pageGeneration,
-    CatCacheKeys.options,
-    (input: UpdateCatInput) => CatCacheKeys.byId(input.id),
-  )
+  @CacheEvict(CatCacheKeys.pageGeneration)
   async update(input: UpdateCatInput) {
     const { id, ...data } = input;
     const previousCat = await this.findByIdOrThrow(id);
@@ -145,11 +133,7 @@ export class CatService {
     return cat;
   }
 
-  @CacheEvict(
-    CatCacheKeys.pageGeneration,
-    CatCacheKeys.options,
-    CatCacheKeys.byId,
-  )
+  @CacheEvict(CatCacheKeys.pageGeneration)
   async delete(id: string) {
     const cat = await this.prisma.cat.findUnique({
       where: { id, deletedAt: null },
