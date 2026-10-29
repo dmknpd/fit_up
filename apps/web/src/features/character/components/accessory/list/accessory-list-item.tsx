@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatNumber } from '@/lib/utils';
 import { getPublicImageUrl } from '@/lib/supabase/storage';
 import type { AccessoryListItem_AccessoryFragment } from '@/lib/graphql/__generated__/graphql';
 import { DeleteAccessoryModal } from '../modals/delete-accessory-modal';
@@ -50,7 +50,10 @@ export function AccessoryListItem({ accessory }: AccessoryListItemProps) {
             {accessory.name}
           </CardTitle>
           <CardDescription className="mb-2">
-            Created {formatDate(accessory.createdAt)}
+            {accessory.price === 0
+              ? 'Free'
+              : `${formatNumber(accessory.price)} coins`}{' '}
+            · Created {formatDate(accessory.createdAt)}
           </CardDescription>
           <AdminOnly>
             <CardAction className="flex gap-2">

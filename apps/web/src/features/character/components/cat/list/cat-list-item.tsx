@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatNumber } from '@/lib/utils';
 import { getPublicImageUrl } from '@/lib/supabase/storage';
 import type { CatListItem_CatFragment } from '@/lib/graphql/__generated__/graphql';
 import { DeleteCatModal } from '../modals/delete-cat-modal';
@@ -48,6 +48,7 @@ export function CatListItem({ cat }: CatListItemProps) {
         <CardHeader className="pt-(--card-spacing)">
           <CardTitle className="line-clamp-2 capitalize">{cat.name}</CardTitle>
           <CardDescription className="mb-2">
+            {cat.price === 0 ? 'Free' : `${formatNumber(cat.price)} coins`} ·
             Created {formatDate(cat.createdAt)}
           </CardDescription>
           <AdminOnly>

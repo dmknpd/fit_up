@@ -7,6 +7,7 @@ export const CatListItem_Cat = graphql(`
     id
     name
     imgPath
+    price
     createdAt
     updatedAt
   }

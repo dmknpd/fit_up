@@ -73,16 +73,18 @@ export const AccessoryForm = ({ accessory, onClose }: AccessoryFormProps) => {
     resolver: zodResolver(accessorySchema),
     defaultValues: {
       name: accessory?.name ?? '',
+      price: accessory?.price,
     },
   });
 
   const { setError, reset } = form;
   const { isDirty } = form.formState;
   const name = form.watch('name');
+  const price = form.watch('price');
   const hasImageChange = !!file;
   const canSave = isEdit
     ? isDirty || hasImageChange
-    : !!name.trim() && hasImageChange;
+    : !!name.trim() && Number.isFinite(price) && hasImageChange;
 
   const handleCancel = () => {
     reset();
@@ -108,6 +110,7 @@ export const AccessoryForm = ({ accessory, onClose }: AccessoryFormProps) => {
               id: accessory.id,
               name: data.name,
               imgPath: uploadedPath ?? accessory.imgPath,
+              price: data.price,
             },
           },
         });
@@ -121,6 +124,7 @@ export const AccessoryForm = ({ accessory, onClose }: AccessoryFormProps) => {
             input: {
               name: data.name,
               imgPath: uploadedPath,
+              price: data.price,
             },
           },
         });
@@ -152,6 +156,18 @@ export const AccessoryForm = ({ accessory, onClose }: AccessoryFormProps) => {
   return (
     <Form form={form} onSubmit={onSubmit}>
       <FormInput name="name" label="Name" placeholder="Gold chain" autoFocus />
+
+      <FormInput
+        name="price"
+        label="Price (coins)"
+        type="number"
+        min={0}
+        placeholder="100"
+        registerOptions={{
+          setValueAs: (value: string) =>
+            value === '' ? undefined : Number(value),
+        }}
+      />
 
       <ImageUpload
         ref={uploadRef}
