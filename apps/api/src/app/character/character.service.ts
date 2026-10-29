@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import type { Prisma } from '../prisma/generated/client';
+import { CatService } from './cat/cat.service';
 import { CreateCharacterInput, UpdateCharacterInput } from './character.input';
 
 export const characterSelect = {
@@ -14,7 +15,10 @@ export const characterSelect = {
 
 @Injectable()
 export class CharacterService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly catService: CatService,
+  ) {}
 
   async findByUserId(userId: string) {
     return this.prisma.character.findUnique({
@@ -44,6 +48,12 @@ export class CharacterService {
       data: { userId, ...input },
       select: characterSelect,
     });
+  }
+
+  async createDefault(userId: string, tx?: Prisma.TransactionClient) {
+    const cat = await this.catService.findDefaultOrThrow(tx);
+
+    return this.create(userId, { catId: cat.id, accessoryId: null }, tx);
   }
 
   async update(userId: string, input: UpdateCharacterInput) {

@@ -36,6 +36,12 @@ export class CatResolver {
 
   @Mutation(() => Cat)
   @UseGuards(GqlAdminGuard)
+  setDefaultCat(@Args('id') id: string) {
+    return this.catService.setDefault(id);
+  }
+
+  @Mutation(() => Cat)
+  @UseGuards(GqlAdminGuard)
   updateCat(@Args('input') input: UpdateCatInput) {
     return this.catService.update(input);
   }

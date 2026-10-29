@@ -1,8 +1,13 @@
-import { NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PrismaService } from '../../prisma/prisma.service';
+import type { Prisma } from '../../prisma/generated/client';
 import { mockCacheService } from '../../cache/cache.testing';
 import {
   registerCacheService,
@@ -23,6 +28,8 @@ describe('CatService', () => {
     id: 'c-1',
     name: 'theodore',
     imgPath: 'cats/theodore.png',
+    price: 0,
+    isDefault: false,
     createdAt: new Date('2026-01-15T10:00:00Z'),
     updatedAt: new Date('2026-01-15T10:00:00Z'),
     deletedAt: null,
@@ -44,6 +51,7 @@ describe('CatService', () => {
     const input: CreateCatInput = {
       name: 'theodore',
       imgPath: 'cats/theodore.png',
+      price: 0,
     };
 
     it('creates a cat with the given input', async () => {
@@ -135,11 +143,80 @@ describe('CatService', () => {
     });
   });
 
+  describe('findDefaultOrThrow', () => {
+    it('returns the active default cat', async () => {
+      const defaultCat = { ...catRow, isDefault: true };
+      prisma.cat.findFirst.mockResolvedValue(defaultCat);
+
+      await expect(service.findDefaultOrThrow()).resolves.toEqual(defaultCat);
+
+      expect(prisma.cat.findFirst).toHaveBeenCalledWith({
+        where: { isDefault: true, deletedAt: null },
+      });
+    });
+
+    it('reads through the given transaction client', async () => {
+      const tx = mockDeep<Prisma.TransactionClient>();
+      tx.cat.findFirst.mockResolvedValue(catRow);
+
+      await service.findDefaultOrThrow(tx);
+
+      expect(tx.cat.findFirst).toHaveBeenCalledWith({
+        where: { isDefault: true, deletedAt: null },
+      });
+      expect(prisma.cat.findFirst).not.toHaveBeenCalled();
+    });
+
+    it('throws when no default cat is configured', async () => {
+      prisma.cat.findFirst.mockResolvedValue(null);
+
+      await expect(service.findDefaultOrThrow()).rejects.toBeInstanceOf(
+        InternalServerErrorException,
+      );
+    });
+  });
+
+  describe('setDefault', () => {
+    it('demotes the previous default and promotes the given cat', async () => {
+      const promoted = { ...catRow, id: 'c-2', isDefault: true };
+      prisma.cat.findUnique.mockResolvedValue({
+        ...promoted,
+        isDefault: false,
+      });
+      prisma.cat.updateMany.mockResolvedValue({ count: 1 });
+      prisma.cat.update.mockResolvedValue(promoted);
+      prisma.$transaction.mockImplementation(async (callback) =>
+        callback(prisma as unknown as Prisma.TransactionClient),
+      );
+
+      await expect(service.setDefault('c-2')).resolves.toEqual(promoted);
+
+      expect(prisma.cat.updateMany).toHaveBeenCalledWith({
+        where: { isDefault: true, id: { not: 'c-2' } },
+        data: { isDefault: false },
+      });
+      expect(prisma.cat.update).toHaveBeenCalledWith({
+        where: { id: 'c-2' },
+        data: { isDefault: true },
+      });
+    });
+
+    it('throws NotFoundException when the cat does not exist', async () => {
+      prisma.cat.findUnique.mockResolvedValue(null);
+
+      await expect(service.setDefault('c-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+    });
+  });
+
   describe('update', () => {
     const input: UpdateCatInput = {
       id: 'c-1',
       name: 'theodore',
       imgPath: 'cats/theodore.png',
+      price: 0,
     };
 
     it('throws NotFoundException when the cat does not exist', async () => {
@@ -159,7 +236,7 @@ describe('CatService', () => {
 
       expect(prisma.cat.update).toHaveBeenCalledWith({
         where: { id: 'c-1', deletedAt: null },
-        data: { name: 'theodore', imgPath: 'cats/theodore.png' },
+        data: { name: 'theodore', imgPath: 'cats/theodore.png', price: 0 },
       });
       expect(storageQueue.delete).not.toHaveBeenCalled();
     });
@@ -199,6 +276,7 @@ describe('CatService', () => {
     it('soft-deletes the cat by setting deletedAt', async () => {
       const deletedAt = new Date('2026-01-15T10:00:00Z');
       vi.useFakeTimers({ now: deletedAt });
+      prisma.cat.findUnique.mockResolvedValue({ ...catRow, isDefault: false });
       prisma.cat.update.mockResolvedValue({ ...catRow, deletedAt });
 
       await expect(service.delete('c-1')).resolves.toEqual({
@@ -211,6 +289,24 @@ describe('CatService', () => {
         data: { deletedAt },
       });
       expect(storageQueue.delete).not.toHaveBeenCalled();
+    });
+
+    it('throws ConflictException when the cat is the default one', async () => {
+      prisma.cat.findUnique.mockResolvedValue({ ...catRow, isDefault: true });
+
+      await expect(service.delete('c-1')).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+      expect(prisma.cat.update).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException when the cat does not exist', async () => {
+      prisma.cat.findUnique.mockResolvedValue(null);
+
+      await expect(service.delete('c-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(prisma.cat.update).not.toHaveBeenCalled();
     });
   });
 });

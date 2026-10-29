@@ -23,6 +23,7 @@ describe('AccessoryService', () => {
     id: 'a-1',
     name: 'red band',
     imgPath: 'accessories/red-band.png',
+    price: 0,
     createdAt: new Date('2026-01-15T10:00:00Z'),
     updatedAt: new Date('2026-01-15T10:00:00Z'),
     deletedAt: null,
@@ -44,6 +45,7 @@ describe('AccessoryService', () => {
     const input: CreateAccessoryInput = {
       name: 'red band',
       imgPath: 'accessories/red-band.png',
+      price: 0,
     };
 
     it('creates an accessory with the given input', async () => {
@@ -142,6 +144,7 @@ describe('AccessoryService', () => {
       id: 'a-1',
       name: 'red band',
       imgPath: 'accessories/red-band.png',
+      price: 0,
     };
 
     it('throws NotFoundException when the accessory does not exist', async () => {
@@ -164,6 +167,7 @@ describe('AccessoryService', () => {
         data: {
           name: 'red band',
           imgPath: 'accessories/red-band.png',
+          price: 0,
         },
       });
       expect(storageQueue.delete).not.toHaveBeenCalled();

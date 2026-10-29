@@ -18,6 +18,7 @@ model Cat {
   name      String
   imgPath   String    @map("img_path")
   price     Int
+  isDefault Boolean   @default(false) @map("is_default")
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
@@ -26,6 +27,7 @@ model Cat {
   userCats   UserCat[]
 
   @@unique([name], where: raw("deleted_at IS NULL"))
+  @@unique([isDefault], where: raw("is_default"))
   @@map("cats")
 }
 

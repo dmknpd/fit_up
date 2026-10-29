@@ -12,6 +12,7 @@ type Accessory {
   id: String!
   imgPath: String!
   name: String!
+  price: Int!
   updatedAt: DateTime!
 }
 
@@ -50,7 +51,9 @@ type Cat {
   createdAt: DateTime!
   id: String!
   imgPath: String!
+  isDefault: Boolean!
   name: String!
+  price: Int!
   updatedAt: DateTime!
 }
 
@@ -121,6 +124,7 @@ type CoinTransactionsPage {
 input CreateAccessoryInput {
   imgPath: String!
   name: String!
+  price: Int!
 }
 
 input CreateBodyMetricInput {
@@ -131,6 +135,7 @@ input CreateBodyMetricInput {
 input CreateCatInput {
   imgPath: String!
   name: String!
+  price: Int!
 }
 
 input CreateCharacterInput {
@@ -319,6 +324,7 @@ type Mutation {
   markNotificationAsRead(id: String!): Notification!
   markNotificationsAsRead(ids: [String!]!): [Notification!]!
   onboard(input: OnboardInput!): OnboardResult!
+  setDefaultCat(id: String!): Cat!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
   updateAccessory(input: UpdateAccessoryInput!): Accessory!
   updateAvatar(avatarPath: String!): Profile!
@@ -359,7 +365,6 @@ type NotificationsPage {
 
 input OnboardInput {
   birthday: DateTime!
-  character: CreateCharacterInput!
   heightCm: Float!
   sex: Sex!
   username: String!
@@ -519,12 +524,14 @@ input UpdateAccessoryInput {
   id: ID!
   imgPath: String!
   name: String!
+  price: Int!
 }
 
 input UpdateCatInput {
   id: ID!
   imgPath: String!
   name: String!
+  price: Int!
 }
 
 input UpdateCharacterInput {

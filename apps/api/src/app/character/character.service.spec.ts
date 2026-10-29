@@ -1,8 +1,13 @@
-import { NotFoundException } from '@nestjs/common';
+import {
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PrismaService } from '../prisma/prisma.service';
+import type { Prisma } from '../prisma/generated/client';
+import { CatService } from './cat/cat.service';
 import { characterSelect, CharacterService } from './character.service';
 import { CreateCharacterInput, UpdateCharacterInput } from './character.input';
 
@@ -10,6 +15,7 @@ describe('CharacterService', () => {
   let service: CharacterService;
 
   const prisma = mockDeep<PrismaService>();
+  const catService = mockDeep<CatService>();
 
   const characterRow = {
     id: 'ch-1',
@@ -22,7 +28,8 @@ describe('CharacterService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    service = new CharacterService(prisma);
+    mockReset(catService);
+    service = new CharacterService(prisma, catService);
   });
 
   describe('findByUserId', () => {
@@ -94,6 +101,47 @@ describe('CharacterService', () => {
         data: { userId: 'u-1', catId: 'c-1' },
         select: characterSelect,
       });
+    });
+  });
+
+  describe('createDefault', () => {
+    it('creates a character with the default cat and no accessory', async () => {
+      catService.findDefaultOrThrow.mockResolvedValue({
+        id: 'c-1',
+      } as never);
+      prisma.character.create.mockResolvedValue(characterRow);
+
+      await expect(service.createDefault('u-1')).resolves.toEqual(characterRow);
+
+      expect(prisma.character.create).toHaveBeenCalledWith({
+        data: { userId: 'u-1', catId: 'c-1', accessoryId: null },
+        select: characterSelect,
+      });
+    });
+
+    it('resolves the default cat through the given transaction client', async () => {
+      const tx = mockDeep<Prisma.TransactionClient>();
+      catService.findDefaultOrThrow.mockResolvedValue({ id: 'c-1' } as never);
+      tx.character.create.mockResolvedValue(characterRow);
+
+      await service.createDefault('u-1', tx);
+
+      expect(catService.findDefaultOrThrow).toHaveBeenCalledWith(tx);
+      expect(tx.character.create).toHaveBeenCalledWith({
+        data: { userId: 'u-1', catId: 'c-1', accessoryId: null },
+        select: characterSelect,
+      });
+    });
+
+    it('throws when no default cat is configured', async () => {
+      catService.findDefaultOrThrow.mockRejectedValue(
+        new InternalServerErrorException('Default cat is not configured'),
+      );
+
+      await expect(service.createDefault('u-1')).rejects.toBeInstanceOf(
+        InternalServerErrorException,
+      );
+      expect(prisma.character.create).not.toHaveBeenCalled();
     });
   });
 
