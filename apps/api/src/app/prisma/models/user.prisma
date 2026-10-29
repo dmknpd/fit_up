@@ -24,6 +24,9 @@ model UserProfile {
 
   character Character?
 
+  userCats        UserCat[]
+  userAccessories UserAccessory[]
+
   payments         Payment[]
   coinTransactions CoinTransaction[]
 

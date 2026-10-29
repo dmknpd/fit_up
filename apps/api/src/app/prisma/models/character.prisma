@@ -23,6 +23,7 @@ model Cat {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   characters Character[]
+  userCats   UserCat[]
 
   @@unique([name], where: raw("deleted_at IS NULL"))
   @@map("cats")
@@ -38,9 +39,38 @@ model Accessory {
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   characters      Character[]
+  userAccessories UserAccessory[]
 
   @@unique([name], where: raw("deleted_at IS NULL"))
   @@map("accessories")
+}
+
+model UserCat {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  catId     String   @map("cat_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cat  Cat         @relation(fields: [catId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, catId])
+  @@index([catId])
+  @@map("user_cats")
+}
+
+model UserAccessory {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  accessoryId String   @map("accessory_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessory Accessory   @relation(fields: [accessoryId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, accessoryId])
+  @@index([accessoryId])
+  @@map("user_accessories")
 }
 
 model XpLevel {
