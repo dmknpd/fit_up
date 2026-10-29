@@ -13,6 +13,7 @@ import {
   CoinTransactionTypeIcon,
   coinTransactionTypeConfig,
 } from './coin-transaction-type';
+import { LocalDateTime } from '@/components/atoms/LocalDateTime';
 
 interface CoinTransactionListItemProps {
   transaction: CoinTransactionListItem_CoinTransactionFragment;
@@ -49,9 +50,10 @@ export function CoinTransactionListItem({
                 </CoinTransactionMeta>
               )
             )}
-            <span className="text-sm text-muted-foreground">
-              {formatDateTime(createdAt)}
-            </span>
+            <LocalDateTime
+              value={createdAt}
+              className="text-sm text-muted-foreground"
+            />
           </div>
         </div>
 
