@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation';
 import { StepUsername } from './step-username';
 import { StepBodyMetrics } from './step-body-metrics';
 import { StepBasicInfo } from './step-basic-info';
-import { StepCharacter } from './step-character';
 import { setServerErrors } from '@/lib/errors/field-errors';
 import { useStepper } from '../../../hooks/use-stepper';
 import { Form } from '@/components/ui/form';
@@ -24,12 +23,7 @@ import {
   OnboardMutation,
 } from './onboarding-wizard.queries';
 
-const STEPS = [
-  StepUsername,
-  StepBasicInfo,
-  StepBodyMetrics,
-  StepCharacter,
-] as const;
+const STEPS = [StepUsername, StepBasicInfo, StepBodyMetrics] as const;
 
 export function OnboardingWizard() {
   const [onboard, { loading }] = useMutation(OnboardMutation);
@@ -45,7 +39,6 @@ export function OnboardingWizard() {
       birthday: '',
       heightCm: undefined,
       weightKg: undefined,
-      character: { catId: '', accessoryId: null },
     },
   });
 
@@ -80,7 +73,6 @@ export function OnboardingWizard() {
             birthday: new Date(data.birthday).toISOString(),
             heightCm: data.heightCm,
             weightKg: data.weightKg,
-            character: data.character,
           },
         },
       });

@@ -91,7 +91,6 @@ type Documents = {
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": typeof types.CheckUsernameDocument,
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": typeof types.OnboardDocument,
-    "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n": typeof types.CharacterOptionsDocument,
     "\n  fragment PaymentDetail_Payment on Payment {\n    status\n    createdAt\n    paidAt\n    updatedAt\n    coinPack {\n      id\n      name\n      coins\n      price\n      currency\n    }\n  }\n": typeof types.PaymentDetail_PaymentFragmentDoc,
     "\n  query PaymentDetail($id: ID!) {\n    myPayment(id: $id) {\n      ...PaymentDetail_Payment\n    }\n  }\n": typeof types.PaymentDetailDocument,
     "\n  fragment PaymentListItem_Payment on Payment {\n    id\n    status\n    createdAt\n    paidAt\n    coinPack {\n      id\n      name\n      coins\n      price\n      currency\n    }\n  }\n": typeof types.PaymentListItem_PaymentFragmentDoc,
@@ -224,7 +223,6 @@ const documents: Documents = {
     "\n  query CheckUsername($username: String!) {\n    checkUsername(username: $username)\n  }\n": types.CheckUsernameDocument,
     "\n  fragment Onboard_Character on Character {\n    id\n    cat {\n      id\n      name\n      imgPath\n    }\n    accessory {\n      id\n      name\n      imgPath\n    }\n  }\n": types.Onboard_CharacterFragmentDoc,
     "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n": types.OnboardDocument,
-    "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n": types.CharacterOptionsDocument,
     "\n  fragment PaymentDetail_Payment on Payment {\n    status\n    createdAt\n    paidAt\n    updatedAt\n    coinPack {\n      id\n      name\n      coins\n      price\n      currency\n    }\n  }\n": types.PaymentDetail_PaymentFragmentDoc,
     "\n  query PaymentDetail($id: ID!) {\n    myPayment(id: $id) {\n      ...PaymentDetail_Payment\n    }\n  }\n": types.PaymentDetailDocument,
     "\n  fragment PaymentListItem_Payment on Payment {\n    id\n    status\n    createdAt\n    paidAt\n    coinPack {\n      id\n      name\n      coins\n      price\n      currency\n    }\n  }\n": types.PaymentListItem_PaymentFragmentDoc,
@@ -602,10 +600,6 @@ export function graphql(source: "\n  fragment Onboard_Character on Character {\n
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation Onboard($input: OnboardInput!) {\n    onboard(input: $input) {\n      profile {\n        ...Onboard_Profile\n      }\n      character {\n        ...Onboard_Character\n      }\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n"): (typeof documents)["\n  query CharacterOptions {\n    catOptions {\n      id\n      name\n      imgPath\n    }\n    accessoryOptions {\n      id\n      name\n      imgPath\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
