@@ -5,7 +5,6 @@ import { mockDeep, mockReset } from 'vitest-mock-extended';
 import type { Prisma } from '../../prisma/generated/client';
 import { CoinTransactionType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
-import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { ProfileService } from '../../user/profile/profile.service';
 import { CoinTransactionService } from './coin-transaction.service';
 
@@ -14,7 +13,6 @@ describe('CoinTransactionService', () => {
 
   const prisma = mockDeep<PrismaService>();
   const profileService = mockDeep<ProfileService>();
-  const notificationQueue = mockDeep<NotificationQueueService>();
   const tx = mockDeep<Prisma.TransactionClient>();
 
   const transactionRow = {
@@ -30,13 +28,8 @@ describe('CoinTransactionService', () => {
   beforeEach(() => {
     mockReset(prisma);
     mockReset(profileService);
-    mockReset(notificationQueue);
     mockReset(tx);
-    service = new CoinTransactionService(
-      prisma,
-      profileService,
-      notificationQueue,
-    );
+    service = new CoinTransactionService(prisma, profileService);
   });
 
   describe('findPaginated', () => {
@@ -206,28 +199,25 @@ describe('CoinTransactionService', () => {
       note: 'compensation for failed workout sync',
     };
 
-    beforeEach(() => {
-      prisma.$transaction.mockImplementation((fn) =>
-        (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
-      );
-    });
-
     it.each([50, -50])(
-      'applies a %i adjustment without a payment',
+      'applies a %i adjustment without a payment inside the given transaction',
       async (amount) => {
         tx.coinTransaction.create.mockResolvedValue({
           ...adjustmentRow,
           amount,
         });
 
-        await service.createAdjustment({
-          userId: 'u-1',
-          amount,
-          note: 'compensation for failed workout sync',
-        });
+        await expect(
+          service.createAdjustment(
+            {
+              userId: 'u-1',
+              amount,
+              note: 'compensation for failed workout sync',
+            },
+            tx,
+          ),
+        ).resolves.toEqual({ ...adjustmentRow, amount });
 
-        expect(prisma.$transaction).toHaveBeenCalledTimes(1);
-        expect(prisma.coinTransaction.create).not.toHaveBeenCalled();
         expect(tx.coinTransaction.create).toHaveBeenCalledWith({
           data: {
             userId: 'u-1',
@@ -243,37 +233,41 @@ describe('CoinTransactionService', () => {
           tx,
           true,
         );
+        expect(prisma.$transaction).not.toHaveBeenCalled();
       },
     );
 
-    it('returns the created transaction', async () => {
+    it('rejects a zero amount before touching the transaction', async () => {
+      await expect(
+        service.createAdjustment({ userId: 'u-1', amount: 0, note: 'fix' }, tx),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.coinTransaction.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects a non-integer amount', async () => {
+      await expect(
+        service.createAdjustment(
+          { userId: 'u-1', amount: 2.5, note: 'fix' },
+          tx,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.coinTransaction.create).not.toHaveBeenCalled();
+    });
+
+    it('propagates balance errors so the caller can roll back', async () => {
       tx.coinTransaction.create.mockResolvedValue(adjustmentRow);
+      profileService.updateBalance.mockRejectedValue(
+        new BadRequestException('Insufficient balance'),
+      );
 
       await expect(
-        service.createAdjustment({
-          userId: 'u-1',
-          amount: 50,
-          note: 'compensation for failed workout sync',
-        }),
-      ).resolves.toEqual(adjustmentRow);
-    });
-
-    it('rejects a zero amount without opening a transaction', async () => {
-      await expect(
-        service.createAdjustment({ userId: 'u-1', amount: 0, note: 'fix' }),
+        service.createAdjustment(
+          { userId: 'u-1', amount: -50, note: 'fix' },
+          tx,
+        ),
       ).rejects.toBeInstanceOf(BadRequestException);
-
-      expect(prisma.$transaction).not.toHaveBeenCalled();
-      expect(tx.coinTransaction.create).not.toHaveBeenCalled();
-    });
-
-    it('rejects a non-integer amount without opening a transaction', async () => {
-      await expect(
-        service.createAdjustment({ userId: 'u-1', amount: 2.5, note: 'fix' }),
-      ).rejects.toBeInstanceOf(BadRequestException);
-
-      expect(prisma.$transaction).not.toHaveBeenCalled();
-      expect(tx.coinTransaction.create).not.toHaveBeenCalled();
     });
   });
 });

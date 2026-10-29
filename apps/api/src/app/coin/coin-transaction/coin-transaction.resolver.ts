@@ -4,6 +4,7 @@ import { CurrentUser } from '../../auth/current-user.decorator';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
+import { CoinAdjustmentService } from '../coin-adjustment/coin-adjustment.service';
 import { AdjustUserCoinsInput } from './coin-transaction.input';
 import {
   CoinTransaction,
@@ -16,6 +17,7 @@ import { CoinTransactionService } from './coin-transaction.service';
 export class CoinTransactionResolver {
   constructor(
     private readonly coinTransactionService: CoinTransactionService,
+    private readonly coinAdjustmentService: CoinAdjustmentService,
   ) {}
 
   @Query(() => CoinTransactionsPage)
@@ -38,6 +40,6 @@ export class CoinTransactionResolver {
   @Mutation(() => CoinTransaction)
   @UseGuards(GqlAdminGuard)
   adjustUserCoins(@Args('input') input: AdjustUserCoinsInput) {
-    return this.coinTransactionService.createAdjustment(input);
+    return this.coinAdjustmentService.adjust(input);
   }
 }
