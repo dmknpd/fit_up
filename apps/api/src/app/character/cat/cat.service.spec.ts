@@ -109,20 +109,6 @@ describe('CatService', () => {
     });
   });
 
-  describe('findOptions', () => {
-    it('returns active cats ordered by name with only the picker fields', async () => {
-      prisma.cat.findMany.mockResolvedValue([catRow]);
-
-      await expect(service.findOptions()).resolves.toEqual([catRow]);
-
-      expect(prisma.cat.findMany).toHaveBeenCalledWith({
-        where: { deletedAt: null },
-        orderBy: { name: 'asc' },
-        select: { id: true, name: true, imgPath: true },
-      });
-    });
-  });
-
   describe('findByIdOrThrow', () => {
     it('returns the cat with the given id', async () => {
       prisma.cat.findUnique.mockResolvedValue(catRow);

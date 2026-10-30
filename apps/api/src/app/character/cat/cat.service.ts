@@ -59,13 +59,6 @@ export class CatService {
     };
   }
 
-  async findOptions() {
-    return this.findMany({
-      orderBy: { name: 'asc' },
-      select: { id: true, name: true, imgPath: true },
-    });
-  }
-
   private findMany(args: Prisma.CatFindManyArgs = {}) {
     return this.prisma.cat.findMany({
       ...args,

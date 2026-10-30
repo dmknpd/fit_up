@@ -3,7 +3,7 @@ import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
-import { Accessory, AccessoriesPage, AccessoryOption } from './accessory.model';
+import { Accessory, AccessoriesPage } from './accessory.model';
 import { CreateAccessoryInput, UpdateAccessoryInput } from './accessory.input';
 import { AccessoryService } from './accessory.service';
 
@@ -15,11 +15,6 @@ export class AccessoryResolver {
   @Query(() => AccessoriesPage)
   accessories(@Args() pagination: PaginationArgs) {
     return this.accessoryService.findPaginated(pagination);
-  }
-
-  @Query(() => [AccessoryOption])
-  accessoryOptions() {
-    return this.accessoryService.findOptions();
   }
 
   @Mutation(() => Accessory)

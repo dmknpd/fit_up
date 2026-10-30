@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import type { Prisma } from '../prisma/generated/client';
+import { UserAccessoryService } from './accessory/user-accessory.service';
 import { CatService } from './cat/cat.service';
 import { UserCatService } from './cat/user-cat.service';
 import { CreateCharacterInput, UpdateCharacterInput } from './character.input';
@@ -20,6 +21,7 @@ export class CharacterService {
     private readonly prisma: PrismaService,
     private readonly catService: CatService,
     private readonly userCatService: UserCatService,
+    private readonly userAccessoryService: UserAccessoryService,
   ) {}
 
   async findByUserId(userId: string) {
@@ -37,6 +39,15 @@ export class CharacterService {
     }
 
     return character;
+  }
+
+  async findOptions(userId: string) {
+    const [cats, accessories] = await Promise.all([
+      this.userCatService.findAllOwned(userId),
+      this.userAccessoryService.findAllOwned(userId),
+    ]);
+
+    return { cats, accessories };
   }
 
   private async create(

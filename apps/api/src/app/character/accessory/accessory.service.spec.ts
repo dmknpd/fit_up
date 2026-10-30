@@ -103,20 +103,6 @@ describe('AccessoryService', () => {
     });
   });
 
-  describe('findOptions', () => {
-    it('returns active accessories ordered by name with only the picker fields', async () => {
-      prisma.accessory.findMany.mockResolvedValue([accessoryRow]);
-
-      await expect(service.findOptions()).resolves.toEqual([accessoryRow]);
-
-      expect(prisma.accessory.findMany).toHaveBeenCalledWith({
-        where: { deletedAt: null },
-        orderBy: { name: 'asc' },
-        select: { id: true, name: true, imgPath: true },
-      });
-    });
-  });
-
   describe('findByIdOrThrow', () => {
     it('returns the accessory with the given id', async () => {
       prisma.accessory.findUnique.mockResolvedValue(accessoryRow);

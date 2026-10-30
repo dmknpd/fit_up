@@ -1,6 +1,6 @@
 import { Field, ID, ObjectType } from '@nestjs/graphql';
-import { Accessory } from './accessory/accessory.model';
-import { Cat } from './cat/cat.model';
+import { Accessory, AccessoryOption } from './accessory/accessory.model';
+import { Cat, CatOption } from './cat/cat.model';
 
 @ObjectType()
 export class Character {
@@ -21,4 +21,13 @@ export class Character {
 
   @Field()
   updatedAt!: Date;
+}
+
+@ObjectType()
+export class CharacterOptions {
+  @Field(() => [CatOption])
+  cats!: CatOption[];
+
+  @Field(() => [AccessoryOption])
+  accessories!: AccessoryOption[];
 }

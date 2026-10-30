@@ -3,7 +3,7 @@ import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
-import { Cat, CatOption, CatsPage } from './cat.model';
+import { Cat, CatsPage } from './cat.model';
 import { CreateCatInput, UpdateCatInput } from './cat.input';
 import { CatService } from './cat.service';
 
@@ -15,11 +15,6 @@ export class CatResolver {
   @Query(() => CatsPage)
   cats(@Args() pagination: PaginationArgs) {
     return this.catService.findPaginated(pagination);
-  }
-
-  @Query(() => [CatOption])
-  catOptions() {
-    return this.catService.findOptions();
   }
 
   @Mutation(() => Cat)

@@ -78,6 +78,11 @@ type Character {
   xpProgress: XpProgress!
 }
 
+type CharacterOptions {
+  accessories: [AccessoryOption!]!
+  cats: [CatOption!]!
+}
+
 type CoinPack {
   coins: Int!
   createdAt: DateTime!
@@ -136,11 +141,6 @@ input CreateCatInput {
   imgPath: String!
   name: String!
   price: Int!
-}
-
-input CreateCharacterInput {
-  accessoryId: String
-  catId: String!
 }
 
 input CreateCoinPackInput {
@@ -297,7 +297,6 @@ type Mutation {
   createAccessory(input: CreateAccessoryInput!): Accessory!
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
   createCat(input: CreateCatInput!): Cat!
-  createCharacter(input: CreateCharacterInput!): Character!
   createCoinPack(input: CreateCoinPackInput!): CoinPack!
   createCoinPackPayment(input: CreateCoinPackPaymentInput!): CoinPackCheckout!
   createEquipment(input: CreateEquipmentInput!): Equipment!
@@ -438,6 +437,7 @@ type Query {
   catOptions: [CatOption!]!
   cats(limit: Int! = 12, page: Int! = 1): CatsPage!
   character: Character!
+  characterOptions: CharacterOptions!
   checkUsername(username: String!): Boolean!
   coinPacks(limit: Int! = 12, page: Int! = 1): CoinPacksPage!
   equipments: [Equipment!]!

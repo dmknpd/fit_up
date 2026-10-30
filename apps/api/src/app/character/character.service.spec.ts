@@ -7,15 +7,19 @@ import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { PrismaService } from '../prisma/prisma.service';
 import type { Prisma } from '../prisma/generated/client';
+import { UserAccessoryService } from './accessory/user-accessory.service';
 import { CatService } from './cat/cat.service';
+import { UserCatService } from './cat/user-cat.service';
 import { characterSelect, CharacterService } from './character.service';
-import { CreateCharacterInput, UpdateCharacterInput } from './character.input';
+import { UpdateCharacterInput } from './character.input';
 
 describe('CharacterService', () => {
   let service: CharacterService;
 
   const prisma = mockDeep<PrismaService>();
   const catService = mockDeep<CatService>();
+  const userCatService = mockDeep<UserCatService>();
+  const userAccessoryService = mockDeep<UserAccessoryService>();
 
   const characterRow = {
     id: 'ch-1',
@@ -29,7 +33,14 @@ describe('CharacterService', () => {
   beforeEach(() => {
     mockReset(prisma);
     mockReset(catService);
-    service = new CharacterService(prisma, catService);
+    mockReset(userCatService);
+    mockReset(userAccessoryService);
+    service = new CharacterService(
+      prisma,
+      catService,
+      userCatService,
+      userAccessoryService,
+    );
   });
 
   describe('findByUserId', () => {
@@ -69,43 +80,36 @@ describe('CharacterService', () => {
     });
   });
 
-  describe('create', () => {
-    const input: CreateCharacterInput = {
-      catId: 'c-1',
-      accessoryId: 'a-1',
-    };
+  describe('findOptions', () => {
+    it('returns only the cats and accessories owned by the user', async () => {
+      const catOption = { id: 'c-1', name: 'theodore', imgPath: 'cats/t.png' };
+      const accessoryOption = { id: 'a-1', name: 'hat', imgPath: 'acc/h.png' };
 
-    it('creates a character owned by the given user', async () => {
-      prisma.character.create.mockResolvedValue(characterRow);
+      userCatService.findAllOwned.mockResolvedValue([catOption]);
+      userAccessoryService.findAllOwned.mockResolvedValue([accessoryOption]);
 
-      await expect(service.create('u-1', input)).resolves.toEqual(characterRow);
-
-      expect(prisma.character.create).toHaveBeenCalledWith({
-        data: { userId: 'u-1', ...input },
-        select: characterSelect,
+      await expect(service.findOptions('u-1')).resolves.toEqual({
+        cats: [catOption],
+        accessories: [accessoryOption],
       });
+
+      expect(userCatService.findAllOwned).toHaveBeenCalledWith('u-1');
+      expect(userAccessoryService.findAllOwned).toHaveBeenCalledWith('u-1');
     });
 
-    it('creates a character without an accessory', async () => {
-      prisma.character.create.mockResolvedValue({
-        ...characterRow,
-        accessoryId: null,
-      });
+    it('returns empty lists when the user owns nothing', async () => {
+      userCatService.findAllOwned.mockResolvedValue([]);
+      userAccessoryService.findAllOwned.mockResolvedValue([]);
 
-      await expect(service.create('u-1', { catId: 'c-1' })).resolves.toEqual({
-        ...characterRow,
-        accessoryId: null,
-      });
-
-      expect(prisma.character.create).toHaveBeenCalledWith({
-        data: { userId: 'u-1', catId: 'c-1' },
-        select: characterSelect,
+      await expect(service.findOptions('u-1')).resolves.toEqual({
+        cats: [],
+        accessories: [],
       });
     });
   });
 
   describe('createDefault', () => {
-    it('creates a character with the default cat and no accessory', async () => {
+    it('grants the default cat to the user and creates the character', async () => {
       catService.findDefaultOrThrow.mockResolvedValue({
         id: 'c-1',
       } as never);
@@ -113,13 +117,18 @@ describe('CharacterService', () => {
 
       await expect(service.createDefault('u-1')).resolves.toEqual(characterRow);
 
+      expect(userCatService.grant).toHaveBeenCalledWith(
+        'u-1',
+        'c-1',
+        undefined,
+      );
       expect(prisma.character.create).toHaveBeenCalledWith({
         data: { userId: 'u-1', catId: 'c-1', accessoryId: null },
         select: characterSelect,
       });
     });
 
-    it('resolves the default cat through the given transaction client', async () => {
+    it('grants the default cat and creates the character in the given transaction', async () => {
       const tx = mockDeep<Prisma.TransactionClient>();
       catService.findDefaultOrThrow.mockResolvedValue({ id: 'c-1' } as never);
       tx.character.create.mockResolvedValue(characterRow);
@@ -127,6 +136,7 @@ describe('CharacterService', () => {
       await service.createDefault('u-1', tx);
 
       expect(catService.findDefaultOrThrow).toHaveBeenCalledWith(tx);
+      expect(userCatService.grant).toHaveBeenCalledWith('u-1', 'c-1', tx);
       expect(tx.character.create).toHaveBeenCalledWith({
         data: { userId: 'u-1', catId: 'c-1', accessoryId: null },
         select: characterSelect,
@@ -141,6 +151,7 @@ describe('CharacterService', () => {
       await expect(service.createDefault('u-1')).rejects.toBeInstanceOf(
         InternalServerErrorException,
       );
+      expect(userCatService.grant).not.toHaveBeenCalled();
       expect(prisma.character.create).not.toHaveBeenCalled();
     });
   });
