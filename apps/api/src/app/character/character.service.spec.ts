@@ -1,4 +1,5 @@
 import {
+  ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
@@ -191,6 +192,62 @@ describe('CharacterService', () => {
         data: input,
         select: characterSelect,
       });
+    });
+
+    it('checks that the user owns the selected cat and accessory', async () => {
+      const input: UpdateCharacterInput = {
+        catId: 'c-2',
+        accessoryId: 'a-2',
+      };
+
+      prisma.character.findUnique.mockResolvedValue(characterRow);
+      prisma.character.update.mockResolvedValue(characterRow);
+
+      await service.update('u-1', input);
+
+      expect(userCatService.findOwnedByIdOrThrow).toHaveBeenCalledWith(
+        'u-1',
+        'c-2',
+        undefined,
+      );
+      expect(userAccessoryService.findOwnedByIdOrThrow).toHaveBeenCalledWith(
+        'u-1',
+        'a-2',
+        undefined,
+      );
+    });
+
+    it('skips the accessory check when the accessory is removed', async () => {
+      prisma.character.findUnique.mockResolvedValue(characterRow);
+      prisma.character.update.mockResolvedValue(characterRow);
+
+      await service.update('u-1', { catId: 'c-2', accessoryId: null });
+
+      expect(userAccessoryService.findOwnedByIdOrThrow).not.toHaveBeenCalled();
+    });
+
+    it('throws ForbiddenException when the user does not own the cat', async () => {
+      prisma.character.findUnique.mockResolvedValue(characterRow);
+      userCatService.findOwnedByIdOrThrow.mockRejectedValue(
+        new ForbiddenException(),
+      );
+
+      await expect(
+        service.update('u-1', { catId: 'c-2', accessoryId: null }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(prisma.character.update).not.toHaveBeenCalled();
+    });
+
+    it('throws ForbiddenException when the user does not own the accessory', async () => {
+      prisma.character.findUnique.mockResolvedValue(characterRow);
+      userAccessoryService.findOwnedByIdOrThrow.mockRejectedValue(
+        new ForbiddenException(),
+      );
+
+      await expect(
+        service.update('u-1', { catId: 'c-2', accessoryId: 'a-2' }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      expect(prisma.character.update).not.toHaveBeenCalled();
     });
   });
 });

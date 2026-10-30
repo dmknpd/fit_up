@@ -73,11 +73,28 @@ export class CharacterService {
 
   async update(userId: string, input: UpdateCharacterInput) {
     await this.findByUserIdOrThrow(userId);
+    await this.assertItemsOwned(userId, input);
 
     return this.prisma.character.update({
       where: { userId },
       data: input,
       select: characterSelect,
     });
+  }
+
+  private async assertItemsOwned(
+    userId: string,
+    input: UpdateCharacterInput,
+    tx?: Prisma.TransactionClient,
+  ) {
+    await this.userCatService.findOwnedByIdOrThrow(userId, input.catId, tx);
+
+    if (input.accessoryId) {
+      await this.userAccessoryService.findOwnedByIdOrThrow(
+        userId,
+        input.accessoryId,
+        tx,
+      );
+    }
   }
 }
