@@ -5,7 +5,7 @@ enum Currency {
 enum CoinTransactionType {
   deposit
   // reward
-  // purchase
+  purchase
   refund
   adjustment
 }
@@ -19,8 +19,9 @@ model CoinTransaction {
   note      String?
   createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  user    UserProfile @relation(fields: [userId], references: [id], onDelete: Restrict)
-  payment Payment?    @relation(fields: [paymentId, userId], references: [id, userId], onDelete: Restrict)
+  user     UserProfile @relation(fields: [userId], references: [id], onDelete: Restrict)
+  payment  Payment?    @relation(fields: [paymentId, userId], references: [id, userId], onDelete: Restrict)
+  purchase Purchase?
 
   @@unique([paymentId, type])
   @@index([userId, createdAt(sort: Desc)])

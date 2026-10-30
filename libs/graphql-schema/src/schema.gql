@@ -118,6 +118,7 @@ type CoinTransaction {
 enum CoinTransactionType {
   adjustment
   deposit
+  purchase
   refund
 }
 

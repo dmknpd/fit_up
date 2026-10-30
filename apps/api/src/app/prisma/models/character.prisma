@@ -25,6 +25,7 @@ model Cat {
 
   characters Character[]
   userCats   UserCat[]
+  purchases  Purchase[]
 
   @@unique([name], where: raw("deleted_at IS NULL"))
   @@unique([isDefault], where: raw("is_default"))
@@ -42,6 +43,7 @@ model Accessory {
 
   characters      Character[]
   userAccessories UserAccessory[]
+  purchases       Purchase[]
 
   @@unique([name], where: raw("deleted_at IS NULL"))
   @@map("accessories")

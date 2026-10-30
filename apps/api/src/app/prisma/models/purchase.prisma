@@ -1,0 +1,25 @@
+enum PurchaseItemType {
+  cat
+  accessory
+}
+
+model Purchase {
+  id                String            @id @default(uuid()) @db.Uuid
+  userId            String            @map("user_id") @db.Uuid
+  itemType          PurchaseItemType  @map("item_type")
+  catId             String?           @map("cat_id") @db.Uuid
+  accessoryId       String?           @map("accessory_id") @db.Uuid
+  price             Int
+  coinTransactionId String            @unique @map("coin_transaction_id") @db.Uuid
+  createdAt         DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user            UserProfile     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cat             Cat?            @relation(fields: [catId], references: [id], onDelete: Restrict)
+  accessory       Accessory?      @relation(fields: [accessoryId], references: [id], onDelete: Restrict)
+  coinTransaction CoinTransaction @relation(fields: [coinTransactionId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, catId])
+  @@unique([userId, accessoryId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("purchases")
+}
