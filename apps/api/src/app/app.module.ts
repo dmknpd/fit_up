@@ -12,6 +12,7 @@ import { ExercisesModule } from './exercise/exercise.module';
 import { NotificationModule } from './notification/notification.module';
 import { PaymentModule } from './payment/payment.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { PurchaseModule } from './purchase/purchase.module';
 import { QueueModule } from './queue/queue.module';
 import { QuestModule } from './quest/quest.module';
 import { UserModule } from './user/user.module';
@@ -37,6 +38,7 @@ import { AppCacheModule } from './cache/cache.module';
     XpModule,
     CoinModule,
     PaymentModule,
+    PurchaseModule,
   ],
   controllers: [],
   providers: [{ provide: APP_FILTER, useClass: PrismaExceptionFilter }],

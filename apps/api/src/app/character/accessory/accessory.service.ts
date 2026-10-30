@@ -61,8 +61,10 @@ export class AccessoryService {
     });
   }
 
-  async findByIdOrThrow(id: string) {
-    const accessory = await this.prisma.accessory.findUnique({
+  async findByIdOrThrow(id: string, tx?: Prisma.TransactionClient) {
+    const db = tx ?? this.prisma;
+
+    const accessory = await db.accessory.findUnique({
       where: { id, deletedAt: null },
     });
 

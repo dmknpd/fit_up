@@ -127,6 +127,16 @@ describe('CatService', () => {
         NotFoundException,
       );
     });
+
+    it('resolves the query through the given transaction client', async () => {
+      const tx = mockDeep<Prisma.TransactionClient>();
+      tx.cat.findUnique.mockResolvedValue(catRow);
+
+      await expect(service.findByIdOrThrow('c-1', tx)).resolves.toEqual(catRow);
+
+      expect(tx.cat.findUnique).toHaveBeenCalled();
+      expect(prisma.cat.findUnique).not.toHaveBeenCalled();
+    });
   });
 
   describe('findDefaultOrThrow', () => {

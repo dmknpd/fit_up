@@ -66,8 +66,10 @@ export class CatService {
     });
   }
 
-  async findByIdOrThrow(id: string) {
-    const cat = await this.prisma.cat.findUnique({
+  async findByIdOrThrow(id: string, tx?: Prisma.TransactionClient) {
+    const db = tx ?? this.prisma;
+
+    const cat = await db.cat.findUnique({
       where: { id, deletedAt: null },
     });
 

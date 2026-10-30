@@ -21,6 +21,12 @@ import { CharacterService } from './character.service';
     UserCatService,
     UserAccessoryService,
   ],
-  exports: [CharacterService, UserCatService, UserAccessoryService],
+  exports: [
+    CharacterService,
+    CatService,
+    AccessoryService,
+    UserCatService,
+    UserAccessoryService,
+  ],
 })
 export class CharacterModule {}

@@ -1,4 +1,4 @@
-import { ForbiddenException } from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
@@ -111,6 +111,41 @@ describe('UserAccessoryService', () => {
         skipDuplicates: true,
       });
       expect(prisma.userAccessory.createMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('claim', () => {
+    const ownership = { id: 'ua-1', userId: 'u-1', accessoryId: 'a-1' };
+
+    const tx = mockDeep<Prisma.TransactionClient>();
+
+    beforeEach(() => {
+      mockReset(tx);
+    });
+
+    it('creates the ownership inside the given transaction', async () => {
+      tx.userAccessory.findFirst.mockResolvedValue(null);
+      tx.userAccessory.create.mockResolvedValue(ownership as never);
+
+      await expect(service.claim('u-1', 'a-1', tx)).resolves.toEqual(ownership);
+
+      expect(tx.userAccessory.findFirst).toHaveBeenCalledWith({
+        where: { userId: 'u-1', accessoryId: 'a-1' },
+        select: { id: true },
+      });
+      expect(tx.userAccessory.create).toHaveBeenCalledWith({
+        data: { userId: 'u-1', accessoryId: 'a-1' },
+      });
+    });
+
+    it('fails instead of skipping the insert when the accessory is already owned', async () => {
+      tx.userAccessory.findFirst.mockResolvedValue({ id: 'ua-1' } as never);
+
+      await expect(service.claim('u-1', 'a-1', tx)).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+
+      expect(tx.userAccessory.create).not.toHaveBeenCalled();
     });
   });
 });

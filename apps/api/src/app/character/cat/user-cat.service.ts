@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { Prisma } from '../../prisma/generated/client';
 
@@ -52,5 +56,20 @@ export class UserCatService {
       data: [{ userId, catId }],
       skipDuplicates: true,
     });
+  }
+
+  async claim(userId: string, catId: string, tx: Prisma.TransactionClient) {
+    const owned = await tx.userCat.findFirst({
+      where: { userId, catId },
+      select: { id: true },
+    });
+
+    if (owned) {
+      throw new ConflictException(
+        `Cat "${catId}" is already owned by the user`,
+      );
+    }
+
+    return tx.userCat.create({ data: { userId, catId } });
   }
 }

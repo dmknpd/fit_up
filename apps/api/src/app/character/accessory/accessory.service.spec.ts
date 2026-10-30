@@ -2,6 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import type { Prisma } from '../../prisma/generated/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { mockCacheService } from '../../cache/cache.testing';
 import {
@@ -122,6 +123,18 @@ describe('AccessoryService', () => {
       await expect(service.findByIdOrThrow('a-1')).rejects.toBeInstanceOf(
         NotFoundException,
       );
+    });
+
+    it('resolves the query through the given transaction client', async () => {
+      const tx = mockDeep<Prisma.TransactionClient>();
+      tx.accessory.findUnique.mockResolvedValue(accessoryRow);
+
+      await expect(service.findByIdOrThrow('a-1', tx)).resolves.toEqual(
+        accessoryRow,
+      );
+
+      expect(tx.accessory.findUnique).toHaveBeenCalled();
+      expect(prisma.accessory.findUnique).not.toHaveBeenCalled();
     });
   });
 

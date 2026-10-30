@@ -1,4 +1,4 @@
-import { ForbiddenException } from '@nestjs/common';
+import { ConflictException, ForbiddenException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
@@ -95,6 +95,41 @@ describe('UserCatService', () => {
         skipDuplicates: true,
       });
       expect(prisma.userCat.createMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('claim', () => {
+    const ownership = { id: 'uc-1', userId: 'u-1', catId: 'c-1' };
+
+    const tx = mockDeep<Prisma.TransactionClient>();
+
+    beforeEach(() => {
+      mockReset(tx);
+    });
+
+    it('creates the ownership inside the given transaction', async () => {
+      tx.userCat.findFirst.mockResolvedValue(null);
+      tx.userCat.create.mockResolvedValue(ownership as never);
+
+      await expect(service.claim('u-1', 'c-1', tx)).resolves.toEqual(ownership);
+
+      expect(tx.userCat.findFirst).toHaveBeenCalledWith({
+        where: { userId: 'u-1', catId: 'c-1' },
+        select: { id: true },
+      });
+      expect(tx.userCat.create).toHaveBeenCalledWith({
+        data: { userId: 'u-1', catId: 'c-1' },
+      });
+    });
+
+    it('fails instead of skipping the insert when the cat is already owned', async () => {
+      tx.userCat.findFirst.mockResolvedValue({ id: 'uc-1' } as never);
+
+      await expect(service.claim('u-1', 'c-1', tx)).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+
+      expect(tx.userCat.create).not.toHaveBeenCalled();
     });
   });
 });

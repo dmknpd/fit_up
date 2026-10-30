@@ -22,6 +22,11 @@ type AccessoryOption {
   name: String!
 }
 
+type AccessoryPurchaseResult {
+  accessory: Accessory!
+  balance: Int!
+}
+
 input AdjustUserCoinsInput {
   amount: Int!
   note: String!
@@ -61,6 +66,11 @@ type CatOption {
   id: String!
   imgPath: String!
   name: String!
+}
+
+type CatPurchaseResult {
+  balance: Int!
+  cat: Cat!
 }
 
 type CatsPage {
@@ -324,6 +334,8 @@ type Mutation {
   markNotificationAsRead(id: String!): Notification!
   markNotificationsAsRead(ids: [String!]!): [Notification!]!
   onboard(input: OnboardInput!): OnboardResult!
+  purchaseAccessory(accessoryId: ID!): AccessoryPurchaseResult!
+  purchaseCat(catId: ID!): CatPurchaseResult!
   setDefaultCat(id: String!): Cat!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
   updateAccessory(input: UpdateAccessoryInput!): Accessory!
@@ -353,6 +365,7 @@ type Notification {
 enum NotificationType {
   coin_adjustment
   coin_deposit
+  coin_purchase
   coin_refund
   quest_completed
   workout_session_completed
