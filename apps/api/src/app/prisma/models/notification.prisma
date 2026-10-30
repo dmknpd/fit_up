@@ -4,6 +4,7 @@ enum NotificationType {
   coin_deposit
   coin_refund
   coin_adjustment
+  coin_spend
 }
 
 model Notification {

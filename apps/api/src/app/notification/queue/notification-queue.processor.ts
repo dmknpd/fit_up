@@ -26,6 +26,8 @@ export class NotificationQueueProcessor extends WorkerHost {
         return this.notificationService.coinRefund(job.data);
       case NotificationJob.CoinAdjustment:
         return this.notificationService.coinAdjustment(job.data);
+      case NotificationJob.CoinSpend:
+        return this.notificationService.coinSpend(job.data);
       default:
         throw new Error(`Unknown job "${name}" on "${NOTIFICATION_QUEUE}"`);
     }

@@ -13,6 +13,7 @@ import type {
   CatPurchaseResult,
 } from './purchase.model';
 import type { BuyItemParams } from './purchase.types';
+import { NotificationQueueService } from '../queue/notification/notification-queue.service';
 
 @Injectable()
 export class PurchaseService {
@@ -24,6 +25,7 @@ export class PurchaseService {
     private readonly profileService: ProfileService,
     private readonly userCatService: UserCatService,
     private readonly userAccessoryService: UserAccessoryService,
+    private readonly notificationQueue: NotificationQueueService,
   ) {}
 
   async purchaseCat(userId: string, catId: string): Promise<CatPurchaseResult> {
@@ -37,6 +39,13 @@ export class PurchaseService {
       });
 
       return { balance, cat };
+    });
+
+    // Enqueued only after the commit: a rollback must not notify about coins that never left.
+    await this.notificationQueue.coinSpend({
+      userId,
+      name: cat.name,
+      price: cat.price,
     });
 
     return { balance, cat };
@@ -62,6 +71,13 @@ export class PurchaseService {
         return { balance, accessory };
       },
     );
+
+    // Enqueued only after the commit: a rollback must not notify about coins that never left.
+    await this.notificationQueue.coinSpend({
+      userId,
+      name: accessory.name,
+      price: accessory.price,
+    });
 
     return { balance, accessory };
   }

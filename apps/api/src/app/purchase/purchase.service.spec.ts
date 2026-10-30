@@ -14,6 +14,7 @@ import { CoinTransactionService } from '../coin/coin-transaction/coin-transactio
 import type { Prisma } from '../prisma/generated/client';
 import { PurchaseItemType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationQueueService } from '../queue/notification/notification-queue.service';
 import { ProfileService } from '../user/profile/profile.service';
 import { PurchaseService } from './purchase.service';
 
@@ -28,6 +29,7 @@ describe('PurchaseService', () => {
   const profileService = mockDeep<ProfileService>();
   const userCatService = mockDeep<UserCatService>();
   const userAccessoryService = mockDeep<UserAccessoryService>();
+  const notificationQueue = mockDeep<NotificationQueueService>();
 
   const cat = {
     id: 'c-1',
@@ -59,6 +61,7 @@ describe('PurchaseService', () => {
     mockReset(profileService);
     mockReset(userCatService);
     mockReset(userAccessoryService);
+    mockReset(notificationQueue);
 
     prisma.$transaction.mockImplementation((fn) =>
       (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
@@ -72,6 +75,7 @@ describe('PurchaseService', () => {
       profileService,
       userCatService,
       userAccessoryService,
+      notificationQueue,
     );
   });
 
@@ -109,6 +113,19 @@ describe('PurchaseService', () => {
       });
     });
 
+    it('notifies about the purchase only after the transaction commits', async () => {
+      await service.purchaseCat('u-1', 'c-1');
+
+      expect(notificationQueue.coinSpend).toHaveBeenCalledWith({
+        userId: 'u-1',
+        name: 'theodore',
+        price: 150,
+      });
+      expect(
+        notificationQueue.coinSpend.mock.invocationCallOrder[0],
+      ).toBeGreaterThan(prisma.$transaction.mock.invocationCallOrder[0]);
+    });
+
     it('throws when the cat does not exist', async () => {
       catService.findByIdOrThrow.mockRejectedValue(
         new NotFoundException('Cat with id "c-404" not found'),
@@ -119,6 +136,7 @@ describe('PurchaseService', () => {
       );
 
       expect(coinTransactionService.createPurchase).not.toHaveBeenCalled();
+      expect(notificationQueue.coinSpend).not.toHaveBeenCalled();
     });
 
     it('refuses items without a price', async () => {
@@ -140,9 +158,10 @@ describe('PurchaseService', () => {
       );
 
       expect(coinTransactionService.createPurchase).not.toHaveBeenCalled();
+      expect(notificationQueue.coinSpend).not.toHaveBeenCalled();
     });
 
-    it('propagates an insufficient balance', async () => {
+    it('propagates an insufficient balance and skips the notification', async () => {
       coinTransactionService.createPurchase.mockRejectedValue(
         new BadRequestException('Insufficient balance'),
       );
@@ -152,6 +171,7 @@ describe('PurchaseService', () => {
       );
 
       expect(tx.purchase.create).not.toHaveBeenCalled();
+      expect(notificationQueue.coinSpend).not.toHaveBeenCalled();
     });
   });
 
@@ -186,6 +206,11 @@ describe('PurchaseService', () => {
           price: 80,
           coinTransactionId: 'ct-2',
         },
+      });
+      expect(notificationQueue.coinSpend).toHaveBeenCalledWith({
+        userId: 'u-1',
+        name: 'bow tie',
+        price: 80,
       });
     });
 

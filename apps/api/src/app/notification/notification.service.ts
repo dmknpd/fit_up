@@ -6,6 +6,7 @@ import { WORKOUT_COMPLETION_CONTENT } from './notification.constants';
 import type {
   CoinAdjustmentNotification,
   CoinNotification,
+  CoinSpendNotification,
   CreateNotificationParams,
   QuestCompletedNotification,
   WorkoutSessionCompletedNotification,
@@ -70,6 +71,15 @@ export class NotificationService {
       type: NotificationType.coin_adjustment,
       title: 'Coins adjusted',
       message: `"${note}" — ${sign}${amount} coins ${direction} your balance`,
+    });
+  }
+
+  coinSpend({ userId, name, price }: CoinSpendNotification) {
+    return this.create({
+      userId,
+      type: NotificationType.coin_spend,
+      title: 'Purchase complete',
+      message: `"${name}" — -${price} coins from your balance`,
     });
   }
 

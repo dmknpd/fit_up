@@ -19,6 +19,12 @@ export interface CoinAdjustmentNotification {
   note: string;
 }
 
+export interface CoinSpendNotification {
+  userId: string;
+  name: string;
+  price: number;
+}
+
 export type NotifiedWorkoutStatus = Exclude<
   WorkoutSessionStatus,
   'active' | 'aborted'
