@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import type { Prisma } from '../prisma/generated/client';
 import { CatService } from './cat/cat.service';
+import { UserCatService } from './cat/user-cat.service';
 import { CreateCharacterInput, UpdateCharacterInput } from './character.input';
 
 export const characterSelect = {
@@ -18,6 +19,7 @@ export class CharacterService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly catService: CatService,
+    private readonly userCatService: UserCatService,
   ) {}
 
   async findByUserId(userId: string) {
@@ -37,7 +39,7 @@ export class CharacterService {
     return character;
   }
 
-  async create(
+  private async create(
     userId: string,
     input: CreateCharacterInput,
     tx?: Prisma.TransactionClient,
@@ -52,6 +54,8 @@ export class CharacterService {
 
   async createDefault(userId: string, tx?: Prisma.TransactionClient) {
     const cat = await this.catService.findDefaultOrThrow(tx);
+
+    await this.userCatService.grant(userId, cat.id, tx);
 
     return this.create(userId, { catId: cat.id, accessoryId: null }, tx);
   }
