@@ -8,7 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import type { CoinTransactionListItem_CoinTransactionFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
-import { formatDateTime, formatNumber, cn } from '@/lib/utils';
+import { formatNumber, cn } from '@/lib/utils';
 import {
   CoinTransactionTypeIcon,
   coinTransactionTypeConfig,

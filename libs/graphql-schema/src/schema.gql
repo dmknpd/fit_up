@@ -432,9 +432,7 @@ type ProfilesPage {
 
 type Query {
   accessories(limit: Int! = 12, page: Int! = 1): AccessoriesPage!
-  accessoryOptions: [AccessoryOption!]!
   activeWorkoutSession: WorkoutSession
-  catOptions: [CatOption!]!
   cats(limit: Int! = 12, page: Int! = 1): CatsPage!
   character: Character!
   characterOptions: CharacterOptions!

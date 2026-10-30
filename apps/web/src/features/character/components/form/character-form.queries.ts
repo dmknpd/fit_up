@@ -18,15 +18,17 @@ export const CharacterPreview_Character = graphql(`
 
 export const CharacterBuilderQuery = graphql(`
   query CharacterBuilder {
-    catOptions {
-      id
-      name
-      imgPath
-    }
-    accessoryOptions {
-      id
-      name
-      imgPath
+    characterOptions {
+      cats {
+        id
+        name
+        imgPath
+      }
+      accessories {
+        id
+        name
+        imgPath
+      }
     }
     character {
       ...CharacterPreview_Character
