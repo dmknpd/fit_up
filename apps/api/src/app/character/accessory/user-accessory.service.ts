@@ -1,0 +1,64 @@
+import { ForbiddenException, Injectable } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import type { Prisma } from '../../prisma/generated/client';
+
+export const ownedAccessorySelect = {
+  id: true,
+  name: true,
+  imgPath: true,
+} satisfies Prisma.AccessorySelect;
+
+export type OwnedAccessory = Prisma.AccessoryGetPayload<{
+  select: typeof ownedAccessorySelect;
+}>;
+
+@Injectable()
+export class UserAccessoryService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAllOwned(userId: string, tx?: Prisma.TransactionClient) {
+    const db = tx ?? this.prisma;
+
+    const rows = await db.userAccessory.findMany({
+      where: { userId },
+      orderBy: { accessory: { name: 'asc' } },
+      select: { accessory: { select: ownedAccessorySelect } },
+    });
+
+    return rows.map(({ accessory }) => accessory);
+  }
+
+  async findOwnedByIdOrThrow(
+    userId: string,
+    accessoryId: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<OwnedAccessory> {
+    const db = tx ?? this.prisma;
+
+    const owned = await db.userAccessory.findFirst({
+      where: { userId, accessoryId },
+      select: { accessory: { select: ownedAccessorySelect } },
+    });
+
+    if (!owned) {
+      throw new ForbiddenException(
+        `Accessory "${accessoryId}" is not owned by the user`,
+      );
+    }
+
+    return owned.accessory;
+  }
+
+  async grant(
+    userId: string,
+    accessoryId: string,
+    tx?: Prisma.TransactionClient,
+  ) {
+    const db = tx ?? this.prisma;
+
+    await db.userAccessory.createMany({
+      data: [{ userId, accessoryId }],
+      skipDuplicates: true,
+    });
+  }
+}

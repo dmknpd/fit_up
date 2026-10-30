@@ -2,8 +2,10 @@ import { Module } from '@nestjs/common';
 import { XpModule } from '../xp/xp.module';
 import { AccessoryResolver } from './accessory/accessory.resolver';
 import { AccessoryService } from './accessory/accessory.service';
+import { UserAccessoryService } from './accessory/user-accessory.service';
 import { CatResolver } from './cat/cat.resolver';
 import { CatService } from './cat/cat.service';
+import { UserCatService } from './cat/user-cat.service';
 import { CharacterResolver } from './character.resolver';
 import { CharacterService } from './character.service';
 
@@ -16,7 +18,9 @@ import { CharacterService } from './character.service';
     CatService,
     AccessoryResolver,
     AccessoryService,
+    UserCatService,
+    UserAccessoryService,
   ],
-  exports: [CharacterService],
+  exports: [CharacterService, UserCatService, UserAccessoryService],
 })
 export class CharacterModule {}
