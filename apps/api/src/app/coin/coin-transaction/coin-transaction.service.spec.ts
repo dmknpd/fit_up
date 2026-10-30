@@ -190,6 +190,67 @@ describe('CoinTransactionService', () => {
     });
   });
 
+  describe('createPurchase', () => {
+    const purchaseRow = {
+      ...transactionRow,
+      amount: -150,
+      type: CoinTransactionType.purchase,
+      paymentId: null,
+      note: null,
+    };
+
+    it('creates a purchase transaction and debits the balance inside the given transaction', async () => {
+      tx.coinTransaction.create.mockResolvedValue(purchaseRow);
+
+      await expect(
+        service.createPurchase({ userId: 'u-1', amount: -150 }, tx),
+      ).resolves.toEqual(purchaseRow);
+
+      expect(tx.coinTransaction.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          amount: -150,
+          type: CoinTransactionType.purchase,
+          paymentId: null,
+          note: null,
+        },
+      });
+      expect(profileService.updateBalance).toHaveBeenCalledWith(
+        'u-1',
+        -150,
+        tx,
+        false,
+      );
+    });
+
+    it('rejects a non-negative amount before touching the transaction', async () => {
+      await expect(
+        service.createPurchase({ userId: 'u-1', amount: 10 }, tx),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.coinTransaction.create).not.toHaveBeenCalled();
+    });
+
+    it('rejects a non-integer amount', async () => {
+      await expect(
+        service.createPurchase({ userId: 'u-1', amount: -2.5 }, tx),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.coinTransaction.create).not.toHaveBeenCalled();
+    });
+
+    it('propagates insufficient balance so the caller can roll back', async () => {
+      tx.coinTransaction.create.mockResolvedValue(purchaseRow);
+      profileService.updateBalance.mockRejectedValue(
+        new BadRequestException('Insufficient balance'),
+      );
+
+      await expect(
+        service.createPurchase({ userId: 'u-1', amount: -150 }, tx),
+      ).rejects.toThrow('Insufficient balance');
+    });
+  });
+
   describe('createAdjustment', () => {
     const adjustmentRow = {
       ...transactionRow,

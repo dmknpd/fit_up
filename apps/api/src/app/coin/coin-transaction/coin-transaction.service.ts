@@ -9,6 +9,7 @@ import type {
   CreateAdjustmentInput,
   CreateCoinTransactionInput,
   CreatePaymentCoinTransactionInput,
+  CreatePurchaseCoinTransactionInput,
 } from './coin-transaction.types';
 
 @Injectable()
@@ -40,6 +41,22 @@ export class CoinTransactionService {
     }
 
     return this.create({ ...input, type: CoinTransactionType.refund }, tx);
+  }
+
+  async createPurchase(
+    input: CreatePurchaseCoinTransactionInput,
+    tx: Prisma.TransactionClient,
+  ) {
+    if (!Number.isInteger(input.amount) || input.amount >= 0) {
+      throw new BadRequestException(
+        'Purchase amount must be a negative integer',
+      );
+    }
+
+    return this.create(
+      { ...input, type: CoinTransactionType.purchase, paymentId: null },
+      tx,
+    );
   }
 
   async createAdjustment(

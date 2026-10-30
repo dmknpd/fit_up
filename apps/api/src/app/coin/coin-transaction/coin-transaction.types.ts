@@ -14,6 +14,11 @@ export interface CreatePaymentCoinTransactionInput {
   paymentId: string;
 }
 
+export interface CreatePurchaseCoinTransactionInput {
+  userId: string;
+  amount: number;
+}
+
 export interface CreateAdjustmentInput {
   userId: string;
   amount: number;
