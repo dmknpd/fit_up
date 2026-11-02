@@ -11,6 +11,7 @@ type Accessory {
   createdAt: DateTime!
   id: String!
   imgPath: String!
+  isOwned: Boolean!
   name: String!
   price: Int!
   updatedAt: DateTime!
@@ -57,6 +58,7 @@ type Cat {
   id: String!
   imgPath: String!
   isDefault: Boolean!
+  isOwned: Boolean!
   name: String!
   price: Int!
   updatedAt: DateTime!

@@ -18,6 +18,9 @@ export class Cat {
   @Field()
   isDefault!: boolean;
 
+  @Field(() => Boolean, { nullable: false })
+  isOwned?: boolean;
+
   @Field()
   createdAt!: Date;
 

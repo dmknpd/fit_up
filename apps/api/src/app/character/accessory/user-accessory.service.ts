@@ -32,6 +32,22 @@ export class UserAccessoryService {
     return rows.map(({ accessory }) => accessory);
   }
 
+  async findOwnedIds(
+    userId: string,
+    accessoryIds: string[],
+  ): Promise<string[]> {
+    if (accessoryIds.length === 0) {
+      return [];
+    }
+
+    const rows = await this.prisma.userAccessory.findMany({
+      where: { userId, accessoryId: { in: accessoryIds } },
+      select: { accessoryId: true },
+    });
+
+    return rows.map(({ accessoryId }) => accessoryId);
+  }
+
   async findOwnedByIdOrThrow(
     userId: string,
     accessoryId: string,

@@ -42,6 +42,27 @@ describe('UserCatService', () => {
     });
   });
 
+  describe('findOwnedIds', () => {
+    it('returns only the requested cat ids the user owns', async () => {
+      prisma.userCat.findMany.mockResolvedValue([{ catId: 'c-2' }] as never);
+
+      await expect(
+        service.findOwnedIds('u-1', ['c-1', 'c-2']),
+      ).resolves.toEqual(['c-2']);
+
+      expect(prisma.userCat.findMany).toHaveBeenCalledWith({
+        where: { userId: 'u-1', catId: { in: ['c-1', 'c-2'] } },
+        select: { catId: true },
+      });
+    });
+
+    it('skips the query when no ids are requested', async () => {
+      await expect(service.findOwnedIds('u-1', [])).resolves.toEqual([]);
+
+      expect(prisma.userCat.findMany).not.toHaveBeenCalled();
+    });
+  });
+
   describe('findOwnedByIdOrThrow', () => {
     it('returns the owned cat', async () => {
       prisma.userCat.findFirst.mockResolvedValue({ cat: catOption } as never);

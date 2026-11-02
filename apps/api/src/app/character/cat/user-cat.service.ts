@@ -30,6 +30,19 @@ export class UserCatService {
     return rows.map(({ cat }) => cat);
   }
 
+  async findOwnedIds(userId: string, catIds: string[]): Promise<string[]> {
+    if (catIds.length === 0) {
+      return [];
+    }
+
+    const rows = await this.prisma.userCat.findMany({
+      where: { userId, catId: { in: catIds } },
+      select: { catId: true },
+    });
+
+    return rows.map(({ catId }) => catId);
+  }
+
   async findOwnedByIdOrThrow(
     userId: string,
     catId: string,

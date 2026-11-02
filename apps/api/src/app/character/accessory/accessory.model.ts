@@ -15,6 +15,9 @@ export class Accessory {
   @Field(() => Int)
   price!: number;
 
+  @Field(() => Boolean, { nullable: false })
+  isOwned?: boolean;
+
   @Field()
   createdAt!: Date;
 

@@ -51,6 +51,29 @@ describe('UserAccessoryService', () => {
     });
   });
 
+  describe('findOwnedIds', () => {
+    it('returns only the requested accessory ids the user owns', async () => {
+      prisma.userAccessory.findMany.mockResolvedValue([
+        { accessoryId: 'a-2' },
+      ] as never);
+
+      await expect(
+        service.findOwnedIds('u-1', ['a-1', 'a-2']),
+      ).resolves.toEqual(['a-2']);
+
+      expect(prisma.userAccessory.findMany).toHaveBeenCalledWith({
+        where: { userId: 'u-1', accessoryId: { in: ['a-1', 'a-2'] } },
+        select: { accessoryId: true },
+      });
+    });
+
+    it('skips the query when no ids are requested', async () => {
+      await expect(service.findOwnedIds('u-1', [])).resolves.toEqual([]);
+
+      expect(prisma.userAccessory.findMany).not.toHaveBeenCalled();
+    });
+  });
+
   describe('findOwnedByIdOrThrow', () => {
     it('returns the owned accessory', async () => {
       prisma.userAccessory.findFirst.mockResolvedValue({
