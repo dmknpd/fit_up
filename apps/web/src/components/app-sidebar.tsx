@@ -10,6 +10,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import { logout } from '@/features/auth/actions/auth';
 import { UnreadNotificationsBadge } from '@/features/notification/components/unread-notifications-badge';
@@ -30,7 +31,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ComponentType } from 'react';
+import { useEffect, type ComponentType } from 'react';
 import { NavLink } from './atoms/NavLink';
 
 type NavItem = {
@@ -73,6 +74,11 @@ function getActiveHref(pathname: string) {
 export function AppSidebar() {
   const pathname = usePathname();
   const activeHref = getActiveHref(pathname);
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  useEffect(() => {
+    if (isMobile) setOpenMobile(false);
+  }, [pathname, isMobile, setOpenMobile]);
 
   return (
     <Sidebar collapsible="icon">
