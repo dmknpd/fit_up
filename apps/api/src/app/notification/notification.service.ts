@@ -79,7 +79,10 @@ export class NotificationService {
       userId,
       type: NotificationType.coin_spend,
       title: 'Purchase complete',
-      message: `"${name}" — -${price} coins from your balance`,
+      message:
+        price > 0
+          ? `"${name}" — -${price} coins from your balance`
+          : `"${name}" added to your collection for free`,
     });
   }
 

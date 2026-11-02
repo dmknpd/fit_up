@@ -123,6 +123,7 @@ type CoinTransaction {
   id: ID!
   note: String
   paymentId: ID
+  purchase: Purchase
   type: CoinTransactionType!
   userId: ID!
 }
@@ -444,6 +445,19 @@ type Profile {
 type ProfilesPage {
   items: [Profile!]!
   pagination: Pagination!
+}
+
+type Purchase {
+  accessory: Accessory
+  cat: Cat
+  createdAt: DateTime!
+  itemType: PurchaseItemType!
+  price: Int!
+}
+
+enum PurchaseItemType {
+  accessory
+  cat
 }
 
 type Query {

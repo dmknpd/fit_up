@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import type { Prisma } from '../../prisma/generated/client';
-import { CoinTransactionType } from '../../prisma/generated/enums';
+import {
+  CoinTransactionType,
+  PurchaseItemType,
+} from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ProfileService } from '../../user/profile/profile.service';
 import { CoinTransactionService } from './coin-transaction.service';
@@ -54,9 +57,50 @@ describe('CoinTransactionService', () => {
         skip: 12,
         take: 12,
         orderBy: { createdAt: 'desc' },
+        include: { purchase: { include: { cat: true, accessory: true } } },
       });
       expect(prisma.coinTransaction.count).toHaveBeenCalledWith({
         where: { userId: 'u-1' },
+      });
+    });
+
+    it('returns the purchase details attached to purchase transactions', async () => {
+      const cat = {
+        id: 'cat-1',
+        name: 'Barsik',
+        imgPath: 'cats/barsik.png',
+        price: 150,
+        isDefault: false,
+        createdAt: new Date('2026-01-01T00:00:00Z'),
+        updatedAt: new Date('2026-01-01T00:00:00Z'),
+      };
+      const purchaseRow = {
+        ...transactionRow,
+        amount: -150,
+        type: CoinTransactionType.purchase,
+        paymentId: null,
+        purchase: {
+          id: 'pu-1',
+          userId: 'u-1',
+          itemType: PurchaseItemType.cat,
+          catId: 'cat-1',
+          accessoryId: null,
+          price: 150,
+          coinTransactionId: 'ct-1',
+          createdAt: new Date('2026-01-15T10:00:00Z'),
+          cat,
+          accessory: null,
+        },
+      };
+
+      prisma.coinTransaction.findMany.mockResolvedValue([purchaseRow]);
+      prisma.coinTransaction.count.mockResolvedValue(1);
+
+      await expect(
+        service.findPaginated('u-1', { page: 1, limit: 12 }),
+      ).resolves.toEqual({
+        items: [purchaseRow],
+        pagination: { page: 1, limit: 12, totalCount: 1, totalPages: 1 },
       });
     });
 

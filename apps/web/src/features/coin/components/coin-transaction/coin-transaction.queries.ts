@@ -10,6 +10,17 @@ export const CoinTransactionListItem_CoinTransaction = graphql(`
     createdAt
     paymentId
     note
+    purchase {
+      itemType
+      cat {
+        id
+        name
+      }
+      accessory {
+        id
+        name
+      }
+    }
   }
 `);
 

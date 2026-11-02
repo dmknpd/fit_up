@@ -105,6 +105,7 @@ export class CoinTransactionService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
+        include: { purchase: { include: { cat: true, accessory: true } } },
       }),
       this.prisma.coinTransaction.count({ where: { userId } }),
     ]);
