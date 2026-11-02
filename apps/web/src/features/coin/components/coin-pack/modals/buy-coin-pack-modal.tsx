@@ -43,8 +43,11 @@ export const BuyCoinPackModal = ({
       }
 
       window.location.assign(checkoutUrl);
-    } catch {
-      toast.error('Failed to start checkout');
+    } catch (error) {
+      toast.error(
+        'Failed to start checkout',
+        error instanceof Error ? error.message : undefined,
+      );
     }
   };
 

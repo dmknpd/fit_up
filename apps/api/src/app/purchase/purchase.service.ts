@@ -86,7 +86,7 @@ export class PurchaseService {
     tx: Prisma.TransactionClient,
     { userId, item, itemType }: BuyItemParams,
   ): Promise<number> {
-    if (!Number.isInteger(item.price) || item.price <= 0) {
+    if (!Number.isInteger(item.price) || item.price < 0) {
       throw new BadRequestException(`"${item.name}" is not for sale`);
     }
 

@@ -8,12 +8,14 @@ import {
   Card,
   CardAction,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { formatDate, formatNumber } from '@/lib/utils';
 import { getPublicImageUrl } from '@/lib/supabase/storage';
 import type { CatListItem_CatFragment } from '@/lib/graphql/__generated__/graphql';
+import { BuyCatModal } from '../modals/buy-cat-modal';
 import { DeleteCatModal } from '../modals/delete-cat-modal';
 import { UpdateCatModal } from '../modals/update-cat-modal';
 import { AdminOnly } from '@/lib/auth/auth-context';
@@ -82,6 +84,32 @@ export function CatListItem({ cat }: CatListItemProps) {
             </CardAction>
           </AdminOnly>
         </CardHeader>
+
+        <CardFooter className="mt-auto">
+          {cat.isOwned ? (
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              disabled
+            >
+              Owned
+            </Button>
+          ) : (
+            <BuyCatModal
+              cat={cat}
+              trigger={
+                <Button
+                  type="button"
+                  className="w-full"
+                  aria-label={`Buy ${cat.name}`}
+                >
+                  Buy
+                </Button>
+              }
+            />
+          )}
+        </CardFooter>
       </Card>
     </li>
   );

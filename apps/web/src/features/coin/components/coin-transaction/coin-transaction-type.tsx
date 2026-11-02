@@ -1,6 +1,7 @@
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
+  ShoppingBagIcon,
   SlidersHorizontalIcon,
   type LucideIcon,
 } from 'lucide-react';
@@ -10,6 +11,7 @@ import type { CoinTransactionType } from '@/lib/graphql/__generated__/graphql';
 export const coinTransactionTypeConfig = {
   deposit: { label: 'Deposit', icon: ArrowDownLeftIcon },
   refund: { label: 'Refund', icon: ArrowUpRightIcon },
+  purchase: { label: 'Purchase', icon: ShoppingBagIcon },
   adjustment: { label: 'Adjustment', icon: SlidersHorizontalIcon },
 } satisfies Record<CoinTransactionType, { label: string; icon: LucideIcon }>;
 

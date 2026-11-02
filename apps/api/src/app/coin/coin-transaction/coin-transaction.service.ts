@@ -47,7 +47,7 @@ export class CoinTransactionService {
     input: CreatePurchaseCoinTransactionInput,
     tx: Prisma.TransactionClient,
   ) {
-    if (!Number.isInteger(input.amount) || input.amount >= 0) {
+    if (!Number.isInteger(input.amount) || input.amount > 0) {
       throw new BadRequestException(
         'Purchase amount must be a negative integer',
       );

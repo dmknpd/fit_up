@@ -8,12 +8,14 @@ import {
   Card,
   CardAction,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { formatDate, formatNumber } from '@/lib/utils';
 import { getPublicImageUrl } from '@/lib/supabase/storage';
 import type { AccessoryListItem_AccessoryFragment } from '@/lib/graphql/__generated__/graphql';
+import { BuyAccessoryModal } from '../modals/buy-accessory-modal';
 import { DeleteAccessoryModal } from '../modals/delete-accessory-modal';
 import { UpdateAccessoryModal } from '../modals/update-accessory-modal';
 import { AdminOnly } from '@/lib/auth/auth-context';
@@ -86,6 +88,32 @@ export function AccessoryListItem({ accessory }: AccessoryListItemProps) {
             </CardAction>
           </AdminOnly>
         </CardHeader>
+
+        <CardFooter className="mt-auto">
+          {accessory.isOwned ? (
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              disabled
+            >
+              Owned
+            </Button>
+          ) : (
+            <BuyAccessoryModal
+              accessory={accessory}
+              trigger={
+                <Button
+                  type="button"
+                  className="w-full"
+                  aria-label={`Buy ${accessory.name}`}
+                >
+                  Buy
+                </Button>
+              }
+            />
+          )}
+        </CardFooter>
       </Card>
     </li>
   );
