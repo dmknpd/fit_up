@@ -188,6 +188,17 @@ input CreateExerciseTypeInput {
   name: String!
 }
 
+input CreateLocationInput {
+  baseDuration: Int!
+  baseReward: Int!
+  description: String
+  name: String!
+  positionX: Float!
+  positionY: Float!
+  positionZ: Float!
+  requiredLevel: Int!
+}
+
 input CreateMuscleGroupInput {
   name: String!
 }
@@ -290,6 +301,22 @@ type ExercisesPage {
   pagination: Pagination!
 }
 
+type Location {
+  baseDuration: Int!
+  baseReward: Int!
+  createdAt: DateTime!
+  deletedAt: DateTime
+  description: String
+  id: ID!
+  name: String!
+  positionX: Float!
+  positionY: Float!
+  positionZ: Float!
+  requiredLevel: Int!
+  slug: String!
+  updatedAt: DateTime!
+}
+
 input LogWorkoutSetInput {
   durationSeconds: Float
   exerciseId: String!
@@ -317,6 +344,7 @@ type Mutation {
   createEquipment(input: CreateEquipmentInput!): Equipment!
   createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
+  createLocation(input: CreateLocationInput!): Location!
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
   createQuest(input: CreateQuestInput!): Quest!
   createQuestSlot(input: CreateQuestSlotInput!): QuestSlot!
@@ -329,6 +357,7 @@ type Mutation {
   deleteExercise(id: String!): Exercise!
   deleteExerciseType(id: String!): ExerciseType!
   deleteLastXpLevel: XpLevel!
+  deleteLocation(id: String!): Location!
   deleteMuscleGroup(id: String!): MuscleGroup!
   deleteQuest(id: String!): Quest!
   deleteQuestSlot(id: String!): QuestSlot!
@@ -350,6 +379,7 @@ type Mutation {
   updateEquipment(input: UpdateEquipmentInput!): Equipment!
   updateExercise(input: UpdateExerciseInput!): Exercise!
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
+  updateLocation(input: UpdateLocationInput!): Location!
   updateMuscleGroup(input: UpdateMuscleGroupInput!): MuscleGroup!
   updateProfile(input: UpdateProfileInput!): Profile!
   updateQuest(input: UpdateQuestInput!): Quest!
@@ -474,6 +504,8 @@ type Query {
   exerciseOptions: [ExerciseOption!]!
   exerciseTypes: [ExerciseType!]!
   exercises(limit: Int! = 12, page: Int! = 1): ExercisesPage!
+  location(slug: String!): Location!
+  locations: [Location!]!
   me: Profile
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
@@ -593,6 +625,18 @@ input UpdateExerciseInput {
 input UpdateExerciseTypeInput {
   id: ID!
   name: String!
+}
+
+input UpdateLocationInput {
+  baseDuration: Int!
+  baseReward: Int!
+  description: String
+  id: ID!
+  name: String!
+  positionX: Float!
+  positionY: Float!
+  positionZ: Float!
+  requiredLevel: Int!
 }
 
 input UpdateMuscleGroupInput {

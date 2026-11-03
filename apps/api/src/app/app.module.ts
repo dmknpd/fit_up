@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { PrismaExceptionFilter } from '../common/filter/prisma-exception.filter';
 
 import { AuthModule } from './auth/auth.module';
+import { CampaignModule } from './campaign/campaign.module';
 import { CharacterModule } from './character/character.module';
 import { CoinModule } from './coin/coin.module';
 import { GraphqlModule } from './graphql/graphql.module';
@@ -39,6 +40,7 @@ import { AppCacheModule } from './cache/cache.module';
     CoinModule,
     PaymentModule,
     PurchaseModule,
+    CampaignModule,
   ],
   controllers: [],
   providers: [{ provide: APP_FILTER, useClass: PrismaExceptionFilter }],

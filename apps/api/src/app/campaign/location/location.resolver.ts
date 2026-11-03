@@ -1,0 +1,41 @@
+import { UseGuards } from '@nestjs/common';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { GqlAdminGuard } from '../../auth/gql-admin.guard';
+import { GqlAuthGuard } from '../../auth/gql-auth.guard';
+import { CreateLocationInput, UpdateLocationInput } from './location.input';
+import { Location } from './location.model';
+import { LocationService } from './location.service';
+
+@Resolver(() => Location)
+@UseGuards(GqlAuthGuard)
+export class LocationResolver {
+  constructor(private readonly locationService: LocationService) {}
+
+  @Query(() => [Location])
+  locations() {
+    return this.locationService.findAll();
+  }
+
+  @Query(() => Location)
+  location(@Args('slug') slug: string) {
+    return this.locationService.findOneBySlug(slug);
+  }
+
+  @Mutation(() => Location)
+  @UseGuards(GqlAdminGuard)
+  createLocation(@Args('input') input: CreateLocationInput) {
+    return this.locationService.create(input);
+  }
+
+  @Mutation(() => Location)
+  @UseGuards(GqlAdminGuard)
+  updateLocation(@Args('input') input: UpdateLocationInput) {
+    return this.locationService.update(input);
+  }
+
+  @Mutation(() => Location)
+  @UseGuards(GqlAdminGuard)
+  deleteLocation(@Args('id') id: string) {
+    return this.locationService.delete(id);
+  }
+}
