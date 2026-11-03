@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import type { CoinTransactionListItem_CoinTransactionFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
-import { cn, formatNumber, humanize } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 import {
   CoinTransactionTypeIcon,
   coinTransactionTypeConfig,

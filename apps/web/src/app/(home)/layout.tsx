@@ -20,7 +20,7 @@ export default async function HomeLayout({
         <div className="flex min-w-0 flex-1 flex-col">
           <MobileTopbar />
           <main className="flex w-full flex-1 flex-col items-center p-4">
-            <div className="mx-auto w-full max-w-2xl lg:max-w-4xl">
+            <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col lg:max-w-4xl">
               {children}
             </div>
           </main>

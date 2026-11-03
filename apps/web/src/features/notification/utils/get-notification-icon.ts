@@ -12,6 +12,7 @@ export function getNotificationIcon(type: NotificationType): LucideIcon {
     case 'coin_deposit':
     case 'coin_refund':
     case 'coin_adjustment':
+    case 'coin_spend':
       return Coins;
     default:
       return Bell;

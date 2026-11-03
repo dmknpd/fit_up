@@ -16,7 +16,7 @@ export function PageWrapper({
   const { title, description } = pageMetadata;
 
   return (
-    <div className="space-y-4 py-4">
+    <div className="flex flex-1 flex-col space-y-4 py-4">
       <PageHeader title={title} description={description} actions={actions} />
       {children}
     </div>
