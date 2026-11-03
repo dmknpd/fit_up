@@ -16,6 +16,8 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
 type Documents = {
     "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    slug\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": typeof types.LocationForm_LocationFragmentDoc,
     "\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n": typeof types.CreateLocationDocument,
+    "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    positionX\n    positionY\n    positionZ\n  }\n": typeof types.LocationModel_LocationFragmentDoc,
+    "\n  query Locations {\n    locations {\n      ...LocationModel_Location\n    }\n  }\n": typeof types.LocationsDocument,
     "\n  fragment AccessoryForm_Accessory on Accessory {\n    id\n    name\n    imgPath\n    price\n    createdAt\n    updatedAt\n  }\n": typeof types.AccessoryForm_AccessoryFragmentDoc,
     "\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": typeof types.CreateAccessoryDocument,
     "\n  mutation UpdateAccessory($input: UpdateAccessoryInput!) {\n    updateAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": typeof types.UpdateAccessoryDocument,
@@ -152,6 +154,8 @@ type Documents = {
 const documents: Documents = {
     "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    slug\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": types.LocationForm_LocationFragmentDoc,
     "\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n": types.CreateLocationDocument,
+    "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    positionX\n    positionY\n    positionZ\n  }\n": types.LocationModel_LocationFragmentDoc,
+    "\n  query Locations {\n    locations {\n      ...LocationModel_Location\n    }\n  }\n": types.LocationsDocument,
     "\n  fragment AccessoryForm_Accessory on Accessory {\n    id\n    name\n    imgPath\n    price\n    createdAt\n    updatedAt\n  }\n": types.AccessoryForm_AccessoryFragmentDoc,
     "\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": types.CreateAccessoryDocument,
     "\n  mutation UpdateAccessory($input: UpdateAccessoryInput!) {\n    updateAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": types.UpdateAccessoryDocument,
@@ -308,6 +312,14 @@ export function graphql(source: "\n  fragment LocationForm_Location on Location 
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n"): (typeof documents)["\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    positionX\n    positionY\n    positionZ\n  }\n"): (typeof documents)["\n  fragment LocationModel_Location on Location {\n    id\n    name\n    positionX\n    positionY\n    positionZ\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Locations {\n    locations {\n      ...LocationModel_Location\n    }\n  }\n"): (typeof documents)["\n  query Locations {\n    locations {\n      ...LocationModel_Location\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

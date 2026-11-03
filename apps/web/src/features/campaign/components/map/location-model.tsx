@@ -1,5 +1,8 @@
 'use client';
 
+const MARKER_RADIUS = 0.1;
+const MARKER_HEIGHT = 0.05;
+
 type LocationModelProps = {
   position?: [number, number, number];
   color?: string;
@@ -10,9 +13,13 @@ export const LocationModel = ({
   color = '#fff',
 }: LocationModelProps) => {
   return (
-    <mesh position={position}>
-      <cylinderGeometry args={[0.1, 0.1, 0.1]} />
-      <meshStandardMaterial color={color} />
-    </mesh>
+    <group position={position}>
+      <mesh position={[0, MARKER_HEIGHT / 2, 0]}>
+        <cylinderGeometry
+          args={[MARKER_RADIUS, MARKER_RADIUS, MARKER_HEIGHT]}
+        />
+        <meshStandardMaterial color={color} />
+      </mesh>
+    </group>
   );
 };

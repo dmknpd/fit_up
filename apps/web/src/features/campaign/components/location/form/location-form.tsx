@@ -14,6 +14,7 @@ import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { FormTextarea } from '@/components/atoms/FormTextarea';
 import { Button } from '@/components/atoms/Button';
+import { GetLocationsQuery } from '../../map/map.queries';
 import { CreateLocationMutation } from './location-form.queries';
 
 interface LocationFormProps {
@@ -22,6 +23,7 @@ interface LocationFormProps {
 
 export const LocationForm = ({ onClose }: LocationFormProps) => {
   const [createLocation, { loading }] = useMutation(CreateLocationMutation, {
+    refetchQueries: [GetLocationsQuery],
     onCompleted: (data) => {
       toast.success(`Location "${data?.createLocation?.name}" created`);
       onClose?.();
