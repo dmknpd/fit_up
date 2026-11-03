@@ -1,6 +1,7 @@
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
+  GiftIcon,
   ShoppingBagIcon,
   SlidersHorizontalIcon,
   type LucideIcon,
@@ -13,6 +14,7 @@ export const coinTransactionTypeConfig = {
   refund: { label: 'Refund', icon: ArrowUpRightIcon },
   purchase: { label: 'Purchase', icon: ShoppingBagIcon },
   adjustment: { label: 'Adjustment', icon: SlidersHorizontalIcon },
+  reward: { label: 'Reward', icon: GiftIcon },
 } satisfies Record<CoinTransactionType, { label: string; icon: LucideIcon }>;
 
 interface CoinTransactionTypeIconProps {

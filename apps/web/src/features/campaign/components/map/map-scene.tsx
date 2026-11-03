@@ -9,7 +9,11 @@ export const MapScene = () => {
       <ambientLight intensity={0.6} />
       <directionalLight position={[5, 5, 5]} intensity={1.5} />
       <MapModel />
-      <OrbitControls enablePan={false} />
+      <OrbitControls
+        enablePan={false}
+        enableZoom={false}
+        enableRotate={false}
+      />
     </>
   );
 };
