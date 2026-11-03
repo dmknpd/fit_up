@@ -100,6 +100,11 @@ export const PAGE_METADATA = {
     title: 'Workout session',
   },
 
+  CAMPAIGNS: {
+    title: 'Campaign',
+    description: 'Explore the map and send your character on expeditions',
+  },
+
   QUESTS: {
     title: 'Quests',
     description: 'Complete daily and weekly challenges to earn XP',

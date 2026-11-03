@@ -42,6 +42,8 @@ export const ROUTES = {
   CHARACTER_ACCESSORIES: '/character/accessories',
   CHARACTER_LEVELS: '/character/levels',
 
+  CAMPAIGN: '/campaign',
+
   QUESTS: '/quests',
   QUESTS_LIST: '/quests/list',
   QUEST: (slug: string) => `/quests/list/${slug}`,
