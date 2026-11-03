@@ -56,6 +56,9 @@ export function CatListSkeleton({ count = 6 }: { count?: number }) {
                 <Skeleton className="size-8 rounded-md" />
               </div>
             </div>
+            <div className="px-4 pb-4">
+              <Skeleton className="h-9 w-full rounded-md" />
+            </div>
           </div>
         </li>
       ))}

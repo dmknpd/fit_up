@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { CreateBodyMetricModal } from '../components/body-metric/create-body-metric-modal';
 import {
@@ -11,8 +12,7 @@ import { GetMyBodyMetricsQuery } from '../components/content/statistic-content.q
 export default function StatisticPage() {
   return (
     <PageWrapper
-      title="Statistic"
-      description="Track your body metrics over time"
+      pageMetadata={PAGE_METADATA.STATISTIC}
       actions={<CreateBodyMetricModal />}
     >
       <PreloadQuery query={GetMyBodyMetricsQuery} variables={{ filter: {} }}>

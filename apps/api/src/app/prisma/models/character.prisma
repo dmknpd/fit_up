@@ -17,13 +17,18 @@ model Cat {
   id        String    @id @default(uuid()) @db.Uuid
   name      String
   imgPath   String    @map("img_path")
+  price     Int
+  isDefault Boolean   @default(false) @map("is_default")
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   characters Character[]
+  userCats   UserCat[]
+  purchases  Purchase[]
 
   @@unique([name], where: raw("deleted_at IS NULL"))
+  @@unique([isDefault], where: raw("is_default"))
   @@map("cats")
 }
 
@@ -31,14 +36,45 @@ model Accessory {
   id        String    @id @default(uuid()) @db.Uuid
   name      String
   imgPath   String    @map("img_path")
+  price     Int
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
 
-  characters Character[]
+  characters      Character[]
+  userAccessories UserAccessory[]
+  purchases       Purchase[]
 
   @@unique([name], where: raw("deleted_at IS NULL"))
   @@map("accessories")
+}
+
+model UserCat {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  catId     String   @map("cat_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cat  Cat         @relation(fields: [catId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, catId])
+  @@index([catId])
+  @@map("user_cats")
+}
+
+model UserAccessory {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  accessoryId String   @map("accessory_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessory Accessory   @relation(fields: [accessoryId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, accessoryId])
+  @@index([accessoryId])
+  @@map("user_accessories")
 }
 
 model XpLevel {

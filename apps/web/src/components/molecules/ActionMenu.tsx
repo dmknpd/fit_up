@@ -34,7 +34,7 @@ export function ActionMenu({ groups }: ActionMenuProps) {
   const pathname = usePathname();
 
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger
         render={
           <Button variant="ghost" size="icon">

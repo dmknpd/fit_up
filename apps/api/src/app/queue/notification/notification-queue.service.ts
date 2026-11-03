@@ -2,6 +2,9 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import type {
+  CoinAdjustmentNotification,
+  CoinNotification,
+  CoinSpendNotification,
   QuestCompletedNotification,
   WorkoutSessionCompletedNotification,
 } from '../../notification/notification.types';
@@ -20,14 +23,33 @@ export class NotificationQueueService {
     private readonly queue: Queue<NotificationJobData, void, NotificationJob>,
   ) {}
 
+  // Quests
   async questCompleted(data: QuestCompletedNotification): Promise<void> {
     await this.enqueue(NotificationJob.QuestCompleted, data);
   }
 
+  // Workouts
   async workoutSessionCompleted(
     data: WorkoutSessionCompletedNotification,
   ): Promise<void> {
     await this.enqueue(NotificationJob.WorkoutSessionCompleted, data);
+  }
+
+  // Coins
+  async coinDeposit(data: CoinNotification): Promise<void> {
+    await this.enqueue(NotificationJob.CoinDeposit, data);
+  }
+
+  async coinRefund(data: CoinNotification): Promise<void> {
+    await this.enqueue(NotificationJob.CoinRefund, data);
+  }
+
+  async coinAdjustment(data: CoinAdjustmentNotification): Promise<void> {
+    await this.enqueue(NotificationJob.CoinAdjustment, data);
+  }
+
+  async coinSpend(data: CoinSpendNotification): Promise<void> {
+    await this.enqueue(NotificationJob.CoinSpend, data);
   }
 
   private async enqueue(

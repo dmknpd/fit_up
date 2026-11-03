@@ -5,6 +5,7 @@ export const AccessoryForm_Accessory = graphql(`
     id
     name
     imgPath
+    price
     createdAt
     updatedAt
   }

@@ -11,8 +11,8 @@ import { CurrentUser } from '../auth/current-user.decorator';
 import { GqlAuthGuard } from '../auth/gql-auth.guard';
 import { XpProgress } from '../xp/xp.model';
 import { XpService } from '../xp/xp.service';
-import { Character } from './character.model';
-import { CreateCharacterInput, UpdateCharacterInput } from './character.input';
+import { Character, CharacterOptions } from './character.model';
+import { UpdateCharacterInput } from './character.input';
 import { CharacterService } from './character.service';
 
 @Resolver(() => Character)
@@ -28,12 +28,9 @@ export class CharacterResolver {
     return this.characterService.findByUserIdOrThrow(userId);
   }
 
-  @Mutation(() => Character)
-  createCharacter(
-    @CurrentUser('id') userId: string,
-    @Args('input') input: CreateCharacterInput,
-  ) {
-    return this.characterService.create(userId, input);
+  @Query(() => CharacterOptions)
+  characterOptions(@CurrentUser('id') userId: string) {
+    return this.characterService.findOptions(userId);
   }
 
   @Mutation(() => Character)

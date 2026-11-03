@@ -5,6 +5,7 @@ export const CatForm_Cat = graphql(`
     id
     name
     imgPath
+    price
     createdAt
     updatedAt
   }

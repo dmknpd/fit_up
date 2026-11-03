@@ -7,7 +7,7 @@ import { validationPipe } from './common/pipes/validation-pipe';
 const configService = new ConfigService();
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { rawBody: true });
 
   app.enableCors({
     origin: configService.getOrThrow<string>('APP_URL'),

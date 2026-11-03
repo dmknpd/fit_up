@@ -43,7 +43,7 @@ export function CharacterPicker({
 
       <div className="space-y-4">
         <CharacterOptionPicker
-          title="1. Choose a cat"
+          title="Choose a cat"
           options={cats}
           value={selectedCatId}
           onChange={onCatIdChange}
@@ -51,7 +51,7 @@ export function CharacterPicker({
         />
 
         <CharacterOptionPicker
-          title="2. Choose an accessory (optional)"
+          title="Choose an accessory (optional)"
           options={accessories}
           value={accessoryId}
           allowNone

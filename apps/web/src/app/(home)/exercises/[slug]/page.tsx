@@ -1,4 +1,9 @@
+import { pageMetadata } from '@/lib/metadata';
+import { PAGE_METADATA } from '@/lib/page-metadata';
+
 import ExerciseDetailPage from '@/features/exercise/pages/exercise-detail-page';
+
+export const metadata = pageMetadata(PAGE_METADATA.EXERCISE);
 
 export default async function Page({
   params,

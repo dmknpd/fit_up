@@ -49,6 +49,14 @@ export const ROUTES = {
   QUESTS_EDIT: (slug: string) => `/quests/list/${slug}/edit`,
   QUEST_SLOTS: '/quests/slots',
 
+  COINS: '/coins',
+  COIN_PACKS: '/coins/packs',
+  PAYMENTS: '/coins/payments',
+  PAYMENT: (id: string) => `/coins/payments/${id}`,
+  COIN_USERS: '/coins/users',
+
+  PAYMENT_RESULT: '/payment/result',
+
   NOT_FOUND: '/404',
 } as const;
 
@@ -78,6 +86,7 @@ export const ADMIN_ONLY = [
   ROUTES.WORKOUT_CREATE,
   ROUTES.QUESTS_CREATE,
   ROUTES.QUEST_SLOTS,
+  ROUTES.COIN_USERS,
 ] as readonly string[];
 
 export function isAdminOnlyRoute(pathname: string) {

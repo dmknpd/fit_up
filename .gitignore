@@ -51,6 +51,7 @@ Thumbs.db
 
 # Environment
 .env*
+!.env.example
 
 # Next.js
 .next

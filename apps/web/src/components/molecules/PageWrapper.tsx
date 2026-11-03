@@ -1,19 +1,20 @@
 import { ReactNode } from 'react';
 import { PageHeader } from '@/components/atoms/PageHeader';
+import type { PageMetadata } from '@/lib/page-metadata';
 
 interface PageWrapperProps {
-  title: string;
-  description?: string;
+  pageMetadata: PageMetadata;
   actions?: ReactNode;
   children: ReactNode;
 }
 
 export function PageWrapper({
-  title,
-  description,
+  pageMetadata,
   actions,
   children,
 }: PageWrapperProps) {
+  const { title, description } = pageMetadata;
+
   return (
     <div className="space-y-4 py-4">
       <PageHeader title={title} description={description} actions={actions} />

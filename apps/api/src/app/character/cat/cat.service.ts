@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { StorageQueueService } from '../../queue/storage/storage-queue.service';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
@@ -11,12 +16,8 @@ import { CreateCatInput, UpdateCatInput } from './cat.input';
 const pageCacheKeys = createCacheGeneration('cat:page');
 
 export const CatCacheKeys = {
-  byId: (id: string) => `cat:id:${id}`,
-
   page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
   pageGeneration: pageCacheKeys.generationKey,
-
-  options: 'cat:options',
 } as const;
 
 @Injectable()
@@ -26,7 +27,7 @@ export class CatService {
     private readonly storageQueue: StorageQueueService,
   ) {}
 
-  @CacheEvict(CatCacheKeys.pageGeneration, CatCacheKeys.options)
+  @CacheEvict(CatCacheKeys.pageGeneration)
   async create(input: CreateCatInput) {
     return this.prisma.cat.create({ data: input });
   }
@@ -58,14 +59,6 @@ export class CatService {
     };
   }
 
-  @Cacheable(CatCacheKeys.options, CacheTtl.OneMinute)
-  async findOptions() {
-    return this.findMany({
-      orderBy: { name: 'asc' },
-      select: { id: true, name: true, imgPath: true },
-    });
-  }
-
   private findMany(args: Prisma.CatFindManyArgs = {}) {
     return this.prisma.cat.findMany({
       ...args,
@@ -73,9 +66,10 @@ export class CatService {
     });
   }
 
-  @Cacheable(CatCacheKeys.byId)
-  async findByIdOrThrow(id: string) {
-    const cat = await this.prisma.cat.findUnique({
+  async findByIdOrThrow(id: string, tx?: Prisma.TransactionClient) {
+    const db = tx ?? this.prisma;
+
+    const cat = await db.cat.findUnique({
       where: { id, deletedAt: null },
     });
 
@@ -86,11 +80,37 @@ export class CatService {
     return cat;
   }
 
-  @CacheEvict(
-    CatCacheKeys.pageGeneration,
-    CatCacheKeys.options,
-    (input: UpdateCatInput) => CatCacheKeys.byId(input.id),
-  )
+  async findDefaultOrThrow(tx?: Prisma.TransactionClient) {
+    const db = tx ?? this.prisma;
+    const cat = await db.cat.findFirst({
+      where: { isDefault: true, deletedAt: null },
+    });
+
+    if (!cat) {
+      throw new InternalServerErrorException('Default cat is not configured');
+    }
+
+    return cat;
+  }
+
+  @CacheEvict(CatCacheKeys.pageGeneration)
+  async setDefault(id: string) {
+    await this.findByIdOrThrow(id);
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.cat.updateMany({
+        where: { isDefault: true, id: { not: id } },
+        data: { isDefault: false },
+      });
+
+      return tx.cat.update({
+        where: { id },
+        data: { isDefault: true },
+      });
+    });
+  }
+
+  @CacheEvict(CatCacheKeys.pageGeneration)
   async update(input: UpdateCatInput) {
     const { id, ...data } = input;
     const previousCat = await this.findByIdOrThrow(id);
@@ -108,12 +128,23 @@ export class CatService {
     return cat;
   }
 
-  @CacheEvict(
-    CatCacheKeys.pageGeneration,
-    CatCacheKeys.options,
-    CatCacheKeys.byId,
-  )
+  @CacheEvict(CatCacheKeys.pageGeneration)
   async delete(id: string) {
+    const cat = await this.prisma.cat.findUnique({
+      where: { id, deletedAt: null },
+      select: { isDefault: true },
+    });
+
+    if (!cat) {
+      throw new NotFoundException(`Cat with id "${id}" not found`);
+    }
+
+    if (cat.isDefault) {
+      throw new ConflictException(
+        'Cannot delete the default cat, assign another default first',
+      );
+    }
+
     return this.prisma.cat.update({
       where: { id },
       data: { deletedAt: new Date() },

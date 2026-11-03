@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { DataTableSkeleton } from '@/components/molecules/DataTable';
 import { AdminOnly } from '@/lib/auth/auth-context';
@@ -11,8 +12,7 @@ import { GetXpLevelsQuery } from '../components/xp-level/table/xp-level-table.qu
 export default function CharacterLevelsPage() {
   return (
     <PageWrapper
-      title="Levels"
-      description="Character levels and XP requirements"
+      pageMetadata={PAGE_METADATA.CHARACTER_LEVELS}
       actions={
         <>
           <AdminOnly>

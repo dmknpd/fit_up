@@ -16,6 +16,10 @@ export function formatDateTime(date: string | Date): string {
   return format(new Date(date), 'dd.MM.yyyy HH:mm');
 }
 
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat('en-US').format(value);
+}
+
 const capitalize = (word: string) =>
   word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -31,10 +35,13 @@ export function humanize(value: string): string {
     .join(' ');
 }
 
+type LabelMode = 'humanize' | 'raw';
+
 export const toSelectOptions = <T extends string>(
   values: Record<string, T>,
+  mode: LabelMode = 'humanize',
 ): SelectOption<T>[] =>
   Object.values(values).map((value) => ({
     value,
-    label: humanize(value),
+    label: mode === 'raw' ? value : humanize(value),
   }));

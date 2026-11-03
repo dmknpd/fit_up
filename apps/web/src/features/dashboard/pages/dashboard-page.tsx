@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { requireProfile } from '@/lib/auth/guards';
 import {
@@ -13,13 +14,10 @@ import {
 } from '../components/dashboard.queries';
 
 export default async function DashboardPage() {
-  const profile = await requireProfile();
+  await requireProfile();
 
   return (
-    <PageWrapper
-      title="Dashboard"
-      description={`Welcome back, ${profile.username}`}
-    >
+    <PageWrapper pageMetadata={PAGE_METADATA.DASHBOARD}>
       <PreloadQuery
         query={DashboardQuery}
         variables={{ sessionsLimit: DASHBOARD_SESSIONS_LIMIT }}

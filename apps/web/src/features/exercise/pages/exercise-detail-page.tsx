@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { BackButton } from '@/components/atoms/BackButton';
 import { PreloadQuery } from '@/lib/apollo/server';
 import {
@@ -11,7 +12,7 @@ import { GetExerciseQuery } from '../components/exercise/detail/exercise-detail.
 
 export default function ExerciseDetailPage({ slug }: { slug: string }) {
   return (
-    <PageWrapper title="Exercise" actions={<BackButton />}>
+    <PageWrapper pageMetadata={PAGE_METADATA.EXERCISE} actions={<BackButton />}>
       <PreloadQuery query={GetExerciseQuery} variables={{ slug }}>
         <Suspense fallback={<ExerciseDetailSkeleton />}>
           <ExerciseDetail slug={slug} />

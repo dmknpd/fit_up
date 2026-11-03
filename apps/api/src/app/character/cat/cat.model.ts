@@ -1,4 +1,4 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { Pagination } from '../../../common/graphql/pagination.model';
 
 @ObjectType()
@@ -11,6 +11,15 @@ export class Cat {
 
   @Field()
   imgPath!: string;
+
+  @Field(() => Int)
+  price!: number;
+
+  @Field()
+  isDefault!: boolean;
+
+  @Field(() => Boolean, { nullable: false })
+  isOwned?: boolean;
 
   @Field()
   createdAt!: Date;

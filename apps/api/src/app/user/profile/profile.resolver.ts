@@ -1,8 +1,10 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { CurrentUser } from '../../auth/current-user.decorator';
+import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
-import { Profile } from './profile.model';
+import { PaginationArgs } from '../../../common/graphql/pagination.args';
+import { Profile, ProfilesPage } from './profile.model';
 import { UpdateProfileInput } from './profile.input';
 import { ProfileService } from './profile.service';
 
@@ -21,6 +23,18 @@ export class ProfileResolver {
     await this.profileService.ensureUsernameIsUnique(username);
 
     return true;
+  }
+
+  @Query(() => ProfilesPage)
+  @UseGuards(GqlAdminGuard)
+  users(@Args() pagination: PaginationArgs) {
+    return this.profileService.findPaginated(pagination);
+  }
+
+  @Query(() => Profile)
+  @UseGuards(GqlAdminGuard)
+  userProfile(@Args('userId', { type: () => ID }) userId: string) {
+    return this.profileService.findByIdOrThrow(userId);
   }
 
   @Mutation(() => Profile)

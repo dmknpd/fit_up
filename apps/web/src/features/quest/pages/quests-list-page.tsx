@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { PlusIcon } from 'lucide-react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { NavLink } from '@/components/atoms/NavLink';
 import { ROUTES } from '@/lib/routes';
@@ -19,8 +20,7 @@ import { AdminOnly } from '@/lib/auth/auth-context';
 export default function QuestsListPage() {
   return (
     <PageWrapper
-      title="Quests List"
-      description="Explore all available quests"
+      pageMetadata={PAGE_METADATA.QUESTS_LIST}
       actions={
         <>
           <AdminOnly>

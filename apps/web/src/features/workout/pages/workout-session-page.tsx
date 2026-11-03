@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import {
   WorkoutSessionTracking,
@@ -10,7 +11,7 @@ import { GetActiveWorkoutSessionQuery } from '../components/workout-session/trac
 
 export default function WorkoutSessionPage() {
   return (
-    <PageWrapper title="Workout session">
+    <PageWrapper pageMetadata={PAGE_METADATA.WORKOUT_CURRENT}>
       <PreloadQuery query={GetActiveWorkoutSessionQuery}>
         <Suspense fallback={<WorkoutSessionTrackingSkeleton />}>
           <WorkoutSessionTracking />

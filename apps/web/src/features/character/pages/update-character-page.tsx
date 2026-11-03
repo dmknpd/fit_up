@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 
 import { BackButton } from '@/components/atoms/BackButton';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { CharacterFormSkeleton } from '../components/form/character-form';
 import { UpdateCharacterForm } from '../components/form/update-character-form';
@@ -11,8 +12,7 @@ import { CharacterMenu } from '../components/character-menu';
 export default function UpdateCharacterPage() {
   return (
     <PageWrapper
-      title="Edit Character"
-      description="Customize your character"
+      pageMetadata={PAGE_METADATA.CHARACTER_EDIT}
       actions={
         <>
           <BackButton />

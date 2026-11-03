@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import {
   NotificationList,
@@ -15,8 +16,7 @@ import { MarkAllNotificationsAsReadButton } from '../components/mark-all-notific
 export default function NotificationsPage() {
   return (
     <PageWrapper
-      title="Notifications"
-      description="Stay up to date with your quests and workouts"
+      pageMetadata={PAGE_METADATA.NOTIFICATIONS}
       actions={<MarkAllNotificationsAsReadButton />}
     >
       <PreloadQuery

@@ -10,9 +10,9 @@ export function UpdateCharacterForm() {
 
   return (
     <CharacterForm
-      character={data.character!}
-      cats={data.catOptions}
-      accessories={data.accessoryOptions}
+      character={data.character}
+      cats={data.characterOptions.cats}
+      accessories={data.characterOptions.accessories}
     />
   );
 }

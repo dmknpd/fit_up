@@ -1,3 +1,8 @@
+import { pageMetadata } from '@/lib/metadata';
+import { PAGE_METADATA } from '@/lib/page-metadata';
+
+export const metadata = pageMetadata(PAGE_METADATA.AUTH_ERROR);
+
 export default async function AuthErrorPage({
   searchParams,
 }: {

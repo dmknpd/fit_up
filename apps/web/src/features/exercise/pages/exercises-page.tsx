@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { PlusIcon } from 'lucide-react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { AdminOnly } from '@/lib/auth/auth-context';
 import { NavLink } from '@/components/atoms/NavLink';
@@ -19,8 +20,7 @@ import {
 export default function ExercisesPage() {
   return (
     <PageWrapper
-      title="Exercises"
-      description="Explore exercises with detailed guides and variations"
+      pageMetadata={PAGE_METADATA.EXERCISES}
       actions={
         <AdminOnly>
           <NavLink href={ROUTES.EXERCISE_CREATE} asButton>

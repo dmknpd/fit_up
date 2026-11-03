@@ -2,6 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import type { Prisma } from '../../prisma/generated/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { mockCacheService } from '../../cache/cache.testing';
 import {
@@ -23,6 +24,7 @@ describe('AccessoryService', () => {
     id: 'a-1',
     name: 'red band',
     imgPath: 'accessories/red-band.png',
+    price: 0,
     createdAt: new Date('2026-01-15T10:00:00Z'),
     updatedAt: new Date('2026-01-15T10:00:00Z'),
     deletedAt: null,
@@ -44,6 +46,7 @@ describe('AccessoryService', () => {
     const input: CreateAccessoryInput = {
       name: 'red band',
       imgPath: 'accessories/red-band.png',
+      price: 0,
     };
 
     it('creates an accessory with the given input', async () => {
@@ -101,20 +104,6 @@ describe('AccessoryService', () => {
     });
   });
 
-  describe('findOptions', () => {
-    it('returns active accessories ordered by name with only the picker fields', async () => {
-      prisma.accessory.findMany.mockResolvedValue([accessoryRow]);
-
-      await expect(service.findOptions()).resolves.toEqual([accessoryRow]);
-
-      expect(prisma.accessory.findMany).toHaveBeenCalledWith({
-        where: { deletedAt: null },
-        orderBy: { name: 'asc' },
-        select: { id: true, name: true, imgPath: true },
-      });
-    });
-  });
-
   describe('findByIdOrThrow', () => {
     it('returns the accessory with the given id', async () => {
       prisma.accessory.findUnique.mockResolvedValue(accessoryRow);
@@ -135,6 +124,18 @@ describe('AccessoryService', () => {
         NotFoundException,
       );
     });
+
+    it('resolves the query through the given transaction client', async () => {
+      const tx = mockDeep<Prisma.TransactionClient>();
+      tx.accessory.findUnique.mockResolvedValue(accessoryRow);
+
+      await expect(service.findByIdOrThrow('a-1', tx)).resolves.toEqual(
+        accessoryRow,
+      );
+
+      expect(tx.accessory.findUnique).toHaveBeenCalled();
+      expect(prisma.accessory.findUnique).not.toHaveBeenCalled();
+    });
   });
 
   describe('update', () => {
@@ -142,6 +143,7 @@ describe('AccessoryService', () => {
       id: 'a-1',
       name: 'red band',
       imgPath: 'accessories/red-band.png',
+      price: 0,
     };
 
     it('throws NotFoundException when the accessory does not exist', async () => {
@@ -164,6 +166,7 @@ describe('AccessoryService', () => {
         data: {
           name: 'red band',
           imgPath: 'accessories/red-band.png',
+          price: 0,
         },
       });
       expect(storageQueue.delete).not.toHaveBeenCalled();

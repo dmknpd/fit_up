@@ -24,6 +24,7 @@ describe('UserService', () => {
     sex: Sex.male,
     heightCm: 180,
     birthday: new Date('1990-01-01'),
+    balance: 0,
     createdAt: new Date('2026-01-01T00:00:00Z'),
     updatedAt: new Date('2026-01-01T00:00:00Z'),
   };
@@ -72,14 +73,9 @@ describe('UserService', () => {
     it('creates profile, body metric and character within one transaction', async () => {
       profileService.create.mockResolvedValue(profile);
       bodyMetricService.upsert.mockResolvedValue({ id: 'm-1' } as never);
-      characterService.create.mockResolvedValue(characterRow as never);
+      characterService.createDefault.mockResolvedValue(characterRow as never);
 
-      await expect(
-        service.onboard('u-1', {
-          ...baseInput,
-          character: { catId: 'c-1', accessoryId: null },
-        }),
-      ).resolves.toEqual({
+      await expect(service.onboard('u-1', baseInput)).resolves.toEqual({
         profile,
         character: characterRow,
       });
@@ -99,9 +95,8 @@ describe('UserService', () => {
         { weightKg: 75.5 },
         prisma,
       );
-      expect(characterService.create).toHaveBeenCalledWith(
+      expect(characterService.createDefault).toHaveBeenCalledWith(
         'u-1',
-        { catId: 'c-1', accessoryId: null },
         prisma,
       );
     });

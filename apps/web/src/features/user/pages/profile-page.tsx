@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { PencilIcon } from 'lucide-react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { NavLink } from '@/components/atoms/NavLink';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { ROUTES } from '@/lib/routes';
@@ -15,8 +16,7 @@ import { ChangePasswordModal } from '../components/profile/password/change-passw
 export default function ProfilePage() {
   return (
     <PageWrapper
-      title="Profile"
-      description="Your account information"
+      pageMetadata={PAGE_METADATA.PROFILE}
       actions={
         <>
           <ChangePasswordModal />

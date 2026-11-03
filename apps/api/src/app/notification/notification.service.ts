@@ -4,6 +4,9 @@ import { NotificationType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { WORKOUT_COMPLETION_CONTENT } from './notification.constants';
 import type {
+  CoinAdjustmentNotification,
+  CoinNotification,
+  CoinSpendNotification,
   CreateNotificationParams,
   QuestCompletedNotification,
   WorkoutSessionCompletedNotification,
@@ -13,6 +16,7 @@ import type {
 export class NotificationService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Quests
   questCompleted({ userId, name, xpReward }: QuestCompletedNotification) {
     return this.create({
       userId,
@@ -22,6 +26,7 @@ export class NotificationService {
     });
   }
 
+  // Workouts
   workoutSessionCompleted({
     userId,
     name,
@@ -35,6 +40,49 @@ export class NotificationService {
       type: NotificationType.workout_session_completed,
       title,
       message: message(name, xpReward),
+    });
+  }
+
+  // Coins
+  coinDeposit({ userId, coins, packName }: CoinNotification) {
+    return this.create({
+      userId,
+      type: NotificationType.coin_deposit,
+      title: 'Coins added!',
+      message: `"${packName}" — +${coins} coins to your balance`,
+    });
+  }
+
+  coinRefund({ userId, coins, packName }: CoinNotification) {
+    return this.create({
+      userId,
+      type: NotificationType.coin_refund,
+      title: 'Coins refunded',
+      message: `"${packName}" — -${coins} coins from your balance`,
+    });
+  }
+
+  coinAdjustment({ userId, amount, note }: CoinAdjustmentNotification) {
+    const sign = amount > 0 ? '+' : '';
+    const direction = amount > 0 ? 'to' : 'from';
+
+    return this.create({
+      userId,
+      type: NotificationType.coin_adjustment,
+      title: 'Coins adjusted',
+      message: `"${note}" — ${sign}${amount} coins ${direction} your balance`,
+    });
+  }
+
+  coinSpend({ userId, name, price }: CoinSpendNotification) {
+    return this.create({
+      userId,
+      type: NotificationType.coin_spend,
+      title: 'Purchase complete',
+      message:
+        price > 0
+          ? `"${name}" — -${price} coins from your balance`
+          : `"${name}" added to your collection for free`,
     });
   }
 

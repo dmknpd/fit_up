@@ -5,6 +5,10 @@ export const accessorySchema = z.object({
     .string()
     .min(1, 'Name is required')
     .max(100, 'Name must be less than 100 characters'),
+  price: z
+    .number('Price is required')
+    .int('Price must be a whole number')
+    .min(0, 'Price cannot be negative'),
 });
 
 export type AccessoryFormValues = z.infer<typeof accessorySchema>;
@@ -14,6 +18,10 @@ export const catSchema = z.object({
     .string()
     .min(1, 'Name is required')
     .max(100, 'Name must be less than 100 characters'),
+  price: z
+    .number('Price is required')
+    .int('Price must be a whole number')
+    .min(0, 'Price cannot be negative'),
 });
 
 export type CatFormValues = z.infer<typeof catSchema>;

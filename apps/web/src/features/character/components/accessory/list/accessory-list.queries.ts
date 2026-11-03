@@ -7,6 +7,8 @@ export const AccessoryListItem_Accessory = graphql(`
     id
     name
     imgPath
+    price
+    isOwned
     createdAt
     updatedAt
   }

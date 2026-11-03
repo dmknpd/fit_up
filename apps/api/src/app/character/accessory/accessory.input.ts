@@ -1,5 +1,12 @@
-import { Field, ID, InputType } from '@nestjs/graphql';
-import { IsString, IsUUID, MinLength, MaxLength } from 'class-validator';
+import { Field, ID, InputType, Int } from '@nestjs/graphql';
+import {
+  IsInt,
+  IsString,
+  IsUUID,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
 import { LowerCase, Trim } from '../../../common/transform/string.transform';
 
 @InputType()
@@ -18,6 +25,11 @@ export class CreateAccessoryInput {
   @MinLength(1)
   @MaxLength(500)
   imgPath!: string;
+
+  @Field(() => Int)
+  @IsInt()
+  @Min(0)
+  price!: number;
 }
 
 @InputType()

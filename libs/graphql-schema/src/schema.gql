@@ -11,7 +11,9 @@ type Accessory {
   createdAt: DateTime!
   id: String!
   imgPath: String!
+  isOwned: Boolean!
   name: String!
+  price: Int!
   updatedAt: DateTime!
 }
 
@@ -19,6 +21,17 @@ type AccessoryOption {
   id: String!
   imgPath: String!
   name: String!
+}
+
+type AccessoryPurchaseResult {
+  accessory: Accessory!
+  balance: Int!
+}
+
+input AdjustUserCoinsInput {
+  amount: Int!
+  note: String!
+  userId: ID!
 }
 
 type BodyMetric {
@@ -44,7 +57,10 @@ type Cat {
   createdAt: DateTime!
   id: String!
   imgPath: String!
+  isDefault: Boolean!
+  isOwned: Boolean!
   name: String!
+  price: Int!
   updatedAt: DateTime!
 }
 
@@ -52,6 +68,11 @@ type CatOption {
   id: String!
   imgPath: String!
   name: String!
+}
+
+type CatPurchaseResult {
+  balance: Int!
+  cat: Cat!
 }
 
 type CatsPage {
@@ -69,9 +90,60 @@ type Character {
   xpProgress: XpProgress!
 }
 
+type CharacterOptions {
+  accessories: [AccessoryOption!]!
+  cats: [CatOption!]!
+}
+
+type CoinPack {
+  coins: Int!
+  createdAt: DateTime!
+  currency: Currency!
+  deletedAt: DateTime
+  id: ID!
+  imgPath: String!
+  name: String!
+  price: Int!
+  updatedAt: DateTime!
+}
+
+type CoinPackCheckout {
+  checkoutUrl: String!
+  paymentId: ID!
+}
+
+type CoinPacksPage {
+  items: [CoinPack!]!
+  pagination: Pagination!
+}
+
+type CoinTransaction {
+  amount: Int!
+  createdAt: DateTime!
+  id: ID!
+  note: String
+  paymentId: ID
+  purchase: Purchase
+  type: CoinTransactionType!
+  userId: ID!
+}
+
+enum CoinTransactionType {
+  adjustment
+  deposit
+  purchase
+  refund
+}
+
+type CoinTransactionsPage {
+  items: [CoinTransaction!]!
+  pagination: Pagination!
+}
+
 input CreateAccessoryInput {
   imgPath: String!
   name: String!
+  price: Int!
 }
 
 input CreateBodyMetricInput {
@@ -82,11 +154,19 @@ input CreateBodyMetricInput {
 input CreateCatInput {
   imgPath: String!
   name: String!
+  price: Int!
 }
 
-input CreateCharacterInput {
-  accessoryId: String
-  catId: String!
+input CreateCoinPackInput {
+  coins: Int!
+  currency: Currency!
+  imgPath: String!
+  name: String!
+  price: Int!
+}
+
+input CreateCoinPackPaymentInput {
+  coinPackId: ID!
 }
 
 input CreateEquipmentInput {
@@ -145,6 +225,10 @@ input CreateWorkoutPlanInput {
 
 input CreateXpLevelInput {
   xpRequired: Float!
+}
+
+enum Currency {
+  USD
 }
 
 """
@@ -222,11 +306,13 @@ type MuscleGroup {
 }
 
 type Mutation {
+  adjustUserCoins(input: AdjustUserCoinsInput!): CoinTransaction!
   completeWorkoutSet(input: LogWorkoutSetInput!): WorkoutSessionLog!
   createAccessory(input: CreateAccessoryInput!): Accessory!
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
   createCat(input: CreateCatInput!): Cat!
-  createCharacter(input: CreateCharacterInput!): Character!
+  createCoinPack(input: CreateCoinPackInput!): CoinPack!
+  createCoinPackPayment(input: CreateCoinPackPaymentInput!): CoinPackCheckout!
   createEquipment(input: CreateEquipmentInput!): Equipment!
   createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
@@ -237,6 +323,7 @@ type Mutation {
   createXpLevel(input: CreateXpLevelInput!): XpLevel!
   deleteAccessory(id: String!): Accessory!
   deleteCat(id: String!): Cat!
+  deleteCoinPack(id: String!): CoinPack!
   deleteEquipment(id: String!): Equipment!
   deleteExercise(id: String!): Exercise!
   deleteExerciseType(id: String!): ExerciseType!
@@ -250,11 +337,15 @@ type Mutation {
   markNotificationAsRead(id: String!): Notification!
   markNotificationsAsRead(ids: [String!]!): [Notification!]!
   onboard(input: OnboardInput!): OnboardResult!
+  purchaseAccessory(accessoryId: ID!): AccessoryPurchaseResult!
+  purchaseCat(catId: ID!): CatPurchaseResult!
+  setDefaultCat(id: String!): Cat!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
   updateAccessory(input: UpdateAccessoryInput!): Accessory!
   updateAvatar(avatarPath: String!): Profile!
   updateCat(input: UpdateCatInput!): Cat!
   updateCharacter(input: UpdateCharacterInput!): Character!
+  updateCoinPack(input: UpdateCoinPackInput!): CoinPack!
   updateEquipment(input: UpdateEquipmentInput!): Equipment!
   updateExercise(input: UpdateExerciseInput!): Exercise!
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
@@ -275,6 +366,10 @@ type Notification {
 }
 
 enum NotificationType {
+  coin_adjustment
+  coin_deposit
+  coin_refund
+  coin_spend
   quest_completed
   workout_session_completed
 }
@@ -286,7 +381,6 @@ type NotificationsPage {
 
 input OnboardInput {
   birthday: DateTime!
-  character: CreateCharacterInput!
   heightCm: Float!
   sex: Sex!
   username: String!
@@ -305,8 +399,40 @@ type Pagination {
   totalPages: Int!
 }
 
+type Payment {
+  coinPack: CoinPack!
+  coinPackId: ID!
+  createdAt: DateTime!
+  id: ID!
+  paidAt: DateTime
+  provider: PaymentProvider!
+  providerPaymentId: String
+  status: PaymentStatus!
+  updatedAt: DateTime!
+  userId: ID!
+}
+
+enum PaymentProvider {
+  stripe
+}
+
+enum PaymentStatus {
+  canceled
+  expired
+  failed
+  pending
+  refunded
+  succeeded
+}
+
+type PaymentsPage {
+  items: [Payment!]!
+  pagination: Pagination!
+}
+
 type Profile {
   avatarPath: String
+  balance: Int!
   birthday: DateTime!
   createdAt: DateTime!
   heightCm: Float!
@@ -316,14 +442,32 @@ type Profile {
   username: String!
 }
 
+type ProfilesPage {
+  items: [Profile!]!
+  pagination: Pagination!
+}
+
+type Purchase {
+  accessory: Accessory
+  cat: Cat
+  createdAt: DateTime!
+  itemType: PurchaseItemType!
+  price: Int!
+}
+
+enum PurchaseItemType {
+  accessory
+  cat
+}
+
 type Query {
   accessories(limit: Int! = 12, page: Int! = 1): AccessoriesPage!
-  accessoryOptions: [AccessoryOption!]!
   activeWorkoutSession: WorkoutSession
-  catOptions: [CatOption!]!
   cats(limit: Int! = 12, page: Int! = 1): CatsPage!
   character: Character!
+  characterOptions: CharacterOptions!
   checkUsername(username: String!): Boolean!
+  coinPacks(limit: Int! = 12, page: Int! = 1): CoinPacksPage!
   equipments: [Equipment!]!
   exercise(slug: String!): Exercise!
   exerciseOptions: [ExerciseOption!]!
@@ -332,13 +476,19 @@ type Query {
   me: Profile
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
+  myCoinTransactions(limit: Int! = 12, page: Int! = 1): CoinTransactionsPage!
   myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!
   myNotifications(limit: Int! = 12, page: Int! = 1): NotificationsPage!
+  myPayment(id: ID!): Payment
+  myPayments(limit: Int! = 12, page: Int! = 1): PaymentsPage!
   myQuests: [UserQuest!]!
   myUnreadNotificationsCount: Int!
   quest(slug: String!): Quest!
   questSlots: [QuestSlot!]!
   quests(limit: Int! = 12, page: Int! = 1): QuestsPage!
+  userCoinTransactions(limit: Int! = 12, page: Int! = 1, userId: ID!): CoinTransactionsPage!
+  userProfile(userId: ID!): Profile!
+  users(limit: Int! = 12, page: Int! = 1): ProfilesPage!
   workoutPlan(slug: String!): WorkoutPlan!
   workoutPlanOptions: [WorkoutPlanOption!]!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
@@ -402,17 +552,25 @@ input UpdateAccessoryInput {
   id: ID!
   imgPath: String!
   name: String!
+  price: Int!
 }
 
 input UpdateCatInput {
   id: ID!
   imgPath: String!
   name: String!
+  price: Int!
 }
 
 input UpdateCharacterInput {
   accessoryId: String
   catId: String!
+}
+
+input UpdateCoinPackInput {
+  id: ID!
+  imgPath: String!
+  name: String!
 }
 
 input UpdateEquipmentInput {

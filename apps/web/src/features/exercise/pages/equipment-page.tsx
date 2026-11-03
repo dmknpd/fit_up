@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import { DataTableSkeleton } from '@/components/molecules/DataTable';
 import { ExerciseMenu } from '../components/exercise-menu';
@@ -10,8 +11,7 @@ import { GetEquipmentsQuery } from '../components/equipment/table/equipment-tabl
 export default function EquipmentPage() {
   return (
     <PageWrapper
-      title="Equipments"
-      description="Manage exercise equipment"
+      pageMetadata={PAGE_METADATA.EQUIPMENTS}
       actions={
         <>
           <CreateEquipmentModal />

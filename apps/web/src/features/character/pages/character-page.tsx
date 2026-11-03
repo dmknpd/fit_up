@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { PageWrapper } from '@/components/molecules/PageWrapper';
+import { PAGE_METADATA } from '@/lib/page-metadata';
 import { PreloadQuery } from '@/lib/apollo/server';
 import {
   CharacterSummary,
@@ -15,8 +16,7 @@ import { NavLink } from '@/components/atoms/NavLink';
 export default function CharacterPage() {
   return (
     <PageWrapper
-      title="Character"
-      description="Manage your character details and progression"
+      pageMetadata={PAGE_METADATA.CHARACTER}
       actions={
         <>
           <NavLink asButton href={ROUTES.CHARACTER_UPDATE}>

@@ -22,6 +22,7 @@
     "db:migrate:generate": "nx prisma-migrate-generate @org/api",
     "db:migrate:run": "nx prisma-migrate-run @org/api",
     "db:validate": "nx prisma-validate @org/api",
+    "stripe:listen": "stripe listen --forward-to localhost:3000/payments/stripe/webhook --all-snapshot",
     "prepare": "husky"
   },
   "lint-staged": {

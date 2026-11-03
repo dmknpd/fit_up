@@ -70,16 +70,18 @@ export const CatForm = ({ cat, onClose }: CatFormProps) => {
     resolver: zodResolver(catSchema),
     defaultValues: {
       name: cat?.name ?? '',
+      price: cat?.price,
     },
   });
 
   const { setError, reset } = form;
   const { isDirty } = form.formState;
   const name = form.watch('name');
+  const price = form.watch('price');
   const hasImageChange = !!file;
   const canSave = isEdit
     ? isDirty || hasImageChange
-    : !!name.trim() && hasImageChange;
+    : !!name.trim() && Number.isFinite(price) && hasImageChange;
 
   const handleCancel = () => {
     reset();
@@ -105,6 +107,7 @@ export const CatForm = ({ cat, onClose }: CatFormProps) => {
               id: cat.id,
               name: data.name,
               imgPath: uploadedPath ?? cat.imgPath,
+              price: data.price,
             },
           },
         });
@@ -118,6 +121,7 @@ export const CatForm = ({ cat, onClose }: CatFormProps) => {
             input: {
               name: data.name,
               imgPath: uploadedPath,
+              price: data.price,
             },
           },
         });
@@ -147,6 +151,18 @@ export const CatForm = ({ cat, onClose }: CatFormProps) => {
   return (
     <Form form={form} onSubmit={onSubmit}>
       <FormInput name="name" label="Name" placeholder="Whiskers" autoFocus />
+
+      <FormInput
+        name="price"
+        label="Price (coins)"
+        type="number"
+        min={0}
+        placeholder="100"
+        registerOptions={{
+          setValueAs: (value: string) =>
+            value === '' ? undefined : Number(value),
+        }}
+      />
 
       <ImageUpload
         ref={uploadRef}
