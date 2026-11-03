@@ -1,0 +1,51 @@
+model Location {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String
+  slug        String
+  description String?
+
+  positionX Float @map("position_x")
+  positionY Float @map("position_y")
+  positionZ Float @map("position_z")
+
+  baseDuration  Int @map("base_duration")
+  baseReward    Int @map("base_reward")
+  requiredLevel Int @default(1) @map("required_level")
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  expeditions Expedition[]
+
+  @@unique([name], where: raw("deleted_at IS NULL"))
+  @@unique([slug], where: raw("deleted_at IS NULL"))
+  @@map("locations")
+}
+
+model Expedition {
+  id         String @id @default(uuid()) @db.Uuid
+  userId     String @map("user_id") @db.Uuid
+  locationId String @map("location_id") @db.Uuid
+
+  startedAt   DateTime  @default(now()) @map("started_at") @db.Timestamptz(3)
+  readyAt     DateTime  @map("ready_at") @db.Timestamptz(3)
+  claimedAt   DateTime? @map("claimed_at") @db.Timestamptz(3)
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz(3)
+
+  reward Int
+
+  coinTransactionId String? @unique @map("coin_transaction_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user            UserProfile      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  location        Location         @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  coinTransaction CoinTransaction? @relation(fields: [coinTransactionId], references: [id], onDelete: Restrict)
+
+  // A user can only have one unresolved (not claimed and not cancelled) expedition at a time
+  @@unique([userId], where: raw("claimed_at IS NULL AND cancelled_at IS NULL"))
+  @@index([userId, startedAt(sort: Desc)])
+  @@map("expeditions")
+}

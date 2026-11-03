@@ -133,6 +133,7 @@ enum CoinTransactionType {
   deposit
   purchase
   refund
+  reward
 }
 
 type CoinTransactionsPage {

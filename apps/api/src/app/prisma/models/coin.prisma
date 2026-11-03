@@ -4,7 +4,7 @@ enum Currency {
 
 enum CoinTransactionType {
   deposit
-  // reward
+  reward
   purchase
   refund
   adjustment
@@ -21,7 +21,8 @@ model CoinTransaction {
 
   user     UserProfile @relation(fields: [userId], references: [id], onDelete: Restrict)
   payment  Payment?    @relation(fields: [paymentId, userId], references: [id, userId], onDelete: Restrict)
-  purchase Purchase?
+  purchase   Purchase?
+  expedition Expedition?
 
   @@unique([paymentId, type])
   @@index([userId, createdAt(sort: Desc)])
