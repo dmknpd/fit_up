@@ -17,7 +17,6 @@ export function StepBodyMetrics() {
         label="Height (cm)"
         type="number"
         placeholder="175"
-        registerOptions={{ valueAsNumber: true }}
         autoFocus
       />
 
@@ -27,7 +26,6 @@ export function StepBodyMetrics() {
         type="number"
         placeholder="70"
         step="0.1"
-        registerOptions={{ valueAsNumber: true }}
       />
     </div>
   );

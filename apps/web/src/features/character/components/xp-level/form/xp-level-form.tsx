@@ -98,10 +98,6 @@ export const XpLevelForm = ({ xpLevel, onClose }: XpLevelFormProps) => {
         min={1}
         placeholder="100"
         autoFocus
-        registerOptions={{
-          setValueAs: (value: string) =>
-            value === '' ? undefined : Number(value),
-        }}
       />
 
       <div className="mt-2 flex gap-2">

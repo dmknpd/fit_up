@@ -8,10 +8,6 @@ import { Button } from '@/components/atoms/Button';
 import { ExerciseSelect } from '@/features/exercise/components/exercise/form/exercise-select';
 import { useEffect } from 'react';
 
-const optionalNumberRegister = {
-  setValueAs: (value: string) => (value === '' ? undefined : Number(value)),
-};
-
 interface WorkoutPlanExerciseFieldsProps {
   index: number;
   excludeIds: string[];
@@ -109,7 +105,6 @@ export const WorkoutPlanExerciseFields = ({
           type="number"
           min={1}
           disabled={fieldsDisabled}
-          registerOptions={optionalNumberRegister}
         />
 
         <FormInput
@@ -118,7 +113,6 @@ export const WorkoutPlanExerciseFields = ({
           type="number"
           min={1}
           disabled={fieldsDisabled}
-          registerOptions={optionalNumberRegister}
         />
 
         <FormInput
@@ -127,7 +121,6 @@ export const WorkoutPlanExerciseFields = ({
           type="number"
           min={1}
           disabled={fieldsDisabled}
-          registerOptions={optionalNumberRegister}
         />
 
         <FormInput
@@ -136,7 +129,6 @@ export const WorkoutPlanExerciseFields = ({
           type="number"
           min={1}
           disabled={fieldsDisabled}
-          registerOptions={optionalNumberRegister}
         />
       </div>
     </div>

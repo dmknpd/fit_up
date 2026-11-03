@@ -20,10 +20,6 @@ interface LocationFormProps {
   onClose?: () => void;
 }
 
-const numberOptions = {
-  setValueAs: (value: string) => (value === '' ? undefined : Number(value)),
-};
-
 export const LocationForm = ({ onClose }: LocationFormProps) => {
   const [createLocation, { loading }] = useMutation(CreateLocationMutation, {
     onCompleted: (data) => {
@@ -92,21 +88,18 @@ export const LocationForm = ({ onClose }: LocationFormProps) => {
           label="Position X"
           type="number"
           step="any"
-          registerOptions={numberOptions}
         />
         <FormInput
           name="positionY"
           label="Position Y"
           type="number"
           step="any"
-          registerOptions={numberOptions}
         />
         <FormInput
           name="positionZ"
           label="Position Z"
           type="number"
           step="any"
-          registerOptions={numberOptions}
         />
       </div>
 
@@ -117,7 +110,6 @@ export const LocationForm = ({ onClose }: LocationFormProps) => {
           type="number"
           min={1}
           placeholder="60"
-          registerOptions={numberOptions}
         />
         <FormInput
           name="baseReward"
@@ -125,7 +117,6 @@ export const LocationForm = ({ onClose }: LocationFormProps) => {
           type="number"
           min={0}
           placeholder="10"
-          registerOptions={numberOptions}
         />
         <FormInput
           name="requiredLevel"
@@ -133,7 +124,6 @@ export const LocationForm = ({ onClose }: LocationFormProps) => {
           type="number"
           min={1}
           placeholder="1"
-          registerOptions={numberOptions}
         />
       </div>
 
