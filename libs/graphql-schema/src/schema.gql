@@ -301,6 +301,29 @@ type ExercisesPage {
   pagination: Pagination!
 }
 
+type Expedition {
+  cancelledAt: DateTime
+  claimedAt: DateTime
+  coinTransactionId: ID
+  createdAt: DateTime!
+  id: ID!
+  locationId: ID!
+  readyAt: DateTime!
+  reward: Int!
+  startedAt: DateTime!
+  updatedAt: DateTime!
+  userId: ID!
+}
+
+type ExpeditionEstimate {
+  duration: Int!
+  durationMultiplier: Float!
+  playerLevel: Int!
+  requiredLevel: Int!
+  reward: Int!
+  rewardMultiplier: Float!
+}
+
 type Location {
   baseDuration: Int!
   baseReward: Int!
@@ -369,6 +392,7 @@ type Mutation {
   purchaseAccessory(accessoryId: ID!): AccessoryPurchaseResult!
   purchaseCat(catId: ID!): CatPurchaseResult!
   setDefaultCat(id: String!): Cat!
+  startExpedition(locationId: ID!): Expedition!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
   updateAccessory(input: UpdateAccessoryInput!): Accessory!
   updateAvatar(avatarPath: String!): Profile!
@@ -503,6 +527,7 @@ type Query {
   exerciseOptions: [ExerciseOption!]!
   exerciseTypes: [ExerciseType!]!
   exercises(limit: Int! = 12, page: Int! = 1): ExercisesPage!
+  expeditionEstimate(locationId: ID!): ExpeditionEstimate!
   location(id: ID!): Location!
   locations: [Location!]!
   me: Profile

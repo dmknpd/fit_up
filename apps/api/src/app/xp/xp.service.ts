@@ -30,4 +30,10 @@ export class XpService {
       ...levelProgress,
     };
   }
+
+  async getLevel(userId: string): Promise<number> {
+    const { level } = await this.getProgress(userId);
+
+    return level;
+  }
 }

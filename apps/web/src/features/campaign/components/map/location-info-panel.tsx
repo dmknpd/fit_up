@@ -31,7 +31,7 @@ export const LocationInfoPanel = ({
           {location.name}
         </CardTitle>
         <CardDescription>
-          {location.description || 'Описание пока не добавлено.'}
+          {location.description || 'No description provided'}
         </CardDescription>
         <CardAction>
           <div className="flex items-center gap-1">
@@ -39,11 +39,7 @@ export const LocationInfoPanel = ({
               <UpdateLocationModal
                 location={location}
                 trigger={
-                  <Button
-                    variant="secondary"
-                    size="icon-xs"
-                    aria-label="Редактировать"
-                  >
+                  <Button variant="secondary" size="icon-xs" aria-label="Edit">
                     <PencilIcon />
                   </Button>
                 }
@@ -54,7 +50,7 @@ export const LocationInfoPanel = ({
                   <Button
                     variant="destructive"
                     size="icon-xs"
-                    aria-label="Удалить"
+                    aria-label="Delete"
                   >
                     <TrashIcon />
                   </Button>
@@ -64,7 +60,7 @@ export const LocationInfoPanel = ({
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label="Закрыть"
+              aria-label="Close"
               onClick={onClose}
             >
               <XIcon />

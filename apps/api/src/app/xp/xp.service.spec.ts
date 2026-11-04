@@ -68,4 +68,19 @@ describe('XpService', () => {
       expect(xpLevelService.computeProgress).toHaveBeenCalledWith(150);
     });
   });
+
+  describe('getLevel', () => {
+    it('returns the level derived from the total XP', async () => {
+      workoutSessionService.sumAwardedXp.mockResolvedValue(150);
+      userQuestService.sumAwardedXp.mockResolvedValue(50);
+      xpLevelService.computeProgress.mockResolvedValue({
+        level: 3,
+        nextLevelXp: 400,
+      });
+
+      await expect(service.getLevel('u-1')).resolves.toBe(3);
+
+      expect(xpLevelService.computeProgress).toHaveBeenCalledWith(200);
+    });
+  });
 });

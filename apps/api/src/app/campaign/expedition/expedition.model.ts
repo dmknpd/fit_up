@@ -1,4 +1,4 @@
-import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Field, Float, ID, Int, ObjectType } from '@nestjs/graphql';
 
 @ObjectType()
 export class Expedition {
@@ -34,4 +34,25 @@ export class Expedition {
 
   @Field()
   updatedAt!: Date;
+}
+
+@ObjectType()
+export class ExpeditionEstimate {
+  @Field(() => Int)
+  duration!: number;
+
+  @Field(() => Int)
+  reward!: number;
+
+  @Field(() => Float)
+  durationMultiplier!: number;
+
+  @Field(() => Float)
+  rewardMultiplier!: number;
+
+  @Field(() => Int)
+  playerLevel!: number;
+
+  @Field(() => Int)
+  requiredLevel!: number;
 }
