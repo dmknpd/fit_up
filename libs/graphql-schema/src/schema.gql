@@ -120,6 +120,7 @@ type CoinPacksPage {
 type CoinTransaction {
   amount: Int!
   createdAt: DateTime!
+  expedition: Expedition
   id: ID!
   note: String
   paymentId: ID
@@ -304,9 +305,9 @@ type ExercisesPage {
 type Expedition {
   cancelledAt: DateTime
   claimedAt: DateTime
-  coinTransactionId: ID
   createdAt: DateTime!
   id: ID!
+  location: Location
   locationId: ID!
   readyAt: DateTime!
   reward: Int!
@@ -357,6 +358,7 @@ type MuscleGroup {
 
 type Mutation {
   adjustUserCoins(input: AdjustUserCoinsInput!): CoinTransaction!
+  claimExpedition(id: ID!): Expedition!
   completeWorkoutSet(input: LogWorkoutSetInput!): WorkoutSessionLog!
   createAccessory(input: CreateAccessoryInput!): Accessory!
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!

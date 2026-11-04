@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { CoinTransactionService } from '../../coin/coin-transaction/coin-transaction.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { XpService } from '../../xp/xp.service';
 import { LocationService } from '../location/location.service';
@@ -18,6 +23,7 @@ export class ExpeditionService {
     private readonly prisma: PrismaService,
     private readonly locationService: LocationService,
     private readonly xpService: XpService,
+    private readonly coinTransactionService: CoinTransactionService,
   ) {}
 
   async estimate(userId: string, locationId: string) {
@@ -59,6 +65,68 @@ export class ExpeditionService {
     return this.prisma.expedition.findFirst({
       where: { userId, claimedAt: null, cancelledAt: null },
     });
+  }
+
+  async claim(userId: string, id: string) {
+    const now = new Date();
+
+    const expedition = await this.prisma.$transaction(async (tx) => {
+      const active = await tx.expedition.findFirst({
+        where: {
+          id,
+          userId,
+          claimedAt: null,
+          cancelledAt: null,
+          readyAt: { lte: now },
+        },
+      });
+
+      if (!active) return null;
+
+      // Only the request that flips claimed_at may credit the coins
+      const { count } = await tx.expedition.updateMany({
+        where: {
+          id,
+          userId,
+          claimedAt: null,
+          cancelledAt: null,
+          readyAt: { lte: now },
+        },
+        data: { claimedAt: now },
+      });
+
+      if (count === 0) return null;
+
+      await this.coinTransactionService.createReward(
+        { userId, amount: active.reward, expeditionId: id },
+        tx,
+      );
+
+      return { ...active, claimedAt: now };
+    });
+
+    return expedition ?? this.explainClaimFailure(userId, id);
+  }
+
+  private async explainClaimFailure(userId: string, id: string) {
+    const expedition = await this.prisma.expedition.findFirst({
+      where: { id, userId },
+    });
+
+    if (!expedition) {
+      throw new NotFoundException(`Expedition with id "${id}" not found`);
+    }
+
+    // Already claimed - the retry gets the same result instead of an error
+    if (expedition.claimedAt) return expedition;
+
+    if (expedition.cancelledAt) {
+      throw new BadRequestException('Expedition was cancelled');
+    }
+
+    throw new BadRequestException(
+      `Expedition is not ready yet, ready at ${expedition.readyAt.toISOString()}`,
+    );
   }
 
   private calculateStats(

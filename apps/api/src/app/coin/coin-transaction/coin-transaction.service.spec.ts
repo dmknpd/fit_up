@@ -24,6 +24,7 @@ describe('CoinTransactionService', () => {
     amount: 100,
     type: CoinTransactionType.deposit,
     paymentId: 'p-1',
+    expeditionId: null,
     note: null,
     createdAt: new Date('2026-01-15T10:00:00Z'),
   };
@@ -57,7 +58,10 @@ describe('CoinTransactionService', () => {
         skip: 12,
         take: 12,
         orderBy: { createdAt: 'desc' },
-        include: { purchase: { include: { cat: true, accessory: true } } },
+        include: {
+          purchase: { include: { cat: true, accessory: true } },
+          expedition: { include: { location: true } },
+        },
       });
       expect(prisma.coinTransaction.count).toHaveBeenCalledWith({
         where: { userId: 'u-1' },
@@ -104,6 +108,53 @@ describe('CoinTransactionService', () => {
       });
     });
 
+    it('returns the expedition details attached to reward transactions', async () => {
+      const location = {
+        id: 'l-1',
+        name: 'dark forest',
+        description: 'A gloomy forest',
+        positionX: 10,
+        positionY: 0,
+        positionZ: -4,
+        baseDuration: 30,
+        baseReward: 25,
+        requiredLevel: 5,
+        createdAt: new Date('2026-01-15T10:00:00Z'),
+        updatedAt: new Date('2026-01-15T10:00:00Z'),
+        deletedAt: null,
+      };
+      const rewardRow = {
+        ...transactionRow,
+        amount: 27,
+        type: CoinTransactionType.reward,
+        paymentId: null,
+        expeditionId: 'e-1',
+        expedition: {
+          id: 'e-1',
+          userId: 'u-1',
+          locationId: 'l-1',
+          startedAt: new Date('2026-01-15T10:00:00Z'),
+          readyAt: new Date('2026-01-15T10:00:28Z'),
+          claimedAt: new Date('2026-01-15T10:05:00Z'),
+          cancelledAt: null,
+          reward: 27,
+          createdAt: new Date('2026-01-15T10:00:00Z'),
+          updatedAt: new Date('2026-01-15T10:05:00Z'),
+          location,
+        },
+      };
+
+      prisma.coinTransaction.findMany.mockResolvedValue([rewardRow]);
+      prisma.coinTransaction.count.mockResolvedValue(1);
+
+      await expect(
+        service.findPaginated('u-1', { page: 1, limit: 12 }),
+      ).resolves.toEqual({
+        items: [rewardRow],
+        pagination: { page: 1, limit: 12, totalCount: 1, totalPages: 1 },
+      });
+    });
+
     it('returns zero total pages when the user has no transactions', async () => {
       prisma.coinTransaction.findMany.mockResolvedValue([]);
       prisma.coinTransaction.count.mockResolvedValue(0);
@@ -140,6 +191,7 @@ describe('CoinTransactionService', () => {
           type: CoinTransactionType.deposit,
           paymentId: 'p-1',
           note: null,
+          expeditionId: null,
         },
       });
       expect(profileService.updateBalance).toHaveBeenCalledWith(
@@ -189,6 +241,66 @@ describe('CoinTransactionService', () => {
     });
   });
 
+  describe('createReward', () => {
+    it('creates a reward transaction linked to its source and credits the balance', async () => {
+      const rewardRow = {
+        ...transactionRow,
+        amount: 27,
+        type: CoinTransactionType.reward,
+        paymentId: null,
+        expeditionId: 'e-1',
+      };
+      tx.coinTransaction.create.mockResolvedValue(rewardRow);
+
+      await expect(
+        service.createReward(
+          { userId: 'u-1', amount: 27, expeditionId: 'e-1' },
+          tx,
+        ),
+      ).resolves.toEqual(rewardRow);
+
+      expect(tx.coinTransaction.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          amount: 27,
+          type: CoinTransactionType.reward,
+          paymentId: null,
+          note: null,
+          expeditionId: 'e-1',
+        },
+      });
+      expect(profileService.updateBalance).toHaveBeenCalledWith(
+        'u-1',
+        27,
+        tx,
+        false,
+      );
+    });
+
+    it('rejects a non-positive amount before touching the transaction', async () => {
+      await expect(
+        service.createReward(
+          { userId: 'u-1', amount: 0, expeditionId: 'e-1' },
+          tx,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.coinTransaction.create).not.toHaveBeenCalled();
+      expect(profileService.updateBalance).not.toHaveBeenCalled();
+    });
+
+    it('rejects a non-integer amount', async () => {
+      await expect(
+        service.createReward(
+          { userId: 'u-1', amount: 2.5, expeditionId: 'e-1' },
+          tx,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.coinTransaction.create).not.toHaveBeenCalled();
+    });
+  });
+
   describe('createRefund', () => {
     it('creates a refund transaction and debits the balance inside the given transaction', async () => {
       const refundRow = {
@@ -212,6 +324,7 @@ describe('CoinTransactionService', () => {
           type: CoinTransactionType.refund,
           paymentId: 'p-1',
           note: null,
+          expeditionId: null,
         },
       });
       expect(profileService.updateBalance).toHaveBeenCalledWith(
@@ -257,6 +370,7 @@ describe('CoinTransactionService', () => {
           type: CoinTransactionType.purchase,
           paymentId: null,
           note: null,
+          expeditionId: null,
         },
       });
       expect(profileService.updateBalance).toHaveBeenCalledWith(
@@ -330,6 +444,7 @@ describe('CoinTransactionService', () => {
             type: CoinTransactionType.adjustment,
             paymentId: null,
             note: 'compensation for failed workout sync',
+            expeditionId: null,
           },
         });
         expect(profileService.updateBalance).toHaveBeenCalledWith(

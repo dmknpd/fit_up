@@ -33,14 +33,12 @@ model Expedition {
 
   reward Int
 
-  coinTransactionId String? @unique @map("coin_transaction_id") @db.Uuid
-
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   user            UserProfile      @relation(fields: [userId], references: [id], onDelete: Cascade)
   location        Location         @relation(fields: [locationId], references: [id], onDelete: Restrict)
-  coinTransaction CoinTransaction? @relation(fields: [coinTransactionId], references: [id], onDelete: Restrict)
+  coinTransaction CoinTransaction?
 
   // A user can only have one unresolved (not claimed and not cancelled) expedition at a time
   @@unique([userId], where: raw("claimed_at IS NULL AND cancelled_at IS NULL"))

@@ -1,4 +1,5 @@
 import { Field, Float, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Location } from '../location/location.model';
 
 @ObjectType()
 export class Expedition {
@@ -26,8 +27,8 @@ export class Expedition {
   @Field(() => Int)
   reward!: number;
 
-  @Field(() => ID, { nullable: true })
-  coinTransactionId!: string | null;
+  @Field(() => Location, { nullable: true })
+  location?: Location | null;
 
   @Field()
   createdAt!: Date;

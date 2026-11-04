@@ -1,7 +1,9 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import { CoinTransactionService } from '../../coin/coin-transaction/coin-transaction.service';
+import type { Prisma } from '../../prisma/generated/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { XpService } from '../../xp/xp.service';
 import { LocationService } from '../location/location.service';
@@ -13,6 +15,8 @@ describe('ExpeditionService', () => {
   const prisma = mockDeep<PrismaService>();
   const locationService = mockDeep<LocationService>();
   const xpService = mockDeep<XpService>();
+  const coinTransactionService = mockDeep<CoinTransactionService>();
+  const tx = mockDeep<Prisma.TransactionClient>();
 
   const locationRow = {
     id: 'l-1',
@@ -38,7 +42,6 @@ describe('ExpeditionService', () => {
     claimedAt: null,
     cancelledAt: null,
     reward: 27,
-    coinTransactionId: null,
     createdAt: new Date('2026-01-15T10:00:00Z'),
     updatedAt: new Date('2026-01-15T10:00:00Z'),
   };
@@ -47,11 +50,22 @@ describe('ExpeditionService', () => {
     mockReset(prisma);
     mockReset(locationService);
     mockReset(xpService);
+    mockReset(coinTransactionService);
+    mockReset(tx);
 
     locationService.findByIdOrThrow.mockResolvedValue(locationRow);
     xpService.getLevel.mockResolvedValue(8);
 
-    service = new ExpeditionService(prisma, locationService, xpService);
+    prisma.$transaction.mockImplementation((fn) =>
+      (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
+    );
+
+    service = new ExpeditionService(
+      prisma,
+      locationService,
+      xpService,
+      coinTransactionService,
+    );
   });
 
   afterEach(() => {
@@ -166,6 +180,110 @@ describe('ExpeditionService', () => {
 
       expect(prisma.expedition.create).not.toHaveBeenCalled();
       expect(locationService.findByIdOrThrow).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('claim', () => {
+    const now = new Date('2026-01-15T10:05:00Z');
+
+    const readyExpedition = {
+      ...expeditionRow,
+      readyAt: new Date('2026-01-15T10:00:28Z'),
+    };
+
+    const claimedExpedition = {
+      ...readyExpedition,
+      claimedAt: now,
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers({ now });
+    });
+
+    it('credits the reward and marks the expedition as claimed', async () => {
+      tx.expedition.findFirst.mockResolvedValue(readyExpedition);
+      tx.expedition.updateMany.mockResolvedValue({ count: 1 });
+      coinTransactionService.createReward.mockResolvedValue({
+        id: 'ct-1',
+      } as never);
+
+      await expect(service.claim('u-1', 'e-1')).resolves.toEqual(
+        claimedExpedition,
+      );
+
+      expect(tx.expedition.updateMany).toHaveBeenCalledWith({
+        where: {
+          id: 'e-1',
+          userId: 'u-1',
+          claimedAt: null,
+          cancelledAt: null,
+          readyAt: { lte: now },
+        },
+        data: { claimedAt: now },
+      });
+      expect(coinTransactionService.createReward).toHaveBeenCalledWith(
+        { userId: 'u-1', amount: 27, expeditionId: 'e-1' },
+        tx,
+      );
+      expect(tx.expedition.update).not.toHaveBeenCalled();
+    });
+
+    it('returns the claimed expedition without crediting twice on retry', async () => {
+      tx.expedition.findFirst.mockResolvedValue(null);
+      prisma.expedition.findFirst.mockResolvedValue(claimedExpedition);
+
+      await expect(service.claim('u-1', 'e-1')).resolves.toEqual(
+        claimedExpedition,
+      );
+
+      expect(coinTransactionService.createReward).not.toHaveBeenCalled();
+    });
+
+    it('does not credit when it loses the race to a concurrent claim', async () => {
+      tx.expedition.findFirst.mockResolvedValue(readyExpedition);
+      tx.expedition.updateMany.mockResolvedValue({ count: 0 });
+      prisma.expedition.findFirst.mockResolvedValue(claimedExpedition);
+
+      await expect(service.claim('u-1', 'e-1')).resolves.toEqual(
+        claimedExpedition,
+      );
+
+      expect(coinTransactionService.createReward).not.toHaveBeenCalled();
+    });
+
+    it('rejects when the expedition is not ready yet', async () => {
+      const futureExpedition = {
+        ...expeditionRow,
+        readyAt: new Date('2026-01-15T10:10:00Z'),
+      };
+      tx.expedition.findFirst.mockResolvedValue(null);
+      prisma.expedition.findFirst.mockResolvedValue(futureExpedition);
+
+      await expect(service.claim('u-1', 'e-1')).rejects.toThrow(
+        'Expedition is not ready yet, ready at 2026-01-15T10:10:00.000Z',
+      );
+      expect(coinTransactionService.createReward).not.toHaveBeenCalled();
+    });
+
+    it('rejects a cancelled expedition', async () => {
+      tx.expedition.findFirst.mockResolvedValue(null);
+      prisma.expedition.findFirst.mockResolvedValue({
+        ...expeditionRow,
+        cancelledAt: now,
+      });
+
+      await expect(service.claim('u-1', 'e-1')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+
+    it('rejects an expedition of another user', async () => {
+      tx.expedition.findFirst.mockResolvedValue(null);
+      prisma.expedition.findFirst.mockResolvedValue(null);
+
+      await expect(service.claim('u-1', 'e-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
     });
   });
 });
