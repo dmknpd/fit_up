@@ -8,9 +8,6 @@ export class Location {
   @Field()
   name!: string;
 
-  @Field()
-  slug!: string;
-
   @Field(() => String, { nullable: true })
   description!: string | null;
 

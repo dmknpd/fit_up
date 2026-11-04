@@ -1,5 +1,5 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
@@ -17,8 +17,8 @@ export class LocationResolver {
   }
 
   @Query(() => Location)
-  location(@Args('slug') slug: string) {
-    return this.locationService.findOneBySlug(slug);
+  location(@Args('id', { type: () => ID }) id: string) {
+    return this.locationService.findByIdOrThrow(id);
   }
 
   @Mutation(() => Location)

@@ -20,7 +20,6 @@ describe('LocationService', () => {
   const locationRow = {
     id: 'l-1',
     name: 'dark forest',
-    slug: 'dark-forest',
     description: 'A gloomy forest',
     positionX: 10,
     positionY: 0,
@@ -56,13 +55,13 @@ describe('LocationService', () => {
       requiredLevel: 3,
     };
 
-    it('creates a location with a generated slug', async () => {
+    it('creates a location', async () => {
       prisma.location.create.mockResolvedValue(locationRow);
 
       await expect(service.create(input)).resolves.toEqual(locationRow);
 
       expect(prisma.location.create).toHaveBeenCalledWith({
-        data: { ...input, slug: 'dark-forest' },
+        data: input,
       });
     });
   });
@@ -108,32 +107,6 @@ describe('LocationService', () => {
     });
   });
 
-  describe('findOneBySlug', () => {
-    it('resolves the slug to an id and returns the location', async () => {
-      prisma.location.findUnique.mockResolvedValue(locationRow);
-
-      await expect(service.findOneBySlug('dark-forest')).resolves.toEqual(
-        locationRow,
-      );
-
-      expect(prisma.location.findUnique).toHaveBeenNthCalledWith(1, {
-        where: { slug: 'dark-forest', deletedAt: null },
-        select: { id: true },
-      });
-      expect(prisma.location.findUnique).toHaveBeenNthCalledWith(2, {
-        where: { id: 'l-1', deletedAt: null },
-      });
-    });
-
-    it('throws NotFoundException when the location does not exist', async () => {
-      prisma.location.findUnique.mockResolvedValue(null);
-
-      await expect(
-        service.findOneBySlug('missing-location'),
-      ).rejects.toBeInstanceOf(NotFoundException);
-    });
-  });
-
   describe('update', () => {
     const input: UpdateLocationInput = {
       id: 'l-1',
@@ -156,7 +129,7 @@ describe('LocationService', () => {
       expect(prisma.location.update).not.toHaveBeenCalled();
     });
 
-    it('updates the location and regenerates the slug', async () => {
+    it('updates the location', async () => {
       prisma.location.findUnique.mockResolvedValue(locationRow);
       prisma.location.update.mockResolvedValue({ ...locationRow, ...input });
 
@@ -169,7 +142,6 @@ describe('LocationService', () => {
         where: { id: 'l-1', deletedAt: null },
         data: {
           name: 'Sunny Meadow',
-          slug: 'sunny-meadow',
           description: null,
           positionX: 1,
           positionY: 2,

@@ -4,7 +4,6 @@ export const LocationForm_Location = graphql(`
   fragment LocationForm_Location on Location {
     id
     name
-    slug
     description
     positionX
     positionY

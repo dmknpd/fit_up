@@ -1,7 +1,6 @@
 model Location {
   id          String    @id @default(uuid()) @db.Uuid
   name        String
-  slug        String
   description String?
 
   positionX Float @map("position_x")
@@ -19,7 +18,6 @@ model Location {
   expeditions Expedition[]
 
   @@unique([name], where: raw("deleted_at IS NULL"))
-  @@unique([slug], where: raw("deleted_at IS NULL"))
   @@map("locations")
 }
 

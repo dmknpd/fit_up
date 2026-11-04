@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../prisma/generated/client';
-import { slugify } from '../../../common/utils';
 import { CacheTtl } from '../../cache/cache.constants';
 import { Cacheable, CacheEvict } from '../../cache/cache.decorators';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
@@ -18,11 +17,7 @@ export class LocationService {
 
   @CacheEvict(LocationCacheKeys.list)
   async create(input: CreateLocationInput) {
-    const slug = slugify(input.name);
-
-    return this.prisma.location.create({
-      data: { ...input, slug },
-    });
+    return this.prisma.location.create({ data: input });
   }
 
   @Cacheable(LocationCacheKeys.list, CacheTtl.OneMinute)
@@ -50,19 +45,6 @@ export class LocationService {
     return location;
   }
 
-  async findOneBySlug(slug: string) {
-    const found = await this.prisma.location.findUnique({
-      where: { slug, deletedAt: null },
-      select: { id: true },
-    });
-
-    if (!found) {
-      throw new NotFoundException(`Location with slug "${slug}" not found`);
-    }
-
-    return this.findByIdOrThrow(found.id);
-  }
-
   @CacheEvict(LocationCacheKeys.list, (input: UpdateLocationInput) =>
     LocationCacheKeys.byId(input.id),
   )
@@ -70,11 +52,9 @@ export class LocationService {
     const { id, ...data } = input;
     await this.findByIdOrThrow(id);
 
-    const slug = slugify(data.name);
-
     return this.prisma.location.update({
       where: { id, deletedAt: null },
-      data: { ...data, slug },
+      data,
     });
   }
 

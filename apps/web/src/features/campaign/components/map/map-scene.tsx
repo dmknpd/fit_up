@@ -26,11 +26,7 @@ export const MapScene = ({ locations }: MapSceneProps) => {
           ]}
         />
       ))}
-      <OrbitControls
-        enablePan={false}
-        enableZoom={false}
-        enableRotate={false}
-      />
+      <OrbitControls enablePan={false} enableZoom={false} />
     </>
   );
 };

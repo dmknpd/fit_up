@@ -313,7 +313,6 @@ type Location {
   positionY: Float!
   positionZ: Float!
   requiredLevel: Int!
-  slug: String!
   updatedAt: DateTime!
 }
 
@@ -504,7 +503,7 @@ type Query {
   exerciseOptions: [ExerciseOption!]!
   exerciseTypes: [ExerciseType!]!
   exercises(limit: Int! = 12, page: Int! = 1): ExercisesPage!
-  location(slug: String!): Location!
+  location(id: ID!): Location!
   locations: [Location!]!
   me: Profile
   muscleGroups: [MuscleGroup!]!
