@@ -15,57 +15,89 @@ import { FormInput } from '@/components/atoms/FormInput';
 import { FormTextarea } from '@/components/atoms/FormTextarea';
 import { Button } from '@/components/atoms/Button';
 import { GetLocationsQuery } from '../../map/map.queries';
-import { CreateLocationMutation } from './location-form.queries';
+import type { LocationForm_LocationFragment } from '@/lib/graphql/__generated__/graphql';
+import {
+  CreateLocationMutation,
+  UpdateLocationMutation,
+} from './location-form.queries';
 
 interface LocationFormProps {
+  location?: LocationForm_LocationFragment;
   onClose?: () => void;
 }
 
-export const LocationForm = ({ onClose }: LocationFormProps) => {
-  const [createLocation, { loading }] = useMutation(CreateLocationMutation, {
-    refetchQueries: [GetLocationsQuery],
-    onCompleted: (data) => {
-      toast.success(`Location "${data?.createLocation?.name}" created`);
-      onClose?.();
+export const LocationForm = ({ location, onClose }: LocationFormProps) => {
+  const isEdit = !!location;
+
+  const [createLocation, { loading: createLoading }] = useMutation(
+    CreateLocationMutation,
+    {
+      refetchQueries: [GetLocationsQuery],
+      onCompleted: (data) => {
+        toast.success(`Location "${data?.createLocation?.name}" created`);
+        onClose?.();
+      },
+      onError: (error) => {
+        if (!setServerErrors(error, setError)) {
+          toast.error('Failed to create location', error.message);
+        }
+      },
     },
-    onError: (error) => {
-      if (!setServerErrors(error, setError)) {
-        toast.error('Failed to create location', error.message);
-      }
+  );
+
+  const [updateLocation, { loading: updateLoading }] = useMutation(
+    UpdateLocationMutation,
+    {
+      refetchQueries: [GetLocationsQuery],
+      onCompleted: (data) => {
+        toast.success(`Location "${data?.updateLocation?.name}" updated`);
+        onClose?.();
+      },
+      onError: (error) => {
+        if (!setServerErrors(error, setError)) {
+          toast.error('Failed to update location', error.message);
+        }
+      },
     },
-  });
+  );
+
+  const loading = isEdit ? updateLoading : createLoading;
 
   const form = useForm<LocationFormValues>({
     resolver: zodResolver(locationSchema),
     defaultValues: {
-      name: '',
-      description: '',
-      positionX: 0,
-      positionY: 0,
-      positionZ: 0,
-      baseDuration: 1,
-      baseReward: 0,
-      requiredLevel: 1,
+      name: location?.name ?? '',
+      description: location?.description ?? '',
+      positionX: location?.positionX ?? 0,
+      positionY: location?.positionY ?? 0,
+      positionZ: location?.positionZ ?? 0,
+      baseDuration: location?.baseDuration ?? 1,
+      baseReward: location?.baseReward ?? 0,
+      requiredLevel: location?.requiredLevel ?? 1,
     },
   });
 
   const { setError } = form;
 
   const onSubmit = (data: LocationFormValues) => {
-    createLocation({
-      variables: {
-        input: {
-          name: data.name,
-          description: data.description || null,
-          positionX: data.positionX,
-          positionY: data.positionY,
-          positionZ: data.positionZ,
-          baseDuration: data.baseDuration,
-          baseReward: data.baseReward,
-          requiredLevel: data.requiredLevel,
-        },
-      },
-    });
+    const input = {
+      name: data.name,
+      description: data.description || null,
+      positionX: data.positionX,
+      positionY: data.positionY,
+      positionZ: data.positionZ,
+      baseDuration: data.baseDuration,
+      baseReward: data.baseReward,
+      requiredLevel: data.requiredLevel,
+    };
+
+    if (isEdit) {
+      updateLocation({ variables: { input: { id: location.id, ...input } } });
+
+      return;
+    }
+
+    createLocation({ variables: { input } });
   };
 
   return (
@@ -142,7 +174,7 @@ export const LocationForm = ({ onClose }: LocationFormProps) => {
           </Button>
         )}
         <Button type="submit" isLoading={loading} className="flex-1">
-          Create location
+          {isEdit ? 'Save changes' : 'Create location'}
         </Button>
       </div>
     </Form>

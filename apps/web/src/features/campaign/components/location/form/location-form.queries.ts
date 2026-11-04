@@ -23,3 +23,11 @@ export const CreateLocationMutation = graphql(`
     }
   }
 `);
+
+export const UpdateLocationMutation = graphql(`
+  mutation UpdateLocation($input: UpdateLocationInput!) {
+    updateLocation(input: $input) {
+      ...LocationForm_Location
+    }
+  }
+`);

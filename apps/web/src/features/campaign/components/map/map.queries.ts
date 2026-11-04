@@ -8,6 +8,11 @@ export const LocationModel_Location = graphql(`
     positionX
     positionY
     positionZ
+    baseDuration
+    baseReward
+    requiredLevel
+    createdAt
+    updatedAt
   }
 `);
 
