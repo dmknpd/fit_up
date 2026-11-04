@@ -79,16 +79,10 @@ export class WorkoutSessionService {
   }
 
   async findActive(userId: string) {
-    const session = await this.prisma.workoutSession.findFirst({
+    return this.prisma.workoutSession.findFirst({
       where: { userId, endedAt: null },
       orderBy: { startedAt: 'desc' },
     });
-
-    if (!session) {
-      return null;
-    }
-
-    return session;
   }
 
   async findByIdOrThrow(userId: string, id: string) {

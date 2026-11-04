@@ -55,7 +55,7 @@ export class ExpeditionService {
     });
   }
 
-  private async findActive(userId: string) {
+  async findActive(userId: string) {
     return this.prisma.expedition.findFirst({
       where: { userId, claimedAt: null, cancelledAt: null },
     });

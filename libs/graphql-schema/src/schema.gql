@@ -516,6 +516,7 @@ enum PurchaseItemType {
 
 type Query {
   accessories(limit: Int! = 12, page: Int! = 1): AccessoriesPage!
+  activeExpedition: Expedition
   activeWorkoutSession: WorkoutSession
   cats(limit: Int! = 12, page: Int! = 1): CatsPage!
   character: Character!

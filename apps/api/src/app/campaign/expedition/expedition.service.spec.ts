@@ -119,6 +119,24 @@ describe('ExpeditionService', () => {
     });
   });
 
+  describe('findActive', () => {
+    it('returns the unresolved expedition of the user', async () => {
+      prisma.expedition.findFirst.mockResolvedValue(expeditionRow);
+
+      await expect(service.findActive('u-1')).resolves.toEqual(expeditionRow);
+
+      expect(prisma.expedition.findFirst).toHaveBeenCalledWith({
+        where: { userId: 'u-1', claimedAt: null, cancelledAt: null },
+      });
+    });
+
+    it('returns null when the user has no active expedition', async () => {
+      prisma.expedition.findFirst.mockResolvedValue(null);
+
+      await expect(service.findActive('u-1')).resolves.toBeNull();
+    });
+  });
+
   describe('start', () => {
     it('creates an expedition with the estimated duration and reward', async () => {
       vi.useFakeTimers({ now: new Date('2026-01-15T10:00:00Z') });

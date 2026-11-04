@@ -18,6 +18,11 @@ export class ExpeditionResolver {
     return this.expeditionService.estimate(userId, locationId);
   }
 
+  @Query(() => Expedition, { nullable: true })
+  activeExpedition(@CurrentUser('id') userId: string) {
+    return this.expeditionService.findActive(userId);
+  }
+
   @Mutation(() => Expedition)
   startExpedition(
     @CurrentUser('id') userId: string,
