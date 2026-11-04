@@ -14,9 +14,9 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
-    "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    slug\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": typeof types.LocationForm_LocationFragmentDoc,
+    "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": typeof types.LocationForm_LocationFragmentDoc,
     "\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n": typeof types.CreateLocationDocument,
-    "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    positionX\n    positionY\n    positionZ\n  }\n": typeof types.LocationModel_LocationFragmentDoc,
+    "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n  }\n": typeof types.LocationModel_LocationFragmentDoc,
     "\n  query Locations {\n    locations {\n      ...LocationModel_Location\n    }\n  }\n": typeof types.LocationsDocument,
     "\n  fragment AccessoryForm_Accessory on Accessory {\n    id\n    name\n    imgPath\n    price\n    createdAt\n    updatedAt\n  }\n": typeof types.AccessoryForm_AccessoryFragmentDoc,
     "\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": typeof types.CreateAccessoryDocument,
@@ -152,9 +152,9 @@ type Documents = {
     "\n  fragment Pagination on Pagination {\n    page\n    limit\n    totalCount\n    totalPages\n  }\n": typeof types.PaginationFragmentDoc,
 };
 const documents: Documents = {
-    "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    slug\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": types.LocationForm_LocationFragmentDoc,
+    "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": types.LocationForm_LocationFragmentDoc,
     "\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n": types.CreateLocationDocument,
-    "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    positionX\n    positionY\n    positionZ\n  }\n": types.LocationModel_LocationFragmentDoc,
+    "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n  }\n": types.LocationModel_LocationFragmentDoc,
     "\n  query Locations {\n    locations {\n      ...LocationModel_Location\n    }\n  }\n": types.LocationsDocument,
     "\n  fragment AccessoryForm_Accessory on Accessory {\n    id\n    name\n    imgPath\n    price\n    createdAt\n    updatedAt\n  }\n": types.AccessoryForm_AccessoryFragmentDoc,
     "\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": types.CreateAccessoryDocument,
@@ -307,7 +307,7 @@ export function graphql(source: string): unknown;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    slug\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment LocationForm_Location on Location {\n    id\n    name\n    slug\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n"];
+export function graphql(source: "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment LocationForm_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -315,7 +315,7 @@ export function graphql(source: "\n  mutation CreateLocation($input: CreateLocat
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    positionX\n    positionY\n    positionZ\n  }\n"): (typeof documents)["\n  fragment LocationModel_Location on Location {\n    id\n    name\n    positionX\n    positionY\n    positionZ\n  }\n"];
+export function graphql(source: "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n  }\n"): (typeof documents)["\n  fragment LocationModel_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

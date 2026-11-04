@@ -122,7 +122,7 @@ export const LocationForm = ({ onClose }: LocationFormProps) => {
         />
         <FormInput
           name="requiredLevel"
-          label="Level"
+          label="Required Level"
           type="number"
           min={1}
           placeholder="1"

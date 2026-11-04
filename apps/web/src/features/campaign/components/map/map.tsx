@@ -1,20 +1,39 @@
 'use client';
 
+import { useState } from 'react';
 import { useSuspenseQuery } from '@apollo/client/react';
 import { Canvas } from '@react-three/fiber';
 
 import { Spinner } from '@/components/ui/spinner';
+import { LocationInfoPanel } from './location-info-panel';
 import { MapScene } from './map-scene';
 import { GetLocationsQuery } from './map.queries';
 
 export const Map = () => {
   const { data } = useSuspenseQuery(GetLocationsQuery);
+  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(
+    null,
+  );
+
+  const selectedLocation =
+    data.locations.find((location) => location.id === selectedLocationId) ??
+    null;
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden rounded-lg border bg-muted">
+    <div className="relative flex flex-1 flex-col overflow-hidden rounded-lg border bg-muted">
       <Canvas camera={{ position: [3, 2.5, 3], fov: 45 }} dpr={[1, 2]}>
-        <MapScene locations={data.locations} />
+        <MapScene
+          locations={data.locations}
+          selectedLocationId={selectedLocationId}
+          onSelectLocation={setSelectedLocationId}
+        />
       </Canvas>
+      {selectedLocation && (
+        <LocationInfoPanel
+          location={selectedLocation}
+          onClose={() => setSelectedLocationId(null)}
+        />
+      )}
     </div>
   );
 };

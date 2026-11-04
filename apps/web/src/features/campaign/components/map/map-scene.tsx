@@ -8,9 +8,15 @@ import { MapModel } from './map-model';
 
 type MapSceneProps = {
   locations: LocationModel_LocationFragment[];
+  selectedLocationId: string | null;
+  onSelectLocation: (id: string | null) => void;
 };
 
-export const MapScene = ({ locations }: MapSceneProps) => {
+export const MapScene = ({
+  locations,
+  selectedLocationId,
+  onSelectLocation,
+}: MapSceneProps) => {
   return (
     <>
       <ambientLight intensity={0.6} />
@@ -24,6 +30,8 @@ export const MapScene = ({ locations }: MapSceneProps) => {
             location.positionY,
             location.positionZ,
           ]}
+          selected={location.id === selectedLocationId}
+          onSelect={() => onSelectLocation(location.id)}
         />
       ))}
       <OrbitControls enablePan={false} enableZoom={false} />

@@ -4,6 +4,7 @@ export const LocationModel_Location = graphql(`
   fragment LocationModel_Location on Location {
     id
     name
+    description
     positionX
     positionY
     positionZ
