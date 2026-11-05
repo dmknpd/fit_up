@@ -6,12 +6,13 @@ import { Button } from '@/components/atoms/Button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import type { LocationModel_LocationFragment } from '@/lib/graphql/__generated__/graphql';
-import { ExpeditionEstimate } from './expedition-estimate';
+import { formatDuration } from '@/lib/utils/duration';
 import {
   ActiveExpeditionQuery,
   ExpeditionEstimateQuery,
   StartExpeditionMutation,
 } from './expedition.queries';
+import { ExpeditionStats } from './expedition-stats';
 
 interface ExpeditionStartSectionProps {
   location: LocationModel_LocationFragment;
@@ -57,7 +58,11 @@ export const ExpeditionStartSection = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <ExpeditionEstimate estimate={estimate} />
+      <ExpeditionStats
+        mode="estimate"
+        time={formatDuration(estimate.duration)}
+        reward={estimate.reward}
+      />
       {!hasActiveExpedition && (
         <Button
           className="w-full"

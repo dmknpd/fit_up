@@ -37,39 +37,41 @@ export const LocationInfoPanel = ({
   return (
     <Card className="absolute inset-x-4 bottom-4 z-10 shadow-lg animate-in fade-in-0 slide-in-from-bottom-4">
       <CardHeader>
-        <CardTitle className="text-lg font-bold capitalize">
+        <CardTitle className="text-lg font-bold capitalize sm:text-xl">
           {location.name}
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-sm sm:text-lg">
           {location.description || 'No description provided'}
         </CardDescription>
         <CardAction>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-4">
             <AdminOnly>
-              <UpdateLocationModal
-                location={location}
-                trigger={
-                  <Button variant="secondary" size="icon-xs" aria-label="Edit">
-                    <PencilIcon />
-                  </Button>
-                }
-              />
-              <DeleteLocationModal
-                location={location}
-                trigger={
-                  <Button
-                    variant="destructive"
-                    size="icon-xs"
-                    aria-label="Delete"
-                  >
-                    <TrashIcon />
-                  </Button>
-                }
-              />
+              <div className="flex items-center gap-1">
+                <UpdateLocationModal
+                  location={location}
+                  trigger={
+                    <Button variant="secondary" size="icon" aria-label="Edit">
+                      <PencilIcon />
+                    </Button>
+                  }
+                />
+                <DeleteLocationModal
+                  location={location}
+                  trigger={
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      aria-label="Delete"
+                    >
+                      <TrashIcon />
+                    </Button>
+                  }
+                />
+              </div>
             </AdminOnly>
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="icon"
               aria-label="Close"
               onClick={onClose}
             >
