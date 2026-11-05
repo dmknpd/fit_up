@@ -17,7 +17,7 @@ import type {
   LocationModel_LocationFragment,
 } from '@/lib/graphql/__generated__/graphql';
 import { ActiveExpeditionSection } from '../expedition/active-expedition-section';
-import { ExpeditionEstimateSection } from '../expedition/expedition-estimate-section';
+import { ExpeditionStartSection } from '../expedition/expedition-start-section';
 import { DeleteLocationModal } from './modals/delete-location-modal';
 import { UpdateLocationModal } from './modals/update-location-modal';
 
@@ -82,7 +82,10 @@ export const LocationInfoPanel = ({
         {isExpeditionHere && activeExpedition ? (
           <ActiveExpeditionSection expedition={activeExpedition} />
         ) : (
-          <ExpeditionEstimateSection location={location} />
+          <ExpeditionStartSection
+            location={location}
+            hasActiveExpedition={!!activeExpedition}
+          />
         )}
       </CardContent>
     </Card>

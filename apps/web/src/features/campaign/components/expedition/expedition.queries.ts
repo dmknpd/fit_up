@@ -18,13 +18,27 @@ export const ActiveExpeditionQuery = graphql(`
   }
 `);
 
+export const StartExpeditionMutation = graphql(`
+  mutation StartExpedition($locationId: ID!) {
+    startExpedition(locationId: $locationId) {
+      ...ExpeditionModel_Expedition
+    }
+  }
+`);
+
+export const ExpeditionEstimate_ExpeditionEstimate = graphql(`
+  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {
+    duration
+    reward
+    playerLevel
+    requiredLevel
+  }
+`);
+
 export const ExpeditionEstimateQuery = graphql(`
   query ExpeditionEstimate($locationId: ID!) {
     expeditionEstimate(locationId: $locationId) {
-      duration
-      reward
-      playerLevel
-      requiredLevel
+      ...ExpeditionEstimate_ExpeditionEstimate
     }
   }
 `);
