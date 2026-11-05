@@ -83,6 +83,7 @@ describe('ExpeditionService', () => {
       await expect(service.estimate('u-1', 'l-1')).resolves.toEqual({
         duration: 30,
         reward: 25,
+        bonusPercent: 0,
         playerLevel: 5,
         requiredLevel: 5,
       });
@@ -92,6 +93,7 @@ describe('ExpeditionService', () => {
       await expect(service.estimate('u-1', 'l-1')).resolves.toEqual({
         duration: 28,
         reward: 27,
+        bonusPercent: 6,
         playerLevel: 8,
         requiredLevel: 5,
       });
@@ -103,6 +105,7 @@ describe('ExpeditionService', () => {
       await expect(service.estimate('u-1', 'l-1')).resolves.toEqual({
         duration: 15,
         reward: 38,
+        bonusPercent: 50,
         playerLevel: 105,
         requiredLevel: 5,
       });
@@ -128,6 +131,7 @@ describe('ExpeditionService', () => {
       await expect(service.estimate('u-1', 'l-1')).resolves.toEqual({
         duration: 30,
         reward: 25,
+        bonusPercent: 0,
         playerLevel: 1,
         requiredLevel: 5,
       });

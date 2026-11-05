@@ -19,7 +19,7 @@ type Documents = {
     "\n  mutation StartExpedition($locationId: ID!) {\n    startExpedition(locationId: $locationId) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": typeof types.StartExpeditionDocument,
     "\n  mutation ClaimExpedition($id: ID!) {\n    claimExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": typeof types.ClaimExpeditionDocument,
     "\n  mutation CancelExpedition($id: ID!) {\n    cancelExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": typeof types.CancelExpeditionDocument,
-    "\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    playerLevel\n    requiredLevel\n  }\n": typeof types.ExpeditionEstimate_ExpeditionEstimateFragmentDoc,
+    "\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    bonusPercent\n    playerLevel\n    requiredLevel\n  }\n": typeof types.ExpeditionEstimate_ExpeditionEstimateFragmentDoc,
     "\n  query ExpeditionEstimate($locationId: ID!) {\n    expeditionEstimate(locationId: $locationId) {\n      ...ExpeditionEstimate_ExpeditionEstimate\n    }\n  }\n": typeof types.ExpeditionEstimateDocument,
     "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": typeof types.LocationForm_LocationFragmentDoc,
     "\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n": typeof types.CreateLocationDocument,
@@ -166,7 +166,7 @@ const documents: Documents = {
     "\n  mutation StartExpedition($locationId: ID!) {\n    startExpedition(locationId: $locationId) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": types.StartExpeditionDocument,
     "\n  mutation ClaimExpedition($id: ID!) {\n    claimExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": types.ClaimExpeditionDocument,
     "\n  mutation CancelExpedition($id: ID!) {\n    cancelExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": types.CancelExpeditionDocument,
-    "\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    playerLevel\n    requiredLevel\n  }\n": types.ExpeditionEstimate_ExpeditionEstimateFragmentDoc,
+    "\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    bonusPercent\n    playerLevel\n    requiredLevel\n  }\n": types.ExpeditionEstimate_ExpeditionEstimateFragmentDoc,
     "\n  query ExpeditionEstimate($locationId: ID!) {\n    expeditionEstimate(locationId: $locationId) {\n      ...ExpeditionEstimate_ExpeditionEstimate\n    }\n  }\n": types.ExpeditionEstimateDocument,
     "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": types.LocationForm_LocationFragmentDoc,
     "\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n": types.CreateLocationDocument,
@@ -345,7 +345,7 @@ export function graphql(source: "\n  mutation CancelExpedition($id: ID!) {\n    
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    playerLevel\n    requiredLevel\n  }\n"): (typeof documents)["\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    playerLevel\n    requiredLevel\n  }\n"];
+export function graphql(source: "\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    bonusPercent\n    playerLevel\n    requiredLevel\n  }\n"): (typeof documents)["\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    bonusPercent\n    playerLevel\n    requiredLevel\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

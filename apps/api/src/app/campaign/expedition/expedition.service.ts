@@ -199,6 +199,7 @@ export class ExpeditionService {
     return {
       duration: Math.max(1, Math.round(baseDuration * durationMultiplier)),
       reward: Math.round(baseReward * rewardMultiplier),
+      bonusPercent,
     };
   }
 

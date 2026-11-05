@@ -62,6 +62,7 @@ export const ExpeditionStartSection = ({
         mode="estimate"
         time={formatDuration(estimate.duration)}
         reward={estimate.reward}
+        bonusPercent={estimate.bonusPercent}
       />
       {!hasActiveExpedition && (
         <Button

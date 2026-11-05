@@ -50,4 +50,7 @@ export class ExpeditionEstimate {
 
   @Field(() => Int)
   requiredLevel!: number;
+
+  @Field(() => Int)
+  bonusPercent!: number;
 }

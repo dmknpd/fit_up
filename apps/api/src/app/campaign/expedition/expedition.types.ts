@@ -1,6 +1,7 @@
 export interface ExpeditionStats {
   duration: number;
   reward: number;
+  bonusPercent: number;
 }
 
 export interface CalculateExpeditionStatsParams {

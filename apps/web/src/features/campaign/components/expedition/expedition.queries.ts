@@ -46,6 +46,7 @@ export const ExpeditionEstimate_ExpeditionEstimate = graphql(`
   fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {
     duration
     reward
+    bonusPercent
     playerLevel
     requiredLevel
   }
