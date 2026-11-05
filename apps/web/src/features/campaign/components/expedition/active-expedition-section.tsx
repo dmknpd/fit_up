@@ -1,17 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { ClockIcon, CoinsIcon } from 'lucide-react';
 
 import { Progress } from '@/components/ui/progress';
 import type { ExpeditionModel_ExpeditionFragment } from '@/lib/graphql/__generated__/graphql';
 import { formatNumber } from '@/lib/utils';
 import { formatDuration } from '@/lib/utils/duration';
+import { useExpeditionProgress } from '../../hooks/use-expedition-progress';
 import { ExpeditionInfoRow } from './expedition-info-row';
-
-const TICK_MS = 1000;
-
-const toTime = (date: string) => new Date(date).getTime();
 
 type ActiveExpeditionSectionProps = {
   expedition: ExpeditionModel_ExpeditionFragment;
@@ -20,27 +16,7 @@ type ActiveExpeditionSectionProps = {
 export const ActiveExpeditionSection = ({
   expedition,
 }: ActiveExpeditionSectionProps) => {
-  const startedAt = toTime(expedition.startedAt);
-  const readyAt = toTime(expedition.readyAt);
-
-  // Starts from startedAt to keep the server and client markup identical
-  const [now, setNow] = useState(startedAt);
-
-  useEffect(() => {
-    setNow(Date.now());
-
-    const interval = setInterval(() => setNow(Date.now()), TICK_MS);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const total = Math.max(1, readyAt - startedAt);
-  const remainingMs = readyAt - now;
-  const progress = Math.min(
-    100,
-    Math.max(0, ((now - startedAt) / total) * 100),
-  );
-  const isReady = remainingMs <= 0;
+  const { progress, remainingMs, isReady } = useExpeditionProgress(expedition);
 
   return (
     <div className="flex flex-col gap-3">
