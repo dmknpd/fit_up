@@ -149,6 +149,7 @@ export const NotificationType = {
   coin_adjustment: 'coin_adjustment',
   coin_deposit: 'coin_deposit',
   coin_refund: 'coin_refund',
+  coin_reward: 'coin_reward',
   coin_spend: 'coin_spend',
   quest_completed: 'quest_completed',
   workout_session_completed: 'workout_session_completed'

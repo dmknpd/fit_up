@@ -5,6 +5,7 @@ import { mockDeep, mockReset } from 'vitest-mock-extended';
 import { CoinTransactionService } from '../../coin/coin-transaction/coin-transaction.service';
 import { Prisma } from '../../prisma/generated/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { XpService } from '../../xp/xp.service';
 import { LocationService } from '../location/location.service';
 import { ExpeditionService } from './expedition.service';
@@ -16,6 +17,7 @@ describe('ExpeditionService', () => {
   const locationService = mockDeep<LocationService>();
   const xpService = mockDeep<XpService>();
   const coinTransactionService = mockDeep<CoinTransactionService>();
+  const notificationQueue = mockDeep<NotificationQueueService>();
   const tx = mockDeep<Prisma.TransactionClient>();
 
   const locationRow = {
@@ -51,6 +53,7 @@ describe('ExpeditionService', () => {
     mockReset(locationService);
     mockReset(xpService);
     mockReset(coinTransactionService);
+    mockReset(notificationQueue);
     mockReset(tx);
 
     locationService.findByIdOrThrow.mockResolvedValue(locationRow);
@@ -65,6 +68,7 @@ describe('ExpeditionService', () => {
       locationService,
       xpService,
       coinTransactionService,
+      notificationQueue,
     );
   });
 
@@ -203,12 +207,17 @@ describe('ExpeditionService', () => {
       claimedAt: now,
     };
 
+    const activeExpedition = {
+      ...readyExpedition,
+      location: { name: locationRow.name },
+    };
+
     beforeEach(() => {
       vi.useFakeTimers({ now });
     });
 
     it('credits the reward and marks the expedition as claimed', async () => {
-      tx.expedition.findFirst.mockResolvedValue(readyExpedition);
+      tx.expedition.findFirst.mockResolvedValue(activeExpedition);
       tx.expedition.updateMany.mockResolvedValue({ count: 1 });
       coinTransactionService.createReward.mockResolvedValue({
         id: 'ct-1',
@@ -233,6 +242,11 @@ describe('ExpeditionService', () => {
         tx,
       );
       expect(tx.expedition.update).not.toHaveBeenCalled();
+      expect(notificationQueue.coinReward).toHaveBeenCalledWith({
+        userId: 'u-1',
+        name: locationRow.name,
+        amount: 27,
+      });
     });
 
     it('returns the claimed expedition without crediting twice on retry', async () => {
@@ -244,10 +258,11 @@ describe('ExpeditionService', () => {
       );
 
       expect(coinTransactionService.createReward).not.toHaveBeenCalled();
+      expect(notificationQueue.coinReward).not.toHaveBeenCalled();
     });
 
     it('does not credit when it loses the race to a concurrent claim', async () => {
-      tx.expedition.findFirst.mockResolvedValue(readyExpedition);
+      tx.expedition.findFirst.mockResolvedValue(activeExpedition);
       tx.expedition.updateMany.mockResolvedValue({ count: 0 });
       prisma.expedition.findFirst.mockResolvedValue(claimedExpedition);
 
@@ -256,6 +271,7 @@ describe('ExpeditionService', () => {
       );
 
       expect(coinTransactionService.createReward).not.toHaveBeenCalled();
+      expect(notificationQueue.coinReward).not.toHaveBeenCalled();
     });
 
     it('rejects when the expedition is not ready yet', async () => {
@@ -267,9 +283,10 @@ describe('ExpeditionService', () => {
       prisma.expedition.findFirst.mockResolvedValue(futureExpedition);
 
       await expect(service.claim('u-1', 'e-1')).rejects.toThrow(
-        'Expedition is not ready yet, ready at 2026-01-15T10:10:00.000Z',
+        'Expedition is not ready yet',
       );
       expect(coinTransactionService.createReward).not.toHaveBeenCalled();
+      expect(notificationQueue.coinReward).not.toHaveBeenCalled();
     });
 
     it('rejects a cancelled expedition', async () => {
@@ -336,7 +353,7 @@ describe('ExpeditionService', () => {
       prisma.expedition.findFirst.mockResolvedValue(expeditionRow);
 
       await expect(service.cancel('u-1', 'e-1')).rejects.toThrow(
-        'Expedition is already ready, claim it instead',
+        'Expedition is ready and can no longer be cancelled',
       );
     });
 

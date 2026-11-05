@@ -424,6 +424,7 @@ enum NotificationType {
   coin_adjustment
   coin_deposit
   coin_refund
+  coin_reward
   coin_spend
   quest_completed
   workout_session_completed

@@ -6,6 +6,7 @@ import { WORKOUT_COMPLETION_CONTENT } from './notification.constants';
 import type {
   CoinAdjustmentNotification,
   CoinNotification,
+  CoinRewardNotification,
   CoinSpendNotification,
   CreateNotificationParams,
   QuestCompletedNotification,
@@ -83,6 +84,15 @@ export class NotificationService {
         price > 0
           ? `"${name}" — -${price} coins from your balance`
           : `"${name}" added to your collection for free`,
+    });
+  }
+
+  coinReward({ userId, name, amount }: CoinRewardNotification) {
+    return this.create({
+      userId,
+      type: NotificationType.coin_reward,
+      title: 'Coins earned!',
+      message: `"${name}" — +${amount} coins`,
     });
   }
 

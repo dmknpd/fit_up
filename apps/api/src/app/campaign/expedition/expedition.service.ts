@@ -6,6 +6,7 @@ import {
 import { isRecordNotFound } from '../../../common/utils/prisma-error';
 import { CoinTransactionService } from '../../coin/coin-transaction/coin-transaction.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { XpService } from '../../xp/xp.service';
 import { LocationService } from '../location/location.service';
 import {
@@ -25,6 +26,7 @@ export class ExpeditionService {
     private readonly locationService: LocationService,
     private readonly xpService: XpService,
     private readonly coinTransactionService: CoinTransactionService,
+    private readonly notificationQueue: NotificationQueueService,
   ) {}
 
   async estimate(userId: string, locationId: string) {
@@ -72,7 +74,7 @@ export class ExpeditionService {
   async claim(userId: string, id: string) {
     const now = new Date();
 
-    const expedition = await this.prisma.$transaction(async (tx) => {
+    const claimed = await this.prisma.$transaction(async (tx) => {
       const active = await tx.expedition.findFirst({
         where: {
           id,
@@ -81,6 +83,7 @@ export class ExpeditionService {
           cancelledAt: null,
           readyAt: { lte: now },
         },
+        include: { location: { select: { name: true } } },
       });
 
       if (!active) return null;
@@ -107,7 +110,17 @@ export class ExpeditionService {
       return { ...active, claimedAt: now };
     });
 
-    return expedition ?? this.explainClaimFailure(userId, id);
+    if (!claimed) return this.explainClaimFailure(userId, id);
+
+    const { location, ...expedition } = claimed;
+
+    await this.notificationQueue.coinReward({
+      userId,
+      name: `Expedition: ${location.name}`,
+      amount: expedition.reward,
+    });
+
+    return expedition;
   }
 
   async cancel(userId: string, id: string) {

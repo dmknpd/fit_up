@@ -4,6 +4,7 @@ import { Queue } from 'bullmq';
 import type {
   CoinAdjustmentNotification,
   CoinNotification,
+  CoinRewardNotification,
   CoinSpendNotification,
   QuestCompletedNotification,
   WorkoutSessionCompletedNotification,
@@ -50,6 +51,10 @@ export class NotificationQueueService {
 
   async coinSpend(data: CoinSpendNotification): Promise<void> {
     await this.enqueue(NotificationJob.CoinSpend, data);
+  }
+
+  async coinReward(data: CoinRewardNotification): Promise<void> {
+    await this.enqueue(NotificationJob.CoinReward, data);
   }
 
   private async enqueue(
