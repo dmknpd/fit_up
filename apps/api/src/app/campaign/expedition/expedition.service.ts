@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { isRecordNotFound } from '../../../common/utils/prisma-error';
 import { CoinTransactionService } from '../../coin/coin-transaction/coin-transaction.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { XpService } from '../../xp/xp.service';
@@ -109,7 +110,28 @@ export class ExpeditionService {
     return expedition ?? this.explainClaimFailure(userId, id);
   }
 
-  private async explainClaimFailure(userId: string, id: string) {
+  async cancel(userId: string, id: string) {
+    const now = new Date();
+
+    try {
+      return await this.prisma.expedition.update({
+        where: {
+          id,
+          userId,
+          claimedAt: null,
+          cancelledAt: null,
+          readyAt: { gt: now },
+        },
+        data: { cancelledAt: now },
+      });
+    } catch (error) {
+      if (!isRecordNotFound(error)) throw error;
+
+      return this.explainCancelFailure(userId, id);
+    }
+  }
+
+  private async findByIdOrThrow(userId: string, id: string) {
     const expedition = await this.prisma.expedition.findFirst({
       where: { id, userId },
     });
@@ -118,16 +140,33 @@ export class ExpeditionService {
       throw new NotFoundException(`Expedition with id "${id}" not found`);
     }
 
-    // Already claimed - the retry gets the same result instead of an error
+    return expedition;
+  }
+
+  private async explainCancelFailure(userId: string, id: string) {
+    const expedition = await this.findByIdOrThrow(userId, id);
+
+    if (expedition.cancelledAt) return expedition;
+
+    if (expedition.claimedAt) {
+      throw new BadRequestException('Expedition was already claimed');
+    }
+
+    throw new BadRequestException(
+      'Expedition is ready and can no longer be cancelled',
+    );
+  }
+
+  private async explainClaimFailure(userId: string, id: string) {
+    const expedition = await this.findByIdOrThrow(userId, id);
+
     if (expedition.claimedAt) return expedition;
 
     if (expedition.cancelledAt) {
       throw new BadRequestException('Expedition was cancelled');
     }
 
-    throw new BadRequestException(
-      `Expedition is not ready yet, ready at ${expedition.readyAt.toISOString()}`,
-    );
+    throw new BadRequestException(`Expedition is not ready yet`);
   }
 
   private calculateStats(

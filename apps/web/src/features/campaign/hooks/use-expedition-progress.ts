@@ -13,7 +13,7 @@ export type ExpeditionTiming = {
 
 export type ExpeditionProgress = {
   progress: number;
-  remainingMs: number;
+  remainingSeconds: number;
   isReady: boolean;
 };
 
@@ -42,7 +42,7 @@ export function useExpeditionProgress({
 
   return {
     progress: Math.min(100, Math.max(0, ((current - start) / total) * 100)),
-    remainingMs,
+    remainingSeconds: Math.ceil(remainingMs / 1000),
     isReady,
   };
 }

@@ -32,6 +32,14 @@ export class ExpeditionResolver {
   }
 
   @Mutation(() => Expedition)
+  cancelExpedition(
+    @CurrentUser('id') userId: string,
+    @Args('id', { type: () => ID }) id: string,
+  ) {
+    return this.expeditionService.cancel(userId, id);
+  }
+
+  @Mutation(() => Expedition)
   startExpedition(
     @CurrentUser('id') userId: string,
     @Args('locationId', { type: () => ID }) locationId: string,

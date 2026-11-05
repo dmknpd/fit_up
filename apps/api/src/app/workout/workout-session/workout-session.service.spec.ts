@@ -504,7 +504,7 @@ describe('WorkoutSessionService', () => {
       await expect(service.end('u-1', 's-1')).resolves.toEqual(endedSession);
 
       expect(prisma.workoutSession.update).toHaveBeenCalledWith({
-        where: { id: 's-1' },
+        where: { id: 's-1', userId: 'u-1', endedAt: null },
         data: {
           endedAt,
           xpAwarded: 50,
@@ -540,6 +540,37 @@ describe('WorkoutSessionService', () => {
 
       expect(notificationQueue.workoutSessionCompleted).not.toHaveBeenCalled();
       expect(questQueue.complete).toHaveBeenCalledWith('u-1');
+    });
+
+    it('skips side effects when a concurrent call already ended the session', async () => {
+      const endedAt = new Date('2026-01-15T11:00:00Z');
+      vi.useFakeTimers({ now: endedAt });
+
+      const endedSession = {
+        ...sessionWithPlan,
+        endedAt,
+        status: WorkoutSessionStatus.partial,
+        xpAwarded: 50,
+      };
+      const recordNotFound = new Prisma.PrismaClientKnownRequestError(
+        'Record to update not found.',
+        { code: 'P2025', clientVersion: '7.9.1' },
+      );
+
+      workoutPlanService.findProgressTargetsOrThrow.mockResolvedValue({
+        xpReward: 100,
+        totalTargetSets: 6,
+      });
+      workoutSessionLogService.countBySession.mockResolvedValue(3);
+      prisma.workoutSession.findFirst
+        .mockResolvedValueOnce(sessionWithPlan)
+        .mockResolvedValueOnce(endedSession);
+      prisma.workoutSession.update.mockRejectedValue(recordNotFound);
+
+      await expect(service.end('u-1', 's-1')).resolves.toEqual(endedSession);
+
+      expect(notificationQueue.workoutSessionCompleted).not.toHaveBeenCalled();
+      expect(questQueue.complete).not.toHaveBeenCalled();
     });
   });
 });

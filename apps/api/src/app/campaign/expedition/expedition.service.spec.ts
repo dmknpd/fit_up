@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
 import { CoinTransactionService } from '../../coin/coin-transaction/coin-transaction.service';
-import type { Prisma } from '../../prisma/generated/client';
+import { Prisma } from '../../prisma/generated/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { XpService } from '../../xp/xp.service';
 import { LocationService } from '../location/location.service';
@@ -291,6 +291,91 @@ describe('ExpeditionService', () => {
       await expect(service.claim('u-1', 'e-1')).rejects.toBeInstanceOf(
         NotFoundException,
       );
+    });
+  });
+
+  describe('cancel', () => {
+    const now = new Date('2026-01-15T10:05:00Z');
+
+    const cancelledExpedition = {
+      ...expeditionRow,
+      cancelledAt: now,
+    };
+
+    const recordNotFound = new Prisma.PrismaClientKnownRequestError(
+      'Record to update not found.',
+      { code: 'P2025', clientVersion: '7.9.1' },
+    );
+
+    beforeEach(() => {
+      vi.useFakeTimers({ now });
+    });
+
+    it('marks the active expedition as cancelled', async () => {
+      prisma.expedition.update.mockResolvedValue(cancelledExpedition);
+
+      await expect(service.cancel('u-1', 'e-1')).resolves.toEqual(
+        cancelledExpedition,
+      );
+
+      expect(prisma.expedition.update).toHaveBeenCalledWith({
+        where: {
+          id: 'e-1',
+          userId: 'u-1',
+          claimedAt: null,
+          cancelledAt: null,
+          readyAt: { gt: now },
+        },
+        data: { cancelledAt: now },
+      });
+      expect(prisma.expedition.findFirst).not.toHaveBeenCalled();
+    });
+
+    it('rejects an expedition that is already ready', async () => {
+      prisma.expedition.update.mockRejectedValue(recordNotFound);
+      prisma.expedition.findFirst.mockResolvedValue(expeditionRow);
+
+      await expect(service.cancel('u-1', 'e-1')).rejects.toThrow(
+        'Expedition is already ready, claim it instead',
+      );
+    });
+
+    it('returns an already cancelled expedition instead of failing', async () => {
+      prisma.expedition.update.mockRejectedValue(recordNotFound);
+      prisma.expedition.findFirst.mockResolvedValue(cancelledExpedition);
+
+      await expect(service.cancel('u-1', 'e-1')).resolves.toEqual(
+        cancelledExpedition,
+      );
+    });
+
+    it('rejects an already claimed expedition', async () => {
+      prisma.expedition.update.mockRejectedValue(recordNotFound);
+      prisma.expedition.findFirst.mockResolvedValue({
+        ...expeditionRow,
+        claimedAt: now,
+      });
+
+      await expect(service.cancel('u-1', 'e-1')).rejects.toThrow(
+        'Expedition was already claimed',
+      );
+    });
+
+    it('rejects an expedition of another user', async () => {
+      prisma.expedition.update.mockRejectedValue(recordNotFound);
+      prisma.expedition.findFirst.mockResolvedValue(null);
+
+      await expect(service.cancel('u-1', 'e-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+
+    it('rethrows unexpected database errors', async () => {
+      const error = new Error('connection lost');
+      prisma.expedition.update.mockRejectedValue(error);
+
+      await expect(service.cancel('u-1', 'e-1')).rejects.toBe(error);
+      expect(prisma.expedition.findFirst).not.toHaveBeenCalled();
     });
   });
 });

@@ -2,11 +2,13 @@
 
 import { ClockIcon, CoinsIcon } from 'lucide-react';
 
+import { Button } from '@/components/atoms/Button';
 import { Progress } from '@/components/ui/progress';
 import type { ExpeditionModel_ExpeditionFragment } from '@/lib/graphql/__generated__/graphql';
 import { formatNumber } from '@/lib/utils';
 import { formatDuration } from '@/lib/utils/duration';
 import { useExpeditionProgress } from '../../hooks/use-expedition-progress';
+import { CancelExpeditionModal } from './cancel-expedition-modal';
 import { ExpeditionInfoRow } from './expedition-info-row';
 
 type ActiveExpeditionSectionProps = {
@@ -16,7 +18,8 @@ type ActiveExpeditionSectionProps = {
 export const ActiveExpeditionSection = ({
   expedition,
 }: ActiveExpeditionSectionProps) => {
-  const { progress, remainingMs, isReady } = useExpeditionProgress(expedition);
+  const { progress, remainingSeconds, isReady } =
+    useExpeditionProgress(expedition);
 
   return (
     <div className="flex flex-col gap-3">
@@ -38,9 +41,19 @@ export const ActiveExpeditionSection = ({
         <ExpeditionInfoRow
           icon={<ClockIcon className="size-3.5" />}
           label="Time left"
-          value={isReady ? 'Ready' : formatDuration(remainingMs / 1000)}
+          value={isReady ? 'Ready' : formatDuration(remainingSeconds)}
         />
       </div>
+      {!isReady && (
+        <CancelExpeditionModal
+          expedition={expedition}
+          trigger={
+            <Button variant="destructive" className="w-full">
+              Cancel expedition
+            </Button>
+          }
+        />
+      )}
     </div>
   );
 };
