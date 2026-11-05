@@ -1,0 +1,21 @@
+import type { ReactNode } from 'react';
+
+type ExpeditionInfoRowProps = {
+  icon?: ReactNode;
+  label: string;
+  value: string;
+};
+
+export const ExpeditionInfoRow = ({
+  icon,
+  label,
+  value,
+}: ExpeditionInfoRowProps) => (
+  <div className="flex items-center justify-between gap-4">
+    <span className="flex items-center gap-1.5 text-muted-foreground">
+      {icon}
+      {label}
+    </span>
+    <span className="font-medium tabular-nums">{value}</span>
+  </div>
+);

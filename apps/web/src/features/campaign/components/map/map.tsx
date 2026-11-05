@@ -1,19 +1,23 @@
 'use client';
 
 import { useState } from 'react';
-import { useSuspenseQuery } from '@apollo/client/react';
+import { useQuery, useSuspenseQuery } from '@apollo/client/react';
 import { Canvas } from '@react-three/fiber';
 
 import { Spinner } from '@/components/ui/spinner';
-import { LocationInfoPanel } from './location-info-panel';
+import { ActiveExpeditionQuery } from '../expedition/expedition.queries';
+import { LocationInfoPanel } from '../location/location-info-panel';
 import { MapScene } from './map-scene';
 import { GetLocationsQuery } from './map.queries';
 
 export const Map = () => {
   const { data } = useSuspenseQuery(GetLocationsQuery);
+  const { data: expeditionData } = useQuery(ActiveExpeditionQuery);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(
     null,
   );
+
+  const activeExpedition = expeditionData?.activeExpedition ?? null;
 
   const selectedLocation =
     data.locations.find((location) => location.id === selectedLocationId) ??
@@ -25,12 +29,14 @@ export const Map = () => {
         <MapScene
           locations={data.locations}
           selectedLocationId={selectedLocationId}
+          activeLocationId={activeExpedition?.locationId ?? null}
           onSelectLocation={setSelectedLocationId}
         />
       </Canvas>
       {selectedLocation && (
         <LocationInfoPanel
           location={selectedLocation}
+          activeExpedition={activeExpedition}
           onClose={() => setSelectedLocationId(null)}
         />
       )}

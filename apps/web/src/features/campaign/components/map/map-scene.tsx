@@ -9,12 +9,14 @@ import { MapModel } from './map-model';
 type MapSceneProps = {
   locations: LocationModel_LocationFragment[];
   selectedLocationId: string | null;
+  activeLocationId: string | null;
   onSelectLocation: (id: string | null) => void;
 };
 
 export const MapScene = ({
   locations,
   selectedLocationId,
+  activeLocationId,
   onSelectLocation,
 }: MapSceneProps) => {
   return (
@@ -31,6 +33,7 @@ export const MapScene = ({
             location.positionZ,
           ]}
           selected={location.id === selectedLocationId}
+          active={location.id === activeLocationId}
           onSelect={() => onSelectLocation(location.id)}
         />
       ))}

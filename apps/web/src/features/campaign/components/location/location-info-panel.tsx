@@ -12,20 +12,28 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { AdminOnly } from '@/lib/auth/auth-context';
-import type { LocationModel_LocationFragment } from '@/lib/graphql/__generated__/graphql';
-import { DeleteLocationModal } from '../location/modals/delete-location-modal';
-import { UpdateLocationModal } from '../location/modals/update-location-modal';
-import { ExpeditionEstimateSection } from './expedition-estimate-section';
+import type {
+  ExpeditionModel_ExpeditionFragment,
+  LocationModel_LocationFragment,
+} from '@/lib/graphql/__generated__/graphql';
+import { ActiveExpeditionSection } from '../expedition/active-expedition-section';
+import { ExpeditionEstimateSection } from '../expedition/expedition-estimate-section';
+import { DeleteLocationModal } from './modals/delete-location-modal';
+import { UpdateLocationModal } from './modals/update-location-modal';
 
 type LocationInfoPanelProps = {
   location: LocationModel_LocationFragment;
+  activeExpedition: ExpeditionModel_ExpeditionFragment | null;
   onClose: () => void;
 };
 
 export const LocationInfoPanel = ({
   location,
+  activeExpedition,
   onClose,
 }: LocationInfoPanelProps) => {
+  const isExpeditionHere = activeExpedition?.locationId === location.id;
+
   return (
     <Card className="absolute inset-x-4 bottom-4 z-10 shadow-lg animate-in fade-in-0 slide-in-from-bottom-4">
       <CardHeader>
@@ -71,7 +79,11 @@ export const LocationInfoPanel = ({
         </CardAction>
       </CardHeader>
       <CardContent>
-        <ExpeditionEstimateSection location={location} />
+        {isExpeditionHere && activeExpedition ? (
+          <ActiveExpeditionSection expedition={activeExpedition} />
+        ) : (
+          <ExpeditionEstimateSection location={location} />
+        )}
       </CardContent>
     </Card>
   );

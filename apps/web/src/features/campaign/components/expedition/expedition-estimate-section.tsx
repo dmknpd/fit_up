@@ -1,34 +1,14 @@
 'use client';
 
 import { useQuery } from '@apollo/client/react';
+import { ClockIcon, CoinsIcon, LockIcon } from 'lucide-react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 import type { LocationModel_LocationFragment } from '@/lib/graphql/__generated__/graphql';
 import { formatNumber } from '@/lib/utils';
+import { formatDuration } from '@/lib/utils/duration';
+import { ExpeditionInfoRow } from './expedition-info-row';
 import { ExpeditionEstimateQuery } from './expedition.queries';
-
-const MINUTE_SECONDS = 60;
-
-const formatDuration = (totalSeconds: number): string => {
-  if (totalSeconds < MINUTE_SECONDS) return `${totalSeconds}s`;
-
-  const minutes = Math.floor(totalSeconds / MINUTE_SECONDS);
-  const seconds = totalSeconds % MINUTE_SECONDS;
-
-  return seconds ? `${minutes}m ${seconds}s` : `${minutes}m`;
-};
-
-type EstimateRowProps = {
-  label: string;
-  value: string;
-};
-
-const EstimateRow = ({ label, value }: EstimateRowProps) => (
-  <div className="flex items-center justify-between gap-4">
-    <span className="text-muted-foreground">{label}</span>
-    <span className="font-medium tabular-nums">{value}</span>
-  </div>
-);
 
 type ExpeditionEstimateSectionProps = {
   location: LocationModel_LocationFragment;
@@ -60,7 +40,8 @@ export const ExpeditionEstimateSection = ({
 
   if (estimate.playerLevel < estimate.requiredLevel) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <LockIcon className="size-3.5" />
         Requires level {estimate.requiredLevel}
       </p>
     );
@@ -68,10 +49,15 @@ export const ExpeditionEstimateSection = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <EstimateRow label="Time" value={formatDuration(estimate.duration)} />
-      <EstimateRow
+      <ExpeditionInfoRow
+        icon={<CoinsIcon className="size-3.5" />}
         label="Reward"
         value={`${formatNumber(estimate.reward)} coins`}
+      />
+      <ExpeditionInfoRow
+        icon={<ClockIcon className="size-3.5" />}
+        label="Time"
+        value={formatDuration(estimate.duration)}
       />
     </div>
   );
