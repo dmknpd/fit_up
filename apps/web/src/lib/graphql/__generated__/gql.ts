@@ -17,6 +17,7 @@ type Documents = {
     "\n  fragment ExpeditionModel_Expedition on Expedition {\n    id\n    locationId\n    startedAt\n    readyAt\n    reward\n  }\n": typeof types.ExpeditionModel_ExpeditionFragmentDoc,
     "\n  query ActiveExpedition {\n    activeExpedition {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": typeof types.ActiveExpeditionDocument,
     "\n  mutation StartExpedition($locationId: ID!) {\n    startExpedition(locationId: $locationId) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": typeof types.StartExpeditionDocument,
+    "\n  mutation ClaimExpedition($id: ID!) {\n    claimExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": typeof types.ClaimExpeditionDocument,
     "\n  mutation CancelExpedition($id: ID!) {\n    cancelExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": typeof types.CancelExpeditionDocument,
     "\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    playerLevel\n    requiredLevel\n  }\n": typeof types.ExpeditionEstimate_ExpeditionEstimateFragmentDoc,
     "\n  query ExpeditionEstimate($locationId: ID!) {\n    expeditionEstimate(locationId: $locationId) {\n      ...ExpeditionEstimate_ExpeditionEstimate\n    }\n  }\n": typeof types.ExpeditionEstimateDocument,
@@ -59,7 +60,7 @@ type Documents = {
     "\n  query CoinPacks($page: Int, $limit: Int) {\n    coinPacks(page: $page, limit: $limit) {\n      items {\n        ...CoinPackListItem_CoinPack\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.CoinPacksDocument,
     "\n  mutation CreateCoinPackPayment($input: CreateCoinPackPaymentInput!) {\n    createCoinPackPayment(input: $input) {\n      paymentId\n      checkoutUrl\n    }\n  }\n": typeof types.CreateCoinPackPaymentDocument,
     "\n  mutation DeleteCoinPack($id: String!) {\n    deleteCoinPack(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteCoinPackDocument,
-    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n  }\n": typeof types.CoinTransactionListItem_CoinTransactionFragmentDoc,
+    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n    expedition {\n      id\n      location {\n        id\n        name\n      }\n    }\n  }\n": typeof types.CoinTransactionListItem_CoinTransactionFragmentDoc,
     "\n  query MyCoinTransactions($page: Int!, $limit: Int!) {\n    myCoinTransactions(page: $page, limit: $limit) {\n      items {\n        ...CoinTransactionListItem_CoinTransaction\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.MyCoinTransactionsDocument,
     "\n  mutation AdjustUserCoins($input: AdjustUserCoinsInput!) {\n    adjustUserCoins(input: $input) {\n      id\n      amount\n      note\n    }\n  }\n": typeof types.AdjustUserCoinsDocument,
     "\n  fragment CoinUserTable_Profile on Profile {\n    id\n    username\n    balance\n  }\n": typeof types.CoinUserTable_ProfileFragmentDoc,
@@ -163,6 +164,7 @@ const documents: Documents = {
     "\n  fragment ExpeditionModel_Expedition on Expedition {\n    id\n    locationId\n    startedAt\n    readyAt\n    reward\n  }\n": types.ExpeditionModel_ExpeditionFragmentDoc,
     "\n  query ActiveExpedition {\n    activeExpedition {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": types.ActiveExpeditionDocument,
     "\n  mutation StartExpedition($locationId: ID!) {\n    startExpedition(locationId: $locationId) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": types.StartExpeditionDocument,
+    "\n  mutation ClaimExpedition($id: ID!) {\n    claimExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": types.ClaimExpeditionDocument,
     "\n  mutation CancelExpedition($id: ID!) {\n    cancelExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": types.CancelExpeditionDocument,
     "\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    playerLevel\n    requiredLevel\n  }\n": types.ExpeditionEstimate_ExpeditionEstimateFragmentDoc,
     "\n  query ExpeditionEstimate($locationId: ID!) {\n    expeditionEstimate(locationId: $locationId) {\n      ...ExpeditionEstimate_ExpeditionEstimate\n    }\n  }\n": types.ExpeditionEstimateDocument,
@@ -205,7 +207,7 @@ const documents: Documents = {
     "\n  query CoinPacks($page: Int, $limit: Int) {\n    coinPacks(page: $page, limit: $limit) {\n      items {\n        ...CoinPackListItem_CoinPack\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.CoinPacksDocument,
     "\n  mutation CreateCoinPackPayment($input: CreateCoinPackPaymentInput!) {\n    createCoinPackPayment(input: $input) {\n      paymentId\n      checkoutUrl\n    }\n  }\n": types.CreateCoinPackPaymentDocument,
     "\n  mutation DeleteCoinPack($id: String!) {\n    deleteCoinPack(id: $id) {\n      id\n    }\n  }\n": types.DeleteCoinPackDocument,
-    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n  }\n": types.CoinTransactionListItem_CoinTransactionFragmentDoc,
+    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n    expedition {\n      id\n      location {\n        id\n        name\n      }\n    }\n  }\n": types.CoinTransactionListItem_CoinTransactionFragmentDoc,
     "\n  query MyCoinTransactions($page: Int!, $limit: Int!) {\n    myCoinTransactions(page: $page, limit: $limit) {\n      items {\n        ...CoinTransactionListItem_CoinTransaction\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.MyCoinTransactionsDocument,
     "\n  mutation AdjustUserCoins($input: AdjustUserCoinsInput!) {\n    adjustUserCoins(input: $input) {\n      id\n      amount\n      note\n    }\n  }\n": types.AdjustUserCoinsDocument,
     "\n  fragment CoinUserTable_Profile on Profile {\n    id\n    username\n    balance\n  }\n": types.CoinUserTable_ProfileFragmentDoc,
@@ -332,6 +334,10 @@ export function graphql(source: "\n  query ActiveExpedition {\n    activeExpedit
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation StartExpedition($locationId: ID!) {\n    startExpedition(locationId: $locationId) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"): (typeof documents)["\n  mutation StartExpedition($locationId: ID!) {\n    startExpedition(locationId: $locationId) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ClaimExpedition($id: ID!) {\n    claimExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"): (typeof documents)["\n  mutation ClaimExpedition($id: ID!) {\n    claimExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -503,7 +509,7 @@ export function graphql(source: "\n  mutation DeleteCoinPack($id: String!) {\n  
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n    expedition {\n      id\n      location {\n        id\n        name\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n    expedition {\n      id\n      location {\n        id\n        name\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -21,11 +21,11 @@ import { ExpeditionStartSection } from '../expedition/expedition-start-section';
 import { DeleteLocationModal } from './modals/delete-location-modal';
 import { UpdateLocationModal } from './modals/update-location-modal';
 
-type LocationInfoPanelProps = {
+interface LocationInfoPanelProps {
   location: LocationModel_LocationFragment;
   activeExpedition: ExpeditionModel_ExpeditionFragment | null;
   onClose: () => void;
-};
+}
 
 export const LocationInfoPanel = ({
   location,

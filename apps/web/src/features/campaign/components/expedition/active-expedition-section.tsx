@@ -9,11 +9,12 @@ import { formatNumber } from '@/lib/utils';
 import { formatDuration } from '@/lib/utils/duration';
 import { useExpeditionProgress } from '../../hooks/use-expedition-progress';
 import { CancelExpeditionModal } from './cancel-expedition-modal';
+import { ClaimExpeditionButton } from './claim-expedition-button';
 import { ExpeditionInfoRow } from './expedition-info-row';
 
-type ActiveExpeditionSectionProps = {
+interface ActiveExpeditionSectionProps {
   expedition: ExpeditionModel_ExpeditionFragment;
-};
+}
 
 export const ActiveExpeditionSection = ({
   expedition,
@@ -44,7 +45,9 @@ export const ActiveExpeditionSection = ({
           value={isReady ? 'Ready' : formatDuration(remainingSeconds)}
         />
       </div>
-      {!isReady && (
+      {isReady ? (
+        <ClaimExpeditionButton expedition={expedition} />
+      ) : (
         <CancelExpeditionModal
           expedition={expedition}
           trigger={

@@ -21,6 +21,13 @@ export const CoinTransactionListItem_CoinTransaction = graphql(`
         name
       }
     }
+    expedition {
+      id
+      location {
+        id
+        name
+      }
+    }
   }
 `);
 

@@ -5,9 +5,9 @@ import { formatNumber } from '@/lib/utils';
 import { formatDuration } from '@/lib/utils/duration';
 import { ExpeditionInfoRow } from './expedition-info-row';
 
-type ExpeditionEstimateProps = {
+interface ExpeditionEstimateProps {
   estimate: ExpeditionEstimate_ExpeditionEstimateFragment;
-};
+}
 
 export const ExpeditionEstimate = ({ estimate }: ExpeditionEstimateProps) => (
   <div className="flex flex-col gap-2">

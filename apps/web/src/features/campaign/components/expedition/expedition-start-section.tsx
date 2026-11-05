@@ -13,10 +13,10 @@ import {
   StartExpeditionMutation,
 } from './expedition.queries';
 
-type ExpeditionStartSectionProps = {
+interface ExpeditionStartSectionProps {
   location: LocationModel_LocationFragment;
   hasActiveExpedition: boolean;
-};
+}
 
 export const ExpeditionStartSection = ({
   location,

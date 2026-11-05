@@ -26,6 +26,14 @@ export const StartExpeditionMutation = graphql(`
   }
 `);
 
+export const ClaimExpeditionMutation = graphql(`
+  mutation ClaimExpedition($id: ID!) {
+    claimExpedition(id: $id) {
+      ...ExpeditionModel_Expedition
+    }
+  }
+`);
+
 export const CancelExpeditionMutation = graphql(`
   mutation CancelExpedition($id: ID!) {
     cancelExpedition(id: $id) {

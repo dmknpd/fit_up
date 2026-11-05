@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
-type ExpeditionInfoRowProps = {
+interface ExpeditionInfoRowProps {
   icon?: ReactNode;
   label: string;
   value: string;
-};
+}
 
 export const ExpeditionInfoRow = ({
   icon,

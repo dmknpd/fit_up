@@ -6,12 +6,12 @@ import type { LocationModel_LocationFragment } from '@/lib/graphql/__generated__
 import { LocationModel } from './location-model';
 import { MapModel } from './map-model';
 
-type MapSceneProps = {
+interface MapSceneProps {
   locations: LocationModel_LocationFragment[];
   selectedLocationId: string | null;
   activeLocationId: string | null;
   onSelectLocation: (id: string | null) => void;
-};
+}
 
 export const MapScene = ({
   locations,
