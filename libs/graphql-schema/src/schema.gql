@@ -318,11 +318,9 @@ type Expedition {
 
 type ExpeditionEstimate {
   duration: Int!
-  durationMultiplier: Float!
   playerLevel: Int!
   requiredLevel: Int!
   reward: Int!
-  rewardMultiplier: Float!
 }
 
 type Location {

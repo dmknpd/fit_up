@@ -32,8 +32,6 @@ export class ExpeditionService {
       this.xpService.getLevel(userId),
     ]);
 
-    this.assertLevelUnlocked(playerLevel, location.requiredLevel);
-
     return {
       ...this.calculateStats({
         baseDuration: location.baseDuration,
@@ -51,7 +49,10 @@ export class ExpeditionService {
 
     if (active) return active;
 
-    const { duration, reward } = await this.estimate(userId, locationId);
+    const { duration, reward, playerLevel, requiredLevel } =
+      await this.estimate(userId, locationId);
+
+    this.assertLevelUnlocked(playerLevel, requiredLevel);
 
     const startedAt = new Date();
     const readyAt = new Date(startedAt.getTime() + duration * SECONDS_TO_MS);
@@ -146,8 +147,6 @@ export class ExpeditionService {
     return {
       duration: Math.max(1, Math.round(baseDuration * durationMultiplier)),
       reward: Math.round(baseReward * rewardMultiplier),
-      durationMultiplier,
-      rewardMultiplier,
     };
   }
 

@@ -79,8 +79,6 @@ describe('ExpeditionService', () => {
       await expect(service.estimate('u-1', 'l-1')).resolves.toEqual({
         duration: 30,
         reward: 25,
-        durationMultiplier: 1,
-        rewardMultiplier: 1,
         playerLevel: 5,
         requiredLevel: 5,
       });
@@ -90,8 +88,6 @@ describe('ExpeditionService', () => {
       await expect(service.estimate('u-1', 'l-1')).resolves.toEqual({
         duration: 28,
         reward: 27,
-        durationMultiplier: 0.94,
-        rewardMultiplier: 1.06,
         playerLevel: 8,
         requiredLevel: 5,
       });
@@ -103,8 +99,6 @@ describe('ExpeditionService', () => {
       await expect(service.estimate('u-1', 'l-1')).resolves.toEqual({
         duration: 15,
         reward: 38,
-        durationMultiplier: 0.5,
-        rewardMultiplier: 1.5,
         playerLevel: 105,
         requiredLevel: 5,
       });
@@ -124,12 +118,15 @@ describe('ExpeditionService', () => {
       });
     });
 
-    it('throws when the player level is below the required one', async () => {
+    it('does not throw when the player level is below the required one', async () => {
       xpService.getLevel.mockResolvedValue(1);
 
-      await expect(service.estimate('u-1', 'l-1')).rejects.toBeInstanceOf(
-        BadRequestException,
-      );
+      await expect(service.estimate('u-1', 'l-1')).resolves.toEqual({
+        duration: 30,
+        reward: 25,
+        playerLevel: 1,
+        requiredLevel: 5,
+      });
     });
   });
 
@@ -171,6 +168,16 @@ describe('ExpeditionService', () => {
           readyAt: new Date('2026-01-15T10:00:28Z'),
         },
       });
+    });
+
+    it('rejects when the player level is below the required one', async () => {
+      prisma.expedition.findFirst.mockResolvedValue(null);
+      xpService.getLevel.mockResolvedValue(1);
+
+      await expect(service.start('u-1', 'l-1')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(prisma.expedition.create).not.toHaveBeenCalled();
     });
 
     it('returns the active expedition instead of starting a new one', async () => {

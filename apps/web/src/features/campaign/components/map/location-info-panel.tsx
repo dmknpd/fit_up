@@ -6,14 +6,16 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardAction,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import type { LocationModel_LocationFragment } from '@/lib/graphql/__generated__/graphql';
 import { AdminOnly } from '@/lib/auth/auth-context';
+import type { LocationModel_LocationFragment } from '@/lib/graphql/__generated__/graphql';
 import { DeleteLocationModal } from '../location/modals/delete-location-modal';
 import { UpdateLocationModal } from '../location/modals/update-location-modal';
+import { ExpeditionEstimateSection } from './expedition-estimate-section';
 
 type LocationInfoPanelProps = {
   location: LocationModel_LocationFragment;
@@ -68,6 +70,9 @@ export const LocationInfoPanel = ({
           </div>
         </CardAction>
       </CardHeader>
+      <CardContent>
+        <ExpeditionEstimateSection location={location} />
+      </CardContent>
     </Card>
   );
 };
