@@ -10,12 +10,16 @@ interface ExpeditionStatsProps {
   bonusPercent?: number;
 }
 
-const BonusLabel = ({ percent }: { percent: number }) => (
-  <span className="ml-1.5 text-emerald-500">
-    ({percent > 0 ? '+' : '-'}
-    {Math.abs(percent)}%)
-  </span>
-);
+const BonusLabel = ({ percent }: { percent: number }) => {
+  if (percent === 0) return null;
+
+  return (
+    <span className="ml-1.5 text-emerald-500">
+      ({percent > 0 ? '+' : '-'}
+      {Math.abs(percent)}%)
+    </span>
+  );
+};
 
 export const ExpeditionStats = ({
   mode,
@@ -30,7 +34,7 @@ export const ExpeditionStats = ({
       value={
         <>
           {time}
-          {bonusPercent && <BonusLabel percent={-bonusPercent} />}
+          {bonusPercent !== undefined && <BonusLabel percent={-bonusPercent} />}
         </>
       }
     />
@@ -40,7 +44,7 @@ export const ExpeditionStats = ({
       value={
         <>
           {formatNumber(reward)} coins
-          {bonusPercent && <BonusLabel percent={bonusPercent} />}
+          {bonusPercent !== undefined && <BonusLabel percent={bonusPercent} />}
         </>
       }
     />
