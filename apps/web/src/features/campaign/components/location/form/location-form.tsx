@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@apollo/client/react';
+import { MapPinIcon } from 'lucide-react';
 
 import {
   locationSchema,
@@ -15,19 +16,24 @@ import { FormInput } from '@/components/atoms/FormInput';
 import { FormTextarea } from '@/components/atoms/FormTextarea';
 import { Button } from '@/components/atoms/Button';
 import { GetLocationsQuery } from '../../map/map.queries';
-import type { LocationForm_LocationFragment } from '@/lib/graphql/__generated__/graphql';
+import type { LocationDraft } from '../location-editor.store';
 import {
   CreateLocationMutation,
   UpdateLocationMutation,
 } from './location-form.queries';
 
 interface LocationFormProps {
-  location?: LocationForm_LocationFragment;
-  onClose?: () => void;
+  draft: LocationDraft;
+  onPickOnMap: (values: LocationFormValues) => void;
+  onClose: () => void;
 }
 
-export const LocationForm = ({ location, onClose }: LocationFormProps) => {
-  const isEdit = !!location;
+export const LocationForm = ({
+  draft,
+  onPickOnMap,
+  onClose,
+}: LocationFormProps) => {
+  const locationId = draft.id;
 
   const [createLocation, { loading: createLoading }] = useMutation(
     CreateLocationMutation,
@@ -35,7 +41,7 @@ export const LocationForm = ({ location, onClose }: LocationFormProps) => {
       refetchQueries: [GetLocationsQuery],
       onCompleted: (data) => {
         toast.success(`Location "${data?.createLocation?.name}" created`);
-        onClose?.();
+        onClose();
       },
       onError: (error) => {
         if (!setServerErrors(error, setError)) {
@@ -51,7 +57,7 @@ export const LocationForm = ({ location, onClose }: LocationFormProps) => {
       refetchQueries: [GetLocationsQuery],
       onCompleted: (data) => {
         toast.success(`Location "${data?.updateLocation?.name}" updated`);
-        onClose?.();
+        onClose();
       },
       onError: (error) => {
         if (!setServerErrors(error, setError)) {
@@ -61,20 +67,11 @@ export const LocationForm = ({ location, onClose }: LocationFormProps) => {
     },
   );
 
-  const loading = isEdit ? updateLoading : createLoading;
+  const loading = locationId ? updateLoading : createLoading;
 
   const form = useForm<LocationFormValues>({
     resolver: zodResolver(locationSchema),
-    defaultValues: {
-      name: location?.name ?? '',
-      description: location?.description ?? '',
-      positionX: location?.positionX ?? 0,
-      positionY: location?.positionY ?? 0,
-      positionZ: location?.positionZ ?? 0,
-      baseDuration: location?.baseDuration ?? 1,
-      baseReward: location?.baseReward ?? 0,
-      requiredLevel: location?.requiredLevel ?? 1,
-    },
+    defaultValues: draft,
   });
 
   const { setError } = form;
@@ -91,8 +88,8 @@ export const LocationForm = ({ location, onClose }: LocationFormProps) => {
       requiredLevel: data.requiredLevel,
     };
 
-    if (isEdit) {
-      updateLocation({ variables: { input: { id: location.id, ...input } } });
+    if (locationId) {
+      updateLocation({ variables: { input: { id: locationId, ...input } } });
 
       return;
     }
@@ -137,6 +134,17 @@ export const LocationForm = ({ location, onClose }: LocationFormProps) => {
         />
       </div>
 
+      <Button
+        type="button"
+        variant="secondary"
+        className="w-full"
+        onClick={() => onPickOnMap(form.getValues())}
+        disabled={loading}
+      >
+        <MapPinIcon />
+        Pick on map
+      </Button>
+
       <div className="grid grid-cols-3 gap-2">
         <FormInput
           name="baseDuration"
@@ -162,19 +170,17 @@ export const LocationForm = ({ location, onClose }: LocationFormProps) => {
       </div>
 
       <div className="mt-2 flex gap-2">
-        {onClose && (
-          <Button
-            type="button"
-            variant="secondary"
-            className="flex-1"
-            onClick={onClose}
-            disabled={loading}
-          >
-            Cancel
-          </Button>
-        )}
+        <Button
+          type="button"
+          variant="secondary"
+          className="flex-1"
+          onClick={onClose}
+          disabled={loading}
+        >
+          Cancel
+        </Button>
         <Button type="submit" isLoading={loading} className="flex-1">
-          {isEdit ? 'Save changes' : 'Create location'}
+          {locationId ? 'Save changes' : 'Create location'}
         </Button>
       </div>
     </Form>

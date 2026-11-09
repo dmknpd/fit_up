@@ -9,6 +9,7 @@ import { ActiveExpeditionQuery } from '../expedition/expedition.queries';
 import { LocationInfoPanel } from '../location/location-info-panel';
 import { MapScene } from './map-scene';
 import { GetLocationsQuery } from './map.queries';
+import { PlacementOverlay } from './placement/placement-overlay';
 
 export const Map = () => {
   const { data } = useSuspenseQuery(GetLocationsQuery);
@@ -33,6 +34,7 @@ export const Map = () => {
           onSelectLocation={setSelectedLocationId}
         />
       </Canvas>
+      <PlacementOverlay />
       {selectedLocation && (
         <LocationInfoPanel
           location={selectedLocation}

@@ -1,21 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { PlusIcon } from 'lucide-react';
 
 import { Modal } from '@/components/molecules/Modal';
 import { Button } from '@/components/atoms/Button';
 import { LocationForm } from '../form/location-form';
+import { useLocationEditorStore } from '../location-editor.store';
 
 export const CreateLocationModal = () => {
-  const [open, setOpen] = useState(false);
+  const draft = useLocationEditorStore((state) => state.draft);
+  const isPicking = useLocationEditorStore((state) => state.isPicking);
+  const openCreate = useLocationEditorStore((state) => state.openCreate);
+  const startPicking = useLocationEditorStore((state) => state.startPicking);
+  const close = useLocationEditorStore((state) => state.close);
 
-  const close = () => setOpen(false);
+  useEffect(() => close, [close]);
 
   return (
     <Modal
-      open={open}
-      onOpenChange={setOpen}
+      open={!!draft && !draft.id && !isPicking}
+      onOpenChange={(open) => (open ? openCreate() : close())}
       trigger={
         <Button>
           <PlusIcon />
@@ -24,7 +29,13 @@ export const CreateLocationModal = () => {
       }
       title="Add Location"
     >
-      <LocationForm onClose={close} />
+      {draft && !draft.id && (
+        <LocationForm
+          draft={draft}
+          onPickOnMap={startPicking}
+          onClose={close}
+        />
+      )}
     </Modal>
   );
 };
