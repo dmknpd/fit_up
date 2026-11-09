@@ -52,8 +52,6 @@ export function DashboardContent() {
         <ActiveSessionBanner session={activeWorkoutSession} />
       )}
 
-      <DashboardExpedition expedition={activeExpedition} />
-
       <DashboardStats
         totalWorkouts={workoutSessions.pagination.totalCount}
         latestWeight={latestMetric?.weightKg ?? null}
@@ -64,6 +62,8 @@ export function DashboardContent() {
         <WeightSection metrics={myBodyMetrics} />
         <WeeklyActivityChart data={activity} />
       </div>
+
+      <DashboardExpedition expedition={activeExpedition} />
 
       <div className="grid gap-4 lg:grid-cols-5">
         <div className="flex flex-col gap-4 lg:col-span-3">

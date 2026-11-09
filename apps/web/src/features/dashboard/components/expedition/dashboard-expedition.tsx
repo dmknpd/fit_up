@@ -26,7 +26,7 @@ export function DashboardExpedition({ expedition }: DashboardExpeditionProps) {
     >
       <Card className={'transition-transform hover:scale-[1.01]'}>
         <CardHeader>
-          <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <CardTitle className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
             Expedition
           </CardTitle>
         </CardHeader>
@@ -34,7 +34,7 @@ export function DashboardExpedition({ expedition }: DashboardExpeditionProps) {
         {expedition ? (
           <ActiveExpedition expedition={expedition} />
         ) : (
-          <NoExpedition />
+          <NoActiveExpedition />
         )}
       </Card>
     </Link>
@@ -81,11 +81,11 @@ function ActiveExpedition({ expedition }: ActiveExpeditionProps) {
   );
 }
 
-function NoExpedition() {
+function NoActiveExpedition() {
   return (
     <CardContent className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-4">
-        <span className="truncate text-xl font-bold sm:text-2xl">
+        <span className="truncate text-lg font-bold sm:text-xl">
           No active expedition
         </span>
       </div>
