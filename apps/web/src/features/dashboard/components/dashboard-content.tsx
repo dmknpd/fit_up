@@ -6,6 +6,7 @@ import { useSuspenseQuery } from '@apollo/client/react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ActiveSessionBanner } from './active-session-banner';
 import { CharacterCard } from './character/character-card';
+import { DashboardExpedition } from './expedition/dashboard-expedition';
 import {
   DashboardQuests,
   DashboardQuestsSkeleton,
@@ -25,6 +26,7 @@ export function DashboardContent() {
   const {
     character,
     activeWorkoutSession,
+    activeExpedition,
     workoutSessions,
     myBodyMetrics,
     myQuests,
@@ -49,6 +51,8 @@ export function DashboardContent() {
       {activeWorkoutSession && (
         <ActiveSessionBanner session={activeWorkoutSession} />
       )}
+
+      <DashboardExpedition expedition={activeExpedition} />
 
       <DashboardStats
         totalWorkouts={workoutSessions.pagination.totalCount}
@@ -79,6 +83,8 @@ export function DashboardContent() {
 export function DashboardContentSkeleton() {
   return (
     <div className="space-y-4">
+      <Skeleton className="h-34 rounded-xl" />
+
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Skeleton className="h-24 rounded-xl" />
         <Skeleton className="h-24 rounded-xl" />

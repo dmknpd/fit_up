@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
 import { useQuery, useSuspenseQuery } from '@apollo/client/react';
 import { Canvas } from '@react-three/fiber';
 
 import { Spinner } from '@/components/ui/spinner';
 import { ActiveExpeditionQuery } from '../expedition/expedition.queries';
 import { LocationInfoPanel } from '../location/location-info-panel';
+import { useLocationSelectionStore } from '../location/location-selection.store';
 import { MapScene } from './map-scene';
 import { GetLocationsQuery } from './map.queries';
 import { PlacementOverlay } from './placement/placement-overlay';
@@ -14,9 +14,10 @@ import { PlacementOverlay } from './placement/placement-overlay';
 export const Map = () => {
   const { data } = useSuspenseQuery(GetLocationsQuery);
   const { data: expeditionData } = useQuery(ActiveExpeditionQuery);
-  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(
-    null,
+  const selectedLocationId = useLocationSelectionStore(
+    (state) => state.selectedLocationId,
   );
+  const selectLocation = useLocationSelectionStore((state) => state.select);
 
   const activeExpedition = expeditionData?.activeExpedition ?? null;
 
@@ -31,7 +32,7 @@ export const Map = () => {
           locations={data.locations}
           selectedLocationId={selectedLocationId}
           activeLocationId={activeExpedition?.locationId ?? null}
-          onSelectLocation={setSelectedLocationId}
+          onSelectLocation={selectLocation}
         />
       </Canvas>
       <PlacementOverlay />
@@ -39,7 +40,7 @@ export const Map = () => {
         <LocationInfoPanel
           location={selectedLocation}
           activeExpedition={activeExpedition}
-          onClose={() => setSelectedLocationId(null)}
+          onClose={() => selectLocation(null)}
         />
       )}
     </div>

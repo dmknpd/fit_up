@@ -21,7 +21,10 @@ export const ActiveExpeditionSection = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <ExpeditionProgress progress={progress} />
+      <ExpeditionProgress
+        progress={progress}
+        label={isReady ? 'Completed' : 'In progress'}
+      />
       <ExpeditionStats
         mode="active"
         time={isReady ? 'Ready' : formatDuration(remainingSeconds)}
