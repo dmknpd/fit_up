@@ -37,7 +37,7 @@ export const DEFAULT_LOCATION_DRAFT: LocationFormValues = {
   positionY: 0,
   positionZ: 0,
   baseDuration: 1,
-  baseReward: 0,
+  baseReward: 1,
   requiredLevel: 1,
 };
 

@@ -47,7 +47,7 @@ export class CreateLocationInput {
 
   @Field(() => Int)
   @IsInt()
-  @Min(0)
+  @Min(1)
   baseReward!: number;
 
   @Field(() => Int)

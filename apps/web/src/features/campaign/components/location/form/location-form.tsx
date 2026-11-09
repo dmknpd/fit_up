@@ -21,6 +21,7 @@ import {
   CreateLocationMutation,
   UpdateLocationMutation,
 } from './location-form.queries';
+import { ExpeditionEstimateQuery } from '../../expedition/expedition.queries';
 
 interface LocationFormProps {
   draft: LocationDraft;
@@ -54,7 +55,7 @@ export const LocationForm = ({
   const [updateLocation, { loading: updateLoading }] = useMutation(
     UpdateLocationMutation,
     {
-      refetchQueries: [GetLocationsQuery],
+      refetchQueries: [GetLocationsQuery, ExpeditionEstimateQuery],
       onCompleted: (data) => {
         toast.success(`Location "${data?.updateLocation?.name}" updated`);
         onClose();
@@ -157,7 +158,7 @@ export const LocationForm = ({
           name="baseReward"
           label="Reward (coins)"
           type="number"
-          min={0}
+          min={1}
           placeholder="10"
         />
         <FormInput

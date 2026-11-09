@@ -115,13 +115,13 @@ describe('ExpeditionService', () => {
       locationService.findByIdOrThrow.mockResolvedValue({
         ...locationRow,
         baseDuration: 1,
-        baseReward: 0,
+        baseReward: 1,
       });
       xpService.getLevel.mockResolvedValue(105);
 
       await expect(service.estimate('u-1', 'l-1')).resolves.toMatchObject({
         duration: 1,
-        reward: 0,
+        reward: 2,
       });
     });
 

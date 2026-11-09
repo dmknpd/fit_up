@@ -25,7 +25,7 @@ export const locationSchema = z.object({
   baseReward: z
     .number('Base reward must be a number')
     .int('Base reward must be an integer')
-    .min(0, 'Base reward must be at least 0'),
+    .min(1, 'Base reward must be at least 1'),
 
   requiredLevel: z
     .number('Required level must be a number')
