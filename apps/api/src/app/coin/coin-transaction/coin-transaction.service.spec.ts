@@ -25,6 +25,7 @@ describe('CoinTransactionService', () => {
     type: CoinTransactionType.deposit,
     paymentId: 'p-1',
     expeditionId: null,
+    wheelSpinId: null,
     note: null,
     createdAt: new Date('2026-01-15T10:00:00Z'),
   };

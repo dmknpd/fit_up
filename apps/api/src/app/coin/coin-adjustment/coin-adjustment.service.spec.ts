@@ -29,6 +29,7 @@ describe('CoinAdjustmentService', () => {
     type: CoinTransactionType.adjustment,
     paymentId: null,
     expeditionId: null,
+    wheelSpinId: null,
     createdAt: new Date('2026-01-15T10:00:00Z'),
   };
 

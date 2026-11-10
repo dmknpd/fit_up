@@ -18,6 +18,7 @@ import { QueueModule } from './queue/queue.module';
 import { QuestModule } from './quest/quest.module';
 import { UserModule } from './user/user.module';
 import { WorkoutModule } from './workout/workout.module';
+import { WheelModule } from './wheel/wheel.module';
 import { XpModule } from './xp/xp.module';
 import { AppCacheModule } from './cache/cache.module';
 
@@ -37,6 +38,7 @@ import { AppCacheModule } from './cache/cache.module';
     ExercisesModule,
     WorkoutModule,
     XpModule,
+    WheelModule,
     CoinModule,
     PaymentModule,
     PurchaseModule,
