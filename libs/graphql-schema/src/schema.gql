@@ -28,6 +28,19 @@ type AccessoryPurchaseResult {
   balance: Int!
 }
 
+type ActiveWorkoutSession {
+  endedAt: DateTime
+  id: ID!
+  logs: [WorkoutSessionLog!]!
+  startedAt: DateTime!
+  status: WorkoutSessionStatus!
+  userId: String!
+  workoutPlan: WorkoutPlan!
+  workoutPlanId: String!
+  xpAwarded: Int!
+  xpProgress: Int!
+}
+
 input AdjustUserCoinsInput {
   amount: Int!
   note: String!
@@ -395,7 +408,7 @@ type Mutation {
   purchaseCat(catId: ID!): CatPurchaseResult!
   setDefaultCat(id: String!): Cat!
   startExpedition(locationId: ID!): Expedition!
-  startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
+  startWorkoutSession(input: StartWorkoutSessionInput!): ActiveWorkoutSession!
   updateAccessory(input: UpdateAccessoryInput!): Accessory!
   updateAvatar(avatarPath: String!): Profile!
   updateCat(input: UpdateCatInput!): Cat!
@@ -520,7 +533,7 @@ enum PurchaseItemType {
 type Query {
   accessories(limit: Int! = 12, page: Int! = 1): AccessoriesPage!
   activeExpedition: Expedition
-  activeWorkoutSession: WorkoutSession
+  activeWorkoutSession: ActiveWorkoutSession
   cats(limit: Int! = 12, page: Int! = 1): CatsPage!
   character: Character!
   characterOptions: CharacterOptions!
@@ -758,7 +771,6 @@ type WorkoutSession {
   workoutPlan: WorkoutPlan!
   workoutPlanId: String!
   xpAwarded: Int!
-  xpProgress: Int!
 }
 
 type WorkoutSessionLog {

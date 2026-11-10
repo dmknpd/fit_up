@@ -32,11 +32,14 @@ export class WorkoutSession {
   @Field(() => Int)
   xpAwarded!: number;
 
-  @Field(() => Int)
-  xpProgress!: number;
-
   @Field(() => [WorkoutSessionLog])
   logs!: WorkoutSessionLog[];
+}
+
+@ObjectType()
+export class ActiveWorkoutSession extends WorkoutSession {
+  @Field(() => Int)
+  xpProgress!: number;
 }
 
 @ObjectType()

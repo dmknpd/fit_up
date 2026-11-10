@@ -9,7 +9,6 @@ CREATE TABLE "xp_transactions" (
     "type" "XpTransactionType" NOT NULL,
     "workout_session_id" UUID,
     "user_quest_id" UUID,
-    "note" TEXT,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "xp_transactions_pkey" PRIMARY KEY ("id")

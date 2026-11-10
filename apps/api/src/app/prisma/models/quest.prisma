@@ -56,7 +56,6 @@ model UserQuest {
   assignedAt  DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(3)
   expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
   completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
-  xpAwarded   Int       @default(0) @map("xp_awarded")
 
   user  UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
   quest Quest       @relation(fields: [questId], references: [id], onDelete: Restrict)

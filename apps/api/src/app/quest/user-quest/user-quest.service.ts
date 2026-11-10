@@ -10,6 +10,7 @@ import { NotificationQueueService } from '../../queue/notification/notification-
 import { Prisma, type Quest } from '../../prisma/generated/client';
 import { QuestType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
+import { XpTransactionService } from '../../xp/xp-transaction/xp-transaction.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 import { QuestService } from '../quest.service';
 import { QuestProgressService } from './quest-progress.service';
@@ -20,9 +21,9 @@ export const userQuestSelect = {
   assignedAt: true,
   expiresAt: true,
   completedAt: true,
-  xpAwarded: true,
   slotId: true,
   quest: true,
+  xpTransaction: { select: { amount: true } },
 } satisfies Prisma.UserQuestSelect;
 
 export type UserQuestWithQuest = Prisma.UserQuestGetPayload<{
@@ -37,6 +38,7 @@ export class UserQuestService {
     private readonly questSlotService: QuestSlotService,
     private readonly questProgressService: QuestProgressService,
     private readonly notificationQueueService: NotificationQueueService,
+    private readonly xpTransactionService: XpTransactionService,
   ) {}
 
   async findActive(userId: string) {
@@ -57,19 +59,11 @@ export class UserQuestService {
       quests,
     );
 
-    return quests.map((userQuest) => ({
+    return quests.map(({ xpTransaction, ...userQuest }) => ({
       ...userQuest,
+      xpAwarded: xpTransaction?.amount ?? 0,
       progress: progressByUserQuestId.get(userQuest.id) ?? 0,
     }));
-  }
-
-  async sumAwardedXp(userId: string): Promise<number> {
-    const { _sum } = await this.prisma.userQuest.aggregate({
-      where: { userId, completedAt: { not: null } },
-      _sum: { xpAwarded: true },
-    });
-
-    return _sum.xpAwarded ?? 0;
   }
 
   private async assign(userId: string, quest: Quest, slotId: string) {
@@ -140,21 +134,33 @@ export class UserQuestService {
 
       if (progress < userQuest.quest.targetValue) continue;
 
-      const { count } = await this.prisma.userQuest.updateMany({
-        where: { id: userQuest.id, completedAt: null },
-        data: {
-          completedAt: new Date(),
-          xpAwarded: userQuest.quest.xpReward,
-        },
+      const xpReward = userQuest.quest.xpReward;
+
+      const completed = await this.prisma.$transaction(async (tx) => {
+        const { count } = await tx.userQuest.updateMany({
+          where: { id: userQuest.id, completedAt: null },
+          data: { completedAt: new Date() },
+        });
+
+        // Skipped when a concurrent call already completed the quest
+        if (count === 0) return false;
+
+        if (xpReward > 0) {
+          await this.xpTransactionService.awardForQuest(
+            { userId, amount: xpReward, userQuestId: userQuest.id },
+            tx,
+          );
+        }
+
+        return true;
       });
 
-      // Skipped when a concurrent call already completed the quest
-      if (count === 0) continue;
+      if (!completed) continue;
 
       await this.notificationQueueService.questCompleted({
         userId,
         name: userQuest.quest.title,
-        xpReward: userQuest.quest.xpReward,
+        xpReward,
       });
     }
   }

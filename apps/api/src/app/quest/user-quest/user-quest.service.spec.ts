@@ -12,6 +12,7 @@ import { NotificationQueueService } from '../../queue/notification/notification-
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 import { QuestService } from '../quest.service';
+import { XpTransactionService } from '../../xp/xp-transaction/xp-transaction.service';
 import { QuestProgressService } from './quest-progress.service';
 import { UserQuestService, userQuestSelect } from './user-quest.service';
 
@@ -23,6 +24,9 @@ describe('UserQuestService', () => {
   const questSlotService = mockDeep<QuestSlotService>();
   const questProgressService = mockDeep<QuestProgressService>();
   const notificationQueueService = mockDeep<NotificationQueueService>();
+  const xpTransactionService = mockDeep<XpTransactionService>();
+
+  const tx = mockDeep<Prisma.TransactionClient>();
 
   const now = new Date('2026-01-15T10:00:00Z');
 
@@ -64,7 +68,6 @@ describe('UserQuestService', () => {
     assignedAt: now,
     expiresAt: endOfUtcDay(now),
     completedAt: null,
-    xpAwarded: 0,
   };
 
   /** A user quest as findActive returns it - with the joined quest relation */
@@ -96,12 +99,20 @@ describe('UserQuestService', () => {
     mockReset(questSlotService);
     mockReset(questProgressService);
     mockReset(notificationQueueService);
+    mockReset(xpTransactionService);
+    mockReset(tx);
+
+    prisma.$transaction.mockImplementation((fn) =>
+      (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
+    );
+
     service = new UserQuestService(
       prisma,
       questService,
       questSlotService,
       questProgressService,
       notificationQueueService,
+      xpTransactionService,
     );
   });
 
@@ -311,14 +322,18 @@ describe('UserQuestService', () => {
       questProgressService.computeBatch.mockResolvedValue(
         new Map([['uq-1', 1]]),
       );
-      prisma.userQuest.updateMany.mockResolvedValue({ count: 1 });
+      tx.userQuest.updateMany.mockResolvedValue({ count: 1 });
 
       await service.completeQuests('u-1');
 
-      expect(prisma.userQuest.updateMany).toHaveBeenCalledWith({
+      expect(tx.userQuest.updateMany).toHaveBeenCalledWith({
         where: { id: 'uq-1', completedAt: null },
-        data: { completedAt: now, xpAwarded: 50 },
+        data: { completedAt: now },
       });
+      expect(xpTransactionService.awardForQuest).toHaveBeenCalledWith(
+        { userId: 'u-1', amount: 50, userQuestId: 'uq-1' },
+        tx,
+      );
       expect(notificationQueueService.questCompleted).toHaveBeenCalledWith({
         userId: 'u-1',
         name: 'Morning Workout',
@@ -333,11 +348,31 @@ describe('UserQuestService', () => {
       questProgressService.computeBatch.mockResolvedValue(
         new Map([['uq-1', 1]]),
       );
-      prisma.userQuest.updateMany.mockResolvedValue({ count: 0 });
+      tx.userQuest.updateMany.mockResolvedValue({ count: 0 });
 
       await service.completeQuests('u-1');
 
       expect(notificationQueueService.questCompleted).not.toHaveBeenCalled();
+      expect(xpTransactionService.awardForQuest).not.toHaveBeenCalled();
+    });
+
+    it('does not award XP for a quest without a reward', async () => {
+      vi.useFakeTimers({ now });
+      prisma.userQuest.findMany.mockResolvedValue([
+        {
+          ...userQuestWithQuest(),
+          quest: { ...quest, xpReward: 0 },
+        },
+      ] as never);
+      questProgressService.computeBatch.mockResolvedValue(
+        new Map([['uq-1', 1]]),
+      );
+      tx.userQuest.updateMany.mockResolvedValue({ count: 1 });
+
+      await service.completeQuests('u-1');
+
+      expect(xpTransactionService.awardForQuest).not.toHaveBeenCalled();
+      expect(notificationQueueService.questCompleted).toHaveBeenCalled();
     });
 
     it('does not complete a quest while the progress is below the target', async () => {
@@ -353,7 +388,7 @@ describe('UserQuestService', () => {
 
       await service.completeQuests('u-1');
 
-      expect(prisma.userQuest.updateMany).not.toHaveBeenCalled();
+      expect(tx.userQuest.updateMany).not.toHaveBeenCalled();
     });
 
     it('ignores quests that are already completed', async () => {
@@ -365,7 +400,7 @@ describe('UserQuestService', () => {
       await service.completeQuests('u-1');
 
       expect(questProgressService.computeBatch).toHaveBeenCalledWith('u-1', []);
-      expect(prisma.userQuest.updateMany).not.toHaveBeenCalled();
+      expect(tx.userQuest.updateMany).not.toHaveBeenCalled();
     });
 
     it('evaluates every pending quest against a single progress computation', async () => {
@@ -380,13 +415,13 @@ describe('UserQuestService', () => {
         ]),
       );
 
-      prisma.userQuest.updateMany.mockResolvedValue({ count: 1 });
+      tx.userQuest.updateMany.mockResolvedValue({ count: 1 });
 
       await service.completeQuests('u-1');
 
       expect(questProgressService.computeBatch).toHaveBeenCalledTimes(1);
-      expect(prisma.userQuest.updateMany).toHaveBeenCalledTimes(2);
-      expect(prisma.userQuest.updateMany).toHaveBeenCalledWith(
+      expect(tx.userQuest.updateMany).toHaveBeenCalledTimes(2);
+      expect(tx.userQuest.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'uq-2', completedAt: null },
         }),
@@ -404,17 +439,17 @@ describe('UserQuestService', () => {
       questProgressService.computeBatch.mockResolvedValue(
         new Map([['uq-pending', 1]]),
       );
-      prisma.userQuest.updateMany.mockResolvedValue({ count: 1 });
+      tx.userQuest.updateMany.mockResolvedValue({ count: 1 });
 
       await service.completeQuests('u-1');
 
       expect(questProgressService.computeBatch).toHaveBeenCalledWith('u-1', [
         pending,
       ]);
-      expect(prisma.userQuest.updateMany).toHaveBeenCalledTimes(1);
-      expect(prisma.userQuest.updateMany).toHaveBeenCalledWith({
+      expect(tx.userQuest.updateMany).toHaveBeenCalledTimes(1);
+      expect(tx.userQuest.updateMany).toHaveBeenCalledWith({
         where: { id: 'uq-pending', completedAt: null },
-        data: { completedAt: now, xpAwarded: 50 },
+        data: { completedAt: now },
       });
     });
 
@@ -424,7 +459,7 @@ describe('UserQuestService', () => {
 
       await expect(service.completeQuests('u-1')).resolves.toBeUndefined();
 
-      expect(prisma.userQuest.updateMany).not.toHaveBeenCalled();
+      expect(tx.userQuest.updateMany).not.toHaveBeenCalled();
     });
   });
 
@@ -446,29 +481,6 @@ describe('UserQuestService', () => {
     });
   });
 
-  describe('sumAwardedXp', () => {
-    it('sums the awarded XP of the completed quests', async () => {
-      prisma.userQuest.aggregate.mockResolvedValue({
-        _sum: { xpAwarded: 50 },
-      } as never);
-
-      await expect(service.sumAwardedXp('u-1')).resolves.toBe(50);
-
-      expect(prisma.userQuest.aggregate).toHaveBeenCalledWith({
-        where: { userId: 'u-1', completedAt: { not: null } },
-        _sum: { xpAwarded: true },
-      });
-    });
-
-    it('returns 0 when the user has no completed quest', async () => {
-      prisma.userQuest.aggregate.mockResolvedValue({
-        _sum: { xpAwarded: null },
-      } as never);
-
-      await expect(service.sumAwardedXp('u-1')).resolves.toBe(0);
-    });
-  });
-
   describe('findActiveWithProgress', () => {
     it('attaches the progress reported by the progress service', async () => {
       vi.useFakeTimers({ now });
@@ -485,14 +497,28 @@ describe('UserQuestService', () => {
       );
 
       await expect(service.findActiveWithProgress('u-1')).resolves.toEqual([
-        { ...quests[0], progress: 2 },
-        { ...quests[1], progress: 0 },
+        { ...quests[0], xpAwarded: 0, progress: 2 },
+        { ...quests[1], xpAwarded: 0, progress: 0 },
       ]);
 
       expect(questProgressService.computeBatch).toHaveBeenCalledWith(
         'u-1',
         quests,
       );
+    });
+
+    it('takes the awarded XP from the ledger relation', async () => {
+      vi.useFakeTimers({ now });
+      prisma.userQuest.findMany.mockResolvedValue([
+        { ...userQuestWithQuest(), xpTransaction: { amount: 50 } },
+      ] as never);
+      questProgressService.computeBatch.mockResolvedValue(
+        new Map([['uq-1', 1]]),
+      );
+
+      await expect(service.findActiveWithProgress('u-1')).resolves.toEqual([
+        { ...userQuestWithQuest(), xpAwarded: 50, progress: 1 },
+      ]);
     });
 
     it('reports zero progress for a quest the progress service did not return', async () => {
@@ -502,7 +528,7 @@ describe('UserQuestService', () => {
       questProgressService.computeBatch.mockResolvedValue(new Map());
 
       await expect(service.findActiveWithProgress('u-1')).resolves.toEqual([
-        { ...userQuestWithQuest(), progress: 0 },
+        { ...userQuestWithQuest(), xpAwarded: 0, progress: 0 },
       ]);
     });
 
