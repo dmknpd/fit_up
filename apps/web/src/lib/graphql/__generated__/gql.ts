@@ -14,6 +14,19 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
  * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
  */
 type Documents = {
+    "\n  fragment ExpeditionModel_Expedition on Expedition {\n    id\n    locationId\n    startedAt\n    readyAt\n    reward\n  }\n": typeof types.ExpeditionModel_ExpeditionFragmentDoc,
+    "\n  query ActiveExpedition {\n    activeExpedition {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": typeof types.ActiveExpeditionDocument,
+    "\n  mutation StartExpedition($locationId: ID!) {\n    startExpedition(locationId: $locationId) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": typeof types.StartExpeditionDocument,
+    "\n  mutation ClaimExpedition($id: ID!) {\n    claimExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": typeof types.ClaimExpeditionDocument,
+    "\n  mutation CancelExpedition($id: ID!) {\n    cancelExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": typeof types.CancelExpeditionDocument,
+    "\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    bonusPercent\n    playerLevel\n    requiredLevel\n  }\n": typeof types.ExpeditionEstimate_ExpeditionEstimateFragmentDoc,
+    "\n  query ExpeditionEstimate($locationId: ID!) {\n    expeditionEstimate(locationId: $locationId) {\n      ...ExpeditionEstimate_ExpeditionEstimate\n    }\n  }\n": typeof types.ExpeditionEstimateDocument,
+    "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": typeof types.LocationForm_LocationFragmentDoc,
+    "\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n": typeof types.CreateLocationDocument,
+    "\n  mutation UpdateLocation($input: UpdateLocationInput!) {\n    updateLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n": typeof types.UpdateLocationDocument,
+    "\n  mutation DeleteLocation($id: String!) {\n    deleteLocation(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteLocationDocument,
+    "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": typeof types.LocationModel_LocationFragmentDoc,
+    "\n  query Locations {\n    locations {\n      ...LocationModel_Location\n    }\n  }\n": typeof types.LocationsDocument,
     "\n  fragment AccessoryForm_Accessory on Accessory {\n    id\n    name\n    imgPath\n    price\n    createdAt\n    updatedAt\n  }\n": typeof types.AccessoryForm_AccessoryFragmentDoc,
     "\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": typeof types.CreateAccessoryDocument,
     "\n  mutation UpdateAccessory($input: UpdateAccessoryInput!) {\n    updateAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": typeof types.UpdateAccessoryDocument,
@@ -47,12 +60,13 @@ type Documents = {
     "\n  query CoinPacks($page: Int, $limit: Int) {\n    coinPacks(page: $page, limit: $limit) {\n      items {\n        ...CoinPackListItem_CoinPack\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.CoinPacksDocument,
     "\n  mutation CreateCoinPackPayment($input: CreateCoinPackPaymentInput!) {\n    createCoinPackPayment(input: $input) {\n      paymentId\n      checkoutUrl\n    }\n  }\n": typeof types.CreateCoinPackPaymentDocument,
     "\n  mutation DeleteCoinPack($id: String!) {\n    deleteCoinPack(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteCoinPackDocument,
-    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n  }\n": typeof types.CoinTransactionListItem_CoinTransactionFragmentDoc,
+    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n    expedition {\n      id\n      location {\n        id\n        name\n      }\n    }\n  }\n": typeof types.CoinTransactionListItem_CoinTransactionFragmentDoc,
     "\n  query MyCoinTransactions($page: Int!, $limit: Int!) {\n    myCoinTransactions(page: $page, limit: $limit) {\n      items {\n        ...CoinTransactionListItem_CoinTransaction\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.MyCoinTransactionsDocument,
     "\n  mutation AdjustUserCoins($input: AdjustUserCoinsInput!) {\n    adjustUserCoins(input: $input) {\n      id\n      amount\n      note\n    }\n  }\n": typeof types.AdjustUserCoinsDocument,
     "\n  fragment CoinUserTable_Profile on Profile {\n    id\n    username\n    balance\n  }\n": typeof types.CoinUserTable_ProfileFragmentDoc,
     "\n  query CoinUsers($page: Int!, $limit: Int!) {\n    users(page: $page, limit: $limit) {\n      items {\n        ...CoinUserTable_Profile\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.CoinUsersDocument,
-    "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": typeof types.DashboardDocument,
+    "\n  fragment DashboardExpedition_Expedition on Expedition {\n    id\n    locationId\n    startedAt\n    readyAt\n    reward\n    location {\n      id\n      name\n    }\n  }\n": typeof types.DashboardExpedition_ExpeditionFragmentDoc,
+    "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeExpedition {\n      ...DashboardExpedition_Expedition\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": typeof types.DashboardDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": typeof types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.CreateEquipmentDocument,
     "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": typeof types.UpdateEquipmentDocument,
@@ -148,6 +162,19 @@ type Documents = {
     "\n  fragment Pagination on Pagination {\n    page\n    limit\n    totalCount\n    totalPages\n  }\n": typeof types.PaginationFragmentDoc,
 };
 const documents: Documents = {
+    "\n  fragment ExpeditionModel_Expedition on Expedition {\n    id\n    locationId\n    startedAt\n    readyAt\n    reward\n  }\n": types.ExpeditionModel_ExpeditionFragmentDoc,
+    "\n  query ActiveExpedition {\n    activeExpedition {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": types.ActiveExpeditionDocument,
+    "\n  mutation StartExpedition($locationId: ID!) {\n    startExpedition(locationId: $locationId) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": types.StartExpeditionDocument,
+    "\n  mutation ClaimExpedition($id: ID!) {\n    claimExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": types.ClaimExpeditionDocument,
+    "\n  mutation CancelExpedition($id: ID!) {\n    cancelExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n": types.CancelExpeditionDocument,
+    "\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    bonusPercent\n    playerLevel\n    requiredLevel\n  }\n": types.ExpeditionEstimate_ExpeditionEstimateFragmentDoc,
+    "\n  query ExpeditionEstimate($locationId: ID!) {\n    expeditionEstimate(locationId: $locationId) {\n      ...ExpeditionEstimate_ExpeditionEstimate\n    }\n  }\n": types.ExpeditionEstimateDocument,
+    "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": types.LocationForm_LocationFragmentDoc,
+    "\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n": types.CreateLocationDocument,
+    "\n  mutation UpdateLocation($input: UpdateLocationInput!) {\n    updateLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n": types.UpdateLocationDocument,
+    "\n  mutation DeleteLocation($id: String!) {\n    deleteLocation(id: $id) {\n      id\n    }\n  }\n": types.DeleteLocationDocument,
+    "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n": types.LocationModel_LocationFragmentDoc,
+    "\n  query Locations {\n    locations {\n      ...LocationModel_Location\n    }\n  }\n": types.LocationsDocument,
     "\n  fragment AccessoryForm_Accessory on Accessory {\n    id\n    name\n    imgPath\n    price\n    createdAt\n    updatedAt\n  }\n": types.AccessoryForm_AccessoryFragmentDoc,
     "\n  mutation CreateAccessory($input: CreateAccessoryInput!) {\n    createAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": types.CreateAccessoryDocument,
     "\n  mutation UpdateAccessory($input: UpdateAccessoryInput!) {\n    updateAccessory(input: $input) {\n      ...AccessoryForm_Accessory\n    }\n  }\n": types.UpdateAccessoryDocument,
@@ -181,12 +208,13 @@ const documents: Documents = {
     "\n  query CoinPacks($page: Int, $limit: Int) {\n    coinPacks(page: $page, limit: $limit) {\n      items {\n        ...CoinPackListItem_CoinPack\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.CoinPacksDocument,
     "\n  mutation CreateCoinPackPayment($input: CreateCoinPackPaymentInput!) {\n    createCoinPackPayment(input: $input) {\n      paymentId\n      checkoutUrl\n    }\n  }\n": types.CreateCoinPackPaymentDocument,
     "\n  mutation DeleteCoinPack($id: String!) {\n    deleteCoinPack(id: $id) {\n      id\n    }\n  }\n": types.DeleteCoinPackDocument,
-    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n  }\n": types.CoinTransactionListItem_CoinTransactionFragmentDoc,
+    "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n    expedition {\n      id\n      location {\n        id\n        name\n      }\n    }\n  }\n": types.CoinTransactionListItem_CoinTransactionFragmentDoc,
     "\n  query MyCoinTransactions($page: Int!, $limit: Int!) {\n    myCoinTransactions(page: $page, limit: $limit) {\n      items {\n        ...CoinTransactionListItem_CoinTransaction\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.MyCoinTransactionsDocument,
     "\n  mutation AdjustUserCoins($input: AdjustUserCoinsInput!) {\n    adjustUserCoins(input: $input) {\n      id\n      amount\n      note\n    }\n  }\n": types.AdjustUserCoinsDocument,
     "\n  fragment CoinUserTable_Profile on Profile {\n    id\n    username\n    balance\n  }\n": types.CoinUserTable_ProfileFragmentDoc,
     "\n  query CoinUsers($page: Int!, $limit: Int!) {\n    users(page: $page, limit: $limit) {\n      items {\n        ...CoinUserTable_Profile\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.CoinUsersDocument,
-    "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": types.DashboardDocument,
+    "\n  fragment DashboardExpedition_Expedition on Expedition {\n    id\n    locationId\n    startedAt\n    readyAt\n    reward\n    location {\n      id\n      name\n    }\n  }\n": types.DashboardExpedition_ExpeditionFragmentDoc,
+    "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeExpedition {\n      ...DashboardExpedition_Expedition\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n": types.DashboardDocument,
     "\n  fragment EquipmentForm_equipment on Equipment {\n    id\n    name\n    createdAt\n    updatedAt\n  }\n": types.EquipmentForm_EquipmentFragmentDoc,
     "\n  mutation CreateEquipment($input: CreateEquipmentInput!) {\n    createEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.CreateEquipmentDocument,
     "\n  mutation UpdateEquipment($input: UpdateEquipmentInput!) {\n    updateEquipment(input: $input) {\n      ...EquipmentForm_equipment\n    }\n  }\n": types.UpdateEquipmentDocument,
@@ -296,6 +324,58 @@ const documents: Documents = {
  */
 export function graphql(source: string): unknown;
 
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment ExpeditionModel_Expedition on Expedition {\n    id\n    locationId\n    startedAt\n    readyAt\n    reward\n  }\n"): (typeof documents)["\n  fragment ExpeditionModel_Expedition on Expedition {\n    id\n    locationId\n    startedAt\n    readyAt\n    reward\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ActiveExpedition {\n    activeExpedition {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"): (typeof documents)["\n  query ActiveExpedition {\n    activeExpedition {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation StartExpedition($locationId: ID!) {\n    startExpedition(locationId: $locationId) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"): (typeof documents)["\n  mutation StartExpedition($locationId: ID!) {\n    startExpedition(locationId: $locationId) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ClaimExpedition($id: ID!) {\n    claimExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"): (typeof documents)["\n  mutation ClaimExpedition($id: ID!) {\n    claimExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CancelExpedition($id: ID!) {\n    cancelExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"): (typeof documents)["\n  mutation CancelExpedition($id: ID!) {\n    cancelExpedition(id: $id) {\n      ...ExpeditionModel_Expedition\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    bonusPercent\n    playerLevel\n    requiredLevel\n  }\n"): (typeof documents)["\n  fragment ExpeditionEstimate_ExpeditionEstimate on ExpeditionEstimate {\n    duration\n    reward\n    bonusPercent\n    playerLevel\n    requiredLevel\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ExpeditionEstimate($locationId: ID!) {\n    expeditionEstimate(locationId: $locationId) {\n      ...ExpeditionEstimate_ExpeditionEstimate\n    }\n  }\n"): (typeof documents)["\n  query ExpeditionEstimate($locationId: ID!) {\n    expeditionEstimate(locationId: $locationId) {\n      ...ExpeditionEstimate_ExpeditionEstimate\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment LocationForm_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment LocationForm_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n"): (typeof documents)["\n  mutation CreateLocation($input: CreateLocationInput!) {\n    createLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateLocation($input: UpdateLocationInput!) {\n    updateLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateLocation($input: UpdateLocationInput!) {\n    updateLocation(input: $input) {\n      ...LocationForm_Location\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteLocation($id: String!) {\n    deleteLocation(id: $id) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation DeleteLocation($id: String!) {\n    deleteLocation(id: $id) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment LocationModel_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment LocationModel_Location on Location {\n    id\n    name\n    description\n    positionX\n    positionY\n    positionZ\n    baseDuration\n    baseReward\n    requiredLevel\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Locations {\n    locations {\n      ...LocationModel_Location\n    }\n  }\n"): (typeof documents)["\n  query Locations {\n    locations {\n      ...LocationModel_Location\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -431,7 +511,7 @@ export function graphql(source: "\n  mutation DeleteCoinPack($id: String!) {\n  
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n  }\n"];
+export function graphql(source: "\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n    expedition {\n      id\n      location {\n        id\n        name\n      }\n    }\n  }\n"): (typeof documents)["\n  fragment CoinTransactionListItem_CoinTransaction on CoinTransaction {\n    id\n    amount\n    type\n    createdAt\n    paymentId\n    note\n    purchase {\n      itemType\n      cat {\n        id\n        name\n      }\n      accessory {\n        id\n        name\n      }\n    }\n    expedition {\n      id\n      location {\n        id\n        name\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -451,7 +531,11 @@ export function graphql(source: "\n  query CoinUsers($page: Int!, $limit: Int!) 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n"): (typeof documents)["\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n"];
+export function graphql(source: "\n  fragment DashboardExpedition_Expedition on Expedition {\n    id\n    locationId\n    startedAt\n    readyAt\n    reward\n    location {\n      id\n      name\n    }\n  }\n"): (typeof documents)["\n  fragment DashboardExpedition_Expedition on Expedition {\n    id\n    locationId\n    startedAt\n    readyAt\n    reward\n    location {\n      id\n      name\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeExpedition {\n      ...DashboardExpedition_Expedition\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n"): (typeof documents)["\n  query Dashboard($sessionsLimit: Int!) {\n    character {\n      ...CharacterSummary_Character\n    }\n    activeExpedition {\n      ...DashboardExpedition_Expedition\n    }\n    activeWorkoutSession {\n      id\n      startedAt\n      workoutPlan {\n        id\n        title\n      }\n    }\n    workoutSessions(page: 1, limit: $sessionsLimit) {\n      items {\n        ...WorkoutSessionHistoryItem_WorkoutSession\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n    myBodyMetrics(filter: {}) {\n      ...StatisticContent_BodyMetricData\n    }\n    myQuests {\n      ...UserQuestListItem_UserQuest\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

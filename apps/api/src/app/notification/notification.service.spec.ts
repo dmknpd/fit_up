@@ -145,6 +145,27 @@ describe('NotificationService', () => {
     });
   });
 
+  describe('coinReward', () => {
+    it('reports the earned coins and the reward source', async () => {
+      prisma.notification.create.mockResolvedValue(notificationRow);
+
+      await service.coinReward({
+        userId: 'u-1',
+        name: 'Dark forest',
+        amount: 27,
+      });
+
+      expect(prisma.notification.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          type: NotificationType.coin_reward,
+          title: 'Coins earned!',
+          message: '"Dark forest" — +27 coins',
+        },
+      });
+    });
+  });
+
   describe('findPaginated', () => {
     it('returns the requested page of a users notifications ordered by createdAt', async () => {
       prisma.notification.findMany.mockResolvedValue([notificationRow]);

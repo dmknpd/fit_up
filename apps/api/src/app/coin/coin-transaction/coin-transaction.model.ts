@@ -1,5 +1,6 @@
 import { Field, ID, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
 import { Pagination } from '../../../common/graphql/pagination.model';
+import { Expedition } from '../../campaign/expedition/expedition.model';
 import { CoinTransactionType } from '../../prisma/generated/enums';
 import { Purchase } from '../../purchase/purchase.model';
 
@@ -27,6 +28,9 @@ export class CoinTransaction {
 
   @Field(() => Purchase, { nullable: true })
   purchase?: Purchase | null;
+
+  @Field(() => Expedition, { nullable: true })
+  expedition?: Expedition | null;
 
   @Field()
   createdAt!: Date;

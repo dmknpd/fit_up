@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {
   Coins,
   CreditCard,
+  MapPin,
   ShoppingBag,
   StickyNote,
   type LucideIcon,
@@ -14,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import type { CoinTransactionListItem_CoinTransactionFragment } from '@/lib/graphql/__generated__/graphql';
 import { ROUTES } from '@/lib/routes';
-import { cn, formatNumber, humanize } from '@/lib/utils';
+import { cn, formatNumber } from '@/lib/utils';
 import {
   CoinTransactionTypeIcon,
   coinTransactionTypeConfig,
@@ -118,6 +119,7 @@ interface CoinTransactionMetaProps {
 function getCoinTransactionMeta({
   paymentId,
   purchase,
+  expedition,
   note,
 }: CoinTransactionListItem_CoinTransactionFragment): CoinTransactionMetaProps | null {
   if (paymentId) {
@@ -131,6 +133,14 @@ function getCoinTransactionMeta({
       icon: ShoppingBag,
       label: 'Purchased',
       value: `${purchase.itemType} - ${purchasedItem.name}`,
+    };
+  }
+
+  if (expedition?.location) {
+    return {
+      icon: MapPin,
+      label: 'Expedition',
+      value: `Expedition - ${expedition.location.name}`,
     };
   }
 

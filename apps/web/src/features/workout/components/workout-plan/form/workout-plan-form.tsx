@@ -228,15 +228,7 @@ export const WorkoutPlanForm = ({ plan }: WorkoutPlanFormProps) => {
         rows={3}
       />
 
-      <FormInput
-        name="xpReward"
-        label="XP Reward"
-        type="number"
-        min={0}
-        registerOptions={{
-          setValueAs: (value) => (value === '' ? undefined : Number(value)),
-        }}
-      />
+      <FormInput name="xpReward" label="XP Reward" type="number" min={0} />
 
       <ImageUpload
         ref={imageUploadRef}

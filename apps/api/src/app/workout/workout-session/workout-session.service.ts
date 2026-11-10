@@ -4,7 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
-import { isUniqueConstraintViolation } from '../../../common/utils/prisma-error';
+import {
+  isUniqueConstraintViolation,
+  isRecordNotFound,
+} from '../../../common/utils/prisma-error';
 import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { QuestQueueService } from '../../queue/quest/quest-queue.service';
 import { WorkoutSessionStatus } from '../../prisma/generated/enums';
@@ -79,16 +82,10 @@ export class WorkoutSessionService {
   }
 
   async findActive(userId: string) {
-    const session = await this.prisma.workoutSession.findFirst({
+    return this.prisma.workoutSession.findFirst({
       where: { userId, endedAt: null },
       orderBy: { startedAt: 'desc' },
     });
-
-    if (!session) {
-      return null;
-    }
-
-    return session;
   }
 
   async findByIdOrThrow(userId: string, id: string) {
@@ -163,12 +160,14 @@ export class WorkoutSessionService {
       id,
     );
 
-    const endedAt = new Date();
-
-    const updated = await this.prisma.workoutSession.update({
-      where: { id },
-      data: { endedAt, xpAwarded, status },
+    const updated = await this.endOnce(userId, id, {
+      endedAt: new Date(),
+      xpAwarded,
+      status,
     });
+
+    // Lost the race: the concurrent call owns the side effects
+    if (!updated) return this.findByIdOrThrow(userId, id);
 
     // Skip notifications for aborted sessions.
     if (status !== WorkoutSessionStatus.aborted) {
@@ -184,6 +183,23 @@ export class WorkoutSessionService {
     await this.questQueue.complete(userId);
 
     return updated;
+  }
+
+  private async endOnce(
+    userId: string,
+    id: string,
+    data: { endedAt: Date; xpAwarded: number; status: WorkoutSessionStatus },
+  ) {
+    try {
+      return await this.prisma.workoutSession.update({
+        where: { id, userId, endedAt: null },
+        data,
+      });
+    } catch (error) {
+      if (!isRecordNotFound(error)) throw error;
+
+      return null;
+    }
   }
 
   async calculateProgress(workoutPlanId: string, workoutSessionId: string) {

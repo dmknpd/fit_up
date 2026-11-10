@@ -158,10 +158,6 @@ export const CatForm = ({ cat, onClose }: CatFormProps) => {
         type="number"
         min={0}
         placeholder="100"
-        registerOptions={{
-          setValueAs: (value: string) =>
-            value === '' ? undefined : Number(value),
-        }}
       />
 
       <ImageUpload

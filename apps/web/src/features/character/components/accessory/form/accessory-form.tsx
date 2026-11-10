@@ -163,10 +163,6 @@ export const AccessoryForm = ({ accessory, onClose }: AccessoryFormProps) => {
         type="number"
         min={0}
         placeholder="100"
-        registerOptions={{
-          setValueAs: (value: string) =>
-            value === '' ? undefined : Number(value),
-        }}
       />
 
       <ImageUpload

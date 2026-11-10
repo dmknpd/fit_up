@@ -67,10 +67,6 @@ export const AdjustUserCoinsForm = ({
         step={1}
         placeholder="-100"
         autoFocus
-        registerOptions={{
-          setValueAs: (value: string) =>
-            value === '' ? undefined : Number(value),
-        }}
       />
 
       <FormTextarea

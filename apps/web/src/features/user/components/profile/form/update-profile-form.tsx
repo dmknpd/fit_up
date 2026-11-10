@@ -103,7 +103,6 @@ export function UpdateProfileForm() {
         label="Height (cm)"
         type="number"
         placeholder="175"
-        registerOptions={{ valueAsNumber: true }}
       />
 
       <div className="mt-2 flex gap-2">

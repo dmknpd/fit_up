@@ -10,6 +10,7 @@ import type {
   CreateCoinTransactionInput,
   CreatePaymentCoinTransactionInput,
   CreatePurchaseCoinTransactionInput,
+  CreateRewardCoinTransactionInput,
 } from './coin-transaction.types';
 
 @Injectable()
@@ -30,6 +31,17 @@ export class CoinTransactionService {
     }
 
     return this.create({ ...input, type: CoinTransactionType.deposit }, tx);
+  }
+
+  async createReward(
+    input: CreateRewardCoinTransactionInput,
+    tx: Prisma.TransactionClient,
+  ) {
+    if (!Number.isInteger(input.amount) || input.amount <= 0) {
+      throw new BadRequestException('Reward amount must be a positive integer');
+    }
+
+    return this.create({ ...input, type: CoinTransactionType.reward }, tx);
   }
 
   async createRefund(
@@ -53,10 +65,7 @@ export class CoinTransactionService {
       );
     }
 
-    return this.create(
-      { ...input, type: CoinTransactionType.purchase, paymentId: null },
-      tx,
-    );
+    return this.create({ ...input, type: CoinTransactionType.purchase }, tx);
   }
 
   async createAdjustment(
@@ -69,20 +78,24 @@ export class CoinTransactionService {
       );
     }
 
-    return this.create(
-      { ...input, type: CoinTransactionType.adjustment, paymentId: null },
-      tx,
-    );
+    return this.create({ ...input, type: CoinTransactionType.adjustment }, tx);
   }
 
   private async create(
     input: CreateCoinTransactionInput,
     tx: Prisma.TransactionClient,
   ) {
-    const { userId, amount, type, paymentId, note = null } = input;
+    const {
+      userId,
+      amount,
+      type,
+      paymentId = null,
+      note = null,
+      expeditionId = null,
+    } = input;
 
     const coinTransaction = await tx.coinTransaction.create({
-      data: { userId, amount, type, paymentId, note },
+      data: { userId, amount, type, paymentId, note, expeditionId },
     });
 
     await this.profileService.updateBalance(
@@ -105,7 +118,10 @@ export class CoinTransactionService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        include: { purchase: { include: { cat: true, accessory: true } } },
+        include: {
+          purchase: { include: { cat: true, accessory: true } },
+          expedition: { include: { location: true } },
+        },
       }),
       this.prisma.coinTransaction.count({ where: { userId } }),
     ]);

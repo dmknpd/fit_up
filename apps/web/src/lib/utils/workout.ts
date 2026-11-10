@@ -1,3 +1,5 @@
+import { formatDuration } from './duration';
+
 const DEFAULT_SET_DURATION_SECONDS = 60;
 const DEFAULT_REST_SECONDS = 60;
 
@@ -11,12 +13,7 @@ export function formatCountdown(totalSeconds: number): string {
 export function formatSeconds(seconds?: number | null): string | null {
   if (seconds == null) return null;
 
-  const minutes = Math.floor(seconds / 60);
-  const rest = seconds % 60;
-
-  if (minutes === 0) return `${rest}s`;
-  if (rest === 0) return `${minutes}m`;
-  return `${minutes}m ${rest}s`;
+  return formatDuration(seconds);
 }
 
 export function formatMinutes(seconds: number): string {

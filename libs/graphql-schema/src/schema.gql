@@ -120,6 +120,7 @@ type CoinPacksPage {
 type CoinTransaction {
   amount: Int!
   createdAt: DateTime!
+  expedition: Expedition
   id: ID!
   note: String
   paymentId: ID
@@ -133,6 +134,7 @@ enum CoinTransactionType {
   deposit
   purchase
   refund
+  reward
 }
 
 type CoinTransactionsPage {
@@ -185,6 +187,17 @@ input CreateExerciseInput {
 
 input CreateExerciseTypeInput {
   name: String!
+}
+
+input CreateLocationInput {
+  baseDuration: Int!
+  baseReward: Int!
+  description: String
+  name: String!
+  positionX: Float!
+  positionY: Float!
+  positionZ: Float!
+  requiredLevel: Int!
 }
 
 input CreateMuscleGroupInput {
@@ -289,6 +302,43 @@ type ExercisesPage {
   pagination: Pagination!
 }
 
+type Expedition {
+  cancelledAt: DateTime
+  claimedAt: DateTime
+  createdAt: DateTime!
+  id: ID!
+  location: Location
+  locationId: ID!
+  readyAt: DateTime!
+  reward: Int!
+  startedAt: DateTime!
+  updatedAt: DateTime!
+  userId: ID!
+}
+
+type ExpeditionEstimate {
+  bonusPercent: Int!
+  duration: Int!
+  playerLevel: Int!
+  requiredLevel: Int!
+  reward: Int!
+}
+
+type Location {
+  baseDuration: Int!
+  baseReward: Int!
+  createdAt: DateTime!
+  deletedAt: DateTime
+  description: String
+  id: ID!
+  name: String!
+  positionX: Float!
+  positionY: Float!
+  positionZ: Float!
+  requiredLevel: Int!
+  updatedAt: DateTime!
+}
+
 input LogWorkoutSetInput {
   durationSeconds: Float
   exerciseId: String!
@@ -307,6 +357,8 @@ type MuscleGroup {
 
 type Mutation {
   adjustUserCoins(input: AdjustUserCoinsInput!): CoinTransaction!
+  cancelExpedition(id: ID!): Expedition!
+  claimExpedition(id: ID!): Expedition!
   completeWorkoutSet(input: LogWorkoutSetInput!): WorkoutSessionLog!
   createAccessory(input: CreateAccessoryInput!): Accessory!
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
@@ -316,6 +368,7 @@ type Mutation {
   createEquipment(input: CreateEquipmentInput!): Equipment!
   createExercise(input: CreateExerciseInput!): Exercise!
   createExerciseType(input: CreateExerciseTypeInput!): ExerciseType!
+  createLocation(input: CreateLocationInput!): Location!
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
   createQuest(input: CreateQuestInput!): Quest!
   createQuestSlot(input: CreateQuestSlotInput!): QuestSlot!
@@ -328,6 +381,7 @@ type Mutation {
   deleteExercise(id: String!): Exercise!
   deleteExerciseType(id: String!): ExerciseType!
   deleteLastXpLevel: XpLevel!
+  deleteLocation(id: String!): Location!
   deleteMuscleGroup(id: String!): MuscleGroup!
   deleteQuest(id: String!): Quest!
   deleteQuestSlot(id: String!): QuestSlot!
@@ -340,6 +394,7 @@ type Mutation {
   purchaseAccessory(accessoryId: ID!): AccessoryPurchaseResult!
   purchaseCat(catId: ID!): CatPurchaseResult!
   setDefaultCat(id: String!): Cat!
+  startExpedition(locationId: ID!): Expedition!
   startWorkoutSession(input: StartWorkoutSessionInput!): WorkoutSession!
   updateAccessory(input: UpdateAccessoryInput!): Accessory!
   updateAvatar(avatarPath: String!): Profile!
@@ -349,6 +404,7 @@ type Mutation {
   updateEquipment(input: UpdateEquipmentInput!): Equipment!
   updateExercise(input: UpdateExerciseInput!): Exercise!
   updateExerciseType(input: UpdateExerciseTypeInput!): ExerciseType!
+  updateLocation(input: UpdateLocationInput!): Location!
   updateMuscleGroup(input: UpdateMuscleGroupInput!): MuscleGroup!
   updateProfile(input: UpdateProfileInput!): Profile!
   updateQuest(input: UpdateQuestInput!): Quest!
@@ -369,6 +425,7 @@ enum NotificationType {
   coin_adjustment
   coin_deposit
   coin_refund
+  coin_reward
   coin_spend
   quest_completed
   workout_session_completed
@@ -462,6 +519,7 @@ enum PurchaseItemType {
 
 type Query {
   accessories(limit: Int! = 12, page: Int! = 1): AccessoriesPage!
+  activeExpedition: Expedition
   activeWorkoutSession: WorkoutSession
   cats(limit: Int! = 12, page: Int! = 1): CatsPage!
   character: Character!
@@ -473,6 +531,9 @@ type Query {
   exerciseOptions: [ExerciseOption!]!
   exerciseTypes: [ExerciseType!]!
   exercises(limit: Int! = 12, page: Int! = 1): ExercisesPage!
+  expeditionEstimate(locationId: ID!): ExpeditionEstimate!
+  location(id: ID!): Location!
+  locations: [Location!]!
   me: Profile
   muscleGroups: [MuscleGroup!]!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
@@ -592,6 +653,18 @@ input UpdateExerciseInput {
 input UpdateExerciseTypeInput {
   id: ID!
   name: String!
+}
+
+input UpdateLocationInput {
+  baseDuration: Int!
+  baseReward: Int!
+  description: String
+  id: ID!
+  name: String!
+  positionX: Float!
+  positionY: Float!
+  positionZ: Float!
+  requiredLevel: Int!
 }
 
 input UpdateMuscleGroupInput {

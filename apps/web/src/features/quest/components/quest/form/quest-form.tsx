@@ -176,10 +176,6 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
         type="number"
         min={1}
         placeholder="3"
-        registerOptions={{
-          setValueAs: (value: string) =>
-            value === '' ? undefined : Number(value),
-        }}
       />
 
       <FormInput
@@ -188,10 +184,6 @@ export const QuestForm = ({ quest }: QuestFormProps) => {
         type="number"
         min={0}
         placeholder="100"
-        registerOptions={{
-          setValueAs: (value: string) =>
-            value === '' ? undefined : Number(value),
-        }}
       />
 
       <div className="mt-2 flex gap-2">

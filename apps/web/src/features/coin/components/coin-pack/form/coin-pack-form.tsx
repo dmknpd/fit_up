@@ -171,10 +171,6 @@ export const CoinPackForm = ({ coinPack, onClose }: CoinPackFormProps) => {
             type="number"
             min={1}
             placeholder="100"
-            registerOptions={{
-              setValueAs: (value: string) =>
-                value === '' ? undefined : Number(value),
-            }}
           />
 
           <FormInput
@@ -183,10 +179,6 @@ export const CoinPackForm = ({ coinPack, onClose }: CoinPackFormProps) => {
             type="number"
             min={0}
             placeholder="499"
-            registerOptions={{
-              setValueAs: (value: string) =>
-                value === '' ? undefined : Number(value),
-            }}
           />
 
           <FormSelect

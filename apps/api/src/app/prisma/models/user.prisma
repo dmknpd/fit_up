@@ -30,6 +30,7 @@ model UserProfile {
   payments         Payment[]
   coinTransactions CoinTransaction[]
   purchases        Purchase[]
+  expeditions      Expedition[]
 
   @@map("user_profiles")
 }

@@ -139,8 +139,8 @@ describe('PurchaseService', () => {
       expect(notificationQueue.coinSpend).not.toHaveBeenCalled();
     });
 
-    it('refuses items without a price', async () => {
-      catService.findByIdOrThrow.mockResolvedValue({ ...cat, price: 0 });
+    it('refuses items with a negative price', async () => {
+      catService.findByIdOrThrow.mockResolvedValue({ ...cat, price: -1 });
 
       await expect(service.purchaseCat('u-1', 'c-1')).rejects.toBeInstanceOf(
         BadRequestException,
@@ -148,6 +148,27 @@ describe('PurchaseService', () => {
 
       expect(userCatService.claim).not.toHaveBeenCalled();
       expect(coinTransactionService.createPurchase).not.toHaveBeenCalled();
+    });
+
+    it('gives away free items', async () => {
+      const freeCat = { ...cat, price: 0 };
+      catService.findByIdOrThrow.mockResolvedValue(freeCat);
+
+      await expect(service.purchaseCat('u-1', 'c-1')).resolves.toEqual({
+        balance: 850,
+        cat: freeCat,
+      });
+
+      expect(userCatService.claim).toHaveBeenCalledWith('u-1', 'c-1', tx);
+      expect(tx.purchase.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          itemType: PurchaseItemType.cat,
+          catId: 'c-1',
+          price: 0,
+          coinTransactionId: 'ct-1',
+        },
+      });
     });
 
     it('fails on an already owned cat without touching coins', async () => {
