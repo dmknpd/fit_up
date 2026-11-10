@@ -17,6 +17,7 @@ model CoinTransaction {
   type         CoinTransactionType
   paymentId    String?             @map("payment_id") @db.Uuid
   expeditionId String?             @unique @map("expedition_id") @db.Uuid
+  wheelSpinId  String?             @unique @map("wheel_spin_id") @db.Uuid
   note         String?
   createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
@@ -24,6 +25,7 @@ model CoinTransaction {
   payment    Payment?    @relation(fields: [paymentId, userId], references: [id, userId], onDelete: Restrict)
   purchase   Purchase?
   expedition Expedition? @relation(fields: [expeditionId], references: [id], onDelete: Restrict)
+  wheelSpin  WheelSpin?  @relation(fields: [wheelSpinId], references: [id], onDelete: Restrict)
 
   @@unique([paymentId, type])
   @@index([userId, createdAt(sort: Desc)])

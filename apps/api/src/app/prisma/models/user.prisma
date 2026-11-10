@@ -4,15 +4,15 @@ enum Sex {
 }
 
 model UserProfile {
-  id         String   @id @db.Uuid
-  username   String   @unique
-  avatarPath String?  @map("avatar_path")
-  heightCm   Int      @map("height_cm")
-  sex        Sex
-  birthday   DateTime @db.Date
-  balance    Int      @default(0)
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id          String   @id @db.Uuid
+  username    String   @unique
+  avatarPath  String?  @map("avatar_path")
+  heightCm    Int      @map("height_cm")
+  sex         Sex
+  birthday    DateTime @db.Date
+  balance     Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   metrics UserBodyMetric[]
 
@@ -32,6 +32,8 @@ model UserProfile {
   purchases        Purchase[]
   expeditions      Expedition[]
   xpTransactions   XpTransaction[]
+  wheelTickets     WheelTicket[]
+  wheelSpins       WheelSpin[]
 
   @@map("user_profiles")
 }
