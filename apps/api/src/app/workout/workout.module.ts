@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { XpTransactionModule } from '../xp/xp-transaction/xp-transaction.module';
+import { XpModule } from '../xp/xp.module';
 import { ActiveWorkoutSessionResolver } from './workout-session/active-workout-session.resolver';
 import { WorkoutPlanResolver } from './workout-plan/workout-plan.resolver';
 import { WorkoutPlanService } from './workout-plan/workout-plan.service';
@@ -9,7 +9,7 @@ import { WorkoutSessionResolver } from './workout-session/workout-session.resolv
 import { WorkoutSessionService } from './workout-session/workout-session.service';
 
 @Module({
-  imports: [XpTransactionModule],
+  imports: [XpModule],
   providers: [
     WorkoutPlanResolver,
     WorkoutPlanService,

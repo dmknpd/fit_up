@@ -4,49 +4,38 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import {
-  isRecordNotFound,
-  isUniqueConstraintViolation,
-} from '../../../common/utils/prisma-error';
+import { isRecordNotFound } from '../../../common/utils/prisma-error';
 import type { Prisma } from '../../prisma/generated/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { FIRST_WHEEL_TICKET_LEVEL } from './wheel-ticket.constants';
-import type { CreateWheelTicketInput } from './wheel-ticket.types';
 
 @Injectable()
 export class WheelTicketService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(input: CreateWheelTicketInput, tx?: Prisma.TransactionClient) {
+  async grantUpToLevel(
+    userId: string,
+    level: number,
+    tx?: Prisma.TransactionClient,
+  ) {
+    if (!Number.isInteger(level)) {
+      throw new BadRequestException('Wheel ticket level must be an integer');
+    }
+
+    if (level < FIRST_WHEEL_TICKET_LEVEL) {
+      return { count: 0 };
+    }
+
     const db = tx ?? this.prisma;
-    const { userId, level } = input;
 
-    if (!Number.isInteger(level) || level < FIRST_WHEEL_TICKET_LEVEL) {
-      throw new BadRequestException(
-        `Wheel ticket level must be an integer greater than or equal to ${FIRST_WHEEL_TICKET_LEVEL}`,
-      );
-    }
-
-    const existing = await this.findByLevel(userId, level, db);
-
-    if (existing) {
-      return existing;
-    }
-
-    try {
-      return await db.wheelTicket.create({ data: { userId, level } });
-    } catch (error) {
-      // A concurrent request may have granted the same level already
-      if (isUniqueConstraintViolation(error)) {
-        const ticket = await this.findByLevel(userId, level, db);
-
-        if (ticket) {
-          return ticket;
-        }
-      }
-
-      throw error;
-    }
+    // skipDuplicates makes the grant idempotent, so missed levels are healed on the next call
+    return db.wheelTicket.createMany({
+      data: Array.from(
+        { length: level - FIRST_WHEEL_TICKET_LEVEL + 1 },
+        (_, index) => ({ userId, level: FIRST_WHEEL_TICKET_LEVEL + index }),
+      ),
+      skipDuplicates: true,
+    });
   }
 
   async markUsed(ticketId: string, tx?: Prisma.TransactionClient) {
@@ -82,15 +71,5 @@ export class WheelTicketService {
     }
 
     return ticket;
-  }
-
-  private findByLevel(
-    userId: string,
-    level: number,
-    db: Prisma.TransactionClient | PrismaService,
-  ) {
-    return db.wheelTicket.findUnique({
-      where: { userId_level: { userId, level } },
-    });
   }
 }

@@ -14,7 +14,7 @@ import { Prisma } from '../../prisma/generated/client';
 import { WorkoutSessionStatus } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { calculateSessionXp } from '../../xp/xp.utils';
-import { XpTransactionService } from '../../xp/xp-transaction/xp-transaction.service';
+import { XpService } from '../../xp/xp.service';
 import { WorkoutPlanService } from '../workout-plan/workout-plan.service';
 import { LogWorkoutSetInput } from './workout-session-log/workout-session-log.input';
 import { WorkoutSessionLogService } from './workout-session-log/workout-session-log.service';
@@ -28,7 +28,7 @@ export class WorkoutSessionService {
     private readonly workoutSessionLogService: WorkoutSessionLogService,
     private readonly questQueue: QuestQueueService,
     private readonly notificationQueue: NotificationQueueService,
-    private readonly xpTransactionService: XpTransactionService,
+    private readonly xpService: XpService,
   ) {}
 
   async start(userId: string, input: StartWorkoutSessionInput) {
@@ -179,7 +179,7 @@ export class WorkoutSessionService {
 
       // Aborted sessions and zero-reward plans award no XP
       if (xpAwarded > 0) {
-        await this.xpTransactionService.awardForSession(
+        await this.xpService.awardForSession(
           { userId, amount: xpAwarded, workoutSessionId: id },
           tx,
         );

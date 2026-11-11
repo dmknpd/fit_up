@@ -12,7 +12,7 @@ import { NotificationQueueService } from '../../queue/notification/notification-
 import { PrismaService } from '../../prisma/prisma.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 import { QuestService } from '../quest.service';
-import { XpTransactionService } from '../../xp/xp-transaction/xp-transaction.service';
+import { XpService } from '../../xp/xp.service';
 import { QuestProgressService } from './quest-progress.service';
 import { UserQuestService, userQuestSelect } from './user-quest.service';
 
@@ -24,7 +24,7 @@ describe('UserQuestService', () => {
   const questSlotService = mockDeep<QuestSlotService>();
   const questProgressService = mockDeep<QuestProgressService>();
   const notificationQueueService = mockDeep<NotificationQueueService>();
-  const xpTransactionService = mockDeep<XpTransactionService>();
+  const xpService = mockDeep<XpService>();
 
   const tx = mockDeep<Prisma.TransactionClient>();
 
@@ -99,7 +99,7 @@ describe('UserQuestService', () => {
     mockReset(questSlotService);
     mockReset(questProgressService);
     mockReset(notificationQueueService);
-    mockReset(xpTransactionService);
+    mockReset(xpService);
     mockReset(tx);
 
     prisma.$transaction.mockImplementation((fn) =>
@@ -112,7 +112,7 @@ describe('UserQuestService', () => {
       questSlotService,
       questProgressService,
       notificationQueueService,
-      xpTransactionService,
+      xpService,
     );
   });
 
@@ -330,7 +330,7 @@ describe('UserQuestService', () => {
         where: { id: 'uq-1', completedAt: null },
         data: { completedAt: now },
       });
-      expect(xpTransactionService.awardForQuest).toHaveBeenCalledWith(
+      expect(xpService.awardForQuest).toHaveBeenCalledWith(
         { userId: 'u-1', amount: 50, userQuestId: 'uq-1' },
         tx,
       );
@@ -353,7 +353,7 @@ describe('UserQuestService', () => {
       await service.completeQuests('u-1');
 
       expect(notificationQueueService.questCompleted).not.toHaveBeenCalled();
-      expect(xpTransactionService.awardForQuest).not.toHaveBeenCalled();
+      expect(xpService.awardForQuest).not.toHaveBeenCalled();
     });
 
     it('does not award XP for a quest without a reward', async () => {
@@ -371,7 +371,7 @@ describe('UserQuestService', () => {
 
       await service.completeQuests('u-1');
 
-      expect(xpTransactionService.awardForQuest).not.toHaveBeenCalled();
+      expect(xpService.awardForQuest).not.toHaveBeenCalled();
       expect(notificationQueueService.questCompleted).toHaveBeenCalled();
     });
 

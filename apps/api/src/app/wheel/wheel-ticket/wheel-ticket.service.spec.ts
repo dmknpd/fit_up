@@ -25,11 +25,6 @@ describe('WheelTicketService', () => {
     createdAt: new Date('2026-11-10T10:00:00Z'),
   };
 
-  const uniqueViolation = new Prisma.PrismaClientKnownRequestError(
-    'Unique constraint failed',
-    { code: 'P2002', clientVersion: 'test' },
-  );
-
   const recordNotFound = new Prisma.PrismaClientKnownRequestError(
     'Record to update not found',
     { code: 'P2025', clientVersion: 'test' },
@@ -39,71 +34,6 @@ describe('WheelTicketService', () => {
     mockReset(prisma);
     mockReset(tx);
     service = new WheelTicketService(prisma);
-  });
-
-  describe('create', () => {
-    it('creates a ticket for an unclaimed level', async () => {
-      tx.wheelTicket.findUnique.mockResolvedValue(null);
-      tx.wheelTicket.create.mockResolvedValue(ticketRow);
-
-      await expect(
-        service.create({ userId: 'u-1', level: 3 }, tx),
-      ).resolves.toEqual(ticketRow);
-
-      expect(tx.wheelTicket.create).toHaveBeenCalledWith({
-        data: { userId: 'u-1', level: 3 },
-      });
-    });
-
-    it('returns the already granted ticket instead of creating a duplicate', async () => {
-      tx.wheelTicket.findUnique.mockResolvedValue(ticketRow);
-
-      await expect(
-        service.create({ userId: 'u-1', level: 3 }, tx),
-      ).resolves.toEqual(ticketRow);
-
-      expect(tx.wheelTicket.findUnique).toHaveBeenCalledWith({
-        where: { userId_level: { userId: 'u-1', level: 3 } },
-      });
-      expect(tx.wheelTicket.create).not.toHaveBeenCalled();
-    });
-
-    it('falls back to the prisma client when no transaction is given', async () => {
-      prisma.wheelTicket.findUnique.mockResolvedValue(null);
-      prisma.wheelTicket.create.mockResolvedValue(ticketRow);
-
-      await expect(
-        service.create({ userId: 'u-1', level: 3 }),
-      ).resolves.toEqual(ticketRow);
-
-      expect(prisma.wheelTicket.create).toHaveBeenCalledWith({
-        data: { userId: 'u-1', level: 3 },
-      });
-    });
-
-    it('returns the ticket created by a concurrent request', async () => {
-      tx.wheelTicket.findUnique
-        .mockResolvedValueOnce(null)
-        .mockResolvedValueOnce(ticketRow);
-      tx.wheelTicket.create.mockRejectedValue(uniqueViolation);
-
-      await expect(
-        service.create({ userId: 'u-1', level: 3 }, tx),
-      ).resolves.toEqual(ticketRow);
-    });
-
-    it.each([
-      ['the starting level', FIRST_WHEEL_TICKET_LEVEL - 1],
-      ['zero', 0],
-      ['a negative level', -1],
-      ['a fractional level', 2.5],
-    ])('rejects %s', async (_label, level) => {
-      await expect(
-        service.create({ userId: 'u-1', level }, tx),
-      ).rejects.toBeInstanceOf(BadRequestException);
-
-      expect(tx.wheelTicket.create).not.toHaveBeenCalled();
-    });
   });
 
   describe('markUsed', () => {
@@ -166,6 +96,50 @@ describe('WheelTicketService', () => {
       await expect(
         service.findByIdOrThrow(ticketRow.id, tx),
       ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+  describe('grantUpToLevel', () => {
+    it('inserts every missing level ticket in one statement', async () => {
+      tx.wheelTicket.createMany.mockResolvedValue({ count: 2 });
+
+      await expect(service.grantUpToLevel('u-1', 3, tx)).resolves.toEqual({
+        count: 2,
+      });
+
+      expect(tx.wheelTicket.createMany).toHaveBeenCalledWith({
+        data: [
+          { userId: 'u-1', level: 2 },
+          { userId: 'u-1', level: 3 },
+        ],
+        skipDuplicates: true,
+      });
+    });
+
+    it('grants nothing below the first ticket level', async () => {
+      await expect(
+        service.grantUpToLevel('u-1', FIRST_WHEEL_TICKET_LEVEL - 1, tx),
+      ).resolves.toEqual({ count: 0 });
+
+      expect(tx.wheelTicket.createMany).not.toHaveBeenCalled();
+    });
+
+    it('rejects a fractional level', async () => {
+      await expect(
+        service.grantUpToLevel('u-1', 2.5, tx),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.wheelTicket.createMany).not.toHaveBeenCalled();
+    });
+
+    it('falls back to the prisma client when no transaction is given', async () => {
+      prisma.wheelTicket.createMany.mockResolvedValue({ count: 1 });
+
+      await service.grantUpToLevel('u-1', 2);
+
+      expect(prisma.wheelTicket.createMany).toHaveBeenCalledWith({
+        data: [{ userId: 'u-1', level: 2 }],
+        skipDuplicates: true,
+      });
     });
   });
 });

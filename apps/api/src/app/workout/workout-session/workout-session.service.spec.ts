@@ -8,7 +8,7 @@ import { QuestQueueService } from '../../queue/quest/quest-queue.service';
 import { Prisma } from '../../prisma/generated/client';
 import { WorkoutSessionStatus } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
-import { XpTransactionService } from '../../xp/xp-transaction/xp-transaction.service';
+import { XpService } from '../../xp/xp.service';
 import { WorkoutPlanService } from '../workout-plan/workout-plan.service';
 import { WorkoutSessionLogService } from './workout-session-log/workout-session-log.service';
 import { WorkoutSessionService } from './workout-session.service';
@@ -21,7 +21,7 @@ describe('WorkoutSessionService', () => {
   const workoutSessionLogService = mockDeep<WorkoutSessionLogService>();
   const questQueue = mockDeep<QuestQueueService>();
   const notificationQueue = mockDeep<NotificationQueueService>();
-  const xpTransactionService = mockDeep<XpTransactionService>();
+  const xpService = mockDeep<XpService>();
 
   const tx = mockDeep<Prisma.TransactionClient>();
 
@@ -63,7 +63,7 @@ describe('WorkoutSessionService', () => {
     mockReset(workoutSessionLogService);
     mockReset(questQueue);
     mockReset(notificationQueue);
-    mockReset(xpTransactionService);
+    mockReset(xpService);
     mockReset(tx);
 
     prisma.$transaction.mockImplementation((fn) =>
@@ -76,7 +76,7 @@ describe('WorkoutSessionService', () => {
       workoutSessionLogService,
       questQueue,
       notificationQueue,
-      xpTransactionService,
+      xpService,
     );
   });
 
@@ -532,7 +532,7 @@ describe('WorkoutSessionService', () => {
         status: WorkoutSessionStatus.partial,
         xpReward: 50,
       });
-      expect(xpTransactionService.awardForSession).toHaveBeenCalledWith(
+      expect(xpService.awardForSession).toHaveBeenCalledWith(
         { userId: 'u-1', amount: 50, workoutSessionId: 's-1' },
         tx,
       );
@@ -558,7 +558,7 @@ describe('WorkoutSessionService', () => {
       await service.end('u-1', 's-1');
 
       expect(notificationQueue.workoutSessionCompleted).not.toHaveBeenCalled();
-      expect(xpTransactionService.awardForSession).not.toHaveBeenCalled();
+      expect(xpService.awardForSession).not.toHaveBeenCalled();
       expect(questQueue.complete).toHaveBeenCalledWith('u-1');
     });
 
@@ -593,7 +593,7 @@ describe('WorkoutSessionService', () => {
       await expect(service.end('u-1', 's-1')).resolves.toEqual(endedSession);
 
       expect(notificationQueue.workoutSessionCompleted).not.toHaveBeenCalled();
-      expect(xpTransactionService.awardForSession).not.toHaveBeenCalled();
+      expect(xpService.awardForSession).not.toHaveBeenCalled();
       expect(questQueue.complete).not.toHaveBeenCalled();
     });
 
@@ -614,7 +614,7 @@ describe('WorkoutSessionService', () => {
 
       await service.end('u-1', 's-1');
 
-      expect(xpTransactionService.awardForSession).not.toHaveBeenCalled();
+      expect(xpService.awardForSession).not.toHaveBeenCalled();
     });
   });
 });

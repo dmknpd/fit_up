@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Prisma } from '../../prisma/generated/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateXpLevelInput, UpdateXpLevelInput } from './xp-level.input';
 
@@ -10,8 +11,10 @@ import { CreateXpLevelInput, UpdateXpLevelInput } from './xp-level.input';
 export class XpLevelService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findMany() {
-    return this.prisma.xpLevel.findMany({
+  async findMany(tx?: Prisma.TransactionClient) {
+    const db = tx ?? this.prisma;
+
+    return db.xpLevel.findMany({
       orderBy: { level: 'asc' },
     });
   }
@@ -90,8 +93,8 @@ export class XpLevelService {
     return this.prisma.xpLevel.delete({ where: { level: last.level } });
   }
 
-  async computeProgress(currentXp: number) {
-    const levels = await this.findMany();
+  async computeProgress(currentXp: number, tx?: Prisma.TransactionClient) {
+    const levels = await this.findMany(tx);
 
     if (levels.length === 0) {
       return {

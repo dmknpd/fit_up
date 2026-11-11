@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
+import { LevelRewardModule } from '../level-reward/level-reward.module';
 import { XpLevelResolver } from './xp-level/xp-level.resolver';
 import { XpLevelService } from './xp-level/xp-level.service';
 import { XpTransactionModule } from './xp-transaction/xp-transaction.module';
 import { XpService } from './xp.service';
 
 @Module({
-  imports: [XpTransactionModule],
+  imports: [XpTransactionModule, LevelRewardModule],
   providers: [XpService, XpLevelService, XpLevelResolver],
   exports: [XpService],
 })

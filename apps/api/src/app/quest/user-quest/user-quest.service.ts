@@ -10,7 +10,7 @@ import { NotificationQueueService } from '../../queue/notification/notification-
 import { Prisma, type Quest } from '../../prisma/generated/client';
 import { QuestType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
-import { XpTransactionService } from '../../xp/xp-transaction/xp-transaction.service';
+import { XpService } from '../../xp/xp.service';
 import { QuestSlotService } from '../quest-slot/quest-slot.service';
 import { QuestService } from '../quest.service';
 import { QuestProgressService } from './quest-progress.service';
@@ -38,7 +38,7 @@ export class UserQuestService {
     private readonly questSlotService: QuestSlotService,
     private readonly questProgressService: QuestProgressService,
     private readonly notificationQueueService: NotificationQueueService,
-    private readonly xpTransactionService: XpTransactionService,
+    private readonly xpService: XpService,
   ) {}
 
   async findActive(userId: string) {
@@ -146,7 +146,7 @@ export class UserQuestService {
         if (count === 0) return false;
 
         if (xpReward > 0) {
-          await this.xpTransactionService.awardForQuest(
+          await this.xpService.awardForQuest(
             { userId, amount: xpReward, userQuestId: userQuest.id },
             tx,
           );
