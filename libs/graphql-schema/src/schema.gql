@@ -558,6 +558,7 @@ type Query {
   locations: [Location!]!
   me: Profile
   muscleGroups: [MuscleGroup!]!
+  myAvailableWheelTickets: Int!
   myBodyMetrics(filter: BodyMetricFilter): [BodyMetricData!]!
   myCoinTransactions(limit: Int! = 12, page: Int! = 1): CoinTransactionsPage!
   myExerciseLastMetrics(input: ExerciseLastMetricsInput!): ExerciseLastMetrics!

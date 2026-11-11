@@ -36,6 +36,18 @@ describe('WheelTicketService', () => {
     service = new WheelTicketService(prisma);
   });
 
+  describe('countAvailable', () => {
+    it('counts the tickets the user has not used yet', async () => {
+      prisma.wheelTicket.count.mockResolvedValue(2);
+
+      await expect(service.countAvailable('u-1')).resolves.toBe(2);
+
+      expect(prisma.wheelTicket.count).toHaveBeenCalledWith({
+        where: { userId: 'u-1', usedAt: null },
+      });
+    });
+  });
+
   describe('markUsed', () => {
     it('stamps usedAt on an unused ticket', async () => {
       const usedTicket = {

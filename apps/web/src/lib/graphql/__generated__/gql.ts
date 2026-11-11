@@ -137,6 +137,7 @@ type Documents = {
     "\n  mutation UpdateProfile($input: UpdateProfileInput!) {\n    updateProfile(input: $input) {\n      ...UpdateProfileForm_Profile\n    }\n  }\n": typeof types.UpdateProfileDocument,
     "\n  fragment ProfileContent_ProfileData on Profile {\n    id\n    username\n    avatarPath\n    sex\n    heightCm\n    birthday\n    createdAt\n  }\n": typeof types.ProfileContent_ProfileDataFragmentDoc,
     "\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n": typeof types.GetMyProfileDocument,
+    "\n  query MyAvailableWheelTickets {\n    myAvailableWheelTickets\n  }\n": typeof types.MyAvailableWheelTicketsDocument,
     "\n  fragment WheelSegmentForm_wheelSegment on WheelSegment {\n    id\n    amount\n    weight\n    orderIndex\n  }\n": typeof types.WheelSegmentForm_WheelSegmentFragmentDoc,
     "\n  mutation CreateWheelSegment($input: CreateWheelSegmentInput!) {\n    createWheelSegment(input: $input) {\n      ...WheelSegmentForm_wheelSegment\n    }\n  }\n": typeof types.CreateWheelSegmentDocument,
     "\n  mutation UpdateWheelSegment($input: UpdateWheelSegmentInput!) {\n    updateWheelSegment(input: $input) {\n      ...WheelSegmentForm_wheelSegment\n    }\n  }\n": typeof types.UpdateWheelSegmentDocument,
@@ -291,6 +292,7 @@ const documents: Documents = {
     "\n  mutation UpdateProfile($input: UpdateProfileInput!) {\n    updateProfile(input: $input) {\n      ...UpdateProfileForm_Profile\n    }\n  }\n": types.UpdateProfileDocument,
     "\n  fragment ProfileContent_ProfileData on Profile {\n    id\n    username\n    avatarPath\n    sex\n    heightCm\n    birthday\n    createdAt\n  }\n": types.ProfileContent_ProfileDataFragmentDoc,
     "\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n": types.GetMyProfileDocument,
+    "\n  query MyAvailableWheelTickets {\n    myAvailableWheelTickets\n  }\n": types.MyAvailableWheelTicketsDocument,
     "\n  fragment WheelSegmentForm_wheelSegment on WheelSegment {\n    id\n    amount\n    weight\n    orderIndex\n  }\n": types.WheelSegmentForm_WheelSegmentFragmentDoc,
     "\n  mutation CreateWheelSegment($input: CreateWheelSegmentInput!) {\n    createWheelSegment(input: $input) {\n      ...WheelSegmentForm_wheelSegment\n    }\n  }\n": types.CreateWheelSegmentDocument,
     "\n  mutation UpdateWheelSegment($input: UpdateWheelSegmentInput!) {\n    updateWheelSegment(input: $input) {\n      ...WheelSegmentForm_wheelSegment\n    }\n  }\n": types.UpdateWheelSegmentDocument,
@@ -828,6 +830,10 @@ export function graphql(source: "\n  fragment ProfileContent_ProfileData on Prof
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n"): (typeof documents)["\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query MyAvailableWheelTickets {\n    myAvailableWheelTickets\n  }\n"): (typeof documents)["\n  query MyAvailableWheelTickets {\n    myAvailableWheelTickets\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

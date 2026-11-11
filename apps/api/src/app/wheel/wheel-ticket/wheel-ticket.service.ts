@@ -38,6 +38,12 @@ export class WheelTicketService {
     });
   }
 
+  countAvailable(userId: string) {
+    return this.prisma.wheelTicket.count({
+      where: { userId, usedAt: null },
+    });
+  }
+
   async markUsed(ticketId: string, tx?: Prisma.TransactionClient) {
     const db = tx ?? this.prisma;
 

@@ -1,11 +1,10 @@
 'use client';
 
 import { cn } from '@/lib/utils';
-
-const TICKETS_COUNT = 3 as number;
+import { useAvailableWheelTickets } from '../hooks/use-available-wheel-tickets';
 
 export function WheelTicketBadge({ className }: { className?: string }) {
-  const count = TICKETS_COUNT;
+  const { count } = useAvailableWheelTickets();
 
   if (count <= 0) return null;
 
