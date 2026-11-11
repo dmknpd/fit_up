@@ -1,9 +1,8 @@
 'use client';
 
 import { useSuspenseQuery } from '@apollo/client/react';
-import { PencilIcon, TrashIcon } from 'lucide-react';
+import { PencilIcon } from 'lucide-react';
 
-import { Button } from '@/components/atoms/Button';
 import { NavLink } from '@/components/atoms/NavLink';
 import {
   Card,
@@ -60,16 +59,7 @@ export function QuestDetail({ slug }: QuestDetailProps) {
                 <PencilIcon data-icon="inline-start" />
                 Edit
               </NavLink>
-              <DeleteQuestModal
-                quest={quest}
-                redirectTo={ROUTES.QUESTS_LIST}
-                trigger={
-                  <Button variant="destructive" size="sm">
-                    <TrashIcon data-icon="inline-start" />
-                    Delete
-                  </Button>
-                }
-              />
+              <DeleteQuestModal quest={quest} redirectTo={ROUTES.QUESTS_LIST} />
             </div>
           </AdminOnly>
         </CardAction>

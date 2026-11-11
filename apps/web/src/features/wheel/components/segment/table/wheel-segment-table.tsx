@@ -1,14 +1,12 @@
 'use client';
 
 import { useSuspenseQuery } from '@apollo/client/react';
-import { PencilIcon, TrashIcon } from 'lucide-react';
 
 import { formatDate, formatNumber, formatPercent } from '@/lib/utils';
 import {
   DataTable,
   type DataTableFeatures,
 } from '@/components/molecules/DataTable';
-import { Button } from '@/components/atoms/Button';
 
 import type { ColumnDef } from '@tanstack/react-table';
 import type { WheelSegmentTable_WheelSegmentFragment } from '@/lib/graphql/__generated__/graphql';
@@ -35,30 +33,8 @@ export const WheelSegmentTable = () => {
 
       return (
         <div className="flex gap-2">
-          <UpdateWheelSegmentModal
-            segment={segment}
-            trigger={
-              <Button
-                variant="secondary"
-                size="icon"
-                aria-label={`Edit segment ${segment.amount}`}
-              >
-                <PencilIcon />
-              </Button>
-            }
-          />
-          <DeleteWheelSegmentModal
-            segment={segment}
-            trigger={
-              <Button
-                variant="destructive"
-                size="icon"
-                aria-label={`Delete segment ${segment.amount}`}
-              >
-                <TrashIcon />
-              </Button>
-            }
-          />
+          <UpdateWheelSegmentModal segment={segment} />
+          <DeleteWheelSegmentModal segment={segment} />
         </div>
       );
     },

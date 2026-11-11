@@ -1,6 +1,6 @@
 'use client';
 
-import { PencilIcon, TrashIcon, XIcon } from 'lucide-react';
+import { XIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -47,26 +47,8 @@ export const LocationInfoPanel = ({
           <div className="flex items-center gap-4">
             <AdminOnly>
               <div className="flex items-center gap-1">
-                <UpdateLocationModal
-                  location={location}
-                  trigger={
-                    <Button variant="secondary" size="icon" aria-label="Edit">
-                      <PencilIcon />
-                    </Button>
-                  }
-                />
-                <DeleteLocationModal
-                  location={location}
-                  trigger={
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      aria-label="Delete"
-                    >
-                      <TrashIcon />
-                    </Button>
-                  }
-                />
+                <UpdateLocationModal location={location} />
+                <DeleteLocationModal location={location} />
               </div>
             </AdminOnly>
             <Button

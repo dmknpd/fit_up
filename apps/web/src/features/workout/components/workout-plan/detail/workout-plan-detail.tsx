@@ -6,13 +6,11 @@ import {
   CalendarDays,
   DumbbellIcon,
   PencilIcon,
-  TrashIcon,
   TrophyIcon,
   TimerIcon,
 } from 'lucide-react';
 import { useSuspenseQuery } from '@apollo/client/react';
 
-import { Button } from '@/components/atoms/Button';
 import { DetailList } from '@/components/atoms/DetailList';
 import { DetailListItem } from '@/components/atoms/DetailListItem';
 import { NavLink } from '@/components/atoms/NavLink';
@@ -84,15 +82,6 @@ export function WorkoutPlanDetail({ slug }: { slug: string }) {
                 <DeleteWorkoutPlanModal
                   plan={plan}
                   onDeleted={() => router.push(ROUTES.WORKOUTS)}
-                  trigger={
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      aria-label={`Delete ${plan.title}`}
-                    >
-                      <TrashIcon />
-                    </Button>
-                  }
                 />
               </div>
             </AdminOnly>

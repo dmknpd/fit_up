@@ -1,7 +1,8 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { TrashIcon } from 'lucide-react';
 import { useMutation } from '@apollo/client/react';
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
@@ -17,12 +18,10 @@ const DeleteMuscleGroupMutation = graphql(`
 `);
 
 interface DeleteMuscleGroupModalProps {
-  trigger?: ReactElement;
   muscleGroup: MuscleGroupTable_MuscleGroupFragment;
 }
 
 export const DeleteMuscleGroupModal = ({
-  trigger,
   muscleGroup,
 }: DeleteMuscleGroupModalProps) => {
   const [deleteMuscleGroup, { loading }] = useMutation(
@@ -46,7 +45,15 @@ export const DeleteMuscleGroupModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="destructive"
+          size="icon"
+          aria-label={`Delete ${muscleGroup.name}`}
+        >
+          <TrashIcon />
+        </Button>
+      }
       title="Delete Muscle Group"
       description={
         <>

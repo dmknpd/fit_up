@@ -1,8 +1,9 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { TrashIcon } from 'lucide-react';
 import { useMutation } from '@apollo/client/react';
 
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
@@ -18,12 +19,10 @@ const DeleteWheelSegmentMutation = graphql(`
 `);
 
 interface DeleteWheelSegmentModalProps {
-  trigger?: ReactElement;
   segment: WheelSegmentForm_WheelSegmentFragment;
 }
 
 export const DeleteWheelSegmentModal = ({
-  trigger,
   segment,
 }: DeleteWheelSegmentModalProps) => {
   const [deleteWheelSegment, { loading }] = useMutation(
@@ -47,7 +46,15 @@ export const DeleteWheelSegmentModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="destructive"
+          size="icon"
+          aria-label={`Delete segment ${segment.orderIndex}`}
+        >
+          <TrashIcon />
+        </Button>
+      }
       title="Delete Segment"
       description={
         <>

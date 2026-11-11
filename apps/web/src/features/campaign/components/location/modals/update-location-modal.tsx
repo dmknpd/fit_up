@@ -1,21 +1,18 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { PencilIcon } from 'lucide-react';
 
+import { Button } from '@/components/atoms/Button';
 import { Modal } from '@/components/molecules/Modal';
 import type { LocationModel_LocationFragment } from '@/lib/graphql/__generated__/graphql';
 import { LocationForm } from '../form/location-form';
 import { useLocationEditorStore } from '../location-editor.store';
 
 interface UpdateLocationModalProps {
-  trigger?: ReactElement;
   location: LocationModel_LocationFragment;
 }
 
-export const UpdateLocationModal = ({
-  trigger,
-  location,
-}: UpdateLocationModalProps) => {
+export const UpdateLocationModal = ({ location }: UpdateLocationModalProps) => {
   const draft = useLocationEditorStore((state) => state.draft);
   const isPicking = useLocationEditorStore((state) => state.isPicking);
   const openEdit = useLocationEditorStore((state) => state.openEdit);
@@ -26,7 +23,15 @@ export const UpdateLocationModal = ({
     <Modal
       open={draft?.id === location.id && !isPicking}
       onOpenChange={(open) => (open ? openEdit(location) : close())}
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="secondary"
+          size="icon"
+          aria-label={`Edit ${location.name}`}
+        >
+          <PencilIcon />
+        </Button>
+      }
       title="Edit Location"
     >
       {draft?.id === location.id && (

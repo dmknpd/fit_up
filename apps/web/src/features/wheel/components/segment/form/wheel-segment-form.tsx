@@ -138,7 +138,7 @@ export const WheelSegmentForm = ({
         label="Order Index"
         type="number"
         min={0}
-        placeholder={isEdit ? undefined : 'Auto'}
+        placeholder="Auto"
       />
 
       <div className="mt-2 flex gap-2">

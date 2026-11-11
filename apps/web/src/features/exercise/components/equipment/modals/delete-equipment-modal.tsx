@@ -1,7 +1,8 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { TrashIcon } from 'lucide-react';
 import { useMutation } from '@apollo/client/react';
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
@@ -17,12 +18,10 @@ const DeleteEquipmentMutation = graphql(`
 `);
 
 interface DeleteEquipmentModalProps {
-  trigger?: ReactElement;
   equipment: EquipmentForm_EquipmentFragment;
 }
 
 export const DeleteEquipmentModal = ({
-  trigger,
   equipment,
 }: DeleteEquipmentModalProps) => {
   const [deleteEquipment, { loading }] = useMutation(DeleteEquipmentMutation, {
@@ -43,7 +42,15 @@ export const DeleteEquipmentModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="destructive"
+          size="icon"
+          aria-label={`Delete ${equipment.name}`}
+        >
+          <TrashIcon />
+        </Button>
+      }
       title="Delete Equipment"
       description={
         <>

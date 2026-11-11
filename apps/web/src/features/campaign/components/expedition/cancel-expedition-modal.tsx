@@ -1,8 +1,8 @@
 'use client';
 
 import { useMutation } from '@apollo/client/react';
-import type { ReactElement } from 'react';
 
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import type { ExpeditionModel_ExpeditionFragment } from '@/lib/graphql/__generated__/graphql';
@@ -13,12 +13,10 @@ import {
 
 interface CancelExpeditionModalProps {
   expedition: ExpeditionModel_ExpeditionFragment;
-  trigger?: ReactElement;
 }
 
 export const CancelExpeditionModal = ({
   expedition,
-  trigger,
 }: CancelExpeditionModalProps) => {
   const [cancelExpedition, { loading }] = useMutation(
     CancelExpeditionMutation,
@@ -36,7 +34,11 @@ export const CancelExpeditionModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button variant="destructive" className="w-full">
+          Cancel expedition
+        </Button>
+      }
       title="Cancel expedition"
       description="Progress and reward will be lost. Are you sure you want to cancel?"
       confirmLabel="Cancel expedition"

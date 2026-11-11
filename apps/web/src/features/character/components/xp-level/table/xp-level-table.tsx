@@ -1,13 +1,11 @@
 'use client';
 
 import { useSuspenseQuery } from '@apollo/client/react';
-import { PencilIcon, TrashIcon } from 'lucide-react';
 
 import {
   DataTable,
   type DataTableFeatures,
 } from '@/components/molecules/DataTable';
-import { Button } from '@/components/atoms/Button';
 import { useIsAdmin } from '@/lib/auth/auth-context';
 import { DeleteXpLevelModal } from '../modals/delete-xp-level-modal';
 import { UpdateXpLevelModal } from '../modals/update-xp-level-modal';
@@ -37,33 +35,9 @@ export const XpLevelTable = () => {
 
       return (
         <div className="flex gap-2">
-          <UpdateXpLevelModal
-            xpLevel={xpLevel}
-            trigger={
-              <Button
-                variant="secondary"
-                size="icon"
-                aria-label={`Edit level ${xpLevel.level}`}
-              >
-                <PencilIcon />
-              </Button>
-            }
-          />
+          <UpdateXpLevelModal xpLevel={xpLevel} />
 
-          {isLastLevel && (
-            <DeleteXpLevelModal
-              xpLevel={xpLevel}
-              trigger={
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  aria-label={`Delete level ${xpLevel.level}`}
-                >
-                  <TrashIcon />
-                </Button>
-              }
-            />
-          )}
+          {isLastLevel && <DeleteXpLevelModal xpLevel={xpLevel} />}
         </div>
       );
     },

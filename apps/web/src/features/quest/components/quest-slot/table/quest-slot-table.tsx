@@ -1,14 +1,12 @@
 'use client';
 
 import { useSuspenseQuery } from '@apollo/client/react';
-import { TrashIcon } from 'lucide-react';
 
 import { formatDate } from '@/lib/utils';
 import {
   DataTable,
   type DataTableFeatures,
 } from '@/components/molecules/DataTable';
-import { Button } from '@/components/atoms/Button';
 import { DeleteQuestSlotModal } from '../modals/delete-quest-slot-modal';
 
 import type { ColumnDef } from '@tanstack/react-table';
@@ -38,20 +36,7 @@ export const QuestSlotTable = () => {
       cell: (info) => {
         const questSlot = info.row.original;
 
-        return (
-          <DeleteQuestSlotModal
-            questSlot={questSlot}
-            trigger={
-              <Button
-                variant="destructive"
-                size="icon"
-                aria-label={`Delete ${questSlot.type} quest slot`}
-              >
-                <TrashIcon />
-              </Button>
-            }
-          />
-        );
+        return <DeleteQuestSlotModal questSlot={questSlot} />;
       },
     },
   ];

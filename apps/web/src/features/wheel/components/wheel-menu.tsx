@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleDotIcon, LoaderPinwheel, Radius } from 'lucide-react';
+import { LoaderPinwheel, Radius } from 'lucide-react';
 
 import {
   ActionMenu,

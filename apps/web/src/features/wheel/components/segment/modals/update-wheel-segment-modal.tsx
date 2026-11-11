@@ -1,18 +1,18 @@
 'use client';
 
-import { useState, type ReactElement } from 'react';
+import { useState } from 'react';
+import { PencilIcon } from 'lucide-react';
 
+import { Button } from '@/components/atoms/Button';
 import { Modal } from '@/components/molecules/Modal';
 import type { WheelSegmentForm_WheelSegmentFragment } from '@/lib/graphql/__generated__/graphql';
 import { WheelSegmentForm } from '../form/wheel-segment-form';
 
 interface UpdateWheelSegmentModalProps {
-  trigger?: ReactElement;
   segment: WheelSegmentForm_WheelSegmentFragment;
 }
 
 export const UpdateWheelSegmentModal = ({
-  trigger,
   segment,
 }: UpdateWheelSegmentModalProps) => {
   const [open, setOpen] = useState(false);
@@ -23,7 +23,15 @@ export const UpdateWheelSegmentModal = ({
     <Modal
       open={open}
       onOpenChange={setOpen}
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="secondary"
+          size="icon"
+          aria-label={`Edit segment ${segment.orderIndex}`}
+        >
+          <PencilIcon />
+        </Button>
+      }
       title="Edit Segment"
     >
       <WheelSegmentForm segment={segment} onClose={close} />

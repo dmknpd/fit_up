@@ -1,8 +1,8 @@
 'use client';
 
 import { useMutation } from '@apollo/client/react';
-import type { ReactElement } from 'react';
 
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { GetCoinBalanceQuery } from '@/features/coin/components/coin-balance/coin-balance.queries';
@@ -23,14 +23,10 @@ const PurchaseAccessoryMutation = graphql(`
 `);
 
 interface BuyAccessoryModalProps {
-  trigger?: ReactElement;
   accessory: AccessoryListItem_AccessoryFragment;
 }
 
-export const BuyAccessoryModal = ({
-  trigger,
-  accessory,
-}: BuyAccessoryModalProps) => {
+export const BuyAccessoryModal = ({ accessory }: BuyAccessoryModalProps) => {
   const [purchaseAccessory, { loading }] = useMutation(
     PurchaseAccessoryMutation,
     { refetchQueries: [GetCoinBalanceQuery] },
@@ -49,7 +45,15 @@ export const BuyAccessoryModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button
+          type="button"
+          className="w-full"
+          aria-label={`Buy ${accessory.name}`}
+        >
+          Buy
+        </Button>
+      }
       title="Buy Accessory"
       description={
         <>
