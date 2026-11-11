@@ -13,30 +13,38 @@ import { toast } from '@/components/ui/toast';
 import { Form } from '@/components/ui/form';
 import { FormInput } from '@/components/atoms/FormInput';
 import { Button } from '@/components/atoms/Button';
-import { appendToCache } from '@/lib/apollo/cache';
+import { appendToCache, updateInCache } from '@/lib/apollo/cache';
+import type { WheelSegmentForm_WheelSegmentFragment } from '@/lib/graphql/__generated__/graphql';
 
 import {
   CreateWheelSegmentMutation,
+  UpdateWheelSegmentMutation,
   WheelSegmentForm_wheelSegment,
 } from './wheel-segment-form.queries';
 
 interface WheelSegmentFormProps {
+  segment?: WheelSegmentForm_WheelSegmentFragment;
   onClose?: () => void;
 }
 
-export const WheelSegmentForm = ({ onClose }: WheelSegmentFormProps) => {
+export const WheelSegmentForm = ({
+  segment,
+  onClose,
+}: WheelSegmentFormProps) => {
+  const isEdit = !!segment;
+
   const form = useForm<WheelSegmentFormValues>({
     resolver: zodResolver(wheelSegmentSchema),
     defaultValues: {
-      amount: undefined,
-      weight: undefined,
-      orderIndex: undefined,
+      amount: segment?.amount,
+      weight: segment?.weight,
+      orderIndex: segment?.orderIndex,
     },
   });
 
   const { setError } = form;
 
-  const [createWheelSegment, { loading }] = useMutation(
+  const [createWheelSegment, { loading: createLoading }] = useMutation(
     CreateWheelSegmentMutation,
     {
       update(cache, { data }) {
@@ -47,8 +55,8 @@ export const WheelSegmentForm = ({ onClose }: WheelSegmentFormProps) => {
           WheelSegmentForm_wheelSegment,
         );
       },
-      onCompleted: (data) => {
-        toast.success(`Segment "${data?.createWheelSegment?.amount}" created`);
+      onCompleted: () => {
+        toast.success('Segment created');
         onClose?.();
       },
       onError: (error) => {
@@ -59,16 +67,53 @@ export const WheelSegmentForm = ({ onClose }: WheelSegmentFormProps) => {
     },
   );
 
-  const onSubmit = (data: WheelSegmentFormValues) => {
-    createWheelSegment({
-      variables: {
-        input: {
-          amount: data.amount,
-          weight: data.weight,
-          orderIndex: data.orderIndex,
-        },
+  const [updateWheelSegment, { loading: updateLoading }] = useMutation(
+    UpdateWheelSegmentMutation,
+    {
+      update(cache, { data }) {
+        updateInCache(
+          cache,
+          data?.updateWheelSegment,
+          WheelSegmentForm_wheelSegment,
+        );
       },
-    });
+      onCompleted: () => {
+        toast.success('Segment updated');
+        onClose?.();
+      },
+      onError: (error) => {
+        if (!setServerErrors(error, setError)) {
+          toast.error('Failed to update segment', error.message);
+        }
+      },
+    },
+  );
+
+  const loading = isEdit ? updateLoading : createLoading;
+
+  const onSubmit = (data: WheelSegmentFormValues) => {
+    if (isEdit) {
+      updateWheelSegment({
+        variables: {
+          input: {
+            id: segment.id,
+            amount: data.amount,
+            weight: data.weight,
+            orderIndex: data.orderIndex ?? segment.orderIndex,
+          },
+        },
+      });
+    } else {
+      createWheelSegment({
+        variables: {
+          input: {
+            amount: data.amount,
+            weight: data.weight,
+            orderIndex: data.orderIndex,
+          },
+        },
+      });
+    }
   };
 
   return (
@@ -93,7 +138,7 @@ export const WheelSegmentForm = ({ onClose }: WheelSegmentFormProps) => {
         label="Order Index"
         type="number"
         min={0}
-        placeholder="Auto"
+        placeholder={isEdit ? undefined : 'Auto'}
       />
 
       <div className="mt-2 flex gap-2">

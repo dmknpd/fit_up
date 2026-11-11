@@ -6,14 +6,20 @@ export const WheelSegmentForm_wheelSegment = graphql(`
     amount
     weight
     orderIndex
-    createdAt
-    updatedAt
   }
 `);
 
 export const CreateWheelSegmentMutation = graphql(`
   mutation CreateWheelSegment($input: CreateWheelSegmentInput!) {
     createWheelSegment(input: $input) {
+      ...WheelSegmentForm_wheelSegment
+    }
+  }
+`);
+
+export const UpdateWheelSegmentMutation = graphql(`
+  mutation UpdateWheelSegment($input: UpdateWheelSegmentInput!) {
+    updateWheelSegment(input: $input) {
       ...WheelSegmentForm_wheelSegment
     }
   }
