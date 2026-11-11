@@ -232,6 +232,12 @@ input CreateQuestSlotInput {
   type: QuestType!
 }
 
+input CreateWheelSegmentInput {
+  amount: Int!
+  orderIndex: Int
+  weight: Int!
+}
+
 input CreateWorkoutPlanExerciseInput {
   exerciseId: String!
   orderIndex: Float!
@@ -385,6 +391,7 @@ type Mutation {
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
   createQuest(input: CreateQuestInput!): Quest!
   createQuestSlot(input: CreateQuestSlotInput!): QuestSlot!
+  createWheelSegment(input: CreateWheelSegmentInput!): WheelSegment!
   createWorkoutPlan(input: CreateWorkoutPlanInput!): WorkoutPlan!
   createXpLevel(input: CreateXpLevelInput!): XpLevel!
   deleteAccessory(id: String!): Accessory!
@@ -398,6 +405,7 @@ type Mutation {
   deleteMuscleGroup(id: String!): MuscleGroup!
   deleteQuest(id: String!): Quest!
   deleteQuestSlot(id: String!): QuestSlot!
+  deleteWheelSegment(id: String!): WheelSegment!
   deleteWorkoutPlan(id: String!): WorkoutPlan!
   endWorkoutSession(input: EndWorkoutSessionInput!): WorkoutSession!
   markAllNotificationsAsRead: Int!
@@ -421,6 +429,7 @@ type Mutation {
   updateMuscleGroup(input: UpdateMuscleGroupInput!): MuscleGroup!
   updateProfile(input: UpdateProfileInput!): Profile!
   updateQuest(input: UpdateQuestInput!): Quest!
+  updateWheelSegment(input: UpdateWheelSegmentInput!): WheelSegment!
   updateWorkoutPlan(input: UpdateWorkoutPlanInput!): WorkoutPlan!
   updateXpLevel(input: UpdateXpLevelInput!): XpLevel!
 }
@@ -563,6 +572,7 @@ type Query {
   userCoinTransactions(limit: Int! = 12, page: Int! = 1, userId: ID!): CoinTransactionsPage!
   userProfile(userId: ID!): Profile!
   users(limit: Int! = 12, page: Int! = 1): ProfilesPage!
+  wheelSegments: [WheelSegment!]!
   workoutPlan(slug: String!): WorkoutPlan!
   workoutPlanOptions: [WorkoutPlanOption!]!
   workoutPlans(limit: Int! = 12, page: Int! = 1): WorkoutPlansPage!
@@ -703,6 +713,13 @@ input UpdateQuestInput {
   xpReward: Int!
 }
 
+input UpdateWheelSegmentInput {
+  amount: Int!
+  id: ID!
+  orderIndex: Int!
+  weight: Int!
+}
+
 input UpdateWorkoutPlanInput {
   description: String
   exercises: [CreateWorkoutPlanExerciseInput!]!
@@ -726,6 +743,15 @@ type UserQuest {
   quest: Quest!
   userId: ID!
   xpAwarded: Int!
+}
+
+type WheelSegment {
+  amount: Int!
+  createdAt: DateTime!
+  id: String!
+  orderIndex: Int!
+  updatedAt: DateTime!
+  weight: Int!
 }
 
 type WorkoutPlan {

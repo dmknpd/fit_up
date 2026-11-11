@@ -1,18 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CacheTtl } from '../../cache/cache.constants';
 import { Cacheable, CacheEvict } from '../../cache/cache.decorators';
-import { createCacheGeneration } from '../../cache/cache.generation';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   CreateWheelSegmentInput,
   UpdateWheelSegmentInput,
 } from './wheel-segment.input';
 
-const listCacheKeys = createCacheGeneration('wheel:segments:list');
-
 export const WheelSegmentCacheKeys = {
-  list: () => listCacheKeys.key(),
-  listGeneration: listCacheKeys.generationKey,
+  list: 'wheel:segments:list',
 } as const;
 
 @Injectable()
@@ -39,7 +35,7 @@ export class WheelSegmentService {
     return segment;
   }
 
-  @CacheEvict(WheelSegmentCacheKeys.listGeneration)
+  @CacheEvict(WheelSegmentCacheKeys.list)
   async create(input: CreateWheelSegmentInput) {
     const { orderIndex, ...data } = input;
 
@@ -53,7 +49,7 @@ export class WheelSegmentService {
     });
   }
 
-  @CacheEvict(WheelSegmentCacheKeys.listGeneration)
+  @CacheEvict(WheelSegmentCacheKeys.list)
   async update(input: UpdateWheelSegmentInput) {
     const { id, ...data } = input;
     await this.findByIdOrThrow(id);
@@ -64,7 +60,7 @@ export class WheelSegmentService {
     });
   }
 
-  @CacheEvict(WheelSegmentCacheKeys.listGeneration)
+  @CacheEvict(WheelSegmentCacheKeys.list)
   async delete(id: string) {
     await this.findByIdOrThrow(id);
 
