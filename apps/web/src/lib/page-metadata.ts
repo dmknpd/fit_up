@@ -127,6 +127,15 @@ export const PAGE_METADATA = {
     description: 'Manage quest slots',
   },
 
+  WHEEL: {
+    title: 'Wheel of Fortune',
+    description: 'Spin the wheel and claim your rewards',
+  },
+  WHEEL_SEGMENTS: {
+    title: 'Wheel Segments',
+    description: 'Manage wheel segments, their weights and rewards',
+  },
+
   COINS: {
     title: 'Coins',
     description: 'View your balance and transaction history',

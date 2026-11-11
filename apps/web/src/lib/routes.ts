@@ -53,6 +53,9 @@ export const ROUTES = {
   QUESTS_EDIT: (slug: string) => `/quests/list/${slug}/edit`,
   QUEST_SLOTS: '/quests/slots',
 
+  WHEEL: '/wheel',
+  WHEEL_SEGMENTS: '/wheel/segments',
+
   COINS: '/coins',
   COIN_PACKS: '/coins/packs',
   PAYMENTS: '/coins/payments',
@@ -91,6 +94,7 @@ export const ADMIN_ONLY = [
   ROUTES.QUESTS_CREATE,
   ROUTES.QUEST_SLOTS,
   ROUTES.COIN_USERS,
+  ROUTES.WHEEL_SEGMENTS,
 ] as readonly string[];
 
 export function isAdminOnlyRoute(pathname: string) {
