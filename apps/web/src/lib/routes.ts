@@ -63,8 +63,6 @@ export const ROUTES = {
   COIN_USERS: '/coins/users',
 
   PAYMENT_RESULT: '/payment/result',
-
-  NOT_FOUND: '/404',
 } as const;
 
 export const GUEST_ONLY = [
@@ -84,24 +82,3 @@ export const RECOVERY_ACCESSIBLE = [
   ...GUEST_ONLY,
   ROUTES.RESET_PASSWORD,
 ] as readonly string[];
-
-export const ADMIN_ONLY = [
-  ROUTES.EQUIPMENTS,
-  ROUTES.EXERCISE_TYPES,
-  ROUTES.MUSCLE_GROUPS,
-  ROUTES.EXERCISE_CREATE,
-  ROUTES.WORKOUT_CREATE,
-  ROUTES.QUESTS_CREATE,
-  ROUTES.QUEST_SLOTS,
-  ROUTES.COIN_USERS,
-  ROUTES.WHEEL_SEGMENTS,
-] as readonly string[];
-
-export function isAdminOnlyRoute(pathname: string) {
-  return (
-    ADMIN_ONLY.includes(pathname) ||
-    /^\/workouts\/[^/]+\/edit$/.test(pathname) ||
-    /^\/exercises\/[^/]+\/edit$/.test(pathname) ||
-    /^\/quests\/list\/[^/]+\/edit$/.test(pathname)
-  );
-}
