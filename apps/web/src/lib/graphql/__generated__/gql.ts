@@ -137,6 +137,8 @@ type Documents = {
     "\n  mutation UpdateProfile($input: UpdateProfileInput!) {\n    updateProfile(input: $input) {\n      ...UpdateProfileForm_Profile\n    }\n  }\n": typeof types.UpdateProfileDocument,
     "\n  fragment ProfileContent_ProfileData on Profile {\n    id\n    username\n    avatarPath\n    sex\n    heightCm\n    birthday\n    createdAt\n  }\n": typeof types.ProfileContent_ProfileDataFragmentDoc,
     "\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n": typeof types.GetMyProfileDocument,
+    "\n  fragment WheelSegmentForm_wheelSegment on WheelSegment {\n    id\n    amount\n    weight\n    orderIndex\n    createdAt\n    updatedAt\n  }\n": typeof types.WheelSegmentForm_WheelSegmentFragmentDoc,
+    "\n  mutation CreateWheelSegment($input: CreateWheelSegmentInput!) {\n    createWheelSegment(input: $input) {\n      ...WheelSegmentForm_wheelSegment\n    }\n  }\n": typeof types.CreateWheelSegmentDocument,
     "\n  fragment WorkoutPlanDetail_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    description\n    imagePath\n    xpReward\n    createdAt\n    updatedAt\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        slug\n        name\n        imagePath\n      }\n    }\n  }\n": typeof types.WorkoutPlanDetail_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlanDetail($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanDetail_WorkoutPlan\n    }\n  }\n": typeof types.WorkoutPlanDetailDocument,
     "\n  fragment WorkoutPlanForm_WorkoutPlan on WorkoutPlan {\n    id\n    title\n    slug\n    description\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      orderIndex\n    }\n  }\n": typeof types.WorkoutPlanForm_WorkoutPlanFragmentDoc,
@@ -285,6 +287,8 @@ const documents: Documents = {
     "\n  mutation UpdateProfile($input: UpdateProfileInput!) {\n    updateProfile(input: $input) {\n      ...UpdateProfileForm_Profile\n    }\n  }\n": types.UpdateProfileDocument,
     "\n  fragment ProfileContent_ProfileData on Profile {\n    id\n    username\n    avatarPath\n    sex\n    heightCm\n    birthday\n    createdAt\n  }\n": types.ProfileContent_ProfileDataFragmentDoc,
     "\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n": types.GetMyProfileDocument,
+    "\n  fragment WheelSegmentForm_wheelSegment on WheelSegment {\n    id\n    amount\n    weight\n    orderIndex\n    createdAt\n    updatedAt\n  }\n": types.WheelSegmentForm_WheelSegmentFragmentDoc,
+    "\n  mutation CreateWheelSegment($input: CreateWheelSegmentInput!) {\n    createWheelSegment(input: $input) {\n      ...WheelSegmentForm_wheelSegment\n    }\n  }\n": types.CreateWheelSegmentDocument,
     "\n  fragment WorkoutPlanDetail_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    description\n    imagePath\n    xpReward\n    createdAt\n    updatedAt\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        slug\n        name\n        imagePath\n      }\n    }\n  }\n": types.WorkoutPlanDetail_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlanDetail($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanDetail_WorkoutPlan\n    }\n  }\n": types.WorkoutPlanDetailDocument,
     "\n  fragment WorkoutPlanForm_WorkoutPlan on WorkoutPlan {\n    id\n    title\n    slug\n    description\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      orderIndex\n    }\n  }\n": types.WorkoutPlanForm_WorkoutPlanFragmentDoc,
@@ -816,6 +820,14 @@ export function graphql(source: "\n  fragment ProfileContent_ProfileData on Prof
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n"): (typeof documents)["\n  query GetMyProfile {\n    me {\n      ...ProfileContent_ProfileData\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment WheelSegmentForm_wheelSegment on WheelSegment {\n    id\n    amount\n    weight\n    orderIndex\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment WheelSegmentForm_wheelSegment on WheelSegment {\n    id\n    amount\n    weight\n    orderIndex\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateWheelSegment($input: CreateWheelSegmentInput!) {\n    createWheelSegment(input: $input) {\n      ...WheelSegmentForm_wheelSegment\n    }\n  }\n"): (typeof documents)["\n  mutation CreateWheelSegment($input: CreateWheelSegmentInput!) {\n    createWheelSegment(input: $input) {\n      ...WheelSegmentForm_wheelSegment\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
