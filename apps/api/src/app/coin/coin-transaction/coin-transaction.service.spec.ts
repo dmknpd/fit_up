@@ -193,6 +193,7 @@ describe('CoinTransactionService', () => {
           paymentId: 'p-1',
           note: null,
           expeditionId: null,
+          wheelSpinId: null,
         },
       });
       expect(profileService.updateBalance).toHaveBeenCalledWith(
@@ -268,6 +269,7 @@ describe('CoinTransactionService', () => {
           paymentId: null,
           note: null,
           expeditionId: 'e-1',
+          wheelSpinId: null,
         },
       });
       expect(profileService.updateBalance).toHaveBeenCalledWith(
@@ -326,6 +328,7 @@ describe('CoinTransactionService', () => {
           paymentId: 'p-1',
           note: null,
           expeditionId: null,
+          wheelSpinId: null,
         },
       });
       expect(profileService.updateBalance).toHaveBeenCalledWith(
@@ -372,6 +375,7 @@ describe('CoinTransactionService', () => {
           paymentId: null,
           note: null,
           expeditionId: null,
+          wheelSpinId: null,
         },
       });
       expect(profileService.updateBalance).toHaveBeenCalledWith(
@@ -446,6 +450,7 @@ describe('CoinTransactionService', () => {
             paymentId: null,
             note: 'compensation for failed workout sync',
             expeditionId: null,
+            wheelSpinId: null,
           },
         });
         expect(profileService.updateBalance).toHaveBeenCalledWith(

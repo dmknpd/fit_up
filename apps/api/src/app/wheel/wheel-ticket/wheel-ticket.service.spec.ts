@@ -48,6 +48,35 @@ describe('WheelTicketService', () => {
     });
   });
 
+  describe('findOldestUnused', () => {
+    it('returns the oldest unused ticket of the user', async () => {
+      prisma.wheelTicket.findFirst.mockResolvedValue(ticketRow);
+
+      await expect(service.findOldestUnused('u-1')).resolves.toEqual(ticketRow);
+
+      expect(prisma.wheelTicket.findFirst).toHaveBeenCalledWith({
+        where: { userId: 'u-1', usedAt: null },
+        orderBy: { createdAt: 'asc' },
+      });
+    });
+
+    it('returns null when every ticket was used', async () => {
+      prisma.wheelTicket.findFirst.mockResolvedValue(null);
+
+      await expect(service.findOldestUnused('u-1')).resolves.toBeNull();
+    });
+
+    it('uses the transaction client when one is given', async () => {
+      tx.wheelTicket.findFirst.mockResolvedValue(ticketRow);
+
+      await expect(service.findOldestUnused('u-1', tx)).resolves.toEqual(
+        ticketRow,
+      );
+
+      expect(prisma.wheelTicket.findFirst).not.toHaveBeenCalled();
+    });
+  });
+
   describe('markUsed', () => {
     it('stamps usedAt on an unused ticket', async () => {
       const usedTicket = {

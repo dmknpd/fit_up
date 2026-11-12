@@ -44,6 +44,15 @@ export class WheelTicketService {
     });
   }
 
+  async findOldestUnused(userId: string, tx?: Prisma.TransactionClient) {
+    const db = tx ?? this.prisma;
+
+    return db.wheelTicket.findFirst({
+      where: { userId, usedAt: null },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
   async markUsed(ticketId: string, tx?: Prisma.TransactionClient) {
     const db = tx ?? this.prisma;
 
