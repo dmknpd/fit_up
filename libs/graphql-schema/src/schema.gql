@@ -415,6 +415,7 @@ type Mutation {
   purchaseAccessory(accessoryId: ID!): AccessoryPurchaseResult!
   purchaseCat(catId: ID!): CatPurchaseResult!
   setDefaultCat(id: String!): Cat!
+  spinWheel: WheelSpinResult!
   startExpedition(locationId: ID!): Expedition!
   startWorkoutSession(input: StartWorkoutSessionInput!): ActiveWorkoutSession!
   updateAccessory(input: UpdateAccessoryInput!): Accessory!
@@ -753,6 +754,19 @@ type WheelSegment {
   orderIndex: Int!
   updatedAt: DateTime!
   weight: Int!
+}
+
+type WheelSpin {
+  createdAt: DateTime!
+  id: ID!
+  segment: WheelSegment!
+  segmentId: ID!
+  userId: ID!
+}
+
+type WheelSpinResult {
+  remainingTickets: Int!
+  spin: WheelSpin!
 }
 
 type WorkoutPlan {

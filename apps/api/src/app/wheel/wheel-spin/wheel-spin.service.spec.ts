@@ -6,7 +6,6 @@ import { mockDeep, mockReset } from 'vitest-mock-extended';
 import { CoinTransactionService } from '../../coin/coin-transaction/coin-transaction.service';
 import { Prisma } from '../../prisma/generated/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { WheelSegmentService } from '../wheel-segment/wheel-segment.service';
 import { WheelTicketService } from '../wheel-ticket/wheel-ticket.service';
 import { WheelSpinService } from './wheel-spin.service';
@@ -24,7 +23,6 @@ describe('WheelSpinService', () => {
   const wheelSegmentService = mockDeep<WheelSegmentService>();
   const wheelTicketService = mockDeep<WheelTicketService>();
   const coinTransactionService = mockDeep<CoinTransactionService>();
-  const notificationQueue = mockDeep<NotificationQueueService>();
   const tx = mockDeep<Prisma.TransactionClient>();
 
   const segmentRow = {
@@ -58,7 +56,6 @@ describe('WheelSpinService', () => {
     mockReset(wheelSegmentService);
     mockReset(wheelTicketService);
     mockReset(coinTransactionService);
-    mockReset(notificationQueue);
     mockReset(tx);
     randomIntMock.mockReturnValue(0);
 
@@ -73,7 +70,6 @@ describe('WheelSpinService', () => {
       wheelSegmentService,
       wheelTicketService,
       coinTransactionService,
-      notificationQueue,
     );
   });
 
@@ -112,11 +108,6 @@ describe('WheelSpinService', () => {
       expect(tx.wheelTicket.count).toHaveBeenCalledWith({
         where: { userId: 'u-1', usedAt: null },
       });
-      expect(notificationQueue.coinReward).toHaveBeenCalledWith({
-        userId: 'u-1',
-        name: 'Wheel spin',
-        amount: 50,
-      });
     });
 
     it('picks the segment whose cumulative weight range holds the roll', async () => {
@@ -154,7 +145,6 @@ describe('WheelSpinService', () => {
 
       expect(tx.wheelSpin.create).not.toHaveBeenCalled();
       expect(coinTransactionService.createReward).not.toHaveBeenCalled();
-      expect(notificationQueue.coinReward).not.toHaveBeenCalled();
     });
 
     it('keeps the ticket when spinning fails', async () => {
@@ -167,7 +157,6 @@ describe('WheelSpinService', () => {
       );
 
       expect(tx.wheelSpin.create).not.toHaveBeenCalled();
-      expect(notificationQueue.coinReward).not.toHaveBeenCalled();
     });
 
     it('rejects the spin when the wheel has no active segments', async () => {

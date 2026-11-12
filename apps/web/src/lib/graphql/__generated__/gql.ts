@@ -144,6 +144,7 @@ type Documents = {
     "\n  mutation DeleteWheelSegment($id: String!) {\n    deleteWheelSegment(id: $id) {\n      id\n    }\n  }\n": typeof types.DeleteWheelSegmentDocument,
     "\n  fragment WheelSegmentTable_WheelSegment on WheelSegment {\n    id\n    amount\n    weight\n    orderIndex\n    createdAt\n  }\n": typeof types.WheelSegmentTable_WheelSegmentFragmentDoc,
     "\n  query WheelSegments {\n    wheelSegments {\n      ...WheelSegmentTable_WheelSegment\n    }\n  }\n": typeof types.WheelSegmentsDocument,
+    "\n  mutation SpinWheel {\n    spinWheel {\n      remainingTickets\n      spin {\n        id\n        segment {\n          id\n          amount\n        }\n      }\n    }\n  }\n": typeof types.SpinWheelDocument,
     "\n  fragment WorkoutPlanDetail_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    description\n    imagePath\n    xpReward\n    createdAt\n    updatedAt\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        slug\n        name\n        imagePath\n      }\n    }\n  }\n": typeof types.WorkoutPlanDetail_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlanDetail($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanDetail_WorkoutPlan\n    }\n  }\n": typeof types.WorkoutPlanDetailDocument,
     "\n  fragment WorkoutPlanForm_WorkoutPlan on WorkoutPlan {\n    id\n    title\n    slug\n    description\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      orderIndex\n    }\n  }\n": typeof types.WorkoutPlanForm_WorkoutPlanFragmentDoc,
@@ -299,6 +300,7 @@ const documents: Documents = {
     "\n  mutation DeleteWheelSegment($id: String!) {\n    deleteWheelSegment(id: $id) {\n      id\n    }\n  }\n": types.DeleteWheelSegmentDocument,
     "\n  fragment WheelSegmentTable_WheelSegment on WheelSegment {\n    id\n    amount\n    weight\n    orderIndex\n    createdAt\n  }\n": types.WheelSegmentTable_WheelSegmentFragmentDoc,
     "\n  query WheelSegments {\n    wheelSegments {\n      ...WheelSegmentTable_WheelSegment\n    }\n  }\n": types.WheelSegmentsDocument,
+    "\n  mutation SpinWheel {\n    spinWheel {\n      remainingTickets\n      spin {\n        id\n        segment {\n          id\n          amount\n        }\n      }\n    }\n  }\n": types.SpinWheelDocument,
     "\n  fragment WorkoutPlanDetail_WorkoutPlan on WorkoutPlan {\n    id\n    slug\n    title\n    description\n    imagePath\n    xpReward\n    createdAt\n    updatedAt\n    exercises {\n      id\n      orderIndex\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      exercise {\n        id\n        slug\n        name\n        imagePath\n      }\n    }\n  }\n": types.WorkoutPlanDetail_WorkoutPlanFragmentDoc,
     "\n  query WorkoutPlanDetail($slug: String!) {\n    workoutPlan(slug: $slug) {\n      ...WorkoutPlanDetail_WorkoutPlan\n    }\n  }\n": types.WorkoutPlanDetailDocument,
     "\n  fragment WorkoutPlanForm_WorkoutPlan on WorkoutPlan {\n    id\n    title\n    slug\n    description\n    imagePath\n    xpReward\n    exercises {\n      id\n      exercise {\n        id\n        name\n      }\n      targetSets\n      targetReps\n      targetDurationSeconds\n      restSeconds\n      orderIndex\n    }\n  }\n": types.WorkoutPlanForm_WorkoutPlanFragmentDoc,
@@ -858,6 +860,10 @@ export function graphql(source: "\n  fragment WheelSegmentTable_WheelSegment on 
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query WheelSegments {\n    wheelSegments {\n      ...WheelSegmentTable_WheelSegment\n    }\n  }\n"): (typeof documents)["\n  query WheelSegments {\n    wheelSegments {\n      ...WheelSegmentTable_WheelSegment\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation SpinWheel {\n    spinWheel {\n      remainingTickets\n      spin {\n        id\n        segment {\n          id\n          amount\n        }\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation SpinWheel {\n    spinWheel {\n      remainingTickets\n      spin {\n        id\n        segment {\n          id\n          amount\n        }\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

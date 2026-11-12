@@ -2,7 +2,6 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { randomInt } from 'node:crypto';
 import { CoinTransactionService } from '../../coin/coin-transaction/coin-transaction.service';
 import { PrismaService } from '../../prisma/prisma.service';
-import { NotificationQueueService } from '../../queue/notification/notification-queue.service';
 import { WheelSegmentService } from '../wheel-segment/wheel-segment.service';
 import { WheelTicketService } from '../wheel-ticket/wheel-ticket.service';
 
@@ -13,7 +12,6 @@ export class WheelSpinService {
     private readonly wheelSegmentService: WheelSegmentService,
     private readonly wheelTicketService: WheelTicketService,
     private readonly coinTransactionService: CoinTransactionService,
-    private readonly notificationQueue: NotificationQueueService,
   ) {}
 
   async spin(userId: string) {
@@ -52,12 +50,6 @@ export class WheelSpinService {
         return { spin, remainingTickets };
       },
     );
-
-    await this.notificationQueue.coinReward({
-      userId,
-      name: 'Wheel spin',
-      amount: segment.amount,
-    });
 
     return {
       spin: { ...spin, segment },
