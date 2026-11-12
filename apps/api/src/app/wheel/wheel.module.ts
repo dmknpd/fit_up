@@ -4,19 +4,16 @@ import { WheelSegmentResolver } from './wheel-segment/wheel-segment.resolver';
 import { WheelSegmentService } from './wheel-segment/wheel-segment.service';
 import { WheelSpinResolver } from './wheel-spin/wheel-spin.resolver';
 import { WheelSpinService } from './wheel-spin/wheel-spin.service';
-import { WheelTicketResolver } from './wheel-ticket/wheel-ticket.resolver';
-import { WheelTicketService } from './wheel-ticket/wheel-ticket.service';
+import { WheelTicketModule } from './wheel-ticket/wheel-ticket.module';
 
 @Module({
-  imports: [CoinModule],
+  imports: [CoinModule, WheelTicketModule],
   providers: [
     WheelSegmentService,
     WheelSegmentResolver,
     WheelSpinService,
     WheelSpinResolver,
-    WheelTicketService,
-    WheelTicketResolver,
   ],
-  exports: [WheelSegmentService, WheelTicketService],
+  exports: [WheelSegmentService, WheelTicketModule],
 })
 export class WheelModule {}

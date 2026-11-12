@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { WheelModule } from '../wheel/wheel.module';
+import { WheelTicketModule } from '../wheel/wheel-ticket/wheel-ticket.module';
 import { LevelRewardService } from './level-reward.service';
 
 @Module({
-  imports: [WheelModule],
+  imports: [WheelTicketModule],
   providers: [LevelRewardService],
   exports: [LevelRewardService],
 })
