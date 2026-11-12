@@ -146,6 +146,7 @@ describe('ExpeditionService', () => {
 
       expect(prisma.expedition.findFirst).toHaveBeenCalledWith({
         where: { userId: 'u-1', claimedAt: null, cancelledAt: null },
+        include: { location: true },
       });
     });
 
@@ -166,6 +167,7 @@ describe('ExpeditionService', () => {
 
       expect(prisma.expedition.findFirst).toHaveBeenCalledWith({
         where: { userId: 'u-1', claimedAt: null, cancelledAt: null },
+        include: { location: true },
       });
       expect(prisma.expedition.create).toHaveBeenCalledWith({
         data: {
@@ -248,7 +250,7 @@ describe('ExpeditionService', () => {
       expect(tx.expedition.update).not.toHaveBeenCalled();
       expect(notificationQueue.coinReward).toHaveBeenCalledWith({
         userId: 'u-1',
-        name: locationRow.name,
+        name: `Expedition: ${locationRow.name}`,
         amount: 27,
       });
     });

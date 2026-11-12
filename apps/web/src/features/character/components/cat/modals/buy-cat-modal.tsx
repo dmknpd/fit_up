@@ -1,8 +1,8 @@
 'use client';
 
 import { useMutation } from '@apollo/client/react';
-import type { ReactElement } from 'react';
 
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { GetCoinBalanceQuery } from '@/features/coin/components/coin-balance/coin-balance.queries';
@@ -23,11 +23,10 @@ const PurchaseCatMutation = graphql(`
 `);
 
 interface BuyCatModalProps {
-  trigger?: ReactElement;
   cat: CatListItem_CatFragment;
 }
 
-export const BuyCatModal = ({ trigger, cat }: BuyCatModalProps) => {
+export const BuyCatModal = ({ cat }: BuyCatModalProps) => {
   const [purchaseCat, { loading }] = useMutation(PurchaseCatMutation, {
     refetchQueries: [GetCoinBalanceQuery],
   });
@@ -45,7 +44,11 @@ export const BuyCatModal = ({ trigger, cat }: BuyCatModalProps) => {
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button type="button" className="w-full" aria-label={`Buy ${cat.name}`}>
+          Buy
+        </Button>
+      }
       title="Buy Cat"
       description={
         <>

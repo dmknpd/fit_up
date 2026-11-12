@@ -14,12 +14,14 @@ import {
 } from '@/components/ui/sidebar';
 import { logout } from '@/features/auth/actions/auth';
 import { UnreadNotificationsBadge } from '@/features/notification/components/unread-notifications-badge';
+import { WheelTicketBadge } from '@/features/wheel/components/wheel-ticket-badge';
 import { ROUTES } from '@/lib/routes';
 import {
   BarChart3,
   Bell,
   Cat,
   Dumbbell,
+  LoaderPinwheel,
   Home,
   LayoutList,
   LogOut,
@@ -59,6 +61,12 @@ const navItems: NavItem[] = [
   { label: 'Character', href: ROUTES.CHARACTER, icon: Cat },
   { label: 'Profile', href: ROUTES.PROFILE, icon: User2 },
   { label: 'Coins', href: ROUTES.COINS, icon: Coins },
+  {
+    label: 'Wheel of Fortune',
+    href: ROUTES.WHEEL,
+    icon: LoaderPinwheel,
+    badge: WheelTicketBadge,
+  },
 ];
 
 function getActiveHref(pathname: string) {

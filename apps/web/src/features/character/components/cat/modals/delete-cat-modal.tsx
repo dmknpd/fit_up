@@ -1,7 +1,8 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { TrashIcon } from 'lucide-react';
 import { useMutation } from '@apollo/client/react';
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import type { CatListItem_CatFragment } from '@/lib/graphql/__generated__/graphql';
@@ -17,11 +18,10 @@ const DeleteCatMutation = graphql(`
 `);
 
 interface DeleteCatModalProps {
-  trigger?: ReactElement;
   cat: CatListItem_CatFragment;
 }
 
-export const DeleteCatModal = ({ trigger, cat }: DeleteCatModalProps) => {
+export const DeleteCatModal = ({ cat }: DeleteCatModalProps) => {
   const [deleteCat, { loading }] = useMutation(DeleteCatMutation, {
     refetchQueries: [GetCatsQuery],
     onCompleted: () => {
@@ -38,7 +38,16 @@ export const DeleteCatModal = ({ trigger, cat }: DeleteCatModalProps) => {
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button
+          type="button"
+          variant="destructive"
+          size="icon"
+          aria-label={`Delete ${cat.name}`}
+        >
+          <TrashIcon />
+        </Button>
+      }
       title="Delete Cat"
       description={
         <>

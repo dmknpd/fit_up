@@ -1,7 +1,8 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { TrashIcon } from 'lucide-react';
 import { useMutation } from '@apollo/client/react';
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
@@ -17,12 +18,10 @@ const DeleteQuestSlotMutation = graphql(`
 `);
 
 interface DeleteQuestSlotModalProps {
-  trigger?: ReactElement;
   questSlot: QuestSlotTable_QuestSlotFragment;
 }
 
 export const DeleteQuestSlotModal = ({
-  trigger,
   questSlot,
 }: DeleteQuestSlotModalProps) => {
   const [deleteQuestSlot, { loading }] = useMutation(DeleteQuestSlotMutation, {
@@ -43,7 +42,15 @@ export const DeleteQuestSlotModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="destructive"
+          size="icon"
+          aria-label={`Delete ${questSlot.type} quest slot`}
+        >
+          <TrashIcon />
+        </Button>
+      }
       title="Delete Quest Slot"
       description={
         <>

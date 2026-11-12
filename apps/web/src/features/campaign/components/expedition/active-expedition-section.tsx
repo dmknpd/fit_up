@@ -1,6 +1,5 @@
 'use client';
 
-import { Button } from '@/components/atoms/Button';
 import type { ExpeditionModel_ExpeditionFragment } from '@/lib/graphql/__generated__/graphql';
 import { formatDuration } from '@/lib/utils/duration';
 import { useExpeditionProgress } from '../../hooks/use-expedition-progress';
@@ -33,14 +32,7 @@ export const ActiveExpeditionSection = ({
       {isReady ? (
         <ClaimExpeditionButton expedition={expedition} />
       ) : (
-        <CancelExpeditionModal
-          expedition={expedition}
-          trigger={
-            <Button variant="destructive" className="w-full">
-              Cancel expedition
-            </Button>
-          }
-        />
+        <CancelExpeditionModal expedition={expedition} />
       )}
     </div>
   );

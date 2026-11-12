@@ -9,12 +9,10 @@ import {
   Dumbbell,
   ImageIcon,
   PencilIcon,
-  TrashIcon,
 } from 'lucide-react';
 import { useSuspenseQuery } from '@apollo/client/react';
 
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/atoms/Button';
 import { DetailList } from '@/components/atoms/DetailList';
 import { DetailListItem } from '@/components/atoms/DetailListItem';
 import { NavLink } from '@/components/atoms/NavLink';
@@ -82,15 +80,6 @@ export function ExerciseDetail({ slug }: { slug: string }) {
                 <DeleteExerciseModal
                   exercise={exercise}
                   onDeleted={() => router.push(ROUTES.EXERCISES)}
-                  trigger={
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      aria-label={`Delete ${exercise.name}`}
-                    >
-                      <TrashIcon />
-                    </Button>
-                  }
                 />
               </div>
             </AdminOnly>

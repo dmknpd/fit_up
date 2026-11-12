@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, type ReactElement } from 'react';
+import { useState } from 'react';
+import { PencilIcon } from 'lucide-react';
 
+import { Button } from '@/components/atoms/Button';
 import { Modal } from '@/components/molecules/Modal';
 import { formatNumber } from '@/lib/utils';
 import type { CoinUserTable_ProfileFragment } from '@/lib/graphql/__generated__/graphql';
@@ -9,13 +11,9 @@ import { AdjustUserCoinsForm } from '../form/adjust-user-coins-form';
 
 interface AdjustUserCoinsModalProps {
   user: CoinUserTable_ProfileFragment;
-  trigger: ReactElement;
 }
 
-export const AdjustUserCoinsModal = ({
-  user,
-  trigger,
-}: AdjustUserCoinsModalProps) => {
+export const AdjustUserCoinsModal = ({ user }: AdjustUserCoinsModalProps) => {
   const [open, setOpen] = useState(false);
 
   const close = () => setOpen(false);
@@ -24,7 +22,15 @@ export const AdjustUserCoinsModal = ({
     <Modal
       open={open}
       onOpenChange={setOpen}
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="secondary"
+          size="icon"
+          aria-label={`Adjust coins for ${user.username}`}
+        >
+          <PencilIcon />
+        </Button>
+      }
       title="Adjust Coins"
       description={
         <>

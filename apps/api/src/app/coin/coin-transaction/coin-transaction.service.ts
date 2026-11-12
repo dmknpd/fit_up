@@ -92,10 +92,19 @@ export class CoinTransactionService {
       paymentId = null,
       note = null,
       expeditionId = null,
+      wheelSpinId = null,
     } = input;
 
     const coinTransaction = await tx.coinTransaction.create({
-      data: { userId, amount, type, paymentId, note, expeditionId },
+      data: {
+        userId,
+        amount,
+        type,
+        paymentId,
+        note,
+        expeditionId,
+        wheelSpinId,
+      },
     });
 
     await this.profileService.updateBalance(

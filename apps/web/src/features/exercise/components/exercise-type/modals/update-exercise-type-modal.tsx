@@ -1,17 +1,17 @@
 'use client';
 
-import { useState, type ReactElement } from 'react';
+import { useState } from 'react';
+import { PencilIcon } from 'lucide-react';
+import { Button } from '@/components/atoms/Button';
 import { Modal } from '@/components/molecules/Modal';
 import { ExerciseTypeForm } from '../form/exercise-type-form';
 import type { ExerciseTypeForm_ExerciseTypeFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface UpdateExerciseTypeModalProps {
-  trigger?: ReactElement;
   exerciseType: ExerciseTypeForm_ExerciseTypeFragment;
 }
 
 export const UpdateExerciseTypeModal = ({
-  trigger,
   exerciseType,
 }: UpdateExerciseTypeModalProps) => {
   const [open, setOpen] = useState(false);
@@ -21,7 +21,15 @@ export const UpdateExerciseTypeModal = ({
     <Modal
       open={open}
       onOpenChange={setOpen}
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="secondary"
+          size="icon"
+          aria-label={`Edit ${exerciseType.name}`}
+        >
+          <PencilIcon />
+        </Button>
+      }
       title="Edit Exercise Type"
     >
       <ExerciseTypeForm exerciseType={exerciseType} onClose={close} />

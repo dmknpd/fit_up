@@ -1,6 +1,6 @@
 'use client';
 
-import { ImageIcon, PencilIcon, TrashIcon } from 'lucide-react';
+import { ImageIcon } from 'lucide-react';
 import Image from 'next/image';
 
 import { Button } from '@/components/atoms/Button';
@@ -55,32 +55,8 @@ export function CatListItem({ cat }: CatListItemProps) {
           </CardDescription>
           <AdminOnly>
             <CardAction className="flex gap-2">
-              <UpdateCatModal
-                cat={cat}
-                trigger={
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="icon"
-                    aria-label={`Edit ${cat.name}`}
-                  >
-                    <PencilIcon />
-                  </Button>
-                }
-              />
-              <DeleteCatModal
-                cat={cat}
-                trigger={
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="icon"
-                    aria-label={`Delete ${cat.name}`}
-                  >
-                    <TrashIcon />
-                  </Button>
-                }
-              />
+              <UpdateCatModal cat={cat} />
+              <DeleteCatModal cat={cat} />
             </CardAction>
           </AdminOnly>
         </CardHeader>
@@ -96,18 +72,7 @@ export function CatListItem({ cat }: CatListItemProps) {
               Owned
             </Button>
           ) : (
-            <BuyCatModal
-              cat={cat}
-              trigger={
-                <Button
-                  type="button"
-                  className="w-full"
-                  aria-label={`Buy ${cat.name}`}
-                >
-                  Buy
-                </Button>
-              }
-            />
+            <BuyCatModal cat={cat} />
           )}
         </CardFooter>
       </Card>

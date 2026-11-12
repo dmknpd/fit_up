@@ -1,14 +1,12 @@
 'use client';
 
 import { useSuspenseQuery } from '@apollo/client/react';
-import { PencilIcon, TrashIcon } from 'lucide-react';
 
 import { formatDate } from '@/lib/utils';
 import {
   DataTable,
   type DataTableFeatures,
 } from '@/components/molecules/DataTable';
-import { Button } from '@/components/atoms/Button';
 import { DeleteMuscleGroupModal } from '../modals/delete-muscle-group-modal';
 import { UpdateMuscleGroupModal } from '../modals/update-muscle-group-modal';
 
@@ -40,30 +38,8 @@ export const MuscleGroupTable = () => {
         const muscleGroup = info.row.original;
         return (
           <div className="flex gap-2">
-            <UpdateMuscleGroupModal
-              muscleGroup={muscleGroup}
-              trigger={
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  aria-label={`Edit ${muscleGroup.name}`}
-                >
-                  <PencilIcon />
-                </Button>
-              }
-            />
-            <DeleteMuscleGroupModal
-              muscleGroup={muscleGroup}
-              trigger={
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  aria-label={`Delete ${muscleGroup.name}`}
-                >
-                  <TrashIcon />
-                </Button>
-              }
-            />
+            <UpdateMuscleGroupModal muscleGroup={muscleGroup} />
+            <DeleteMuscleGroupModal muscleGroup={muscleGroup} />
           </div>
         );
       },

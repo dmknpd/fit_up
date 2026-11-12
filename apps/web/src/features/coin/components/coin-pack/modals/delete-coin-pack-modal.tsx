@@ -1,7 +1,8 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { TrashIcon } from 'lucide-react';
 import { useMutation } from '@apollo/client/react';
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import type { CoinPackListItem_CoinPackFragment } from '@/lib/graphql/__generated__/graphql';
@@ -17,14 +18,10 @@ const DeleteCoinPackMutation = graphql(`
 `);
 
 interface DeleteCoinPackModalProps {
-  trigger?: ReactElement;
   coinPack: CoinPackListItem_CoinPackFragment;
 }
 
-export const DeleteCoinPackModal = ({
-  trigger,
-  coinPack,
-}: DeleteCoinPackModalProps) => {
+export const DeleteCoinPackModal = ({ coinPack }: DeleteCoinPackModalProps) => {
   const [deleteCoinPack, { loading }] = useMutation(DeleteCoinPackMutation, {
     refetchQueries: [GetCoinPacksQuery],
     onCompleted: () => {
@@ -41,7 +38,16 @@ export const DeleteCoinPackModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button
+          type="button"
+          variant="destructive"
+          size="icon"
+          aria-label={`Delete ${coinPack.name}`}
+        >
+          <TrashIcon />
+        </Button>
+      }
       title="Delete Coin Pack"
       description={
         <>

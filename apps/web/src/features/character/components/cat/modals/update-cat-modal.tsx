@@ -1,16 +1,17 @@
 'use client';
 
-import { useState, type ReactElement } from 'react';
+import { useState } from 'react';
+import { PencilIcon } from 'lucide-react';
+import { Button } from '@/components/atoms/Button';
 import { Modal } from '@/components/molecules/Modal';
 import { CatForm } from '../form/cat-form';
 import type { CatListItem_CatFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface UpdateCatModalProps {
-  trigger?: ReactElement;
   cat: CatListItem_CatFragment;
 }
 
-export const UpdateCatModal = ({ trigger, cat }: UpdateCatModalProps) => {
+export const UpdateCatModal = ({ cat }: UpdateCatModalProps) => {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -18,7 +19,16 @@ export const UpdateCatModal = ({ trigger, cat }: UpdateCatModalProps) => {
     <Modal
       open={open}
       onOpenChange={setOpen}
-      trigger={trigger}
+      trigger={
+        <Button
+          type="button"
+          variant="secondary"
+          size="icon"
+          aria-label={`Edit ${cat.name}`}
+        >
+          <PencilIcon />
+        </Button>
+      }
       title="Edit Cat"
     >
       <CatForm cat={cat} onClose={close} />

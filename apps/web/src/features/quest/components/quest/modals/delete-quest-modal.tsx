@@ -1,8 +1,9 @@
 'use client';
 
-import type { ReactElement } from 'react';
 import { useRouter } from 'next/navigation';
+import { TrashIcon } from 'lucide-react';
 import { useMutation } from '@apollo/client/react';
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
@@ -17,13 +18,11 @@ const DeleteQuestMutation = graphql(`
 `);
 
 interface DeleteQuestModalProps {
-  trigger?: ReactElement;
   quest: { id: string; title: string };
   redirectTo?: string;
 }
 
 export const DeleteQuestModal = ({
-  trigger,
   quest,
   redirectTo,
 }: DeleteQuestModalProps) => {
@@ -51,7 +50,12 @@ export const DeleteQuestModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button variant="destructive" size="sm">
+          <TrashIcon data-icon="inline-start" />
+          Delete
+        </Button>
+      }
       title="Delete Quest"
       description={
         <>

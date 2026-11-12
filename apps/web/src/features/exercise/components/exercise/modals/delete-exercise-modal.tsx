@@ -1,7 +1,8 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { TrashIcon } from 'lucide-react';
 import { useMutation } from '@apollo/client/react';
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import type { ExerciseListItem_ExerciseFragment } from '@/lib/graphql/__generated__/graphql';
@@ -17,13 +18,11 @@ const DeleteExerciseMutation = graphql(`
 `);
 
 interface DeleteExerciseModalProps {
-  trigger?: ReactElement;
   exercise: ExerciseListItem_ExerciseFragment;
   onDeleted?: () => void;
 }
 
 export const DeleteExerciseModal = ({
-  trigger,
   exercise,
   onDeleted,
 }: DeleteExerciseModalProps) => {
@@ -44,7 +43,15 @@ export const DeleteExerciseModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="destructive"
+          size="icon"
+          aria-label={`Delete ${exercise.name}`}
+        >
+          <TrashIcon />
+        </Button>
+      }
       title="Delete Exercise"
       description={
         <>

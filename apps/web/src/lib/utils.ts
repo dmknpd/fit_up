@@ -20,6 +20,13 @@ export function formatNumber(value: number): string {
   return new Intl.NumberFormat('en-US').format(value);
 }
 
+export function formatPercent(ratio: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  }).format(ratio);
+}
+
 const capitalize = (word: string) =>
   word.charAt(0).toUpperCase() + word.slice(1);
 

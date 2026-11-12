@@ -1,6 +1,6 @@
 'use client';
 
-import { ImageIcon, PencilIcon, TrashIcon } from 'lucide-react';
+import { ImageIcon } from 'lucide-react';
 import Image from 'next/image';
 
 import { Button } from '@/components/atoms/Button';
@@ -59,32 +59,8 @@ export function AccessoryListItem({ accessory }: AccessoryListItemProps) {
           </CardDescription>
           <AdminOnly>
             <CardAction className="flex gap-2">
-              <UpdateAccessoryModal
-                accessory={accessory}
-                trigger={
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="icon"
-                    aria-label={`Edit ${accessory.name}`}
-                  >
-                    <PencilIcon />
-                  </Button>
-                }
-              />
-              <DeleteAccessoryModal
-                accessory={accessory}
-                trigger={
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="icon"
-                    aria-label={`Delete ${accessory.name}`}
-                  >
-                    <TrashIcon />
-                  </Button>
-                }
-              />
+              <UpdateAccessoryModal accessory={accessory} />
+              <DeleteAccessoryModal accessory={accessory} />
             </CardAction>
           </AdminOnly>
         </CardHeader>
@@ -100,18 +76,7 @@ export function AccessoryListItem({ accessory }: AccessoryListItemProps) {
               Owned
             </Button>
           ) : (
-            <BuyAccessoryModal
-              accessory={accessory}
-              trigger={
-                <Button
-                  type="button"
-                  className="w-full"
-                  aria-label={`Buy ${accessory.name}`}
-                >
-                  Buy
-                </Button>
-              }
-            />
+            <BuyAccessoryModal accessory={accessory} />
           )}
         </CardFooter>
       </Card>

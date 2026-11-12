@@ -1,17 +1,17 @@
 'use client';
 
-import { useState, type ReactElement } from 'react';
+import { useState } from 'react';
+import { PencilIcon } from 'lucide-react';
+import { Button } from '@/components/atoms/Button';
 import { Modal } from '@/components/molecules/Modal';
 import { AccessoryForm } from '../form/accessory-form';
 import type { AccessoryListItem_AccessoryFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface UpdateAccessoryModalProps {
-  trigger?: ReactElement;
   accessory: AccessoryListItem_AccessoryFragment;
 }
 
 export const UpdateAccessoryModal = ({
-  trigger,
   accessory,
 }: UpdateAccessoryModalProps) => {
   const [open, setOpen] = useState(false);
@@ -21,7 +21,16 @@ export const UpdateAccessoryModal = ({
     <Modal
       open={open}
       onOpenChange={setOpen}
-      trigger={trigger}
+      trigger={
+        <Button
+          type="button"
+          variant="secondary"
+          size="icon"
+          aria-label={`Edit ${accessory.name}`}
+        >
+          <PencilIcon />
+        </Button>
+      }
       title="Edit Accessory"
     >
       <AccessoryForm accessory={accessory} onClose={close} />

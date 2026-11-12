@@ -8,6 +8,7 @@ import { QuestQueueService } from '../../queue/quest/quest-queue.service';
 import { Prisma } from '../../prisma/generated/client';
 import { WorkoutSessionStatus } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
+import { XpService } from '../../xp/xp.service';
 import { WorkoutPlanService } from '../workout-plan/workout-plan.service';
 import { WorkoutSessionLogService } from './workout-session-log/workout-session-log.service';
 import { WorkoutSessionService } from './workout-session.service';
@@ -20,6 +21,9 @@ describe('WorkoutSessionService', () => {
   const workoutSessionLogService = mockDeep<WorkoutSessionLogService>();
   const questQueue = mockDeep<QuestQueueService>();
   const notificationQueue = mockDeep<NotificationQueueService>();
+  const xpService = mockDeep<XpService>();
+
+  const tx = mockDeep<Prisma.TransactionClient>();
 
   const session = {
     id: 's-1',
@@ -28,7 +32,6 @@ describe('WorkoutSessionService', () => {
     startedAt: new Date('2026-01-15T10:00:00Z'),
     endedAt: null,
     status: WorkoutSessionStatus.active,
-    xpAwarded: 0,
   };
 
   // Shape returned by `findByIdOrThrow`, which also loads the plan title.
@@ -60,12 +63,20 @@ describe('WorkoutSessionService', () => {
     mockReset(workoutSessionLogService);
     mockReset(questQueue);
     mockReset(notificationQueue);
+    mockReset(xpService);
+    mockReset(tx);
+
+    prisma.$transaction.mockImplementation((fn) =>
+      (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
+    );
+
     service = new WorkoutSessionService(
       prisma,
       workoutPlanService,
       workoutSessionLogService,
       questQueue,
       notificationQueue,
+      xpService,
     );
   });
 
@@ -276,16 +287,35 @@ describe('WorkoutSessionService', () => {
   });
 
   describe('findByIdOrThrow', () => {
-    it('returns the session scoped to the user together with the plan title', async () => {
-      prisma.workoutSession.findFirst.mockResolvedValue(sessionWithPlan);
+    it('returns the session scoped to the user with the plan title and the ledger XP', async () => {
+      prisma.workoutSession.findFirst.mockResolvedValue({
+        ...sessionWithPlan,
+        xpTransaction: { amount: 50 },
+      } as never);
 
-      await expect(service.findByIdOrThrow('u-1', 's-1')).resolves.toEqual(
-        sessionWithPlan,
-      );
+      await expect(service.findByIdOrThrow('u-1', 's-1')).resolves.toEqual({
+        ...sessionWithPlan,
+        xpAwarded: 50,
+      });
 
       expect(prisma.workoutSession.findFirst).toHaveBeenCalledWith({
         where: { id: 's-1', userId: 'u-1' },
-        include: { workoutPlan: { select: { title: true } } },
+        include: {
+          workoutPlan: { select: { title: true } },
+          xpTransaction: { select: { amount: true } },
+        },
+      });
+    });
+
+    it('reports zero XP for a session without a ledger entry', async () => {
+      prisma.workoutSession.findFirst.mockResolvedValue({
+        ...sessionWithPlan,
+        xpTransaction: null,
+      } as never);
+
+      await expect(service.findByIdOrThrow('u-1', 's-1')).resolves.toEqual({
+        ...sessionWithPlan,
+        xpAwarded: 0,
       });
     });
 
@@ -300,12 +330,14 @@ describe('WorkoutSessionService', () => {
 
   describe('findPaginated', () => {
     it('returns finished sessions with pagination metadata', async () => {
-      prisma.workoutSession.findMany.mockResolvedValue([session]);
+      prisma.workoutSession.findMany.mockResolvedValue([
+        { ...session, xpTransaction: { amount: 80 } },
+      ] as never);
       prisma.workoutSession.count.mockResolvedValue(25);
       const pagination: PaginationArgs = { page: 2, limit: 10 };
 
       await expect(service.findPaginated('u-1', pagination)).resolves.toEqual({
-        items: [session],
+        items: [{ ...session, xpAwarded: 80 }],
         pagination: { page: 2, limit: 10, totalCount: 25, totalPages: 3 },
       });
 
@@ -314,6 +346,7 @@ describe('WorkoutSessionService', () => {
         skip: 10,
         take: 10,
         orderBy: { startedAt: 'desc' },
+        include: { xpTransaction: { select: { amount: true } } },
       });
       expect(prisma.workoutSession.count).toHaveBeenCalledWith({
         where: { userId: 'u-1', endedAt: { not: null } },
@@ -436,29 +469,6 @@ describe('WorkoutSessionService', () => {
     });
   });
 
-  describe('sumAwardedXp', () => {
-    it('sums the awarded XP of the finished sessions', async () => {
-      prisma.workoutSession.aggregate.mockResolvedValue({
-        _sum: { xpAwarded: 150 },
-      } as never);
-
-      await expect(service.sumAwardedXp('u-1')).resolves.toBe(150);
-
-      expect(prisma.workoutSession.aggregate).toHaveBeenCalledWith({
-        where: { userId: 'u-1', endedAt: { not: null } },
-        _sum: { xpAwarded: true },
-      });
-    });
-
-    it('returns 0 when the user has no finished session', async () => {
-      prisma.workoutSession.aggregate.mockResolvedValue({
-        _sum: { xpAwarded: null },
-      } as never);
-
-      await expect(service.sumAwardedXp('u-1')).resolves.toBe(0);
-    });
-  });
-
   describe('end', () => {
     it('throws NotFoundException when the session is not found', async () => {
       prisma.workoutSession.findFirst.mockResolvedValue(null);
@@ -466,17 +476,23 @@ describe('WorkoutSessionService', () => {
       await expect(service.end('u-1', 'nope')).rejects.toBeInstanceOf(
         NotFoundException,
       );
-      expect(prisma.workoutSession.update).not.toHaveBeenCalled();
+      expect(tx.workoutSession.update).not.toHaveBeenCalled();
     });
 
     it('returns the session as-is when it is already ended', async () => {
       const endedAt = new Date('2026-01-15T11:00:00Z');
       const endedSession = { ...session, endedAt };
-      prisma.workoutSession.findFirst.mockResolvedValue(endedSession);
+      prisma.workoutSession.findFirst.mockResolvedValue({
+        ...endedSession,
+        xpTransaction: { amount: 50 },
+      } as never);
 
-      await expect(service.end('u-1', 's-1')).resolves.toEqual(endedSession);
+      await expect(service.end('u-1', 's-1')).resolves.toEqual({
+        ...endedSession,
+        xpAwarded: 50,
+      });
 
-      expect(prisma.workoutSession.update).not.toHaveBeenCalled();
+      expect(tx.workoutSession.update).not.toHaveBeenCalled();
       expect(workoutSessionLogService.countBySession).not.toHaveBeenCalled();
       expect(questQueue.complete).not.toHaveBeenCalled();
       expect(notificationQueue.workoutSessionCompleted).not.toHaveBeenCalled();
@@ -499,15 +515,14 @@ describe('WorkoutSessionService', () => {
       });
       workoutSessionLogService.countBySession.mockResolvedValue(3);
       prisma.workoutSession.findFirst.mockResolvedValue(sessionWithPlan);
-      prisma.workoutSession.update.mockResolvedValue(endedSession);
+      tx.workoutSession.update.mockResolvedValue(endedSession);
 
       await expect(service.end('u-1', 's-1')).resolves.toEqual(endedSession);
 
-      expect(prisma.workoutSession.update).toHaveBeenCalledWith({
+      expect(tx.workoutSession.update).toHaveBeenCalledWith({
         where: { id: 's-1', userId: 'u-1', endedAt: null },
         data: {
           endedAt,
-          xpAwarded: 50,
           status: WorkoutSessionStatus.partial,
         },
       });
@@ -517,6 +532,10 @@ describe('WorkoutSessionService', () => {
         status: WorkoutSessionStatus.partial,
         xpReward: 50,
       });
+      expect(xpService.awardForSession).toHaveBeenCalledWith(
+        { userId: 'u-1', amount: 50, workoutSessionId: 's-1' },
+        tx,
+      );
       expect(questQueue.complete).toHaveBeenCalledWith('u-1');
     });
 
@@ -530,7 +549,7 @@ describe('WorkoutSessionService', () => {
       });
       workoutSessionLogService.countBySession.mockResolvedValue(0);
       prisma.workoutSession.findFirst.mockResolvedValue(sessionWithPlan);
-      prisma.workoutSession.update.mockResolvedValue({
+      tx.workoutSession.update.mockResolvedValue({
         ...session,
         endedAt,
         status: WorkoutSessionStatus.aborted,
@@ -539,6 +558,7 @@ describe('WorkoutSessionService', () => {
       await service.end('u-1', 's-1');
 
       expect(notificationQueue.workoutSessionCompleted).not.toHaveBeenCalled();
+      expect(xpService.awardForSession).not.toHaveBeenCalled();
       expect(questQueue.complete).toHaveBeenCalledWith('u-1');
     });
 
@@ -564,13 +584,37 @@ describe('WorkoutSessionService', () => {
       workoutSessionLogService.countBySession.mockResolvedValue(3);
       prisma.workoutSession.findFirst
         .mockResolvedValueOnce(sessionWithPlan)
-        .mockResolvedValueOnce(endedSession);
-      prisma.workoutSession.update.mockRejectedValue(recordNotFound);
+        .mockResolvedValueOnce({
+          ...endedSession,
+          xpTransaction: { amount: 50 },
+        } as never);
+      tx.workoutSession.update.mockRejectedValue(recordNotFound);
 
       await expect(service.end('u-1', 's-1')).resolves.toEqual(endedSession);
 
       expect(notificationQueue.workoutSessionCompleted).not.toHaveBeenCalled();
+      expect(xpService.awardForSession).not.toHaveBeenCalled();
       expect(questQueue.complete).not.toHaveBeenCalled();
+    });
+
+    it('does not award XP when the plan reward is zero', async () => {
+      vi.useFakeTimers({ now: new Date('2026-01-15T11:00:00Z') });
+
+      workoutPlanService.findProgressTargetsOrThrow.mockResolvedValue({
+        xpReward: 0,
+        totalTargetSets: 3,
+      });
+      workoutSessionLogService.countBySession.mockResolvedValue(3);
+      prisma.workoutSession.findFirst.mockResolvedValue(sessionWithPlan);
+      tx.workoutSession.update.mockResolvedValue({
+        ...session,
+        endedAt: new Date('2026-01-15T11:00:00Z'),
+        status: WorkoutSessionStatus.completed,
+      });
+
+      await service.end('u-1', 's-1');
+
+      expect(xpService.awardForSession).not.toHaveBeenCalled();
     });
   });
 });

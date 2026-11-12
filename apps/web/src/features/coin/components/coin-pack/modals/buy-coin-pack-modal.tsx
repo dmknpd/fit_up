@@ -1,8 +1,8 @@
 'use client';
 
 import { useMutation } from '@apollo/client/react';
-import type { ReactElement } from 'react';
 
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { graphql } from '@/lib/graphql/__generated__';
@@ -18,14 +18,10 @@ const CreateCoinPackPaymentMutation = graphql(`
 `);
 
 interface BuyCoinPackModalProps {
-  trigger?: ReactElement;
   coinPack: CoinPackListItem_CoinPackFragment;
 }
 
-export const BuyCoinPackModal = ({
-  trigger,
-  coinPack,
-}: BuyCoinPackModalProps) => {
+export const BuyCoinPackModal = ({ coinPack }: BuyCoinPackModalProps) => {
   const [createCoinPackPayment, { loading }] = useMutation(
     CreateCoinPackPaymentMutation,
   );
@@ -53,7 +49,15 @@ export const BuyCoinPackModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button
+          type="button"
+          className="w-full"
+          aria-label={`Buy ${coinPack.name}`}
+        >
+          Buy
+        </Button>
+      }
       title="Buy Coin Pack"
       description={
         <>

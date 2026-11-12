@@ -2,7 +2,6 @@ import { UseGuards } from '@nestjs/common';
 import {
   Args,
   Context,
-  Int,
   Mutation,
   Parent,
   Query,
@@ -18,7 +17,11 @@ import {
   EndWorkoutSessionInput,
   StartWorkoutSessionInput,
 } from './workout-session.input';
-import { WorkoutSession, WorkoutSessionsPage } from './workout-session.model';
+import {
+  ActiveWorkoutSession,
+  WorkoutSession,
+  WorkoutSessionsPage,
+} from './workout-session.model';
 import { LogWorkoutSetInput } from './workout-session-log/workout-session-log.input';
 import { WorkoutSessionLog } from './workout-session-log/workout-session-log.model';
 import { WorkoutSessionService } from './workout-session.service';
@@ -41,12 +44,12 @@ export class WorkoutSessionResolver {
     return this.workoutSessionService.findPaginated(userId, pagination);
   }
 
-  @Query(() => WorkoutSession, { nullable: true })
+  @Query(() => ActiveWorkoutSession, { nullable: true })
   activeWorkoutSession(@CurrentUser('id') userId: string) {
     return this.workoutSessionService.findActive(userId);
   }
 
-  @Mutation(() => WorkoutSession)
+  @Mutation(() => ActiveWorkoutSession)
   startWorkoutSession(
     @CurrentUser('id') userId: string,
     @Args('input') input: StartWorkoutSessionInput,
@@ -82,20 +85,5 @@ export class WorkoutSessionResolver {
   @ResolveField(() => [WorkoutSessionLog])
   logs(@Parent() session: WorkoutSession, @Context() context: GraphQLContext) {
     return context.loaders.logsLoader.load(session.id);
-  }
-
-  @ResolveField(() => Int)
-  async xpProgress(@Parent() session: WorkoutSession) {
-    // Recalculate XP only for active sessions; completed sessions use stored XP.
-    if (session.endedAt) {
-      return session.xpAwarded;
-    }
-
-    const { xpAwarded } = await this.workoutSessionService.calculateProgress(
-      session.workoutPlanId,
-      session.id,
-    );
-
-    return xpAwarded;
   }
 }

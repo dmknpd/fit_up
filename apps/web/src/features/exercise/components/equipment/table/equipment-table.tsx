@@ -1,14 +1,12 @@
 'use client';
 
 import { useSuspenseQuery } from '@apollo/client/react';
-import { PencilIcon, TrashIcon } from 'lucide-react';
 
 import { formatDate } from '@/lib/utils';
 import {
   DataTable,
   type DataTableFeatures,
 } from '@/components/molecules/DataTable';
-import { Button } from '@/components/atoms/Button';
 import { DeleteEquipmentModal } from '../modals/delete-equipment-modal';
 import { UpdateEquipmentModal } from '../modals/update-equipment-modal';
 
@@ -40,30 +38,8 @@ export const EquipmentTable = () => {
         const equipment = info.row.original;
         return (
           <div className="flex gap-2">
-            <UpdateEquipmentModal
-              equipment={equipment}
-              trigger={
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  aria-label={`Edit ${equipment.name}`}
-                >
-                  <PencilIcon />
-                </Button>
-              }
-            />
-            <DeleteEquipmentModal
-              equipment={equipment}
-              trigger={
-                <Button
-                  variant="destructive"
-                  size="icon"
-                  aria-label={`Delete ${equipment.name}`}
-                >
-                  <TrashIcon />
-                </Button>
-              }
-            />
+            <UpdateEquipmentModal equipment={equipment} />
+            <DeleteEquipmentModal equipment={equipment} />
           </div>
         );
       },

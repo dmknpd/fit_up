@@ -1,7 +1,8 @@
 'use client';
 
-import type { ReactElement } from 'react';
+import { TrashIcon } from 'lucide-react';
 import { useMutation } from '@apollo/client/react';
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import type { XpLevelTable_XpLevelFragment } from '@/lib/graphql/__generated__/graphql';
@@ -18,14 +19,10 @@ const DeleteLastXpLevelMutation = graphql(`
 `);
 
 interface DeleteXpLevelModalProps {
-  trigger?: ReactElement;
   xpLevel: XpLevelTable_XpLevelFragment;
 }
 
-export const DeleteXpLevelModal = ({
-  trigger,
-  xpLevel,
-}: DeleteXpLevelModalProps) => {
+export const DeleteXpLevelModal = ({ xpLevel }: DeleteXpLevelModalProps) => {
   const [deleteLastXpLevel, { loading }] = useMutation(
     DeleteLastXpLevelMutation,
     {
@@ -45,7 +42,15 @@ export const DeleteXpLevelModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="destructive"
+          size="icon"
+          aria-label={`Delete level ${xpLevel.level}`}
+        >
+          <TrashIcon />
+        </Button>
+      }
       title="Delete Level"
       description={
         <>

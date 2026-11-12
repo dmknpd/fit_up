@@ -1,0 +1,28 @@
+enum XpTransactionType {
+  workout_session
+  quest
+}
+
+model XpTransaction {
+  id               String            @id @default(uuid()) @db.Uuid
+  userId           String            @map("user_id") @db.Uuid
+  amount           Int
+  type             XpTransactionType
+  workoutSessionId String?           @unique @map("workout_session_id") @db.Uuid
+  userQuestId      String?           @unique @map("user_quest_id") @db.Uuid
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user           UserProfile     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  workoutSession WorkoutSession? @relation(fields: [workoutSessionId], references: [id], onDelete: Restrict)
+  userQuest      UserQuest?      @relation(fields: [userQuestId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("xp_transactions")
+}
+
+model XpLevel {
+  level      Int @id
+  xpRequired Int @map("xp_required")
+
+  @@map("xp_levels")
+}

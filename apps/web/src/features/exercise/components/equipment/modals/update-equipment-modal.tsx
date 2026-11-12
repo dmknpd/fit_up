@@ -1,17 +1,17 @@
 'use client';
 
-import { useState, type ReactElement } from 'react';
+import { useState } from 'react';
+import { PencilIcon } from 'lucide-react';
+import { Button } from '@/components/atoms/Button';
 import { Modal } from '@/components/molecules/Modal';
 import { EquipmentForm } from '../form/equipment-form';
 import { EquipmentForm_EquipmentFragment } from '@/lib/graphql/__generated__/graphql';
 
 interface UpdateEquipmentModalProps {
-  trigger?: ReactElement;
   equipment: EquipmentForm_EquipmentFragment;
 }
 
 export const UpdateEquipmentModal = ({
-  trigger,
   equipment,
 }: UpdateEquipmentModalProps) => {
   const [open, setOpen] = useState(false);
@@ -21,7 +21,15 @@ export const UpdateEquipmentModal = ({
     <Modal
       open={open}
       onOpenChange={setOpen}
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="secondary"
+          size="icon"
+          aria-label={`Edit ${equipment.name}`}
+        >
+          <PencilIcon />
+        </Button>
+      }
       title="Edit Equipment"
     >
       <EquipmentForm equipment={equipment} onClose={close} />

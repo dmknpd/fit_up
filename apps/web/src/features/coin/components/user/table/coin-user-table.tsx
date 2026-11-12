@@ -2,9 +2,7 @@
 
 import { startTransition, useState } from 'react';
 import { useSuspenseQuery } from '@apollo/client/react';
-import { PencilIcon } from 'lucide-react';
 
-import { Button } from '@/components/atoms/Button';
 import {
   DataTable,
   type DataTableFeatures,
@@ -49,20 +47,7 @@ export const CoinUserTable = () => {
         cell: (info) => {
           const user = info.row.original;
 
-          return (
-            <AdjustUserCoinsModal
-              user={user}
-              trigger={
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  aria-label={`Adjust coins for ${user.username}`}
-                >
-                  <PencilIcon />
-                </Button>
-              }
-            />
-          );
+          return <AdjustUserCoinsModal user={user} />;
         },
       },
     ];

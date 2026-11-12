@@ -257,11 +257,6 @@ export function WorkoutSessionTracking() {
           <EndWorkoutSessionModal
             sessionId={session.id}
             workoutTitle={session.workoutPlan.title}
-            trigger={
-              <Button variant="destructive" aria-label="End workout">
-                End workout
-              </Button>
-            }
           />
         )}
       </div>

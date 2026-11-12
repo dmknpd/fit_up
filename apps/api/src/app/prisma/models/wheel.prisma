@@ -1,0 +1,44 @@
+model WheelSegment {
+  id         String    @id @default(uuid()) @db.Uuid
+  amount     Int
+  weight     Int       @default(1)
+  orderIndex Int       @map("order_index")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  spins WheelSpin[]
+
+  @@unique([orderIndex], where: raw("deleted_at IS NULL"))
+  @@map("wheel_segments")
+}
+
+model WheelTicket {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  level     Int
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  spin WheelSpin?
+
+  @@unique([userId, level])
+  @@map("wheel_tickets")
+}
+
+model WheelSpin {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  ticketId  String   @unique @map("ticket_id") @db.Uuid
+  segmentId String   @map("segment_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user            UserProfile      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ticket          WheelTicket      @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  segment         WheelSegment     @relation(fields: [segmentId], references: [id], onDelete: Restrict)
+  coinTransaction CoinTransaction?
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("wheel_spins")
+}

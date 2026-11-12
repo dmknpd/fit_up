@@ -37,7 +37,6 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
 
   const claims = data?.claims;
-  const role = claims?.app_metadata?.role;
 
   // A recovery session is fully authenticated, but it is intentionally
   // quarantined: it may use the reset form and roam GUEST_ONLY routes like a
@@ -51,6 +50,5 @@ export async function updateSession(request: NextRequest) {
   return {
     response: supabaseResponse,
     sessionState,
-    isAdmin: role === 'admin',
   };
 }

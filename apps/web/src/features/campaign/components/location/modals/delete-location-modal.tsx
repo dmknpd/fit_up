@@ -1,8 +1,9 @@
 'use client';
 
 import { useMutation } from '@apollo/client/react';
-import type { ReactElement } from 'react';
+import { TrashIcon } from 'lucide-react';
 
+import { Button } from '@/components/atoms/Button';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
 import { toast } from '@/components/ui/toast';
 import { removeFromCache } from '@/lib/apollo/cache';
@@ -19,13 +20,9 @@ const DeleteLocationMutation = graphql(`
 
 interface DeleteLocationModalProps {
   location: LocationModel_LocationFragment;
-  trigger?: ReactElement;
 }
 
-export const DeleteLocationModal = ({
-  location,
-  trigger,
-}: DeleteLocationModalProps) => {
+export const DeleteLocationModal = ({ location }: DeleteLocationModalProps) => {
   const [deleteLocation, { loading }] = useMutation(DeleteLocationMutation, {
     update(cache) {
       removeFromCache(cache, 'locations', location.id);
@@ -44,7 +41,15 @@ export const DeleteLocationModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button
+          variant="destructive"
+          size="icon"
+          aria-label={`Delete ${location.name}`}
+        >
+          <TrashIcon />
+        </Button>
+      }
       title="Delete Location"
       description={
         <>

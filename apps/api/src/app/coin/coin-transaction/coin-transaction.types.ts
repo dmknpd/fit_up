@@ -7,6 +7,7 @@ export interface CreateCoinTransactionInput {
   paymentId?: string | null;
   note?: string | null;
   expeditionId?: string | null;
+  wheelSpinId?: string | null;
 }
 
 export interface CreatePaymentCoinTransactionInput {
@@ -20,11 +21,13 @@ export interface CreatePurchaseCoinTransactionInput {
   amount: number;
 }
 
-export interface CreateRewardCoinTransactionInput {
+export type CreateRewardCoinTransactionInput = {
   userId: string;
   amount: number;
-  expeditionId: string;
-}
+} & (
+  | { expeditionId: string; wheelSpinId?: never }
+  | { wheelSpinId: string; expeditionId?: never }
+);
 
 export interface CreateAdjustmentInput {
   userId: string;

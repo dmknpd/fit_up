@@ -49,12 +49,13 @@ model WorkoutSession {
   startedAt     DateTime             @default(now()) @map("started_at") @db.Timestamptz(3)
   endedAt       DateTime?            @map("ended_at") @db.Timestamptz(3)
   status        WorkoutSessionStatus @default(active) @map("status")
-  xpAwarded     Int                  @default(0) @map("xp_awarded")
 
   user        UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
   workoutPlan WorkoutPlan @relation(fields: [workoutPlanId], references: [id], onDelete: Restrict)
 
   logs WorkoutSessionLog[]
+
+  xpTransaction XpTransaction?
 
   // A user can only have one session in progress at a time
   @@unique([userId], where: raw("ended_at IS NULL"))

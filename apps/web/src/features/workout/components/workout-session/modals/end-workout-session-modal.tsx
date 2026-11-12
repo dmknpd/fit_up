@@ -1,17 +1,15 @@
 'use client';
 
-import type { ReactElement } from 'react';
 import { ConfirmModal } from '@/components/molecules/ConfirmModal';
+import { Button } from '@/components/atoms/Button';
 import { useEndWorkoutSession } from '../../../hooks/use-end-workout-session';
 
 interface EndWorkoutSessionModalProps {
-  trigger?: ReactElement;
   sessionId: string;
   workoutTitle: string;
 }
 
 export const EndWorkoutSessionModal = ({
-  trigger,
   sessionId,
   workoutTitle,
 }: EndWorkoutSessionModalProps) => {
@@ -23,7 +21,11 @@ export const EndWorkoutSessionModal = ({
 
   return (
     <ConfirmModal
-      trigger={trigger}
+      trigger={
+        <Button variant="destructive" aria-label="End workout">
+          End workout
+        </Button>
+      }
       title="End workout?"
       description={
         <>

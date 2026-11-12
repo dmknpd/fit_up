@@ -1,9 +1,8 @@
 'use client';
 
-import { ImageIcon, PencilIcon, TrashIcon } from 'lucide-react';
+import { ImageIcon } from 'lucide-react';
 import Image from 'next/image';
 
-import { Button } from '@/components/atoms/Button';
 import {
   Card,
   CardAction,
@@ -61,49 +60,14 @@ export function CoinPackListItem({ coinPack }: CoinPackListItemProps) {
           </CardDescription>
           {isAdmin && (
             <CardAction className="flex gap-2">
-              <UpdateCoinPackModal
-                coinPack={coinPack}
-                trigger={
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="icon"
-                    aria-label={`Edit ${coinPack.name}`}
-                  >
-                    <PencilIcon />
-                  </Button>
-                }
-              />
-              <DeleteCoinPackModal
-                coinPack={coinPack}
-                trigger={
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="icon"
-                    aria-label={`Delete ${coinPack.name}`}
-                  >
-                    <TrashIcon />
-                  </Button>
-                }
-              />
+              <UpdateCoinPackModal coinPack={coinPack} />
+              <DeleteCoinPackModal coinPack={coinPack} />
             </CardAction>
           )}
         </CardHeader>
 
         <CardFooter className="mt-auto">
-          <BuyCoinPackModal
-            coinPack={coinPack}
-            trigger={
-              <Button
-                type="button"
-                className="w-full"
-                aria-label={`Buy ${coinPack.name}`}
-              >
-                Buy
-              </Button>
-            }
-          />
+          <BuyCoinPackModal coinPack={coinPack} />
         </CardFooter>
       </Card>
     </li>
