@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import { AuditLogService } from '../../audit/audit-log.service';
 import type { Prisma } from '../../prisma/generated/client';
 import { CoinTransactionType } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -14,8 +15,11 @@ describe('CoinAdjustmentService', () => {
 
   const prisma = mockDeep<PrismaService>();
   const coinTransactionService = mockDeep<CoinTransactionService>();
+  const auditLogService = mockDeep<AuditLogService>();
   const notificationQueue = mockDeep<NotificationQueueService>();
   const tx = mockDeep<Prisma.TransactionClient>();
+
+  const adminId = 'admin-1';
 
   const input = {
     userId: 'u-1',
@@ -36,6 +40,7 @@ describe('CoinAdjustmentService', () => {
   beforeEach(() => {
     mockReset(prisma);
     mockReset(coinTransactionService);
+    mockReset(auditLogService);
     mockReset(notificationQueue);
     mockReset(tx);
 
@@ -46,14 +51,20 @@ describe('CoinAdjustmentService', () => {
     service = new CoinAdjustmentService(
       prisma,
       coinTransactionService,
+      auditLogService,
       notificationQueue,
     );
   });
 
   it('applies the adjustment inside a transaction and notifies the user afterwards', async () => {
-    coinTransactionService.createAdjustment.mockResolvedValue(adjustmentRow);
+    coinTransactionService.createAdjustment.mockResolvedValue({
+      transaction: adjustmentRow,
+      balanceAfter: 150,
+    });
 
-    await expect(service.adjust(input)).resolves.toEqual(adjustmentRow);
+    await expect(service.adjust(adminId, input)).resolves.toEqual(
+      adjustmentRow,
+    );
 
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(coinTransactionService.createAdjustment).toHaveBeenCalledWith(
@@ -70,15 +81,35 @@ describe('CoinAdjustmentService', () => {
     ).toBeGreaterThan(prisma.$transaction.mock.invocationCallOrder[0]);
   });
 
+  it('audits the new balance inside the same transaction', async () => {
+    coinTransactionService.createAdjustment.mockResolvedValue({
+      transaction: adjustmentRow,
+      balanceAfter: 150,
+    });
+
+    await service.adjust(adminId, input);
+
+    expect(auditLogService.coinAdjustment).toHaveBeenCalledWith(
+      {
+        adminId,
+        userId: 'u-1',
+        amount: 50,
+        balanceAfter: 150,
+      },
+      tx,
+    );
+  });
+
   it('does not notify when the transaction fails', async () => {
     coinTransactionService.createAdjustment.mockRejectedValue(
       new BadRequestException('Insufficient balance'),
     );
 
-    await expect(service.adjust(input)).rejects.toBeInstanceOf(
+    await expect(service.adjust(adminId, input)).rejects.toBeInstanceOf(
       BadRequestException,
     );
 
     expect(notificationQueue.coinAdjustment).not.toHaveBeenCalled();
+    expect(auditLogService.coinAdjustment).not.toHaveBeenCalled();
   });
 });

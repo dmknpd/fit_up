@@ -39,7 +39,10 @@ export class CoinTransactionResolver {
 
   @Mutation(() => CoinTransaction)
   @UseGuards(GqlAdminGuard)
-  adjustUserCoins(@Args('input') input: AdjustUserCoinsInput) {
-    return this.coinAdjustmentService.adjust(input);
+  adjustUserCoins(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: AdjustUserCoinsInput,
+  ) {
+    return this.coinAdjustmentService.adjust(adminId, input);
   }
 }

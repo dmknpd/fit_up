@@ -7,7 +7,6 @@ import { CoinTransactionService } from '../coin/coin-transaction/coin-transactio
 import type { Prisma } from '../prisma/generated/client';
 import { PurchaseItemType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
-import { ProfileService } from '../user/profile/profile.service';
 import type {
   AccessoryPurchaseResult,
   CatPurchaseResult,
@@ -22,7 +21,6 @@ export class PurchaseService {
     private readonly catService: CatService,
     private readonly accessoryService: AccessoryService,
     private readonly coinTransactionService: CoinTransactionService,
-    private readonly profileService: ProfileService,
     private readonly userCatService: UserCatService,
     private readonly userAccessoryService: UserAccessoryService,
     private readonly notificationQueue: NotificationQueueService,
@@ -92,10 +90,11 @@ export class PurchaseService {
 
     const itemRef = await this.claimItem(tx, userId, itemType, item.id);
 
-    const coinTransaction = await this.coinTransactionService.createPurchase(
-      { userId, amount: -item.price },
-      tx,
-    );
+    const { transaction: coinTransaction, balanceAfter } =
+      await this.coinTransactionService.createPurchase(
+        { userId, amount: -item.price },
+        tx,
+      );
 
     await tx.purchase.create({
       data: {
@@ -107,9 +106,7 @@ export class PurchaseService {
       },
     });
 
-    const { balance } = await this.profileService.findByIdOrThrow(userId, tx);
-
-    return balance;
+    return balanceAfter;
   }
 
   private async claimItem(

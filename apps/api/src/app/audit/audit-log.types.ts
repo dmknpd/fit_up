@@ -13,3 +13,10 @@ type AuditLogSnapshots =
   | { before?: Prisma.InputJsonValue; after: Prisma.InputJsonValue };
 
 export type CreateAuditLogEntry = AuditLogEntryBase & AuditLogSnapshots;
+
+export interface CoinAdjustmentAudit {
+  adminId: string;
+  userId: string;
+  amount: number;
+  balanceAfter: number;
+}

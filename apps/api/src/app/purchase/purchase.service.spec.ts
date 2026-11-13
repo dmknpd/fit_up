@@ -15,7 +15,6 @@ import type { Prisma } from '../prisma/generated/client';
 import { PurchaseItemType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationQueueService } from '../queue/notification/notification-queue.service';
-import { ProfileService } from '../user/profile/profile.service';
 import { PurchaseService } from './purchase.service';
 
 describe('PurchaseService', () => {
@@ -26,7 +25,6 @@ describe('PurchaseService', () => {
   const catService = mockDeep<CatService>();
   const accessoryService = mockDeep<AccessoryService>();
   const coinTransactionService = mockDeep<CoinTransactionService>();
-  const profileService = mockDeep<ProfileService>();
   const userCatService = mockDeep<UserCatService>();
   const userAccessoryService = mockDeep<UserAccessoryService>();
   const notificationQueue = mockDeep<NotificationQueueService>();
@@ -58,7 +56,6 @@ describe('PurchaseService', () => {
     mockReset(catService);
     mockReset(accessoryService);
     mockReset(coinTransactionService);
-    mockReset(profileService);
     mockReset(userCatService);
     mockReset(userAccessoryService);
     mockReset(notificationQueue);
@@ -72,7 +69,6 @@ describe('PurchaseService', () => {
       catService,
       accessoryService,
       coinTransactionService,
-      profileService,
       userCatService,
       userAccessoryService,
       notificationQueue,
@@ -83,10 +79,8 @@ describe('PurchaseService', () => {
     beforeEach(() => {
       catService.findByIdOrThrow.mockResolvedValue(cat);
       coinTransactionService.createPurchase.mockResolvedValue({
-        id: 'ct-1',
-      } as never);
-      profileService.findByIdOrThrow.mockResolvedValue({
-        balance: 850,
+        transaction: { id: 'ct-1' },
+        balanceAfter: 850,
       } as never);
     });
 
@@ -200,10 +194,8 @@ describe('PurchaseService', () => {
     beforeEach(() => {
       accessoryService.findByIdOrThrow.mockResolvedValue(accessory);
       coinTransactionService.createPurchase.mockResolvedValue({
-        id: 'ct-2',
-      } as never);
-      profileService.findByIdOrThrow.mockResolvedValue({
-        balance: 920,
+        transaction: { id: 'ct-2' },
+        balanceAfter: 920,
       } as never);
     });
 
