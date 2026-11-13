@@ -58,4 +58,64 @@ describe('AuditLogService', () => {
     });
     expect(prisma.adminAuditLog.create).not.toHaveBeenCalled();
   });
+
+  describe('findPaginated', () => {
+    const logRow = {
+      id: 'audit-1',
+      ...expectedData,
+      createdAt: new Date('2026-01-15T10:00:00Z'),
+    };
+
+    it('returns the requested page ordered by createdAt desc', async () => {
+      prisma.adminAuditLog.findMany.mockResolvedValue([logRow]);
+      prisma.adminAuditLog.count.mockResolvedValue(42);
+
+      await expect(
+        service.findPaginated({ page: 2, limit: 20 }),
+      ).resolves.toEqual({
+        items: [logRow],
+        pagination: {
+          page: 2,
+          limit: 20,
+          totalCount: 42,
+          totalPages: 3,
+        },
+      });
+
+      expect(prisma.adminAuditLog.findMany).toHaveBeenCalledWith({
+        where: {},
+        skip: 20,
+        take: 20,
+        orderBy: { createdAt: 'desc' },
+        include: { admin: { select: { id: true, username: true } } },
+      });
+      expect(prisma.adminAuditLog.count).toHaveBeenCalledWith({ where: {} });
+    });
+
+    it('filters by action and admin', async () => {
+      prisma.adminAuditLog.findMany.mockResolvedValue([]);
+      prisma.adminAuditLog.count.mockResolvedValue(0);
+
+      await service.findPaginated({
+        page: 1,
+        limit: 20,
+        action: AuditAction.coin_adjustment,
+        adminId: 'admin-1',
+      });
+
+      const where = {
+        action: AuditAction.coin_adjustment,
+        adminId: 'admin-1',
+      };
+
+      expect(prisma.adminAuditLog.findMany).toHaveBeenCalledWith({
+        where,
+        skip: 0,
+        take: 20,
+        orderBy: { createdAt: 'desc' },
+        include: { admin: { select: { id: true, username: true } } },
+      });
+      expect(prisma.adminAuditLog.count).toHaveBeenCalledWith({ where });
+    });
+  });
 });

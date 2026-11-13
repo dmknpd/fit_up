@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../prisma/generated/client';
 import { AuditAction, AuditEntity } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
+import type { AuditLogsArgs } from './audit-log.args';
 import type {
   CreateAuditLogEntry,
   CoinAdjustmentAudit,
@@ -26,6 +27,35 @@ export class AuditLogService {
       },
       tx,
     );
+  }
+
+  async findPaginated({ page, limit, action, adminId }: AuditLogsArgs) {
+    const skip = (page - 1) * limit;
+    const where: Prisma.AdminAuditLogWhereInput = {
+      ...(action && { action }),
+      ...(adminId && { adminId }),
+    };
+
+    const [items, totalCount] = await Promise.all([
+      this.prisma.adminAuditLog.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: { admin: { select: { id: true, username: true } } },
+      }),
+      this.prisma.adminAuditLog.count({ where }),
+    ]);
+
+    return {
+      items,
+      pagination: {
+        page,
+        limit,
+        totalCount,
+        totalPages: Math.ceil(totalCount / limit),
+      },
+    };
   }
 
   private create(entry: CreateAuditLogEntry, tx?: Prisma.TransactionClient) {

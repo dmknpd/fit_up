@@ -11,10 +11,10 @@ enum AuditEntity {
   // exercise_type
   // muscle_group
   // equipment
+  // workout_plan
   // quest
   // quest_slot
   // campaign_location
-  // workout_plan
   // xp_level
   // wheel_segment
   // coin_pack

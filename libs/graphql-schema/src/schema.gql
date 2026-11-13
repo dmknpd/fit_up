@@ -47,6 +47,35 @@ input AdjustUserCoinsInput {
   userId: ID!
 }
 
+type AdminAuditLog {
+  action: AuditAction!
+  admin: AuditAdmin!
+  after: JSON
+  before: JSON
+  createdAt: DateTime!
+  entityId: String!
+  entityType: AuditEntity!
+  id: ID!
+}
+
+type AdminAuditLogsPage {
+  items: [AdminAuditLog!]!
+  pagination: Pagination!
+}
+
+enum AuditAction {
+  coin_adjustment
+}
+
+type AuditAdmin {
+  id: ID!
+  username: String!
+}
+
+enum AuditEntity {
+  user
+}
+
 type BodyMetric {
   createdAt: DateTime!
   id: String!
@@ -343,6 +372,9 @@ type ExpeditionEstimate {
   reward: Int!
 }
 
+"""Arbitrary JSON value"""
+scalar JSON
+
 type Location {
   baseDuration: Int!
   baseReward: Int!
@@ -544,6 +576,7 @@ type Query {
   accessories(limit: Int! = 12, page: Int! = 1): AccessoriesPage!
   activeExpedition: Expedition
   activeWorkoutSession: ActiveWorkoutSession
+  auditLogs(action: AuditAction, adminId: ID, limit: Int! = 12, page: Int! = 1): AdminAuditLogsPage!
   cats(limit: Int! = 12, page: Int! = 1): CatsPage!
   character: Character!
   characterOptions: CharacterOptions!
