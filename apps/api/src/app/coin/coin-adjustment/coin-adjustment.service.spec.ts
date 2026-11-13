@@ -89,12 +89,13 @@ describe('CoinAdjustmentService', () => {
 
     await service.adjust(adminId, input);
 
-    expect(auditLogService.coinAdjustment).toHaveBeenCalledWith(
+    expect(auditLogService.logCoinAdjustment).toHaveBeenCalledWith(
       {
         adminId,
         userId: 'u-1',
         amount: 50,
         balanceAfter: 150,
+        metadata: { coinTransactionId: 'ct-1' },
       },
       tx,
     );
@@ -110,6 +111,6 @@ describe('CoinAdjustmentService', () => {
     );
 
     expect(notificationQueue.coinAdjustment).not.toHaveBeenCalled();
-    expect(auditLogService.coinAdjustment).not.toHaveBeenCalled();
+    expect(auditLogService.logCoinAdjustment).not.toHaveBeenCalled();
   });
 });

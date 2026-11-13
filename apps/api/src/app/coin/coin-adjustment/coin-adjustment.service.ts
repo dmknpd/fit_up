@@ -19,12 +19,13 @@ export class CoinAdjustmentService {
       const { transaction, balanceAfter } =
         await this.coinTransactionService.createAdjustment(input, tx);
 
-      await this.auditLogService.coinAdjustment(
+      await this.auditLogService.logCoinAdjustment(
         {
           adminId,
           userId: input.userId,
           amount: input.amount,
           balanceAfter,
+          transactionId: transaction.id,
         },
         tx,
       );

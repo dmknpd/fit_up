@@ -30,6 +30,7 @@ model AdminAuditLog {
   entityId   String      @map("entity_id")
   before     Json?       @db.JsonB
   after      Json?       @db.JsonB
+  metadata   Json?       @db.JsonB
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
 
   admin UserProfile @relation(fields: [adminId], references: [id], onDelete: Restrict)

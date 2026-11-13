@@ -12,8 +12,14 @@ import type {
 export class AuditLogService {
   constructor(private readonly prisma: PrismaService) {}
 
-  coinAdjustment(
-    { adminId, userId, amount, balanceAfter }: CoinAdjustmentAudit,
+  logCoinAdjustment(
+    {
+      adminId,
+      userId,
+      amount,
+      balanceAfter,
+      transactionId,
+    }: CoinAdjustmentAudit,
     tx?: Prisma.TransactionClient,
   ) {
     return this.create(
@@ -24,6 +30,7 @@ export class AuditLogService {
         entityId: userId,
         before: { balance: balanceAfter - amount },
         after: { balance: balanceAfter },
+        metadata: { transactionId },
       },
       tx,
     );
@@ -69,6 +76,7 @@ export class AuditLogService {
         entityId: entry.entityId,
         before: entry.before,
         after: entry.after,
+        metadata: entry.metadata,
       },
     });
   }

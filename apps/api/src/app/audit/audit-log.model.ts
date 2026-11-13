@@ -8,6 +8,15 @@ registerEnumType(AuditAction, { name: 'AuditAction' });
 registerEnumType(AuditEntity, { name: 'AuditEntity' });
 
 @ObjectType()
+export class AuditAdmin {
+  @Field(() => ID)
+  id!: string;
+
+  @Field()
+  username!: string;
+}
+
+@ObjectType()
 export class AdminAuditLog {
   @Field(() => ID)
   id!: string;
@@ -30,17 +39,11 @@ export class AdminAuditLog {
   @Field(() => GraphQLJSON, { nullable: true })
   after!: Prisma.JsonValue;
 
+  @Field(() => GraphQLJSON, { nullable: true })
+  metadata!: Prisma.JsonValue;
+
   @Field()
   createdAt!: Date;
-}
-
-@ObjectType()
-export class AuditAdmin {
-  @Field(() => ID)
-  id!: string;
-
-  @Field()
-  username!: string;
 }
 
 @ObjectType()

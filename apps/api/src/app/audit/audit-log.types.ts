@@ -1,22 +1,31 @@
 import type { Prisma } from '../prisma/generated/client';
 import type { AuditAction, AuditEntity } from '../prisma/generated/enums';
 
-interface AuditLogEntryBase {
+type Json = Prisma.InputJsonValue;
+
+interface AuditLogBase {
   adminId: string;
-  action: AuditAction;
-  entityType: AuditEntity;
   entityId: string;
+  entityType: AuditEntity;
+  before?: Json;
+  after?: Json;
+  metadata?: Json;
 }
 
-type AuditLogSnapshots =
-  | { before: Prisma.InputJsonValue; after?: Prisma.InputJsonValue }
-  | { before?: Prisma.InputJsonValue; after: Prisma.InputJsonValue };
+interface CoinAdjustmentEntry extends AuditLogBase {
+  action: typeof AuditAction.coin_adjustment;
+  entityType: typeof AuditEntity.user;
+  before: Json;
+  after: Json;
+  metadata: Json;
+}
 
-export type CreateAuditLogEntry = AuditLogEntryBase & AuditLogSnapshots;
+export type CreateAuditLogEntry = CoinAdjustmentEntry;
 
 export interface CoinAdjustmentAudit {
   adminId: string;
   userId: string;
   amount: number;
   balanceAfter: number;
+  transactionId: string;
 }
