@@ -1,8 +1,8 @@
 enum AuditAction {
   coin_adjustment
-  // create
-  // update
-  // delete
+  create
+  update
+  delete
 }
 
 enum AuditEntity {
@@ -17,7 +17,7 @@ enum AuditEntity {
   // campaign_location
   // xp_level
   // wheel_segment
-  // coin_pack
+  coin_pack
   // cat
   // accessory
 }

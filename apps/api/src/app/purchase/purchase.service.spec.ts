@@ -79,7 +79,7 @@ describe('PurchaseService', () => {
     beforeEach(() => {
       catService.findByIdOrThrow.mockResolvedValue(cat);
       coinTransactionService.createPurchase.mockResolvedValue({
-        transaction: { id: 'ct-1' },
+        coinTransaction: { id: 'ct-1' },
         balanceAfter: 850,
       } as never);
     });
@@ -194,7 +194,7 @@ describe('PurchaseService', () => {
     beforeEach(() => {
       accessoryService.findByIdOrThrow.mockResolvedValue(accessory);
       coinTransactionService.createPurchase.mockResolvedValue({
-        transaction: { id: 'ct-2' },
+        coinTransaction: { id: 'ct-2' },
         balanceAfter: 920,
       } as never);
     });

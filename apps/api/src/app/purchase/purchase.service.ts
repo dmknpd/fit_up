@@ -90,7 +90,7 @@ export class PurchaseService {
 
     const itemRef = await this.claimItem(tx, userId, itemType, item.id);
 
-    const { transaction: coinTransaction, balanceAfter } =
+    const { coinTransaction, balanceAfter } =
       await this.coinTransactionService.createPurchase(
         { userId, amount: -item.price },
         tx,

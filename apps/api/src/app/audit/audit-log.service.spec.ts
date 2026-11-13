@@ -18,6 +18,7 @@ describe('AuditLogService', () => {
     userId: 'user-1',
     amount: 50,
     balanceAfter: 150,
+    coinTransactionId: 'ct-1',
   };
 
   const expectedData = {
@@ -27,6 +28,7 @@ describe('AuditLogService', () => {
     entityId: 'user-1',
     before: { balance: 100 },
     after: { balance: 150 },
+    metadata: { coinTransactionId: 'ct-1' },
   };
 
   beforeEach(() => {
@@ -38,7 +40,7 @@ describe('AuditLogService', () => {
   it('records a coin adjustment as the balance delta on the user', async () => {
     prisma.adminAuditLog.create.mockResolvedValue({ id: 'audit-1' } as never);
 
-    await expect(service.coinAdjustment(audit)).resolves.toEqual({
+    await expect(service.logCoinAdjustment(audit)).resolves.toEqual({
       id: 'audit-1',
     });
 
@@ -51,12 +53,84 @@ describe('AuditLogService', () => {
   it('writes through the transaction client when one is given', async () => {
     tx.adminAuditLog.create.mockResolvedValue({ id: 'audit-1' } as never);
 
-    await service.coinAdjustment(audit, tx);
+    await service.logCoinAdjustment(audit, tx);
 
     expect(tx.adminAuditLog.create).toHaveBeenCalledWith({
       data: expectedData,
     });
     expect(prisma.adminAuditLog.create).not.toHaveBeenCalled();
+  });
+
+  describe('entity changes', () => {
+    const base = {
+      adminId: 'admin-1',
+      entityType: AuditEntity.user,
+      entityId: 'user-1',
+    };
+
+    beforeEach(() => {
+      prisma.adminAuditLog.create.mockResolvedValue({ id: 'audit-1' } as never);
+      tx.adminAuditLog.create.mockResolvedValue({ id: 'audit-1' } as never);
+    });
+
+    it('records a creation with the after snapshot only', async () => {
+      await service.logCreate({
+        ...base,
+        after: { username: 'new' },
+        metadata: { source: 'admin-tool' },
+      });
+
+      expect(prisma.adminAuditLog.create).toHaveBeenCalledWith({
+        data: {
+          ...base,
+          action: AuditAction.create,
+          after: { username: 'new' },
+          metadata: { source: 'admin-tool' },
+        },
+      });
+    });
+
+    it('records an update with both snapshots', async () => {
+      await service.logUpdate({
+        ...base,
+        before: { username: 'old' },
+        after: { username: 'new' },
+      });
+
+      expect(prisma.adminAuditLog.create).toHaveBeenCalledWith({
+        data: {
+          ...base,
+          action: AuditAction.update,
+          before: { username: 'old' },
+          after: { username: 'new' },
+        },
+      });
+    });
+
+    it('records a deletion with the before snapshot only', async () => {
+      await service.logDelete({ ...base, before: { username: 'old' } });
+
+      expect(prisma.adminAuditLog.create).toHaveBeenCalledWith({
+        data: {
+          ...base,
+          action: AuditAction.delete,
+          before: { username: 'old' },
+        },
+      });
+    });
+
+    it('writes through the transaction client when one is given', async () => {
+      await service.logDelete({ ...base, before: { username: 'old' } }, tx);
+
+      expect(tx.adminAuditLog.create).toHaveBeenCalledWith({
+        data: {
+          ...base,
+          action: AuditAction.delete,
+          before: { username: 'old' },
+        },
+      });
+      expect(prisma.adminAuditLog.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('findPaginated', () => {

@@ -6,6 +6,9 @@ import type { AuditLogsArgs } from './audit-log.args';
 import type {
   CreateAuditLogEntry,
   CoinAdjustmentAudit,
+  EntityCreateAudit,
+  EntityDeleteAudit,
+  EntityUpdateAudit,
 } from './audit-log.types';
 
 @Injectable()
@@ -18,7 +21,7 @@ export class AuditLogService {
       userId,
       amount,
       balanceAfter,
-      transactionId,
+      coinTransactionId,
     }: CoinAdjustmentAudit,
     tx?: Prisma.TransactionClient,
   ) {
@@ -30,7 +33,66 @@ export class AuditLogService {
         entityId: userId,
         before: { balance: balanceAfter - amount },
         after: { balance: balanceAfter },
-        metadata: { transactionId },
+        metadata: { coinTransactionId },
+      },
+      tx,
+    );
+  }
+
+  logCreate(
+    { adminId, entityType, entityId, after, metadata }: EntityCreateAudit,
+    tx?: Prisma.TransactionClient,
+  ) {
+    return this.create(
+      {
+        adminId,
+        action: AuditAction.create,
+        entityType,
+        entityId,
+        after,
+        metadata,
+      },
+      tx,
+    );
+  }
+
+  logUpdate(
+    {
+      adminId,
+      entityType,
+      entityId,
+      before,
+      after,
+      metadata,
+    }: EntityUpdateAudit,
+    tx?: Prisma.TransactionClient,
+  ) {
+    return this.create(
+      {
+        adminId,
+        action: AuditAction.update,
+        entityType,
+        entityId,
+        before,
+        after,
+        metadata,
+      },
+      tx,
+    );
+  }
+
+  logDelete(
+    { adminId, entityType, entityId, before, metadata }: EntityDeleteAudit,
+    tx?: Prisma.TransactionClient,
+  ) {
+    return this.create(
+      {
+        adminId,
+        action: AuditAction.delete,
+        entityType,
+        entityId,
+        before,
+        metadata,
       },
       tx,
     );

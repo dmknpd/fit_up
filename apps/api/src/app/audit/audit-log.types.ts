@@ -12,6 +12,24 @@ interface AuditLogBase {
   metadata?: Json;
 }
 
+interface CreateEntry extends AuditLogBase {
+  action: typeof AuditAction.create;
+  before?: never;
+  after: Json;
+}
+
+interface UpdateEntry extends AuditLogBase {
+  action: typeof AuditAction.update;
+  before: Json;
+  after: Json;
+}
+
+interface DeleteEntry extends AuditLogBase {
+  action: typeof AuditAction.delete;
+  before: Json;
+  after?: never;
+}
+
 interface CoinAdjustmentEntry extends AuditLogBase {
   action: typeof AuditAction.coin_adjustment;
   entityType: typeof AuditEntity.user;
@@ -20,12 +38,17 @@ interface CoinAdjustmentEntry extends AuditLogBase {
   metadata: Json;
 }
 
-export type CreateAuditLogEntry = CoinAdjustmentEntry;
+export type CreateAuditLogEntry =
+  CreateEntry | UpdateEntry | DeleteEntry | CoinAdjustmentEntry;
+
+export type EntityCreateAudit = Omit<CreateEntry, 'action'>;
+export type EntityUpdateAudit = Omit<UpdateEntry, 'action'>;
+export type EntityDeleteAudit = Omit<DeleteEntry, 'action'>;
 
 export interface CoinAdjustmentAudit {
   adminId: string;
   userId: string;
   amount: number;
   balanceAfter: number;
-  transactionId: string;
+  coinTransactionId: string;
 }

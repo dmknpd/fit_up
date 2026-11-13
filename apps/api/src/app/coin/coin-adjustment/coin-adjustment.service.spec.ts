@@ -58,7 +58,7 @@ describe('CoinAdjustmentService', () => {
 
   it('applies the adjustment inside a transaction and notifies the user afterwards', async () => {
     coinTransactionService.createAdjustment.mockResolvedValue({
-      transaction: adjustmentRow,
+      coinTransaction: adjustmentRow,
       balanceAfter: 150,
     });
 
@@ -83,7 +83,7 @@ describe('CoinAdjustmentService', () => {
 
   it('audits the new balance inside the same transaction', async () => {
     coinTransactionService.createAdjustment.mockResolvedValue({
-      transaction: adjustmentRow,
+      coinTransaction: adjustmentRow,
       balanceAfter: 150,
     });
 
@@ -95,7 +95,7 @@ describe('CoinAdjustmentService', () => {
         userId: 'u-1',
         amount: 50,
         balanceAfter: 150,
-        metadata: { coinTransactionId: 'ct-1' },
+        coinTransactionId: 'ct-1',
       },
       tx,
     );

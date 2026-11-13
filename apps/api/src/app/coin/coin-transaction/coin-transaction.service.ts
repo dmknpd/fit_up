@@ -115,7 +115,7 @@ export class CoinTransactionService {
     );
 
     return {
-      transaction: coinTransaction,
+      coinTransaction,
       balanceAfter: updatedProfile.balance,
     };
   }

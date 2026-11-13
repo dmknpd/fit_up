@@ -184,7 +184,7 @@ describe('CoinTransactionService', () => {
           { userId: 'u-1', amount: 100, paymentId: 'p-1' },
           tx,
         ),
-      ).resolves.toEqual({ transaction: transactionRow, balanceAfter: 0 });
+      ).resolves.toEqual({ coinTransaction: transactionRow, balanceAfter: 0 });
 
       expect(tx.coinTransaction.create).toHaveBeenCalledWith({
         data: {
@@ -260,7 +260,7 @@ describe('CoinTransactionService', () => {
           { userId: 'u-1', amount: 27, expeditionId: 'e-1' },
           tx,
         ),
-      ).resolves.toEqual({ transaction: rewardRow, balanceAfter: 0 });
+      ).resolves.toEqual({ coinTransaction: rewardRow, balanceAfter: 0 });
 
       expect(tx.coinTransaction.create).toHaveBeenCalledWith({
         data: {
@@ -319,7 +319,7 @@ describe('CoinTransactionService', () => {
           { userId: 'u-1', amount: -100, paymentId: 'p-1' },
           tx,
         ),
-      ).resolves.toEqual({ transaction: refundRow, balanceAfter: 0 });
+      ).resolves.toEqual({ coinTransaction: refundRow, balanceAfter: 0 });
 
       expect(tx.coinTransaction.create).toHaveBeenCalledWith({
         data: {
@@ -366,7 +366,7 @@ describe('CoinTransactionService', () => {
 
       await expect(
         service.createPurchase({ userId: 'u-1', amount: -150 }, tx),
-      ).resolves.toEqual({ transaction: purchaseRow, balanceAfter: 0 });
+      ).resolves.toEqual({ coinTransaction: purchaseRow, balanceAfter: 0 });
 
       expect(tx.coinTransaction.create).toHaveBeenCalledWith({
         data: {
@@ -445,7 +445,7 @@ describe('CoinTransactionService', () => {
             tx,
           ),
         ).resolves.toEqual({
-          transaction: { ...adjustmentRow, amount },
+          coinTransaction: { ...adjustmentRow, amount },
           balanceAfter: 100 + amount,
         });
 

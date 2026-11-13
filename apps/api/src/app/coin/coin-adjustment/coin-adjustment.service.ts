@@ -16,7 +16,7 @@ export class CoinAdjustmentService {
 
   async adjust(adminId: string, input: CreateAdjustmentInput) {
     const adjustment = await this.prisma.$transaction(async (tx) => {
-      const { transaction, balanceAfter } =
+      const { coinTransaction, balanceAfter } =
         await this.coinTransactionService.createAdjustment(input, tx);
 
       await this.auditLogService.logCoinAdjustment(
@@ -25,12 +25,12 @@ export class CoinAdjustmentService {
           userId: input.userId,
           amount: input.amount,
           balanceAfter,
-          transactionId: transaction.id,
+          coinTransactionId: coinTransaction.id,
         },
         tx,
       );
 
-      return transaction;
+      return coinTransaction;
     });
 
     // Enqueued only after the commit: a rollback must not notify about coins that never arrived.
