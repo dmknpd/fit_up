@@ -35,6 +35,8 @@ model UserProfile {
   wheelTickets     WheelTicket[]
   wheelSpins       WheelSpin[]
 
+  adminAuditLogs AdminAuditLog[]
+
   @@map("user_profiles")
 }
 

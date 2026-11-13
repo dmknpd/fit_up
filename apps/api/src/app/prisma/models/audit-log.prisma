@@ -1,0 +1,42 @@
+enum AuditAction {
+  coin_adjustment
+  // create
+  // update
+  // delete
+}
+
+enum AuditEntity {
+  user
+  // exercise
+  // exercise_type
+  // muscle_group
+  // equipment
+  // quest
+  // quest_slot
+  // campaign_location
+  // workout_plan
+  // xp_level
+  // wheel_segment
+  // coin_pack
+  // cat
+  // accessory
+}
+
+model AdminAuditLog {
+  id         String      @id @default(uuid()) @db.Uuid
+  adminId    String      @map("admin_id") @db.Uuid
+  action     AuditAction
+  entityType AuditEntity @map("entity_type")
+  entityId   String      @map("entity_id")
+  before     Json?       @db.JsonB
+  after      Json?       @db.JsonB
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  admin UserProfile @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId, createdAt(sort: Desc)])
+  @@index([adminId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("admin_audit_logs")
+}
