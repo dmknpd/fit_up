@@ -1,5 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { CurrentUser } from '../../auth/current-user.decorator';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
@@ -19,19 +20,25 @@ export class CoinPackResolver {
 
   @Mutation(() => CoinPack)
   @UseGuards(GqlAdminGuard)
-  createCoinPack(@Args('input') input: CreateCoinPackInput) {
-    return this.coinPackService.create(input);
+  createCoinPack(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: CreateCoinPackInput,
+  ) {
+    return this.coinPackService.create(adminId, input);
   }
 
   @Mutation(() => CoinPack)
   @UseGuards(GqlAdminGuard)
-  deleteCoinPack(@Args('id') id: string) {
-    return this.coinPackService.delete(id);
+  deleteCoinPack(@CurrentUser('id') adminId: string, @Args('id') id: string) {
+    return this.coinPackService.delete(adminId, id);
   }
 
   @Mutation(() => CoinPack)
   @UseGuards(GqlAdminGuard)
-  updateCoinPack(@Args('input') input: UpdateCoinPackInput) {
-    return this.coinPackService.update(input);
+  updateCoinPack(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: UpdateCoinPackInput,
+  ) {
+    return this.coinPackService.update(adminId, input);
   }
 }
