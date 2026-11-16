@@ -2,6 +2,7 @@ import { UseGuards } from '@nestjs/common';
 import { Args, ID, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
+import { CurrentUser } from '../../auth/current-user.decorator';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
 import { Location } from './location.model';
 import { LocationService } from './location.service';
@@ -23,19 +24,25 @@ export class LocationResolver {
 
   @Mutation(() => Location)
   @UseGuards(GqlAdminGuard)
-  createLocation(@Args('input') input: CreateLocationInput) {
-    return this.locationService.create(input);
+  createLocation(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: CreateLocationInput,
+  ) {
+    return this.locationService.create(input, adminId);
   }
 
   @Mutation(() => Location)
   @UseGuards(GqlAdminGuard)
-  updateLocation(@Args('input') input: UpdateLocationInput) {
-    return this.locationService.update(input);
+  updateLocation(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: UpdateLocationInput,
+  ) {
+    return this.locationService.update(input, adminId);
   }
 
   @Mutation(() => Location)
   @UseGuards(GqlAdminGuard)
-  deleteLocation(@Args('id') id: string) {
-    return this.locationService.delete(id);
+  deleteLocation(@CurrentUser('id') adminId: string, @Args('id') id: string) {
+    return this.locationService.delete(id, adminId);
   }
 }

@@ -14,7 +14,7 @@ enum AuditEntity {
   workout_plan
   quest
   // quest_slot
-  // campaign_location
+  location
   // xp_level
   wheel_segment
   coin_pack

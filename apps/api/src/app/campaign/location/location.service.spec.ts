@@ -2,11 +2,14 @@ import { NotFoundException } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import { AuditLogService } from '../../audit/audit-log.service';
 import { mockCacheService } from '../../cache/cache.testing';
 import {
   registerCacheService,
   resetCacheService,
 } from '../../cache/cache.registry';
+import type { Prisma } from '../../prisma/generated/client';
+import { AuditEntity } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
 import { LocationService } from './location.service';
@@ -15,7 +18,11 @@ describe('LocationService', () => {
   let service: LocationService;
 
   const prisma = mockDeep<PrismaService>();
+  const tx = mockDeep<Prisma.TransactionClient>();
+  const auditLogService = mockDeep<AuditLogService>();
   const cache = mockCacheService();
+
+  const adminId = 'admin-1';
 
   const locationRow = {
     id: 'l-1',
@@ -34,8 +41,15 @@ describe('LocationService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
+    mockReset(tx);
+    mockReset(auditLogService);
     registerCacheService(cache);
-    service = new LocationService(prisma);
+
+    prisma.$transaction.mockImplementation((fn) =>
+      (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
+    );
+
+    service = new LocationService(prisma, auditLogService);
   });
 
   afterEach(() => {
@@ -56,13 +70,38 @@ describe('LocationService', () => {
     };
 
     it('creates a location', async () => {
-      prisma.location.create.mockResolvedValue(locationRow);
+      tx.location.create.mockResolvedValue(locationRow);
 
-      await expect(service.create(input)).resolves.toEqual(locationRow);
+      await expect(service.create(input, adminId)).resolves.toEqual(
+        locationRow,
+      );
 
-      expect(prisma.location.create).toHaveBeenCalledWith({
-        data: input,
-      });
+      expect(tx.location.create).toHaveBeenCalledWith({ data: input });
+    });
+
+    it('audits the created location in the same transaction', async () => {
+      tx.location.create.mockResolvedValue(locationRow);
+
+      await service.create(input, adminId);
+
+      expect(auditLogService.logCreate).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.location,
+          entityId: 'l-1',
+          after: locationRow,
+        },
+        tx,
+      );
+    });
+
+    it('propagates database errors without auditing', async () => {
+      const dbError = new Error('database is down');
+      tx.location.create.mockRejectedValue(dbError);
+
+      await expect(service.create(input, adminId)).rejects.toBe(dbError);
+
+      expect(auditLogService.logCreate).not.toHaveBeenCalled();
     });
   });
 
@@ -123,22 +162,23 @@ describe('LocationService', () => {
     it('throws NotFoundException when the location does not exist', async () => {
       prisma.location.findUnique.mockResolvedValue(null);
 
-      await expect(service.update(input)).rejects.toBeInstanceOf(
+      await expect(service.update(input, adminId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
-      expect(prisma.location.update).not.toHaveBeenCalled();
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(auditLogService.logUpdate).not.toHaveBeenCalled();
     });
 
     it('updates the location', async () => {
       prisma.location.findUnique.mockResolvedValue(locationRow);
-      prisma.location.update.mockResolvedValue({ ...locationRow, ...input });
+      tx.location.update.mockResolvedValue({ ...locationRow, ...input });
 
-      await expect(service.update(input)).resolves.toEqual({
+      await expect(service.update(input, adminId)).resolves.toEqual({
         ...locationRow,
         ...input,
       });
 
-      expect(prisma.location.update).toHaveBeenCalledWith({
+      expect(tx.location.update).toHaveBeenCalledWith({
         where: { id: 'l-1', deletedAt: null },
         data: {
           name: 'Sunny Meadow',
@@ -152,23 +192,72 @@ describe('LocationService', () => {
         },
       });
     });
+
+    it('audits the before and after snapshots in the same transaction', async () => {
+      const updatedRow = { ...locationRow, name: 'Sunny Meadow' };
+      prisma.location.findUnique.mockResolvedValue(locationRow);
+      tx.location.update.mockResolvedValue(updatedRow);
+
+      await service.update(input, adminId);
+
+      expect(auditLogService.logUpdate).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.location,
+          entityId: 'l-1',
+          before: locationRow,
+          after: updatedRow,
+        },
+        tx,
+      );
+    });
   });
 
   describe('delete', () => {
     it('soft-deletes the location by setting deletedAt', async () => {
       const deletedAt = new Date('2026-01-15T10:00:00Z');
       vi.useFakeTimers({ now: deletedAt });
-      prisma.location.update.mockResolvedValue({ ...locationRow, deletedAt });
+      prisma.location.findUnique.mockResolvedValue(locationRow);
+      tx.location.update.mockResolvedValue({ ...locationRow, deletedAt });
 
-      await expect(service.delete('l-1')).resolves.toEqual({
+      await expect(service.delete('l-1', adminId)).resolves.toEqual({
         ...locationRow,
         deletedAt,
       });
 
-      expect(prisma.location.update).toHaveBeenCalledWith({
+      expect(tx.location.update).toHaveBeenCalledWith({
         where: { id: 'l-1' },
         data: { deletedAt },
       });
+    });
+
+    it('audits the deleted snapshot in the same transaction', async () => {
+      prisma.location.findUnique.mockResolvedValue(locationRow);
+      tx.location.update.mockResolvedValue({
+        ...locationRow,
+        deletedAt: new Date('2026-01-15T10:00:00Z'),
+      });
+
+      await service.delete('l-1', adminId);
+
+      expect(auditLogService.logDelete).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.location,
+          entityId: 'l-1',
+          before: locationRow,
+        },
+        tx,
+      );
+    });
+
+    it('throws NotFoundException when the location does not exist', async () => {
+      prisma.location.findUnique.mockResolvedValue(null);
+
+      await expect(service.delete('l-1', adminId)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+      expect(auditLogService.logDelete).not.toHaveBeenCalled();
     });
   });
 });
