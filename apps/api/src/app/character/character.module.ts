@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from '../audit/audit.module';
 import { XpModule } from '../xp/xp.module';
 import { AccessoryResolver } from './accessory/accessory.resolver';
 import { AccessoryService } from './accessory/accessory.service';
@@ -10,7 +11,7 @@ import { CharacterResolver } from './character.resolver';
 import { CharacterService } from './character.service';
 
 @Module({
-  imports: [XpModule],
+  imports: [AuditModule, XpModule],
   providers: [
     CharacterResolver,
     CharacterService,

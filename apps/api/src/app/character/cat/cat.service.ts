@@ -4,10 +4,12 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
+import { AuditLogService } from '../../audit/audit-log.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { StorageQueueService } from '../../queue/storage/storage-queue.service';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { Prisma } from '../../prisma/generated/client';
+import { AuditEntity } from '../../prisma/generated/enums';
 import { CacheTtl } from '../../cache/cache.constants';
 import { Cacheable, CacheEvict } from '../../cache/cache.decorators';
 import { createCacheGeneration } from '../../cache/cache.generation';
@@ -25,11 +27,26 @@ export class CatService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storageQueue: StorageQueueService,
+    private readonly auditLogService: AuditLogService,
   ) {}
 
   @CacheEvict(CatCacheKeys.pageGeneration)
-  async create(input: CreateCatInput) {
-    return this.prisma.cat.create({ data: input });
+  async create(adminId: string, input: CreateCatInput) {
+    return this.prisma.$transaction(async (tx) => {
+      const cat = await tx.cat.create({ data: input });
+
+      await this.auditLogService.logCreate(
+        {
+          adminId,
+          entityType: AuditEntity.cat,
+          entityId: cat.id,
+          after: cat,
+        },
+        tx,
+      );
+
+      return cat;
+    });
   }
 
   @Cacheable(CatCacheKeys.page, CacheTtl.OneMinute)
@@ -111,13 +128,28 @@ export class CatService {
   }
 
   @CacheEvict(CatCacheKeys.pageGeneration)
-  async update(input: UpdateCatInput) {
+  async update(adminId: string, input: UpdateCatInput) {
     const { id, ...data } = input;
     const previousCat = await this.findByIdOrThrow(id);
 
-    const cat = await this.prisma.cat.update({
-      where: { id, deletedAt: null },
-      data,
+    const cat = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.cat.update({
+        where: { id, deletedAt: null },
+        data,
+      });
+
+      await this.auditLogService.logUpdate(
+        {
+          adminId,
+          entityType: AuditEntity.cat,
+          entityId: updated.id,
+          before: previousCat,
+          after: updated,
+        },
+        tx,
+      );
+
+      return updated;
     });
 
     // Best-effort: drop the previous image once it's been replaced.
@@ -129,25 +161,32 @@ export class CatService {
   }
 
   @CacheEvict(CatCacheKeys.pageGeneration)
-  async delete(id: string) {
-    const cat = await this.prisma.cat.findUnique({
-      where: { id, deletedAt: null },
-      select: { isDefault: true },
-    });
+  async delete(adminId: string, id: string) {
+    const previousCat = await this.findByIdOrThrow(id);
 
-    if (!cat) {
-      throw new NotFoundException(`Cat with id "${id}" not found`);
-    }
-
-    if (cat.isDefault) {
+    if (previousCat.isDefault) {
       throw new ConflictException(
         'Cannot delete the default cat, assign another default first',
       );
     }
 
-    return this.prisma.cat.update({
-      where: { id },
-      data: { deletedAt: new Date() },
+    return this.prisma.$transaction(async (tx) => {
+      const cat = await tx.cat.update({
+        where: { id },
+        data: { deletedAt: new Date() },
+      });
+
+      await this.auditLogService.logDelete(
+        {
+          adminId,
+          entityType: AuditEntity.cat,
+          entityId: id,
+          before: previousCat,
+        },
+        tx,
+      );
+
+      return cat;
     });
   }
 }

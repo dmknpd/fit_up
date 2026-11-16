@@ -18,8 +18,8 @@ enum AuditEntity {
   // xp_level
   // wheel_segment
   coin_pack
-  // cat
-  // accessory
+  cat
+  accessory
 }
 
 model AdminAuditLog {
