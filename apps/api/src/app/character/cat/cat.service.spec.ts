@@ -70,7 +70,7 @@ describe('CatService', () => {
     it('creates a cat with the given input', async () => {
       tx.cat.create.mockResolvedValue(catRow);
 
-      await expect(service.create(adminId, input)).resolves.toEqual(catRow);
+      await expect(service.create(input, adminId)).resolves.toEqual(catRow);
 
       expect(tx.cat.create).toHaveBeenCalledWith({ data: input });
     });
@@ -78,7 +78,7 @@ describe('CatService', () => {
     it('audits the created cat in the same transaction', async () => {
       tx.cat.create.mockResolvedValue(catRow);
 
-      await service.create(adminId, input);
+      await service.create(input, adminId);
 
       expect(auditLogService.logCreate).toHaveBeenCalledWith(
         {
@@ -95,7 +95,7 @@ describe('CatService', () => {
       const dbError = new Error('database is down');
       tx.cat.create.mockRejectedValue(dbError);
 
-      await expect(service.create(adminId, input)).rejects.toBe(dbError);
+      await expect(service.create(input, adminId)).rejects.toBe(dbError);
 
       expect(auditLogService.logCreate).not.toHaveBeenCalled();
     });
@@ -251,7 +251,7 @@ describe('CatService', () => {
     it('throws NotFoundException when the cat does not exist', async () => {
       prisma.cat.findUnique.mockResolvedValue(null);
 
-      await expect(service.update(adminId, input)).rejects.toBeInstanceOf(
+      await expect(service.update(input, adminId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
       expect(prisma.$transaction).not.toHaveBeenCalled();
@@ -262,7 +262,7 @@ describe('CatService', () => {
       prisma.cat.findUnique.mockResolvedValue(catRow);
       tx.cat.update.mockResolvedValue(catRow);
 
-      await expect(service.update(adminId, input)).resolves.toEqual(catRow);
+      await expect(service.update(input, adminId)).resolves.toEqual(catRow);
 
       expect(tx.cat.update).toHaveBeenCalledWith({
         where: { id: 'c-1', deletedAt: null },
@@ -276,7 +276,7 @@ describe('CatService', () => {
       prisma.cat.findUnique.mockResolvedValue(catRow);
       tx.cat.update.mockResolvedValue(updatedRow);
 
-      await service.update(adminId, { ...input, name: 'theodora' });
+      await service.update({ ...input, name: 'theodora' }, adminId);
 
       expect(auditLogService.logUpdate).toHaveBeenCalledWith(
         {
@@ -300,7 +300,7 @@ describe('CatService', () => {
         imgPath: 'cats/new.png',
       });
 
-      await service.update(adminId, { ...input, imgPath: 'cats/new.png' });
+      await service.update({ ...input, imgPath: 'cats/new.png' }, adminId);
 
       expect(storageQueue.delete).toHaveBeenCalledWith('cats/old.png');
     });
@@ -315,7 +315,7 @@ describe('CatService', () => {
         imgPath: 'cats/same.png',
       });
 
-      await service.update(adminId, { ...input, imgPath: 'cats/same.png' });
+      await service.update({ ...input, imgPath: 'cats/same.png' }, adminId);
 
       expect(storageQueue.delete).not.toHaveBeenCalled();
     });
@@ -328,7 +328,7 @@ describe('CatService', () => {
       prisma.cat.findUnique.mockResolvedValue(catRow);
       tx.cat.update.mockResolvedValue({ ...catRow, deletedAt });
 
-      await expect(service.delete(adminId, 'c-1')).resolves.toEqual({
+      await expect(service.delete('c-1', adminId)).resolves.toEqual({
         ...catRow,
         deletedAt,
       });
@@ -347,7 +347,7 @@ describe('CatService', () => {
         deletedAt: new Date('2026-01-15T10:00:00Z'),
       });
 
-      await service.delete(adminId, 'c-1');
+      await service.delete('c-1', adminId);
 
       expect(auditLogService.logDelete).toHaveBeenCalledWith(
         {
@@ -363,7 +363,7 @@ describe('CatService', () => {
     it('throws ConflictException when the cat is the default one', async () => {
       prisma.cat.findUnique.mockResolvedValue({ ...catRow, isDefault: true });
 
-      await expect(service.delete(adminId, 'c-1')).rejects.toBeInstanceOf(
+      await expect(service.delete('c-1', adminId)).rejects.toBeInstanceOf(
         ConflictException,
       );
       expect(prisma.$transaction).not.toHaveBeenCalled();
@@ -373,7 +373,7 @@ describe('CatService', () => {
     it('throws NotFoundException when the cat does not exist', async () => {
       prisma.cat.findUnique.mockResolvedValue(null);
 
-      await expect(service.delete(adminId, 'c-1')).rejects.toBeInstanceOf(
+      await expect(service.delete('c-1', adminId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
       expect(prisma.$transaction).not.toHaveBeenCalled();

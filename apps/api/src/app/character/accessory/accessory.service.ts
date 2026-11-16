@@ -26,7 +26,7 @@ export class AccessoryService {
   ) {}
 
   @CacheEvict(AccessoryCacheKeys.pageGeneration)
-  async create(adminId: string, input: CreateAccessoryInput) {
+  async create(input: CreateAccessoryInput, adminId: string) {
     return this.prisma.$transaction(async (tx) => {
       const accessory = await tx.accessory.create({ data: input });
 
@@ -93,7 +93,7 @@ export class AccessoryService {
   }
 
   @CacheEvict(AccessoryCacheKeys.pageGeneration)
-  async update(adminId: string, input: UpdateAccessoryInput) {
+  async update(input: UpdateAccessoryInput, adminId: string) {
     const { id, ...data } = input;
     const previousAccessory = await this.findByIdOrThrow(id);
 
@@ -126,7 +126,7 @@ export class AccessoryService {
   }
 
   @CacheEvict(AccessoryCacheKeys.pageGeneration)
-  async delete(adminId: string, id: string) {
+  async delete(id: string, adminId: string) {
     const previousAccessory = await this.findByIdOrThrow(id);
 
     return this.prisma.$transaction(async (tx) => {

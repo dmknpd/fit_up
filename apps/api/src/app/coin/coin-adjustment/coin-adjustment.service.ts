@@ -14,7 +14,7 @@ export class CoinAdjustmentService {
     private readonly notificationQueue: NotificationQueueService,
   ) {}
 
-  async adjust(adminId: string, input: CreateAdjustmentInput) {
+  async adjust(input: CreateAdjustmentInput, adminId: string) {
     const adjustment = await this.prisma.$transaction(async (tx) => {
       const { coinTransaction, balanceAfter } =
         await this.coinTransactionService.createAdjustment(input, tx);

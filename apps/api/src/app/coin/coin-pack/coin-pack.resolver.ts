@@ -24,13 +24,13 @@ export class CoinPackResolver {
     @CurrentUser('id') adminId: string,
     @Args('input') input: CreateCoinPackInput,
   ) {
-    return this.coinPackService.create(adminId, input);
+    return this.coinPackService.create(input, adminId);
   }
 
   @Mutation(() => CoinPack)
   @UseGuards(GqlAdminGuard)
   deleteCoinPack(@CurrentUser('id') adminId: string, @Args('id') id: string) {
-    return this.coinPackService.delete(adminId, id);
+    return this.coinPackService.delete(id, adminId);
   }
 
   @Mutation(() => CoinPack)
@@ -39,6 +39,6 @@ export class CoinPackResolver {
     @CurrentUser('id') adminId: string,
     @Args('input') input: UpdateCoinPackInput,
   ) {
-    return this.coinPackService.update(adminId, input);
+    return this.coinPackService.update(input, adminId);
   }
 }

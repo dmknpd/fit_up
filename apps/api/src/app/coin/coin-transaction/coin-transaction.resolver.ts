@@ -43,6 +43,6 @@ export class CoinTransactionResolver {
     @CurrentUser('id') adminId: string,
     @Args('input') input: AdjustUserCoinsInput,
   ) {
-    return this.coinAdjustmentService.adjust(adminId, input);
+    return this.coinAdjustmentService.adjust(input, adminId);
   }
 }

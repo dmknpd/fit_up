@@ -62,7 +62,7 @@ describe('CoinAdjustmentService', () => {
       balanceAfter: 150,
     });
 
-    await expect(service.adjust(adminId, input)).resolves.toEqual(
+    await expect(service.adjust(input, adminId)).resolves.toEqual(
       adjustmentRow,
     );
 
@@ -87,7 +87,7 @@ describe('CoinAdjustmentService', () => {
       balanceAfter: 150,
     });
 
-    await service.adjust(adminId, input);
+    await service.adjust(input, adminId);
 
     expect(auditLogService.logCoinAdjustment).toHaveBeenCalledWith(
       {
@@ -106,7 +106,7 @@ describe('CoinAdjustmentService', () => {
       new BadRequestException('Insufficient balance'),
     );
 
-    await expect(service.adjust(adminId, input)).rejects.toBeInstanceOf(
+    await expect(service.adjust(input, adminId)).rejects.toBeInstanceOf(
       BadRequestException,
     );
 

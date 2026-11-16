@@ -69,7 +69,7 @@ describe('CoinPackService', () => {
     it('creates the coin pack', async () => {
       tx.coinPack.create.mockResolvedValue(coinPackRow);
 
-      await expect(service.create(adminId, input)).resolves.toEqual(
+      await expect(service.create(input, adminId)).resolves.toEqual(
         coinPackRow,
       );
 
@@ -79,7 +79,7 @@ describe('CoinPackService', () => {
     it('audits the created coin pack in the same transaction', async () => {
       tx.coinPack.create.mockResolvedValue(coinPackRow);
 
-      await service.create(adminId, input);
+      await service.create(input, adminId);
 
       expect(auditLogService.logCreate).toHaveBeenCalledWith(
         {
@@ -96,7 +96,7 @@ describe('CoinPackService', () => {
       const dbError = new Error('database is down');
       tx.coinPack.create.mockRejectedValue(dbError);
 
-      await expect(service.create(adminId, input)).rejects.toBe(dbError);
+      await expect(service.create(input, adminId)).rejects.toBe(dbError);
 
       expect(auditLogService.logCreate).not.toHaveBeenCalled();
     });
@@ -180,7 +180,7 @@ describe('CoinPackService', () => {
     it('throws NotFoundException when the coin pack does not exist', async () => {
       prisma.coinPack.findUnique.mockResolvedValue(null);
 
-      await expect(service.update(adminId, input)).rejects.toBeInstanceOf(
+      await expect(service.update(input, adminId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
       expect(prisma.$transaction).not.toHaveBeenCalled();
@@ -191,7 +191,7 @@ describe('CoinPackService', () => {
       prisma.coinPack.findUnique.mockResolvedValue(coinPackRow);
       tx.coinPack.update.mockResolvedValue(coinPackRow);
 
-      await expect(service.update(adminId, input)).resolves.toEqual(
+      await expect(service.update(input, adminId)).resolves.toEqual(
         coinPackRow,
       );
 
@@ -207,7 +207,7 @@ describe('CoinPackService', () => {
       prisma.coinPack.findUnique.mockResolvedValue(coinPackRow);
       tx.coinPack.update.mockResolvedValue(updatedRow);
 
-      await service.update(adminId, { ...input, name: 'big pack' });
+      await service.update({ ...input, name: 'big pack' }, adminId);
 
       expect(auditLogService.logUpdate).toHaveBeenCalledWith(
         {
@@ -231,10 +231,13 @@ describe('CoinPackService', () => {
         imgPath: 'coin-packs/new.png',
       });
 
-      await service.update(adminId, {
-        ...input,
-        imgPath: 'coin-packs/new.png',
-      });
+      await service.update(
+        {
+          ...input,
+          imgPath: 'coin-packs/new.png',
+        },
+        adminId,
+      );
 
       expect(storageQueue.delete).toHaveBeenCalledWith('coin-packs/old.png');
     });
@@ -249,10 +252,13 @@ describe('CoinPackService', () => {
         imgPath: 'coin-packs/same.png',
       });
 
-      await service.update(adminId, {
-        ...input,
-        imgPath: 'coin-packs/same.png',
-      });
+      await service.update(
+        {
+          ...input,
+          imgPath: 'coin-packs/same.png',
+        },
+        adminId,
+      );
 
       expect(storageQueue.delete).not.toHaveBeenCalled();
     });
@@ -265,7 +271,7 @@ describe('CoinPackService', () => {
       prisma.coinPack.findUnique.mockResolvedValue(coinPackRow);
       tx.coinPack.update.mockResolvedValue({ ...coinPackRow, deletedAt });
 
-      await expect(service.delete(adminId, 'cp-1')).resolves.toEqual({
+      await expect(service.delete('cp-1', adminId)).resolves.toEqual({
         ...coinPackRow,
         deletedAt,
       });
@@ -284,7 +290,7 @@ describe('CoinPackService', () => {
         deletedAt: new Date('2026-01-15T10:00:00Z'),
       });
 
-      await service.delete(adminId, 'cp-1');
+      await service.delete('cp-1', adminId);
 
       expect(auditLogService.logDelete).toHaveBeenCalledWith(
         {
@@ -300,7 +306,7 @@ describe('CoinPackService', () => {
     it('throws NotFoundException when the coin pack does not exist', async () => {
       prisma.coinPack.findUnique.mockResolvedValue(null);
 
-      await expect(service.delete(adminId, 'cp-1')).rejects.toBeInstanceOf(
+      await expect(service.delete('cp-1', adminId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
       expect(auditLogService.logDelete).not.toHaveBeenCalled();

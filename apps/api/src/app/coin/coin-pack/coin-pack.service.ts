@@ -26,7 +26,7 @@ export class CoinPackService {
   ) {}
 
   @CacheEvict(CoinPackCacheKeys.pageGeneration)
-  async create(adminId: string, input: CreateCoinPackInput) {
+  async create(input: CreateCoinPackInput, adminId: string) {
     return this.prisma.$transaction(async (tx) => {
       const coinPack = await tx.coinPack.create({ data: input });
 
@@ -91,7 +91,7 @@ export class CoinPackService {
   }
 
   @CacheEvict(CoinPackCacheKeys.pageGeneration)
-  async update(adminId: string, input: UpdateCoinPackInput) {
+  async update(input: UpdateCoinPackInput, adminId: string) {
     const { id, ...data } = input;
     const previousCoinPack = await this.findByIdOrThrow(id);
 
@@ -124,7 +124,7 @@ export class CoinPackService {
   }
 
   @CacheEvict(CoinPackCacheKeys.pageGeneration)
-  async delete(adminId: string, id: string) {
+  async delete(id: string, adminId: string) {
     const previousCoinPack = await this.findByIdOrThrow(id);
 
     return this.prisma.$transaction(async (tx) => {

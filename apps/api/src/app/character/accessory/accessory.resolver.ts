@@ -34,13 +34,13 @@ export class AccessoryResolver {
     @CurrentUser('id') adminId: string,
     @Args('input') input: CreateAccessoryInput,
   ) {
-    return this.accessoryService.create(adminId, input);
+    return this.accessoryService.create(input, adminId);
   }
 
   @Mutation(() => Accessory)
   @UseGuards(GqlAdminGuard)
   deleteAccessory(@CurrentUser('id') adminId: string, @Args('id') id: string) {
-    return this.accessoryService.delete(adminId, id);
+    return this.accessoryService.delete(id, adminId);
   }
 
   @Mutation(() => Accessory)
@@ -49,7 +49,7 @@ export class AccessoryResolver {
     @CurrentUser('id') adminId: string,
     @Args('input') input: UpdateAccessoryInput,
   ) {
-    return this.accessoryService.update(adminId, input);
+    return this.accessoryService.update(input, adminId);
   }
 
   // Resolve Fields

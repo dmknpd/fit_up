@@ -31,7 +31,7 @@ export class CatService {
   ) {}
 
   @CacheEvict(CatCacheKeys.pageGeneration)
-  async create(adminId: string, input: CreateCatInput) {
+  async create(input: CreateCatInput, adminId: string) {
     return this.prisma.$transaction(async (tx) => {
       const cat = await tx.cat.create({ data: input });
 
@@ -128,7 +128,7 @@ export class CatService {
   }
 
   @CacheEvict(CatCacheKeys.pageGeneration)
-  async update(adminId: string, input: UpdateCatInput) {
+  async update(input: UpdateCatInput, adminId: string) {
     const { id, ...data } = input;
     const previousCat = await this.findByIdOrThrow(id);
 
@@ -161,7 +161,7 @@ export class CatService {
   }
 
   @CacheEvict(CatCacheKeys.pageGeneration)
-  async delete(adminId: string, id: string) {
+  async delete(id: string, adminId: string) {
     const previousCat = await this.findByIdOrThrow(id);
 
     if (previousCat.isDefault) {

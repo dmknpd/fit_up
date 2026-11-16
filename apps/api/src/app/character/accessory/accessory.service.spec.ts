@@ -65,7 +65,7 @@ describe('AccessoryService', () => {
     it('creates an accessory with the given input', async () => {
       tx.accessory.create.mockResolvedValue(accessoryRow);
 
-      await expect(service.create(adminId, input)).resolves.toEqual(
+      await expect(service.create(input, adminId)).resolves.toEqual(
         accessoryRow,
       );
 
@@ -75,7 +75,7 @@ describe('AccessoryService', () => {
     it('audits the created accessory in the same transaction', async () => {
       tx.accessory.create.mockResolvedValue(accessoryRow);
 
-      await service.create(adminId, input);
+      await service.create(input, adminId);
 
       expect(auditLogService.logCreate).toHaveBeenCalledWith(
         {
@@ -92,7 +92,7 @@ describe('AccessoryService', () => {
       const dbError = new Error('database is down');
       tx.accessory.create.mockRejectedValue(dbError);
 
-      await expect(service.create(adminId, input)).rejects.toBe(dbError);
+      await expect(service.create(input, adminId)).rejects.toBe(dbError);
 
       expect(auditLogService.logCreate).not.toHaveBeenCalled();
     });
@@ -188,7 +188,7 @@ describe('AccessoryService', () => {
     it('throws NotFoundException when the accessory does not exist', async () => {
       prisma.accessory.findUnique.mockResolvedValue(null);
 
-      await expect(service.update(adminId, input)).rejects.toBeInstanceOf(
+      await expect(service.update(input, adminId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
       expect(prisma.$transaction).not.toHaveBeenCalled();
@@ -199,7 +199,7 @@ describe('AccessoryService', () => {
       prisma.accessory.findUnique.mockResolvedValue(accessoryRow);
       tx.accessory.update.mockResolvedValue(accessoryRow);
 
-      await expect(service.update(adminId, input)).resolves.toEqual(
+      await expect(service.update(input, adminId)).resolves.toEqual(
         accessoryRow,
       );
 
@@ -219,7 +219,7 @@ describe('AccessoryService', () => {
       prisma.accessory.findUnique.mockResolvedValue(accessoryRow);
       tx.accessory.update.mockResolvedValue(updatedRow);
 
-      await service.update(adminId, { ...input, name: 'blue band' });
+      await service.update({ ...input, name: 'blue band' }, adminId);
 
       expect(auditLogService.logUpdate).toHaveBeenCalledWith(
         {
@@ -243,10 +243,13 @@ describe('AccessoryService', () => {
         imgPath: 'accessories/new.png',
       });
 
-      await service.update(adminId, {
-        ...input,
-        imgPath: 'accessories/new.png',
-      });
+      await service.update(
+        {
+          ...input,
+          imgPath: 'accessories/new.png',
+        },
+        adminId,
+      );
 
       expect(storageQueue.delete).toHaveBeenCalledWith('accessories/old.png');
     });
@@ -261,10 +264,13 @@ describe('AccessoryService', () => {
         imgPath: 'accessories/same.png',
       });
 
-      await service.update(adminId, {
-        ...input,
-        imgPath: 'accessories/same.png',
-      });
+      await service.update(
+        {
+          ...input,
+          imgPath: 'accessories/same.png',
+        },
+        adminId,
+      );
 
       expect(storageQueue.delete).not.toHaveBeenCalled();
     });
@@ -280,7 +286,7 @@ describe('AccessoryService', () => {
         deletedAt,
       });
 
-      await expect(service.delete(adminId, 'a-1')).resolves.toEqual({
+      await expect(service.delete('a-1', adminId)).resolves.toEqual({
         ...accessoryRow,
         deletedAt,
       });
@@ -299,7 +305,7 @@ describe('AccessoryService', () => {
         deletedAt: new Date('2026-01-15T10:00:00Z'),
       });
 
-      await service.delete(adminId, 'a-1');
+      await service.delete('a-1', adminId);
 
       expect(auditLogService.logDelete).toHaveBeenCalledWith(
         {
@@ -315,7 +321,7 @@ describe('AccessoryService', () => {
     it('throws NotFoundException when the accessory does not exist', async () => {
       prisma.accessory.findUnique.mockResolvedValue(null);
 
-      await expect(service.delete(adminId, 'a-1')).rejects.toBeInstanceOf(
+      await expect(service.delete('a-1', adminId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
       expect(prisma.$transaction).not.toHaveBeenCalled();
