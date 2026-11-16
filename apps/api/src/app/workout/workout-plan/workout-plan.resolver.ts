@@ -3,6 +3,7 @@ import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
+import { CurrentUser } from '../../auth/current-user.decorator';
 import {
   WorkoutPlan,
   WorkoutPlanOption,
@@ -36,19 +37,28 @@ export class WorkoutPlanResolver {
 
   @Mutation(() => WorkoutPlan)
   @UseGuards(GqlAdminGuard)
-  createWorkoutPlan(@Args('input') input: CreateWorkoutPlanInput) {
-    return this.workoutPlanService.create(input);
+  createWorkoutPlan(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: CreateWorkoutPlanInput,
+  ) {
+    return this.workoutPlanService.create(input, adminId);
   }
 
   @Mutation(() => WorkoutPlan)
   @UseGuards(GqlAdminGuard)
-  updateWorkoutPlan(@Args('input') input: UpdateWorkoutPlanInput) {
-    return this.workoutPlanService.update(input);
+  updateWorkoutPlan(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: UpdateWorkoutPlanInput,
+  ) {
+    return this.workoutPlanService.update(input, adminId);
   }
 
   @Mutation(() => WorkoutPlan)
   @UseGuards(GqlAdminGuard)
-  async deleteWorkoutPlan(@Args('id') id: string) {
-    return this.workoutPlanService.delete(id);
+  async deleteWorkoutPlan(
+    @CurrentUser('id') adminId: string,
+    @Args('id') id: string,
+  ) {
+    return this.workoutPlanService.delete(id, adminId);
   }
 }

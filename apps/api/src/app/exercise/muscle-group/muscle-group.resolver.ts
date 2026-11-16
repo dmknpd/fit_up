@@ -2,6 +2,7 @@ import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
+import { CurrentUser } from '../../auth/current-user.decorator';
 import { MuscleGroup } from './muscle-group.model';
 import {
   CreateMuscleGroupInput,
@@ -21,19 +22,28 @@ export class MuscleGroupResolver {
 
   @Mutation(() => MuscleGroup)
   @UseGuards(GqlAdminGuard)
-  createMuscleGroup(@Args('input') input: CreateMuscleGroupInput) {
-    return this.muscleGroupService.create(input);
+  createMuscleGroup(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: CreateMuscleGroupInput,
+  ) {
+    return this.muscleGroupService.create(input, adminId);
   }
 
   @Mutation(() => MuscleGroup)
   @UseGuards(GqlAdminGuard)
-  deleteMuscleGroup(@Args('id') id: string) {
-    return this.muscleGroupService.delete(id);
+  deleteMuscleGroup(
+    @CurrentUser('id') adminId: string,
+    @Args('id') id: string,
+  ) {
+    return this.muscleGroupService.delete(id, adminId);
   }
 
   @Mutation(() => MuscleGroup)
   @UseGuards(GqlAdminGuard)
-  updateMuscleGroup(@Args('input') input: UpdateMuscleGroupInput) {
-    return this.muscleGroupService.update(input);
+  updateMuscleGroup(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: UpdateMuscleGroupInput,
+  ) {
+    return this.muscleGroupService.update(input, adminId);
   }
 }

@@ -7,11 +7,11 @@ enum AuditAction {
 
 enum AuditEntity {
   user
-  // exercise
-  // exercise_type
-  // muscle_group
-  // equipment
-  // workout_plan
+  exercise
+  exercise_type
+  muscle_group
+  equipment
+  workout_plan
   // quest
   // quest_slot
   // campaign_location
