@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from '../audit/audit.module';
 import { CoinModule } from '../coin/coin.module';
 import { WheelSegmentResolver } from './wheel-segment/wheel-segment.resolver';
 import { WheelSegmentService } from './wheel-segment/wheel-segment.service';
@@ -7,7 +8,7 @@ import { WheelSpinService } from './wheel-spin/wheel-spin.service';
 import { WheelTicketModule } from './wheel-ticket/wheel-ticket.module';
 
 @Module({
-  imports: [CoinModule, WheelTicketModule],
+  imports: [AuditModule, CoinModule, WheelTicketModule],
   providers: [
     WheelSegmentService,
     WheelSegmentResolver,

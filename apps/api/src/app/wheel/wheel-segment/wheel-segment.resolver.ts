@@ -1,5 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { CurrentUser } from '../../auth/current-user.decorator';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import {
@@ -21,19 +22,28 @@ export class WheelSegmentResolver {
 
   @Mutation(() => WheelSegment)
   @UseGuards(GqlAdminGuard)
-  createWheelSegment(@Args('input') input: CreateWheelSegmentInput) {
-    return this.wheelSegmentService.create(input);
+  createWheelSegment(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: CreateWheelSegmentInput,
+  ) {
+    return this.wheelSegmentService.create(input, adminId);
   }
 
   @Mutation(() => WheelSegment)
   @UseGuards(GqlAdminGuard)
-  updateWheelSegment(@Args('input') input: UpdateWheelSegmentInput) {
-    return this.wheelSegmentService.update(input);
+  updateWheelSegment(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: UpdateWheelSegmentInput,
+  ) {
+    return this.wheelSegmentService.update(input, adminId);
   }
 
   @Mutation(() => WheelSegment)
   @UseGuards(GqlAdminGuard)
-  deleteWheelSegment(@Args('id') id: string) {
-    return this.wheelSegmentService.delete(id);
+  deleteWheelSegment(
+    @CurrentUser('id') adminId: string,
+    @Args('id') id: string,
+  ) {
+    return this.wheelSegmentService.delete(id, adminId);
   }
 }

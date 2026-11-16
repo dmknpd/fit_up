@@ -16,7 +16,7 @@ enum AuditEntity {
   // quest_slot
   // campaign_location
   // xp_level
-  // wheel_segment
+  wheel_segment
   coin_pack
   cat
   accessory
