@@ -15,7 +15,7 @@ enum AuditEntity {
   quest
   quest_slot
   location
-  // xp_level
+  xp_level
   wheel_segment
   coin_pack
   cat

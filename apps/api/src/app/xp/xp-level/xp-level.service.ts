@@ -3,13 +3,18 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { AuditLogService } from '../../audit/audit-log.service';
 import type { Prisma } from '../../prisma/generated/client';
+import { AuditEntity } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateXpLevelInput, UpdateXpLevelInput } from './xp-level.input';
 
 @Injectable()
 export class XpLevelService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditLogService: AuditLogService,
+  ) {}
 
   async findMany(tx?: Prisma.TransactionClient) {
     const db = tx ?? this.prisma;
@@ -35,7 +40,7 @@ export class XpLevelService {
     return lvl;
   }
 
-  async create(input: CreateXpLevelInput) {
+  async create(input: CreateXpLevelInput, adminId: string) {
     const last = await this.prisma.xpLevel.findFirst({
       orderBy: { level: 'desc' },
     });
@@ -48,15 +53,29 @@ export class XpLevelService {
       previousXpRequired: last?.xpRequired,
     });
 
-    return this.prisma.xpLevel.create({
-      data: { level, xpRequired: input.xpRequired },
+    return this.prisma.$transaction(async (tx) => {
+      const created = await tx.xpLevel.create({
+        data: { level, xpRequired: input.xpRequired },
+      });
+
+      await this.auditLogService.logCreate(
+        {
+          adminId,
+          entityType: AuditEntity.xp_level,
+          entityId: String(created.level),
+          after: created,
+        },
+        tx,
+      );
+
+      return created;
     });
   }
 
-  async update(input: UpdateXpLevelInput) {
+  async update(input: UpdateXpLevelInput, adminId: string) {
     const { level, xpRequired } = input;
 
-    const [, prev, next] = await Promise.all([
+    const [current, prev, next] = await Promise.all([
       this.findByIdOrThrow(level),
       this.findById(level - 1),
       this.findById(level + 1),
@@ -69,13 +88,28 @@ export class XpLevelService {
       nextXpRequired: next?.xpRequired,
     });
 
-    return this.prisma.xpLevel.update({
-      where: { level },
-      data: { xpRequired },
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.xpLevel.update({
+        where: { level },
+        data: { xpRequired },
+      });
+
+      await this.auditLogService.logUpdate(
+        {
+          adminId,
+          entityType: AuditEntity.xp_level,
+          entityId: String(level),
+          before: current,
+          after: updated,
+        },
+        tx,
+      );
+
+      return updated;
     });
   }
 
-  async deleteLast() {
+  async deleteLast(adminId: string) {
     const last = await this.prisma.xpLevel.findFirst({
       orderBy: { level: 'desc' },
     });
@@ -90,7 +124,21 @@ export class XpLevelService {
       );
     }
 
-    return this.prisma.xpLevel.delete({ where: { level: last.level } });
+    return this.prisma.$transaction(async (tx) => {
+      const deleted = await tx.xpLevel.delete({ where: { level: last.level } });
+
+      await this.auditLogService.logDelete(
+        {
+          adminId,
+          entityType: AuditEntity.xp_level,
+          entityId: String(last.level),
+          before: last,
+        },
+        tx,
+      );
+
+      return deleted;
+    });
   }
 
   async computeProgress(currentXp: number, tx?: Prisma.TransactionClient) {
