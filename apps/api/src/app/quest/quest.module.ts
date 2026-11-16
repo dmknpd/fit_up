@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from '../audit/audit.module';
 import { WorkoutModule } from '../workout/workout.module';
 import { XpModule } from '../xp/xp.module';
 import { QuestSlotResolver } from './quest-slot/quest-slot.resolver';
@@ -11,7 +12,7 @@ import { UserQuestResolver } from './user-quest/user-quest.resolver';
 import { UserQuestService } from './user-quest/user-quest.service';
 
 @Module({
-  imports: [WorkoutModule, XpModule],
+  imports: [AuditModule, WorkoutModule, XpModule],
   providers: [
     QuestResolver,
     QuestService,
