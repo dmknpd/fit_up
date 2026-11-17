@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { AuditLogService } from '../../audit/audit-log.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '../../prisma/generated/client';
+import { AuditEntity } from '../../prisma/generated/enums';
 import { StorageQueueService } from '../../queue/storage/storage-queue.service';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import {
@@ -15,8 +17,6 @@ import { createCacheGeneration } from '../../cache/cache.generation';
 const pageCacheKeys = createCacheGeneration('workout-plan:page');
 
 export const WorkoutPlanCacheKeys = {
-  byId: (id: string) => `workout-plan:id:${id}`,
-
   page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
   pageGeneration: pageCacheKeys.generationKey,
 } as const;
@@ -40,69 +40,87 @@ export class WorkoutPlanService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storageQueue: StorageQueueService,
+    private readonly auditLogService: AuditLogService,
   ) {}
 
   @CacheEvict(WorkoutPlanCacheKeys.pageGeneration)
-  async create(input: CreateWorkoutPlanInput) {
+  async create(input: CreateWorkoutPlanInput, adminId: string) {
     const { exercises, ...planData } = input;
 
     const slug = slugify(planData.title);
 
-    const plan = await this.prisma.workoutPlan.create({
-      data: {
-        ...planData,
-        slug,
-        exercises: {
-          create: exercises.map(({ exerciseId, ...data }) => ({
-            exercise: { connect: { id: exerciseId } },
-            ...data,
-          })),
+    return this.prisma.$transaction(async (tx) => {
+      const plan = await tx.workoutPlan.create({
+        data: {
+          ...planData,
+          slug,
+          exercises: {
+            create: exercises.map(({ exerciseId, ...data }) => ({
+              exercise: { connect: { id: exerciseId } },
+              ...data,
+            })),
+          },
         },
-      },
-      include: workoutPlanInclude,
-    });
+        include: workoutPlanInclude,
+      });
 
-    return plan;
+      await this.auditLogService.logCreate(
+        {
+          adminId,
+          entityType: AuditEntity.workout_plan,
+          entityId: plan.id,
+          after: plan,
+        },
+        tx,
+      );
+
+      return plan;
+    });
   }
 
-  @CacheEvict(
-    WorkoutPlanCacheKeys.pageGeneration,
-    (input: UpdateWorkoutPlanInput) => WorkoutPlanCacheKeys.byId(input.id),
-  )
-  async update(input: UpdateWorkoutPlanInput) {
+  @CacheEvict(WorkoutPlanCacheKeys.pageGeneration)
+  async update(input: UpdateWorkoutPlanInput, adminId: string) {
     const { id, exercises, ...data } = input;
 
-    const previousPlan = await this.prisma.workoutPlan.findUnique({
-      where: { id, deletedAt: null },
-      select: { imagePath: true },
-    });
-
-    if (!previousPlan) {
-      throw new NotFoundException(`WorkoutPlan with id "${id}" not found`);
-    }
-
-    const newImagePath = data.imagePath;
-    const oldImagePath = previousPlan.imagePath;
+    const previousPlan = await this.findByIdOrThrow(id);
 
     const slug = slugify(data.title);
 
-    const plan = await this.prisma.workoutPlan.update({
-      where: { id, deletedAt: null },
-      data: {
-        ...data,
-        slug,
-        exercises: {
-          deleteMany: {},
-          create: exercises.map(({ exerciseId, ...exerciseData }) => ({
-            exercise: { connect: { id: exerciseId } },
-            ...exerciseData,
-          })),
+    const plan = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.workoutPlan.update({
+        where: { id, deletedAt: null },
+        data: {
+          ...data,
+          slug,
+          exercises: {
+            deleteMany: {},
+            create: exercises.map(({ exerciseId, ...exerciseData }) => ({
+              exercise: { connect: { id: exerciseId } },
+              ...exerciseData,
+            })),
+          },
         },
-      },
-      include: workoutPlanInclude,
+        include: workoutPlanInclude,
+      });
+
+      await this.auditLogService.logUpdate(
+        {
+          adminId,
+          entityType: AuditEntity.workout_plan,
+          entityId: updated.id,
+          before: previousPlan,
+          after: updated,
+        },
+        tx,
+      );
+
+      return updated;
     });
 
     // Best-effort: drop the previous image once it's been replaced.
+    const newImagePath = data.imagePath;
+    const oldImagePath = previousPlan.imagePath;
+
     if (newImagePath && oldImagePath && newImagePath !== oldImagePath) {
       await this.storageQueue.delete(oldImagePath);
     }
@@ -200,7 +218,6 @@ export class WorkoutPlanService {
     return planExercise;
   }
 
-  @Cacheable(WorkoutPlanCacheKeys.byId)
   async findByIdOrThrow(id: string) {
     const plan = await this.prisma.workoutPlan.findUnique({
       where: { id, deletedAt: null },
@@ -214,15 +231,29 @@ export class WorkoutPlanService {
     return plan;
   }
 
-  @CacheEvict(WorkoutPlanCacheKeys.pageGeneration, WorkoutPlanCacheKeys.byId)
-  async delete(id: string) {
-    const plan = await this.prisma.workoutPlan.update({
-      where: { id },
-      data: { deletedAt: new Date() },
-      include: workoutPlanInclude,
-    });
+  @CacheEvict(WorkoutPlanCacheKeys.pageGeneration)
+  async delete(id: string, adminId: string) {
+    const previousPlan = await this.findByIdOrThrow(id);
 
-    return plan;
+    return this.prisma.$transaction(async (tx) => {
+      const plan = await tx.workoutPlan.update({
+        where: { id },
+        data: { deletedAt: new Date() },
+        include: workoutPlanInclude,
+      });
+
+      await this.auditLogService.logDelete(
+        {
+          adminId,
+          entityType: AuditEntity.workout_plan,
+          entityId: id,
+          before: previousPlan,
+        },
+        tx,
+      );
+
+      return plan;
+    });
   }
 
   async findOneBySlug(slug: string) {

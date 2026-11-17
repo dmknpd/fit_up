@@ -1,5 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { CurrentUser } from '../../auth/current-user.decorator';
 import { GqlAdminGuard } from '../../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../../auth/gql-auth.guard';
 import { CreateQuestSlotInput } from './quest-slot.input';
@@ -17,12 +18,15 @@ export class QuestSlotResolver {
   }
 
   @Mutation(() => QuestSlot)
-  createQuestSlot(@Args('input') input: CreateQuestSlotInput) {
-    return this.questSlotService.create(input);
+  createQuestSlot(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: CreateQuestSlotInput,
+  ) {
+    return this.questSlotService.create(input, adminId);
   }
 
   @Mutation(() => QuestSlot)
-  deleteQuestSlot(@Args('id') id: string) {
-    return this.questSlotService.delete(id);
+  deleteQuestSlot(@CurrentUser('id') adminId: string, @Args('id') id: string) {
+    return this.questSlotService.delete(id, adminId);
   }
 }

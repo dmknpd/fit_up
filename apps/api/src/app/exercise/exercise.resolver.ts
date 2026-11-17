@@ -3,6 +3,7 @@ import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { GqlAdminGuard } from '../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../auth/gql-auth.guard';
+import { CurrentUser } from '../auth/current-user.decorator';
 import { CreateExerciseInput, UpdateExerciseInput } from './exercise.input';
 import { Exercise, ExerciseOption, ExercisesPage } from './exercise.model';
 import { ExercisesService } from './exercise.service';
@@ -29,19 +30,28 @@ export class ExercisesResolver {
 
   @Mutation(() => Exercise)
   @UseGuards(GqlAdminGuard)
-  async createExercise(@Args('input') input: CreateExerciseInput) {
-    return this.exercisesService.create(input);
+  async createExercise(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: CreateExerciseInput,
+  ) {
+    return this.exercisesService.create(input, adminId);
   }
 
   @Mutation(() => Exercise)
   @UseGuards(GqlAdminGuard)
-  async deleteExercise(@Args('id') id: string) {
-    return this.exercisesService.delete(id);
+  async deleteExercise(
+    @CurrentUser('id') adminId: string,
+    @Args('id') id: string,
+  ) {
+    return this.exercisesService.delete(id, adminId);
   }
 
   @Mutation(() => Exercise)
   @UseGuards(GqlAdminGuard)
-  async updateExercise(@Args('input') input: UpdateExerciseInput) {
-    return this.exercisesService.update(input);
+  async updateExercise(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: UpdateExerciseInput,
+  ) {
+    return this.exercisesService.update(input, adminId);
   }
 }

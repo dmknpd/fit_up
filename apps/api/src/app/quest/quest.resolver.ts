@@ -1,5 +1,6 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { CurrentUser } from '../auth/current-user.decorator';
 import { GqlAdminGuard } from '../auth/gql-admin.guard';
 import { GqlAuthGuard } from '../auth/gql-auth.guard';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
@@ -24,19 +25,25 @@ export class QuestResolver {
 
   @Mutation(() => Quest)
   @UseGuards(GqlAdminGuard)
-  createQuest(@Args('input') input: CreateQuestInput) {
-    return this.questService.create(input);
+  createQuest(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: CreateQuestInput,
+  ) {
+    return this.questService.create(input, adminId);
   }
 
   @Mutation(() => Quest)
   @UseGuards(GqlAdminGuard)
-  updateQuest(@Args('input') input: UpdateQuestInput) {
-    return this.questService.update(input);
+  updateQuest(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: UpdateQuestInput,
+  ) {
+    return this.questService.update(input, adminId);
   }
 
   @Mutation(() => Quest)
   @UseGuards(GqlAdminGuard)
-  deleteQuest(@Args('id') id: string) {
-    return this.questService.delete(id);
+  deleteQuest(@CurrentUser('id') adminId: string, @Args('id') id: string) {
+    return this.questService.delete(id, adminId);
   }
 }

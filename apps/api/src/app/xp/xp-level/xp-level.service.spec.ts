@@ -2,6 +2,9 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import { AuditLogService } from '../../audit/audit-log.service';
+import type { Prisma } from '../../prisma/generated/client';
+import { AuditEntity } from '../../prisma/generated/enums';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateXpLevelInput, UpdateXpLevelInput } from './xp-level.input';
 import { XpLevelService } from './xp-level.service';
@@ -10,6 +13,10 @@ describe('XpLevelService', () => {
   let service: XpLevelService;
 
   const prisma = mockDeep<PrismaService>();
+  const tx = mockDeep<Prisma.TransactionClient>();
+  const auditLogService = mockDeep<AuditLogService>();
+
+  const adminId = 'admin-1';
 
   const levelRow = (level: number, xpRequired: number) => ({
     level,
@@ -18,7 +25,14 @@ describe('XpLevelService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
-    service = new XpLevelService(prisma);
+    mockReset(tx);
+    mockReset(auditLogService);
+
+    prisma.$transaction.mockImplementation((fn) =>
+      (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
+    );
+
+    service = new XpLevelService(prisma, auditLogService);
   });
 
   describe('findMany', () => {
@@ -76,14 +90,14 @@ describe('XpLevelService', () => {
       const created = levelRow(1, 0);
 
       prisma.xpLevel.findFirst.mockResolvedValue(null);
-      prisma.xpLevel.create.mockResolvedValue(created);
+      tx.xpLevel.create.mockResolvedValue(created);
 
-      await expect(service.create(input)).resolves.toEqual(created);
+      await expect(service.create(input, adminId)).resolves.toEqual(created);
 
       expect(prisma.xpLevel.findFirst).toHaveBeenCalledWith({
         orderBy: { level: 'desc' },
       });
-      expect(prisma.xpLevel.create).toHaveBeenCalledWith({
+      expect(tx.xpLevel.create).toHaveBeenCalledWith({
         data: { level: 1, xpRequired: 0 },
       });
     });
@@ -93,22 +107,42 @@ describe('XpLevelService', () => {
       const created = levelRow(3, 250);
 
       prisma.xpLevel.findFirst.mockResolvedValue(levelRow(2, 100));
-      prisma.xpLevel.create.mockResolvedValue(created);
+      tx.xpLevel.create.mockResolvedValue(created);
 
-      await expect(service.create(input)).resolves.toEqual(created);
+      await expect(service.create(input, adminId)).resolves.toEqual(created);
 
-      expect(prisma.xpLevel.create).toHaveBeenCalledWith({
+      expect(tx.xpLevel.create).toHaveBeenCalledWith({
         data: { level: 3, xpRequired: 250 },
       });
+    });
+
+    it('audits the created level in the same transaction', async () => {
+      const created = levelRow(2, 100);
+
+      prisma.xpLevel.findFirst.mockResolvedValue(levelRow(1, 0));
+      tx.xpLevel.create.mockResolvedValue(created);
+
+      await service.create({ xpRequired: 100 }, adminId);
+
+      expect(auditLogService.logCreate).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.xp_level,
+          entityId: '2',
+          after: created,
+        },
+        tx,
+      );
     });
 
     it('throws BadRequestException when the threshold is not greater than the previous one', async () => {
       prisma.xpLevel.findFirst.mockResolvedValue(levelRow(2, 100));
 
-      await expect(service.create({ xpRequired: 100 })).rejects.toBeInstanceOf(
-        BadRequestException,
-      );
-      expect(prisma.xpLevel.create).not.toHaveBeenCalled();
+      await expect(
+        service.create({ xpRequired: 100 }, adminId),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(tx.xpLevel.create).not.toHaveBeenCalled();
+      expect(auditLogService.logCreate).not.toHaveBeenCalled();
     });
   });
 
@@ -121,9 +155,9 @@ describe('XpLevelService', () => {
       prisma.xpLevel.findUnique.mockResolvedValue(null);
 
       await expect(
-        service.update({ level: 99, xpRequired: 100 }),
+        service.update({ level: 99, xpRequired: 100 }, adminId),
       ).rejects.toBeInstanceOf(NotFoundException);
-      expect(prisma.xpLevel.update).not.toHaveBeenCalled();
+      expect(tx.xpLevel.update).not.toHaveBeenCalled();
     });
 
     it('updates a level when its threshold stays between prev and next', async () => {
@@ -134,14 +168,37 @@ describe('XpLevelService', () => {
         .mockResolvedValueOnce(target)
         .mockResolvedValueOnce(prev)
         .mockResolvedValueOnce(next);
-      prisma.xpLevel.update.mockResolvedValue(updated);
+      tx.xpLevel.update.mockResolvedValue(updated);
 
-      await expect(service.update(input)).resolves.toEqual(updated);
+      await expect(service.update(input, adminId)).resolves.toEqual(updated);
 
-      expect(prisma.xpLevel.update).toHaveBeenCalledWith({
+      expect(tx.xpLevel.update).toHaveBeenCalledWith({
         where: { level: 2 },
         data: { xpRequired: 150 },
       });
+    });
+
+    it('audits the update with the previous snapshot in the same transaction', async () => {
+      const updated = levelRow(2, 150);
+
+      prisma.xpLevel.findUnique
+        .mockResolvedValueOnce(target)
+        .mockResolvedValueOnce(prev)
+        .mockResolvedValueOnce(next);
+      tx.xpLevel.update.mockResolvedValue(updated);
+
+      await service.update({ level: 2, xpRequired: 150 }, adminId);
+
+      expect(auditLogService.logUpdate).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.xp_level,
+          entityId: '2',
+          before: target,
+          after: updated,
+        },
+        tx,
+      );
     });
 
     it('accepts a threshold without a next level (last level)', async () => {
@@ -151,9 +208,11 @@ describe('XpLevelService', () => {
         .mockResolvedValueOnce(next)
         .mockResolvedValueOnce(prev)
         .mockResolvedValueOnce(null);
-      prisma.xpLevel.update.mockResolvedValue(levelRow(3, 400));
+      tx.xpLevel.update.mockResolvedValue(levelRow(3, 400));
 
-      await expect(service.update(input)).resolves.toEqual(levelRow(3, 400));
+      await expect(service.update(input, adminId)).resolves.toEqual(
+        levelRow(3, 400),
+      );
     });
 
     it('accepts a threshold without a previous level (first level)', async () => {
@@ -163,9 +222,11 @@ describe('XpLevelService', () => {
         .mockResolvedValueOnce(prev)
         .mockResolvedValueOnce(null)
         .mockResolvedValueOnce(target);
-      prisma.xpLevel.update.mockResolvedValue(levelRow(1, 50));
+      tx.xpLevel.update.mockResolvedValue(levelRow(1, 50));
 
-      await expect(service.update(input)).resolves.toEqual(levelRow(1, 50));
+      await expect(service.update(input, adminId)).resolves.toEqual(
+        levelRow(1, 50),
+      );
     });
 
     it('throws BadRequestException when the threshold is not greater than the previous one', async () => {
@@ -175,9 +236,10 @@ describe('XpLevelService', () => {
         .mockResolvedValueOnce(next);
 
       await expect(
-        service.update({ level: 2, xpRequired: 0 }),
+        service.update({ level: 2, xpRequired: 0 }, adminId),
       ).rejects.toBeInstanceOf(BadRequestException);
-      expect(prisma.xpLevel.update).not.toHaveBeenCalled();
+      expect(tx.xpLevel.update).not.toHaveBeenCalled();
+      expect(auditLogService.logUpdate).not.toHaveBeenCalled();
     });
 
     it('throws BadRequestException when the threshold is not less than the next one', async () => {
@@ -187,9 +249,9 @@ describe('XpLevelService', () => {
         .mockResolvedValueOnce(next);
 
       await expect(
-        service.update({ level: 2, xpRequired: 250 }),
+        service.update({ level: 2, xpRequired: 250 }, adminId),
       ).rejects.toBeInstanceOf(BadRequestException);
-      expect(prisma.xpLevel.update).not.toHaveBeenCalled();
+      expect(tx.xpLevel.update).not.toHaveBeenCalled();
     });
   });
 
@@ -197,31 +259,49 @@ describe('XpLevelService', () => {
     it('throws BadRequestException when the table is empty', async () => {
       prisma.xpLevel.findFirst.mockResolvedValue(null);
 
-      await expect(service.deleteLast()).rejects.toBeInstanceOf(
+      await expect(service.deleteLast(adminId)).rejects.toBeInstanceOf(
         BadRequestException,
       );
-      expect(prisma.xpLevel.delete).not.toHaveBeenCalled();
+      expect(tx.xpLevel.delete).not.toHaveBeenCalled();
     });
 
     it('throws BadRequestException when only level 1 remains', async () => {
       prisma.xpLevel.findFirst.mockResolvedValue(levelRow(1, 0));
 
-      await expect(service.deleteLast()).rejects.toBeInstanceOf(
+      await expect(service.deleteLast(adminId)).rejects.toBeInstanceOf(
         BadRequestException,
       );
-      expect(prisma.xpLevel.delete).not.toHaveBeenCalled();
+      expect(tx.xpLevel.delete).not.toHaveBeenCalled();
     });
 
     it('deletes and returns the last level', async () => {
       const last = levelRow(3, 250);
       prisma.xpLevel.findFirst.mockResolvedValue(last);
-      prisma.xpLevel.delete.mockResolvedValue(last);
+      tx.xpLevel.delete.mockResolvedValue(last);
 
-      await expect(service.deleteLast()).resolves.toEqual(last);
+      await expect(service.deleteLast(adminId)).resolves.toEqual(last);
 
-      expect(prisma.xpLevel.delete).toHaveBeenCalledWith({
+      expect(tx.xpLevel.delete).toHaveBeenCalledWith({
         where: { level: 3 },
       });
+    });
+
+    it('audits the deleted snapshot in the same transaction', async () => {
+      const last = levelRow(3, 250);
+      prisma.xpLevel.findFirst.mockResolvedValue(last);
+      tx.xpLevel.delete.mockResolvedValue(last);
+
+      await service.deleteLast(adminId);
+
+      expect(auditLogService.logDelete).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.xp_level,
+          entityId: '3',
+          before: last,
+        },
+        tx,
+      );
     });
   });
 

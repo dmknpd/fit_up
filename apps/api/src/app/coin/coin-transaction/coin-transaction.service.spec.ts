@@ -34,6 +34,7 @@ describe('CoinTransactionService', () => {
     mockReset(prisma);
     mockReset(profileService);
     mockReset(tx);
+    profileService.updateBalance.mockResolvedValue({ balance: 0 } as never);
     service = new CoinTransactionService(prisma, profileService);
   });
 
@@ -183,7 +184,7 @@ describe('CoinTransactionService', () => {
           { userId: 'u-1', amount: 100, paymentId: 'p-1' },
           tx,
         ),
-      ).resolves.toEqual(transactionRow);
+      ).resolves.toEqual({ coinTransaction: transactionRow, balanceAfter: 0 });
 
       expect(tx.coinTransaction.create).toHaveBeenCalledWith({
         data: {
@@ -259,7 +260,7 @@ describe('CoinTransactionService', () => {
           { userId: 'u-1', amount: 27, expeditionId: 'e-1' },
           tx,
         ),
-      ).resolves.toEqual(rewardRow);
+      ).resolves.toEqual({ coinTransaction: rewardRow, balanceAfter: 0 });
 
       expect(tx.coinTransaction.create).toHaveBeenCalledWith({
         data: {
@@ -318,7 +319,7 @@ describe('CoinTransactionService', () => {
           { userId: 'u-1', amount: -100, paymentId: 'p-1' },
           tx,
         ),
-      ).resolves.toEqual(refundRow);
+      ).resolves.toEqual({ coinTransaction: refundRow, balanceAfter: 0 });
 
       expect(tx.coinTransaction.create).toHaveBeenCalledWith({
         data: {
@@ -365,7 +366,7 @@ describe('CoinTransactionService', () => {
 
       await expect(
         service.createPurchase({ userId: 'u-1', amount: -150 }, tx),
-      ).resolves.toEqual(purchaseRow);
+      ).resolves.toEqual({ coinTransaction: purchaseRow, balanceAfter: 0 });
 
       expect(tx.coinTransaction.create).toHaveBeenCalledWith({
         data: {
@@ -430,6 +431,9 @@ describe('CoinTransactionService', () => {
           ...adjustmentRow,
           amount,
         });
+        profileService.updateBalance.mockResolvedValue({
+          balance: 100 + amount,
+        } as never);
 
         await expect(
           service.createAdjustment(
@@ -440,7 +444,10 @@ describe('CoinTransactionService', () => {
             },
             tx,
           ),
-        ).resolves.toEqual({ ...adjustmentRow, amount });
+        ).resolves.toEqual({
+          coinTransaction: { ...adjustmentRow, amount },
+          balanceAfter: 100 + amount,
+        });
 
         expect(tx.coinTransaction.create).toHaveBeenCalledWith({
           data: {

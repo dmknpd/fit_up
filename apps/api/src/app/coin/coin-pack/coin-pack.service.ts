@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { AuditLogService } from '../../audit/audit-log.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { StorageQueueService } from '../../queue/storage/storage-queue.service';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { Prisma } from '../../prisma/generated/client';
+import { AuditEntity } from '../../prisma/generated/enums';
 import { CacheTtl } from '../../cache/cache.constants';
 import { Cacheable, CacheEvict } from '../../cache/cache.decorators';
 import { createCacheGeneration } from '../../cache/cache.generation';
@@ -11,8 +13,6 @@ import { CreateCoinPackInput, UpdateCoinPackInput } from './coin-pack.input';
 const pageCacheKeys = createCacheGeneration('coin-pack:page');
 
 export const CoinPackCacheKeys = {
-  byId: (id: string) => `coin-pack:id:${id}`,
-
   page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
   pageGeneration: pageCacheKeys.generationKey,
 } as const;
@@ -22,11 +22,26 @@ export class CoinPackService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storageQueue: StorageQueueService,
+    private readonly auditLogService: AuditLogService,
   ) {}
 
   @CacheEvict(CoinPackCacheKeys.pageGeneration)
-  async create(input: CreateCoinPackInput) {
-    return this.prisma.coinPack.create({ data: input });
+  async create(input: CreateCoinPackInput, adminId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const coinPack = await tx.coinPack.create({ data: input });
+
+      await this.auditLogService.logCreate(
+        {
+          adminId,
+          entityType: AuditEntity.coin_pack,
+          entityId: coinPack.id,
+          after: coinPack,
+        },
+        tx,
+      );
+
+      return coinPack;
+    });
   }
 
   @Cacheable(CoinPackCacheKeys.page, CacheTtl.OneMinute)
@@ -63,7 +78,6 @@ export class CoinPackService {
     });
   }
 
-  @Cacheable(CoinPackCacheKeys.byId)
   async findByIdOrThrow(id: string) {
     const coinPack = await this.prisma.coinPack.findUnique({
       where: { id, deletedAt: null },
@@ -76,16 +90,29 @@ export class CoinPackService {
     return coinPack;
   }
 
-  @CacheEvict(CoinPackCacheKeys.pageGeneration, (input: UpdateCoinPackInput) =>
-    CoinPackCacheKeys.byId(input.id),
-  )
-  async update(input: UpdateCoinPackInput) {
+  @CacheEvict(CoinPackCacheKeys.pageGeneration)
+  async update(input: UpdateCoinPackInput, adminId: string) {
     const { id, ...data } = input;
     const previousCoinPack = await this.findByIdOrThrow(id);
 
-    const coinPack = await this.prisma.coinPack.update({
-      where: { id, deletedAt: null },
-      data,
+    const coinPack = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.coinPack.update({
+        where: { id, deletedAt: null },
+        data,
+      });
+
+      await this.auditLogService.logUpdate(
+        {
+          adminId,
+          entityType: AuditEntity.coin_pack,
+          entityId: updated.id,
+          before: previousCoinPack,
+          after: updated,
+        },
+        tx,
+      );
+
+      return updated;
     });
 
     // Best-effort: drop the previous image once it's been replaced.
@@ -96,11 +123,27 @@ export class CoinPackService {
     return coinPack;
   }
 
-  @CacheEvict(CoinPackCacheKeys.pageGeneration, CoinPackCacheKeys.byId)
-  async delete(id: string) {
-    return this.prisma.coinPack.update({
-      where: { id },
-      data: { deletedAt: new Date() },
+  @CacheEvict(CoinPackCacheKeys.pageGeneration)
+  async delete(id: string, adminId: string) {
+    const previousCoinPack = await this.findByIdOrThrow(id);
+
+    return this.prisma.$transaction(async (tx) => {
+      const coinPack = await tx.coinPack.update({
+        where: { id },
+        data: { deletedAt: new Date() },
+      });
+
+      await this.auditLogService.logDelete(
+        {
+          adminId,
+          entityType: AuditEntity.coin_pack,
+          entityId: id,
+          before: previousCoinPack,
+        },
+        tx,
+      );
+
+      return coinPack;
     });
   }
 }

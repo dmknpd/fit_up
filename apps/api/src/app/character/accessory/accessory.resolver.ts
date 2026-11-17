@@ -30,20 +30,26 @@ export class AccessoryResolver {
 
   @Mutation(() => Accessory)
   @UseGuards(GqlAdminGuard)
-  createAccessory(@Args('input') input: CreateAccessoryInput) {
-    return this.accessoryService.create(input);
+  createAccessory(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: CreateAccessoryInput,
+  ) {
+    return this.accessoryService.create(input, adminId);
   }
 
   @Mutation(() => Accessory)
   @UseGuards(GqlAdminGuard)
-  deleteAccessory(@Args('id') id: string) {
-    return this.accessoryService.delete(id);
+  deleteAccessory(@CurrentUser('id') adminId: string, @Args('id') id: string) {
+    return this.accessoryService.delete(id, adminId);
   }
 
   @Mutation(() => Accessory)
   @UseGuards(GqlAdminGuard)
-  updateAccessory(@Args('input') input: UpdateAccessoryInput) {
-    return this.accessoryService.update(input);
+  updateAccessory(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: UpdateAccessoryInput,
+  ) {
+    return this.accessoryService.update(input, adminId);
   }
 
   // Resolve Fields

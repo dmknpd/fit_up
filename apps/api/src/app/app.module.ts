@@ -3,6 +3,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaExceptionFilter } from '../common/filter/prisma-exception.filter';
 
+import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { CampaignModule } from './campaign/campaign.module';
 import { CharacterModule } from './character/character.module';
@@ -29,6 +30,7 @@ import { AppCacheModule } from './cache/cache.module';
     GraphqlModule,
     AppCacheModule,
     QueueModule,
+    AuditModule,
     AuthModule,
     StorageModule,
     CharacterModule,

@@ -47,6 +47,40 @@ input AdjustUserCoinsInput {
   userId: ID!
 }
 
+type AdminAuditLog {
+  action: AuditAction!
+  admin: AuditAdmin!
+  after: JSON
+  before: JSON
+  createdAt: DateTime!
+  entityId: String!
+  entityType: AuditEntity!
+  id: ID!
+  metadata: JSON
+}
+
+type AdminAuditLogsPage {
+  items: [AdminAuditLog!]!
+  pagination: Pagination!
+}
+
+enum AuditAction {
+  coin_adjustment
+  create
+  delete
+  update
+}
+
+type AuditAdmin {
+  id: ID!
+  username: String!
+}
+
+enum AuditEntity {
+  coin_pack
+  user
+}
+
 type BodyMetric {
   createdAt: DateTime!
   id: String!
@@ -343,6 +377,11 @@ type ExpeditionEstimate {
   reward: Int!
 }
 
+"""
+The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
+"""
+scalar JSON
+
 type Location {
   baseDuration: Int!
   baseReward: Int!
@@ -544,6 +583,7 @@ type Query {
   accessories(limit: Int! = 12, page: Int! = 1): AccessoriesPage!
   activeExpedition: Expedition
   activeWorkoutSession: ActiveWorkoutSession
+  auditLogs(action: AuditAction, adminId: ID, limit: Int! = 12, page: Int! = 1): AdminAuditLogsPage!
   cats(limit: Int! = 12, page: Int! = 1): CatsPage!
   character: Character!
   characterOptions: CharacterOptions!

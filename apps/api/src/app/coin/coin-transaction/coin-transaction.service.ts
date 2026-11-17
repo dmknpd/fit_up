@@ -107,14 +107,17 @@ export class CoinTransactionService {
       },
     });
 
-    await this.profileService.updateBalance(
+    const updatedProfile = await this.profileService.updateBalance(
       userId,
       amount,
       tx,
       OVERDRAFT_TYPES.has(type),
     );
 
-    return coinTransaction;
+    return {
+      coinTransaction,
+      balanceAfter: updatedProfile.balance,
+    };
   }
 
   async findPaginated(userId: string, input: PaginationArgs) {

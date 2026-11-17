@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { AuditLogService } from '../../audit/audit-log.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { StorageQueueService } from '../../queue/storage/storage-queue.service';
 import { PaginationArgs } from '../../../common/graphql/pagination.args';
 import { Prisma } from '../../prisma/generated/client';
+import { AuditEntity } from '../../prisma/generated/enums';
 import { CacheTtl } from '../../cache/cache.constants';
 import { Cacheable, CacheEvict } from '../../cache/cache.decorators';
 import { createCacheGeneration } from '../../cache/cache.generation';
@@ -20,11 +22,26 @@ export class AccessoryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storageQueue: StorageQueueService,
+    private readonly auditLogService: AuditLogService,
   ) {}
 
   @CacheEvict(AccessoryCacheKeys.pageGeneration)
-  async create(input: CreateAccessoryInput) {
-    return this.prisma.accessory.create({ data: input });
+  async create(input: CreateAccessoryInput, adminId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const accessory = await tx.accessory.create({ data: input });
+
+      await this.auditLogService.logCreate(
+        {
+          adminId,
+          entityType: AuditEntity.accessory,
+          entityId: accessory.id,
+          after: accessory,
+        },
+        tx,
+      );
+
+      return accessory;
+    });
   }
 
   @Cacheable(AccessoryCacheKeys.page, CacheTtl.OneMinute)
@@ -76,13 +93,28 @@ export class AccessoryService {
   }
 
   @CacheEvict(AccessoryCacheKeys.pageGeneration)
-  async update(input: UpdateAccessoryInput) {
+  async update(input: UpdateAccessoryInput, adminId: string) {
     const { id, ...data } = input;
     const previousAccessory = await this.findByIdOrThrow(id);
 
-    const accessory = await this.prisma.accessory.update({
-      where: { id, deletedAt: null },
-      data,
+    const accessory = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.accessory.update({
+        where: { id, deletedAt: null },
+        data,
+      });
+
+      await this.auditLogService.logUpdate(
+        {
+          adminId,
+          entityType: AuditEntity.accessory,
+          entityId: updated.id,
+          before: previousAccessory,
+          after: updated,
+        },
+        tx,
+      );
+
+      return updated;
     });
 
     // Best-effort: drop the previous image once it's been replaced.
@@ -94,10 +126,26 @@ export class AccessoryService {
   }
 
   @CacheEvict(AccessoryCacheKeys.pageGeneration)
-  async delete(id: string) {
-    return this.prisma.accessory.update({
-      where: { id },
-      data: { deletedAt: new Date() },
+  async delete(id: string, adminId: string) {
+    const previousAccessory = await this.findByIdOrThrow(id);
+
+    return this.prisma.$transaction(async (tx) => {
+      const accessory = await tx.accessory.update({
+        where: { id },
+        data: { deletedAt: new Date() },
+      });
+
+      await this.auditLogService.logDelete(
+        {
+          adminId,
+          entityType: AuditEntity.accessory,
+          entityId: id,
+          before: previousAccessory,
+        },
+        tx,
+      );
+
+      return accessory;
     });
   }
 }

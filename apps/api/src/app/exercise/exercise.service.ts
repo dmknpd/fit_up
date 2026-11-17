@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { AuditLogService } from '../audit/audit-log.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageQueueService } from '../queue/storage/storage-queue.service';
 import { CreateExerciseInput, UpdateExerciseInput } from './exercise.input';
 import { Prisma } from '../prisma/generated/client';
+import { AuditEntity } from '../prisma/generated/enums';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { slugify } from '../../common/utils';
 import { CacheTtl } from '../cache/cache.constants';
@@ -12,8 +14,6 @@ import { createCacheGeneration } from '../cache/cache.generation';
 const pageCacheKeys = createCacheGeneration('exercise:page');
 
 export const ExerciseCacheKeys = {
-  byId: (id: string) => `exercise:id:${id}`,
-
   page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
   pageGeneration: pageCacheKeys.generationKey,
 } as const;
@@ -29,28 +29,41 @@ export class ExercisesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storageQueue: StorageQueueService,
+    private readonly auditLogService: AuditLogService,
   ) {}
 
   @CacheEvict(ExerciseCacheKeys.pageGeneration)
-  async create(input: CreateExerciseInput) {
+  async create(input: CreateExerciseInput, adminId: string) {
     const { typeId, equipmentId, muscleGroupIds, ...data } = input;
 
     const slug = slugify(data.name);
 
-    const exercise = await this.prisma.exercise.create({
-      data: {
-        ...data,
-        slug,
-        type: { connect: { id: typeId } },
-        equipment: { connect: { id: equipmentId } },
-        muscleGroups: {
-          connect: muscleGroupIds.map((id) => ({ id })),
+    return this.prisma.$transaction(async (tx) => {
+      const exercise = await tx.exercise.create({
+        data: {
+          ...data,
+          slug,
+          type: { connect: { id: typeId } },
+          equipment: { connect: { id: equipmentId } },
+          muscleGroups: {
+            connect: muscleGroupIds.map((id) => ({ id })),
+          },
         },
-      },
-      include: exerciseInclude,
-    });
+        include: exerciseInclude,
+      });
 
-    return exercise;
+      await this.auditLogService.logCreate(
+        {
+          adminId,
+          entityType: AuditEntity.exercise,
+          entityId: exercise.id,
+          after: exercise,
+        },
+        tx,
+      );
+
+      return exercise;
+    });
   }
 
   @Cacheable(ExerciseCacheKeys.page, CacheTtl.OneMinute)
@@ -86,7 +99,6 @@ export class ExercisesService {
     });
   }
 
-  @Cacheable(ExerciseCacheKeys.byId)
   async findByIdOrThrow(id: string) {
     const exercise = await this.prisma.exercise.findUnique({
       where: { id, deletedAt: null },
@@ -113,52 +125,72 @@ export class ExercisesService {
     return this.findByIdOrThrow(found.id);
   }
 
-  @CacheEvict(ExerciseCacheKeys.pageGeneration, ExerciseCacheKeys.byId)
-  async delete(id: string) {
-    const exercise = await this.prisma.exercise.update({
-      where: { id },
-      data: { deletedAt: new Date() },
-      include: exerciseInclude,
-    });
+  @CacheEvict(ExerciseCacheKeys.pageGeneration)
+  async delete(id: string, adminId: string) {
+    const previousExercise = await this.findByIdOrThrow(id);
 
-    return exercise;
-  }
-
-  @CacheEvict(ExerciseCacheKeys.pageGeneration, (input: UpdateExerciseInput) =>
-    ExerciseCacheKeys.byId(input.id),
-  )
-  async update(input: UpdateExerciseInput) {
-    const { id, typeId, equipmentId, muscleGroupIds, ...data } = input;
-
-    const newImagePath = data.imagePath;
-    let oldImagePath: string | null | undefined;
-
-    if (newImagePath) {
-      const previousExercise = await this.prisma.exercise.findUnique({
-        where: { id, deletedAt: null },
-        select: { imagePath: true },
+    return this.prisma.$transaction(async (tx) => {
+      const exercise = await tx.exercise.update({
+        where: { id },
+        data: { deletedAt: new Date() },
+        include: exerciseInclude,
       });
 
-      oldImagePath = previousExercise?.imagePath;
-    }
+      await this.auditLogService.logDelete(
+        {
+          adminId,
+          entityType: AuditEntity.exercise,
+          entityId: id,
+          before: previousExercise,
+        },
+        tx,
+      );
+
+      return exercise;
+    });
+  }
+
+  @CacheEvict(ExerciseCacheKeys.pageGeneration)
+  async update(input: UpdateExerciseInput, adminId: string) {
+    const { id, typeId, equipmentId, muscleGroupIds, ...data } = input;
+
+    const previousExercise = await this.findByIdOrThrow(id);
 
     const slug = slugify(data.name);
 
-    const exercise = await this.prisma.exercise.update({
-      where: { id, deletedAt: null },
-      data: {
-        ...data,
-        slug,
-        type: { connect: { id: typeId } },
-        equipment: { connect: { id: equipmentId } },
-        muscleGroups: {
-          set: muscleGroupIds.map((id) => ({ id })),
+    const exercise = await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.exercise.update({
+        where: { id, deletedAt: null },
+        data: {
+          ...data,
+          slug,
+          type: { connect: { id: typeId } },
+          equipment: { connect: { id: equipmentId } },
+          muscleGroups: {
+            set: muscleGroupIds.map((id) => ({ id })),
+          },
         },
-      },
-      include: exerciseInclude,
+        include: exerciseInclude,
+      });
+
+      await this.auditLogService.logUpdate(
+        {
+          adminId,
+          entityType: AuditEntity.exercise,
+          entityId: updated.id,
+          before: previousExercise,
+          after: updated,
+        },
+        tx,
+      );
+
+      return updated;
     });
 
     // Best-effort: drop the previous image once it's been replaced.
+    const newImagePath = data.imagePath;
+    const oldImagePath = previousExercise.imagePath;
+
     if (newImagePath && oldImagePath && newImagePath !== oldImagePath) {
       await this.storageQueue.delete(oldImagePath);
     }

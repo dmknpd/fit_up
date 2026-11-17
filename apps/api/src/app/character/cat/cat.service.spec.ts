@@ -6,8 +6,10 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import { AuditLogService } from '../../audit/audit-log.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { Prisma } from '../../prisma/generated/client';
+import { AuditEntity } from '../../prisma/generated/enums';
 import { mockCacheService } from '../../cache/cache.testing';
 import {
   registerCacheService,
@@ -21,8 +23,12 @@ describe('CatService', () => {
   let service: CatService;
 
   const prisma = mockDeep<PrismaService>();
+  const tx = mockDeep<Prisma.TransactionClient>();
   const storageQueue = mockDeep<StorageQueueService>();
+  const auditLogService = mockDeep<AuditLogService>();
   const cache = mockCacheService();
+
+  const adminId = 'admin-1';
 
   const catRow = {
     id: 'c-1',
@@ -37,9 +43,16 @@ describe('CatService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
+    mockReset(tx);
     mockReset(storageQueue);
+    mockReset(auditLogService);
     registerCacheService(cache);
-    service = new CatService(prisma, storageQueue);
+
+    prisma.$transaction.mockImplementation((fn) =>
+      (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
+    );
+
+    service = new CatService(prisma, storageQueue, auditLogService);
   });
 
   afterEach(() => {
@@ -55,11 +68,36 @@ describe('CatService', () => {
     };
 
     it('creates a cat with the given input', async () => {
-      prisma.cat.create.mockResolvedValue(catRow);
+      tx.cat.create.mockResolvedValue(catRow);
 
-      await expect(service.create(input)).resolves.toEqual(catRow);
+      await expect(service.create(input, adminId)).resolves.toEqual(catRow);
 
-      expect(prisma.cat.create).toHaveBeenCalledWith({ data: input });
+      expect(tx.cat.create).toHaveBeenCalledWith({ data: input });
+    });
+
+    it('audits the created cat in the same transaction', async () => {
+      tx.cat.create.mockResolvedValue(catRow);
+
+      await service.create(input, adminId);
+
+      expect(auditLogService.logCreate).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.cat,
+          entityId: 'c-1',
+          after: catRow,
+        },
+        tx,
+      );
+    });
+
+    it('propagates database errors without auditing', async () => {
+      const dbError = new Error('database is down');
+      tx.cat.create.mockRejectedValue(dbError);
+
+      await expect(service.create(input, adminId)).rejects.toBe(dbError);
+
+      expect(auditLogService.logCreate).not.toHaveBeenCalled();
     });
   });
 
@@ -129,7 +167,6 @@ describe('CatService', () => {
     });
 
     it('resolves the query through the given transaction client', async () => {
-      const tx = mockDeep<Prisma.TransactionClient>();
       tx.cat.findUnique.mockResolvedValue(catRow);
 
       await expect(service.findByIdOrThrow('c-1', tx)).resolves.toEqual(catRow);
@@ -152,7 +189,6 @@ describe('CatService', () => {
     });
 
     it('reads through the given transaction client', async () => {
-      const tx = mockDeep<Prisma.TransactionClient>();
       tx.cat.findFirst.mockResolvedValue(catRow);
 
       await service.findDefaultOrThrow(tx);
@@ -179,19 +215,16 @@ describe('CatService', () => {
         ...promoted,
         isDefault: false,
       });
-      prisma.cat.updateMany.mockResolvedValue({ count: 1 });
-      prisma.cat.update.mockResolvedValue(promoted);
-      prisma.$transaction.mockImplementation(async (callback) =>
-        callback(prisma as unknown as Prisma.TransactionClient),
-      );
+      tx.cat.updateMany.mockResolvedValue({ count: 1 });
+      tx.cat.update.mockResolvedValue(promoted);
 
       await expect(service.setDefault('c-2')).resolves.toEqual(promoted);
 
-      expect(prisma.cat.updateMany).toHaveBeenCalledWith({
+      expect(tx.cat.updateMany).toHaveBeenCalledWith({
         where: { isDefault: true, id: { not: 'c-2' } },
         data: { isDefault: false },
       });
-      expect(prisma.cat.update).toHaveBeenCalledWith({
+      expect(tx.cat.update).toHaveBeenCalledWith({
         where: { id: 'c-2' },
         data: { isDefault: true },
       });
@@ -218,23 +251,43 @@ describe('CatService', () => {
     it('throws NotFoundException when the cat does not exist', async () => {
       prisma.cat.findUnique.mockResolvedValue(null);
 
-      await expect(service.update(input)).rejects.toBeInstanceOf(
+      await expect(service.update(input, adminId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
-      expect(prisma.cat.update).not.toHaveBeenCalled();
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(auditLogService.logUpdate).not.toHaveBeenCalled();
     });
 
     it('updates the cat', async () => {
       prisma.cat.findUnique.mockResolvedValue(catRow);
-      prisma.cat.update.mockResolvedValue(catRow);
+      tx.cat.update.mockResolvedValue(catRow);
 
-      await expect(service.update(input)).resolves.toEqual(catRow);
+      await expect(service.update(input, adminId)).resolves.toEqual(catRow);
 
-      expect(prisma.cat.update).toHaveBeenCalledWith({
+      expect(tx.cat.update).toHaveBeenCalledWith({
         where: { id: 'c-1', deletedAt: null },
         data: { name: 'theodore', imgPath: 'cats/theodore.png', price: 0 },
       });
       expect(storageQueue.delete).not.toHaveBeenCalled();
+    });
+
+    it('audits the before and after snapshots in the same transaction', async () => {
+      const updatedRow = { ...catRow, name: 'theodora' };
+      prisma.cat.findUnique.mockResolvedValue(catRow);
+      tx.cat.update.mockResolvedValue(updatedRow);
+
+      await service.update({ ...input, name: 'theodora' }, adminId);
+
+      expect(auditLogService.logUpdate).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.cat,
+          entityId: 'c-1',
+          before: catRow,
+          after: updatedRow,
+        },
+        tx,
+      );
     });
 
     it('deletes the previous image when it is replaced', async () => {
@@ -242,12 +295,12 @@ describe('CatService', () => {
         ...catRow,
         imgPath: 'cats/old.png',
       });
-      prisma.cat.update.mockResolvedValue({
+      tx.cat.update.mockResolvedValue({
         ...catRow,
         imgPath: 'cats/new.png',
       });
 
-      await service.update({ ...input, imgPath: 'cats/new.png' });
+      await service.update({ ...input, imgPath: 'cats/new.png' }, adminId);
 
       expect(storageQueue.delete).toHaveBeenCalledWith('cats/old.png');
     });
@@ -257,12 +310,12 @@ describe('CatService', () => {
         ...catRow,
         imgPath: 'cats/same.png',
       });
-      prisma.cat.update.mockResolvedValue({
+      tx.cat.update.mockResolvedValue({
         ...catRow,
         imgPath: 'cats/same.png',
       });
 
-      await service.update({ ...input, imgPath: 'cats/same.png' });
+      await service.update({ ...input, imgPath: 'cats/same.png' }, adminId);
 
       expect(storageQueue.delete).not.toHaveBeenCalled();
     });
@@ -272,37 +325,58 @@ describe('CatService', () => {
     it('soft-deletes the cat by setting deletedAt', async () => {
       const deletedAt = new Date('2026-01-15T10:00:00Z');
       vi.useFakeTimers({ now: deletedAt });
-      prisma.cat.findUnique.mockResolvedValue({ ...catRow, isDefault: false });
-      prisma.cat.update.mockResolvedValue({ ...catRow, deletedAt });
+      prisma.cat.findUnique.mockResolvedValue(catRow);
+      tx.cat.update.mockResolvedValue({ ...catRow, deletedAt });
 
-      await expect(service.delete('c-1')).resolves.toEqual({
+      await expect(service.delete('c-1', adminId)).resolves.toEqual({
         ...catRow,
         deletedAt,
       });
 
-      expect(prisma.cat.update).toHaveBeenCalledWith({
+      expect(tx.cat.update).toHaveBeenCalledWith({
         where: { id: 'c-1' },
         data: { deletedAt },
       });
       expect(storageQueue.delete).not.toHaveBeenCalled();
     });
 
+    it('audits the deleted snapshot in the same transaction', async () => {
+      prisma.cat.findUnique.mockResolvedValue(catRow);
+      tx.cat.update.mockResolvedValue({
+        ...catRow,
+        deletedAt: new Date('2026-01-15T10:00:00Z'),
+      });
+
+      await service.delete('c-1', adminId);
+
+      expect(auditLogService.logDelete).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.cat,
+          entityId: 'c-1',
+          before: catRow,
+        },
+        tx,
+      );
+    });
+
     it('throws ConflictException when the cat is the default one', async () => {
       prisma.cat.findUnique.mockResolvedValue({ ...catRow, isDefault: true });
 
-      await expect(service.delete('c-1')).rejects.toBeInstanceOf(
+      await expect(service.delete('c-1', adminId)).rejects.toBeInstanceOf(
         ConflictException,
       );
-      expect(prisma.cat.update).not.toHaveBeenCalled();
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(auditLogService.logDelete).not.toHaveBeenCalled();
     });
 
     it('throws NotFoundException when the cat does not exist', async () => {
       prisma.cat.findUnique.mockResolvedValue(null);
 
-      await expect(service.delete('c-1')).rejects.toBeInstanceOf(
+      await expect(service.delete('c-1', adminId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
-      expect(prisma.cat.update).not.toHaveBeenCalled();
+      expect(prisma.$transaction).not.toHaveBeenCalled();
     });
   });
 });

@@ -2,12 +2,14 @@ import { NotFoundException } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import { AuditLogService } from '../audit/audit-log.service';
 import { mockCacheService } from '../cache/cache.testing';
 import {
   registerCacheService,
   resetCacheService,
 } from '../cache/cache.registry';
-import { QuestGoal, QuestType } from '../prisma/generated/enums';
+import type { Prisma } from '../prisma/generated/client';
+import { AuditEntity, QuestGoal, QuestType } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateQuestInput, UpdateQuestInput } from './quest.input';
 import { QuestService } from './quest.service';
@@ -16,7 +18,11 @@ describe('QuestService', () => {
   let service: QuestService;
 
   const prisma = mockDeep<PrismaService>();
+  const tx = mockDeep<Prisma.TransactionClient>();
+  const auditLogService = mockDeep<AuditLogService>();
   const cache = mockCacheService();
+
+  const adminId = 'admin-1';
 
   const questRow = {
     id: 'q-1',
@@ -36,8 +42,15 @@ describe('QuestService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
+    mockReset(tx);
+    mockReset(auditLogService);
     registerCacheService(cache);
-    service = new QuestService(prisma);
+
+    prisma.$transaction.mockImplementation((fn) =>
+      (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
+    );
+
+    service = new QuestService(prisma, auditLogService);
   });
 
   afterEach(() => {
@@ -57,13 +70,38 @@ describe('QuestService', () => {
     };
 
     it('creates a quest with a generated slug', async () => {
-      prisma.quest.create.mockResolvedValue(questRow);
+      tx.quest.create.mockResolvedValue(questRow);
 
-      await expect(service.create(input)).resolves.toEqual(questRow);
+      await expect(service.create(input, adminId)).resolves.toEqual(questRow);
 
-      expect(prisma.quest.create).toHaveBeenCalledWith({
+      expect(tx.quest.create).toHaveBeenCalledWith({
         data: { ...input, slug: 'morning-workout' },
       });
+    });
+
+    it('audits the created quest in the same transaction', async () => {
+      tx.quest.create.mockResolvedValue(questRow);
+
+      await service.create(input, adminId);
+
+      expect(auditLogService.logCreate).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.quest,
+          entityId: questRow.id,
+          after: questRow,
+        },
+        tx,
+      );
+    });
+
+    it('propagates database errors without auditing', async () => {
+      const dbError = new Error('database is down');
+      tx.quest.create.mockRejectedValue(dbError);
+
+      await expect(service.create(input, adminId)).rejects.toBe(dbError);
+
+      expect(auditLogService.logCreate).not.toHaveBeenCalled();
     });
   });
 
@@ -215,22 +253,24 @@ describe('QuestService', () => {
     it('throws NotFoundException when the quest does not exist', async () => {
       prisma.quest.findUnique.mockResolvedValue(null);
 
-      await expect(service.update(input)).rejects.toBeInstanceOf(
+      await expect(service.update(input, adminId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
-      expect(prisma.quest.update).not.toHaveBeenCalled();
+
+      expect(tx.quest.update).not.toHaveBeenCalled();
+      expect(auditLogService.logUpdate).not.toHaveBeenCalled();
     });
 
     it('updates the quest', async () => {
       prisma.quest.findUnique.mockResolvedValue(questRow);
-      prisma.quest.update.mockResolvedValue({ ...questRow, ...input });
+      tx.quest.update.mockResolvedValue({ ...questRow, ...input });
 
-      await expect(service.update(input)).resolves.toEqual({
+      await expect(service.update(input, adminId)).resolves.toEqual({
         ...questRow,
         ...input,
       });
 
-      expect(prisma.quest.update).toHaveBeenCalledWith({
+      expect(tx.quest.update).toHaveBeenCalledWith({
         where: { id: 'q-1', deletedAt: null },
         data: {
           title: 'Evening Workout',
@@ -244,23 +284,73 @@ describe('QuestService', () => {
         },
       });
     });
+
+    it('audits the update with before and after states', async () => {
+      const updatedQuest = { ...questRow, ...input, slug: 'evening-workout' };
+      prisma.quest.findUnique.mockResolvedValue(questRow);
+      tx.quest.update.mockResolvedValue(updatedQuest);
+
+      await service.update(input, adminId);
+
+      expect(auditLogService.logUpdate).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.quest,
+          entityId: 'q-1',
+          before: questRow,
+          after: updatedQuest,
+        },
+        tx,
+      );
+    });
   });
 
   describe('delete', () => {
     it('soft-deletes the quest by setting deletedAt', async () => {
       const deletedAt = new Date('2026-01-15T10:00:00Z');
       vi.useFakeTimers({ now: deletedAt });
-      prisma.quest.update.mockResolvedValue({ ...questRow, deletedAt });
+      prisma.quest.findUnique.mockResolvedValue(questRow);
+      tx.quest.update.mockResolvedValue({ ...questRow, deletedAt });
 
-      await expect(service.delete('q-1')).resolves.toEqual({
+      await expect(service.delete('q-1', adminId)).resolves.toEqual({
         ...questRow,
         deletedAt,
       });
 
-      expect(prisma.quest.update).toHaveBeenCalledWith({
-        where: { id: 'q-1' },
+      expect(tx.quest.update).toHaveBeenCalledWith({
+        where: { id: 'q-1', deletedAt: null },
         data: { deletedAt },
       });
+    });
+
+    it('audits the deleted quest with the previous state', async () => {
+      const deletedAt = new Date('2026-01-15T10:00:00Z');
+      vi.useFakeTimers({ now: deletedAt });
+      prisma.quest.findUnique.mockResolvedValue(questRow);
+      tx.quest.update.mockResolvedValue({ ...questRow, deletedAt });
+
+      await service.delete('q-1', adminId);
+
+      expect(auditLogService.logDelete).toHaveBeenCalledWith(
+        {
+          adminId,
+          entityType: AuditEntity.quest,
+          entityId: 'q-1',
+          before: questRow,
+        },
+        tx,
+      );
+    });
+
+    it('throws NotFoundException when the quest does not exist', async () => {
+      prisma.quest.findUnique.mockResolvedValue(null);
+
+      await expect(service.delete('q-1', adminId)).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+
+      expect(tx.quest.update).not.toHaveBeenCalled();
+      expect(auditLogService.logDelete).not.toHaveBeenCalled();
     });
   });
 });

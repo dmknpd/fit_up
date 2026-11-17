@@ -30,14 +30,17 @@ export class CatResolver {
 
   @Mutation(() => Cat)
   @UseGuards(GqlAdminGuard)
-  createCat(@Args('input') input: CreateCatInput) {
-    return this.catService.create(input);
+  createCat(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: CreateCatInput,
+  ) {
+    return this.catService.create(input, adminId);
   }
 
   @Mutation(() => Cat)
   @UseGuards(GqlAdminGuard)
-  deleteCat(@Args('id') id: string) {
-    return this.catService.delete(id);
+  deleteCat(@CurrentUser('id') adminId: string, @Args('id') id: string) {
+    return this.catService.delete(id, adminId);
   }
 
   @Mutation(() => Cat)
@@ -48,8 +51,11 @@ export class CatResolver {
 
   @Mutation(() => Cat)
   @UseGuards(GqlAdminGuard)
-  updateCat(@Args('input') input: UpdateCatInput) {
-    return this.catService.update(input);
+  updateCat(
+    @CurrentUser('id') adminId: string,
+    @Args('input') input: UpdateCatInput,
+  ) {
+    return this.catService.update(input, adminId);
   }
 
   // Resolve Fields

@@ -1,8 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { AuditLogService } from '../audit/audit-log.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
 import { Prisma } from '../prisma/generated/client';
-import { QuestType } from '../prisma/generated/enums';
+import { AuditEntity, QuestType } from '../prisma/generated/enums';
 import { slugify } from '../../common/utils';
 import { CacheTtl } from '../cache/cache.constants';
 import { Cacheable, CacheEvict } from '../cache/cache.decorators';
@@ -12,22 +13,37 @@ import { CreateQuestInput, UpdateQuestInput } from './quest.input';
 const pageCacheKeys = createCacheGeneration('quest:page');
 
 export const QuestCacheKeys = {
-  byId: (id: string) => `quest:id:${id}`,
-
   page: (input: PaginationArgs) => pageCacheKeys.key(input.page, input.limit),
   pageGeneration: pageCacheKeys.generationKey,
 } as const;
 
 @Injectable()
 export class QuestService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditLogService: AuditLogService,
+  ) {}
 
   @CacheEvict(QuestCacheKeys.pageGeneration)
-  async create(input: CreateQuestInput) {
+  async create(input: CreateQuestInput, adminId: string) {
     const slug = slugify(input.title);
 
-    return this.prisma.quest.create({
-      data: { ...input, slug },
+    return this.prisma.$transaction(async (tx) => {
+      const quest = await tx.quest.create({
+        data: { ...input, slug },
+      });
+
+      await this.auditLogService.logCreate(
+        {
+          adminId,
+          entityType: AuditEntity.quest,
+          entityId: quest.id,
+          after: quest,
+        },
+        tx,
+      );
+
+      return quest;
     });
   }
 
@@ -80,7 +96,6 @@ export class QuestService {
     });
   }
 
-  @Cacheable(QuestCacheKeys.byId)
   async findByIdOrThrow(id: string) {
     const quest = await this.prisma.quest.findUnique({
       where: { id, deletedAt: null },
@@ -106,26 +121,55 @@ export class QuestService {
     return this.findByIdOrThrow(found.id);
   }
 
-  @CacheEvict(QuestCacheKeys.pageGeneration, (input: UpdateQuestInput) =>
-    QuestCacheKeys.byId(input.id),
-  )
-  async update(input: UpdateQuestInput) {
+  @CacheEvict(QuestCacheKeys.pageGeneration)
+  async update(input: UpdateQuestInput, adminId: string) {
     const { id, ...data } = input;
-    await this.findByIdOrThrow(id);
+    const previousQuest = await this.findByIdOrThrow(id);
 
     const slug = slugify(data.title);
 
-    return this.prisma.quest.update({
-      where: { id, deletedAt: null },
-      data: { ...data, slug },
+    return this.prisma.$transaction(async (tx) => {
+      const quest = await tx.quest.update({
+        where: { id, deletedAt: null },
+        data: { ...data, slug },
+      });
+
+      await this.auditLogService.logUpdate(
+        {
+          adminId,
+          entityType: AuditEntity.quest,
+          entityId: id,
+          before: previousQuest,
+          after: quest,
+        },
+        tx,
+      );
+
+      return quest;
     });
   }
 
-  @CacheEvict(QuestCacheKeys.pageGeneration, QuestCacheKeys.byId)
-  async delete(id: string) {
-    return this.prisma.quest.update({
-      where: { id },
-      data: { deletedAt: new Date() },
+  @CacheEvict(QuestCacheKeys.pageGeneration)
+  async delete(id: string, adminId: string) {
+    const previousQuest = await this.findByIdOrThrow(id);
+
+    return this.prisma.$transaction(async (tx) => {
+      const quest = await tx.quest.update({
+        where: { id, deletedAt: null },
+        data: { deletedAt: new Date() },
+      });
+
+      await this.auditLogService.logDelete(
+        {
+          adminId,
+          entityType: AuditEntity.quest,
+          entityId: id,
+          before: previousQuest,
+        },
+        tx,
+      );
+
+      return quest;
     });
   }
 }
