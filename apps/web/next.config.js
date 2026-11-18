@@ -10,6 +10,7 @@ const nextConfig = {
   images: {
     remotePatterns: [{ protocol: 'https', hostname: supabaseHost }],
   },
+  output: 'standalone',
   // See: https://nextjs.org/docs/app/api-reference/config/next-config-js
 };
 
