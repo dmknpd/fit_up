@@ -16,6 +16,7 @@ pipelines:
           script:
             - npm ci
             - npm run lint
+            - npm run db:generate
             - npm run typecheck
 
   branches:
@@ -28,6 +29,7 @@ pipelines:
           script:
             - npm ci
             - npm run lint
+            - npm run db:generate
             - npm run typecheck
 
       - step:

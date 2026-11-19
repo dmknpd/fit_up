@@ -11,9 +11,6 @@ RUN npm ci
 
 COPY . .
 
-# Prisma 7 resolves datasource.url eagerly, even for `generate` (no connection is made)
-ENV DIRECT_URL='postgresql://placeholder:placeholder@localhost:5432/placeholder'
-
 RUN npm exec nx run @org/api:prune --output-style=stream
 
 FROM node:24-bookworm-slim AS runtime
