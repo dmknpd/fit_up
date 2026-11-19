@@ -1,0 +1,44 @@
+image: node:24
+
+definitions:
+  caches:
+    npm: ~/.npm
+    nx: .nx/cache
+
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: Lint & typecheck
+          caches:
+            - npm
+            - nx
+          script:
+            - npm ci
+            - npm run lint
+            - npm run db:generate
+            - npm run typecheck
+
+  branches:
+    main:
+      - step:
+          name: Lint & typecheck
+          caches:
+            - npm
+            - nx
+          script:
+            - npm ci
+            - npm run lint
+            - npm run db:generate
+            - npm run typecheck
+
+      - step:
+          name: Deploy to server
+          deployment: production
+          trigger: manual
+          script:
+            - mkdir -p ~/.ssh
+            - echo "$DEPLOY_SSH_KEY" | base64 -d > ~/.ssh/id_ed25519
+            - chmod 600 ~/.ssh/id_ed25519
+            - echo "$DEPLOY_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+            - ssh "${DEPLOY_USER}@${DEPLOY_HOST}" "bash ${DEPLOY_PATH}/update.sh"

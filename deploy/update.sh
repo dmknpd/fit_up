@@ -15,7 +15,7 @@ log "Building images"
 docker compose -f deploy/docker-compose.yml build
 
 log "Starting stack"
-docker compose -f deploy/docker-compose.yml up -d --remove-orphans
+docker compose -f deploy/docker-compose.yml up -d --remove-orphans --wait --wait-timeout 180
 
 log "Removing old images"
 docker image prune -f

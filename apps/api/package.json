@@ -63,6 +63,9 @@
         "cache": false,
         "options": {
           "command": "npx prisma generate",
+          "env": {
+            "DIRECT_URL": "postgresql://placeholder:placeholder@localhost:5432/placeholder"
+          },
           "cwd": "apps/api"
         }
       },
