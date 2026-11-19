@@ -22,11 +22,13 @@ import { WorkoutModule } from './workout/workout.module';
 import { WheelModule } from './wheel/wheel.module';
 import { XpModule } from './xp/xp.module';
 import { AppCacheModule } from './cache/cache.module';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
+    HealthModule,
     GraphqlModule,
     AppCacheModule,
     QueueModule,
