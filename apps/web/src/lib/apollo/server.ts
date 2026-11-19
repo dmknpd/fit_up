@@ -8,6 +8,10 @@ import {
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getEnvOrThrow } from '@/lib/env';
 
+// Use the internal API URL in Docker; fall back to the public URL
+const apiUrl =
+  process.env.INTERNAL_API_URL ?? getEnvOrThrow('NEXT_PUBLIC_API_URL');
+
 export const { getClient, query, PreloadQuery } = registerApolloClient(() => {
   const authLink = new SetContextLink(async () => {
     const supabase = await createSupabaseServerClient();
@@ -24,7 +28,7 @@ export const { getClient, query, PreloadQuery } = registerApolloClient(() => {
   });
 
   const httpLink = new HttpLink({
-    uri: `${getEnvOrThrow('NEXT_PUBLIC_API_URL')}/graphql`,
+    uri: `${apiUrl}/graphql`,
   });
 
   return new ApolloClient({

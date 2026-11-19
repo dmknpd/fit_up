@@ -1,0 +1,12 @@
+.git
+**/.git
+.nx
+**/.nx
+node_modules
+**/node_modules
+**/.next
+**/dist
+**/out-tsc
+**/coverage
+.env*
+**/.env*
