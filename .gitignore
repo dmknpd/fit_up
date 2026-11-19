@@ -53,6 +53,9 @@ Thumbs.db
 .env*
 !.env.example
 
+# deploy logs written by deploy/update.sh
+deploy/logs/
+
 # Next.js
 .next
 out
