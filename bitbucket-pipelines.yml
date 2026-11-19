@@ -2,6 +2,7 @@ image: atlassian/default-image:4
 
 definitions:
   caches:
+    npm: ~/.npm
     nx: .nx/cache
 
 pipelines:
@@ -19,6 +20,16 @@ pipelines:
 
   branches:
     main:
+      - step:
+          name: Lint & typecheck
+          caches:
+            - npm
+            - nx
+          script:
+            - npm ci
+            - npm run lint
+            - npm run typecheck
+
       - step:
           name: Deploy to server
           deployment: production
