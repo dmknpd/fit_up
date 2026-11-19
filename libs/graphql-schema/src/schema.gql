@@ -77,8 +77,20 @@ type AuditAdmin {
 }
 
 enum AuditEntity {
+  accessory
+  cat
   coin_pack
+  equipment
+  exercise
+  exercise_type
+  location
+  muscle_group
+  quest
+  quest_slot
   user
+  wheel_segment
+  workout_plan
+  xp_level
 }
 
 type BodyMetric {
