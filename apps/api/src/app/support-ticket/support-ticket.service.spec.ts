@@ -37,11 +37,12 @@ describe('SupportTicketService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
+
     service = new SupportTicketService(prisma);
   });
 
   describe('create', () => {
-    it('creates an open ticket for the user with the requested subject and topic', async () => {
+    it('creates an open ticket for the user with the requested subject, description and topic', async () => {
       prisma.supportTicket.create.mockResolvedValue(ticketRow);
 
       await expect(
@@ -101,12 +102,57 @@ describe('SupportTicketService', () => {
     });
   });
 
-  describe('findByIdOrThrow', () => {
+  describe('findAllPaginated', () => {
+    it('filters the admin list by status and topic', async () => {
+      prisma.supportTicket.findMany.mockResolvedValue([ticketRow]);
+      prisma.supportTicket.count.mockResolvedValue(1);
+
+      await expect(
+        service.findAllPaginated({
+          page: 1,
+          limit: 20,
+          status: SupportTicketStatus.open,
+          topic: SupportTicketTopic.billing,
+        }),
+      ).resolves.toEqual({
+        items: [ticketRow],
+        pagination: { page: 1, limit: 20, totalCount: 1, totalPages: 1 },
+      });
+
+      expect(prisma.supportTicket.findMany).toHaveBeenCalledWith({
+        where: {
+          status: SupportTicketStatus.open,
+          topic: SupportTicketTopic.billing,
+        },
+        skip: 0,
+        take: 20,
+        orderBy: { createdAt: 'desc' },
+      });
+    });
+
+    it('omits the filters when they are not provided', async () => {
+      prisma.supportTicket.findMany.mockResolvedValue([]);
+      prisma.supportTicket.count.mockResolvedValue(0);
+
+      await service.findAllPaginated({ page: 3, limit: 10 });
+
+      expect(prisma.supportTicket.findMany).toHaveBeenCalledWith({
+        where: { status: undefined, topic: undefined },
+        skip: 20,
+        take: 10,
+        orderBy: { createdAt: 'desc' },
+      });
+    });
+  });
+
+  describe('findMyByIdOrThrow', () => {
     it('returns the ticket with its messages ordered from oldest to newest', async () => {
       const row = { ...ticketRow, messages: [messageRow] };
       prisma.supportTicket.findFirst.mockResolvedValue(row);
 
-      await expect(service.findByIdOrThrow('u-1', 't-1')).resolves.toEqual(row);
+      await expect(service.findMyByIdOrThrow('u-1', 't-1')).resolves.toEqual(
+        row,
+      );
 
       expect(prisma.supportTicket.findFirst).toHaveBeenCalledWith({
         where: { id: 't-1', userId: 'u-1' },
@@ -118,13 +164,35 @@ describe('SupportTicketService', () => {
       prisma.supportTicket.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.findByIdOrThrow('u-2', 't-1'),
+        service.findMyByIdOrThrow('u-2', 't-1'),
       ).rejects.toBeInstanceOf(NotFoundException);
 
       expect(prisma.supportTicket.findFirst).toHaveBeenCalledWith({
         where: { id: 't-1', userId: 'u-2' },
         include: { messages: { orderBy: { createdAt: 'asc' } } },
       });
+    });
+  });
+
+  describe('findByIdOrThrow', () => {
+    it('returns any ticket for an admin regardless of the owner', async () => {
+      const row = { ...ticketRow, userId: 'u-9', messages: [messageRow] };
+      prisma.supportTicket.findUnique.mockResolvedValue(row);
+
+      await expect(service.findByIdOrThrow('t-1')).resolves.toEqual(row);
+
+      expect(prisma.supportTicket.findUnique).toHaveBeenCalledWith({
+        where: { id: 't-1' },
+        include: { messages: { orderBy: { createdAt: 'asc' } } },
+      });
+    });
+
+    it('throws NotFound for an unknown ticket', async () => {
+      prisma.supportTicket.findUnique.mockResolvedValue(null);
+
+      await expect(service.findByIdOrThrow('t-404')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
     });
   });
 });

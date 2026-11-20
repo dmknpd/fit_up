@@ -633,6 +633,8 @@ type Query {
   quest(slug: String!): Quest!
   questSlots: [QuestSlot!]!
   quests(limit: Int! = 12, page: Int! = 1): QuestsPage!
+  supportTicket(id: ID!): SupportTicket!
+  supportTickets(limit: Int! = 12, page: Int! = 1, status: SupportTicketStatus, topic: SupportTicketTopic): SupportTicketsPage!
   userCoinTransactions(limit: Int! = 12, page: Int! = 1, userId: ID!): CoinTransactionsPage!
   userProfile(userId: ID!): Profile!
   users(limit: Int! = 12, page: Int! = 1): ProfilesPage!

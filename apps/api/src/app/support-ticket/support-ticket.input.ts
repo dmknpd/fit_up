@@ -1,5 +1,11 @@
-import { Field, InputType } from '@nestjs/graphql';
-import { IsEnum, IsString, MaxLength, MinLength } from 'class-validator';
+import { Field, ID, InputType } from '@nestjs/graphql';
+import {
+  IsEnum,
+  IsString,
+  IsUUID,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { Trim } from '../../common/transform/string.transform';
 import { SupportTicketTopic } from '../prisma/generated/enums';
 
@@ -22,4 +28,18 @@ export class CreateSupportTicketInput {
   @Field(() => SupportTicketTopic)
   @IsEnum(SupportTicketTopic)
   topic!: SupportTicketTopic;
+}
+
+@InputType()
+export class ReplySupportTicketInput {
+  @Field(() => ID)
+  @IsUUID('4')
+  ticketId!: string;
+
+  @Field()
+  @IsString()
+  @Trim()
+  @MinLength(1)
+  @MaxLength(4000)
+  message!: string;
 }
