@@ -502,6 +502,7 @@ enum NotificationType {
   coin_reward
   coin_spend
   quest_completed
+  support_ticket_reply
   workout_session_completed
 }
 
