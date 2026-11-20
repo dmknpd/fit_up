@@ -18,7 +18,7 @@ fi
 
 log "=== Deploy started ==="
 log "Validating Caddyfile"
-if ! docker compose -f deploy/docker-compose.yml run --rm --no-deps caddy \
+if ! docker compose -f deploy/docker-compose.yml run --rm --no-deps --entrypoint caddy caddy \
   validate --config /etc/caddy/Caddyfile --adapter caddyfile; then
   log "ERROR: Caddyfile validation failed, aborting deploy"
   exit 1
