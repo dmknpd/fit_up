@@ -17,6 +17,13 @@ log "Writing log to $LOG_FILE"
 log "Pulling updates in $REPO_DIR"
 git pull --ff-only
 
+log "Validating Caddyfile"
+if ! docker compose -f deploy/docker-compose.yml run --rm --no-deps caddy \
+  validate --config /etc/caddy/Caddyfile --adapter caddyfile; then
+  log "ERROR: Caddyfile validation failed, aborting deploy"
+  exit 1
+fi
+
 log "Building images"
 docker compose -f deploy/docker-compose.yml build
 
