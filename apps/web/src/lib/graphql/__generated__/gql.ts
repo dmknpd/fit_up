@@ -131,6 +131,12 @@ type Documents = {
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": typeof types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": typeof types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": typeof types.GetMyBodyMetricsDocument,
+    "\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      id\n      role\n      message\n      createdAt\n    }\n  }\n": typeof types.SupportTicketDetail_SupportTicketFragmentDoc,
+    "\n  query MySupportTicketDetail($id: ID!) {\n    mySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": typeof types.MySupportTicketDetailDocument,
+    "\n  query SupportTicketDetail($id: ID!) {\n    supportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": typeof types.SupportTicketDetailDocument,
+    "\n  fragment SupportTicketListItem_SupportTicket on SupportTicket {\n    id\n    subject\n    topic\n    status\n    createdAt\n    updatedAt\n  }\n": typeof types.SupportTicketListItem_SupportTicketFragmentDoc,
+    "\n  query MySupportTickets($page: Int, $limit: Int) {\n    mySupportTickets(page: $page, limit: $limit) {\n      items {\n        ...SupportTicketListItem_SupportTicket\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.MySupportTicketsDocument,
+    "\n  query SupportTickets($page: Int, $limit: Int) {\n    supportTickets(page: $page, limit: $limit) {\n      items {\n        ...SupportTicketListItem_SupportTicket\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": typeof types.SupportTicketsDocument,
     "\n  fragment UpdateAvatar_Profile on Profile {\n    id\n    avatarPath\n  }\n": typeof types.UpdateAvatar_ProfileFragmentDoc,
     "\n  mutation UpdateAvatar($avatarPath: String!) {\n    updateAvatar(avatarPath: $avatarPath) {\n      ...UpdateAvatar_Profile\n    }\n  }\n": typeof types.UpdateAvatarDocument,
     "\n  fragment UpdateProfileForm_Profile on Profile {\n    id\n    sex\n    heightCm\n    birthday\n  }\n": typeof types.UpdateProfileForm_ProfileFragmentDoc,
@@ -287,6 +293,12 @@ const documents: Documents = {
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": types.GetMyBodyMetricsDocument,
+    "\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      id\n      role\n      message\n      createdAt\n    }\n  }\n": types.SupportTicketDetail_SupportTicketFragmentDoc,
+    "\n  query MySupportTicketDetail($id: ID!) {\n    mySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": types.MySupportTicketDetailDocument,
+    "\n  query SupportTicketDetail($id: ID!) {\n    supportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": types.SupportTicketDetailDocument,
+    "\n  fragment SupportTicketListItem_SupportTicket on SupportTicket {\n    id\n    subject\n    topic\n    status\n    createdAt\n    updatedAt\n  }\n": types.SupportTicketListItem_SupportTicketFragmentDoc,
+    "\n  query MySupportTickets($page: Int, $limit: Int) {\n    mySupportTickets(page: $page, limit: $limit) {\n      items {\n        ...SupportTicketListItem_SupportTicket\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.MySupportTicketsDocument,
+    "\n  query SupportTickets($page: Int, $limit: Int) {\n    supportTickets(page: $page, limit: $limit) {\n      items {\n        ...SupportTicketListItem_SupportTicket\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n": types.SupportTicketsDocument,
     "\n  fragment UpdateAvatar_Profile on Profile {\n    id\n    avatarPath\n  }\n": types.UpdateAvatar_ProfileFragmentDoc,
     "\n  mutation UpdateAvatar($avatarPath: String!) {\n    updateAvatar(avatarPath: $avatarPath) {\n      ...UpdateAvatar_Profile\n    }\n  }\n": types.UpdateAvatarDocument,
     "\n  fragment UpdateProfileForm_Profile on Profile {\n    id\n    sex\n    heightCm\n    birthday\n  }\n": types.UpdateProfileForm_ProfileFragmentDoc,
@@ -808,6 +820,30 @@ export function graphql(source: "\n  fragment StatisticContent_BodyMetricData on
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n"): (typeof documents)["\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      id\n      role\n      message\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      id\n      role\n      message\n      createdAt\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query MySupportTicketDetail($id: ID!) {\n    mySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n"): (typeof documents)["\n  query MySupportTicketDetail($id: ID!) {\n    mySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SupportTicketDetail($id: ID!) {\n    supportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n"): (typeof documents)["\n  query SupportTicketDetail($id: ID!) {\n    supportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment SupportTicketListItem_SupportTicket on SupportTicket {\n    id\n    subject\n    topic\n    status\n    createdAt\n    updatedAt\n  }\n"): (typeof documents)["\n  fragment SupportTicketListItem_SupportTicket on SupportTicket {\n    id\n    subject\n    topic\n    status\n    createdAt\n    updatedAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query MySupportTickets($page: Int, $limit: Int) {\n    mySupportTickets(page: $page, limit: $limit) {\n      items {\n        ...SupportTicketListItem_SupportTicket\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"): (typeof documents)["\n  query MySupportTickets($page: Int, $limit: Int) {\n    mySupportTickets(page: $page, limit: $limit) {\n      items {\n        ...SupportTicketListItem_SupportTicket\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query SupportTickets($page: Int, $limit: Int) {\n    supportTickets(page: $page, limit: $limit) {\n      items {\n        ...SupportTicketListItem_SupportTicket\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"): (typeof documents)["\n  query SupportTickets($page: Int, $limit: Int) {\n    supportTickets(page: $page, limit: $limit) {\n      items {\n        ...SupportTicketListItem_SupportTicket\n      }\n      pagination {\n        ...Pagination\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

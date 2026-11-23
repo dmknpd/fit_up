@@ -38,6 +38,9 @@ export const PAGE_METADATA = {
   SUPPORT_CREATE: {
     title: 'Open Ticket',
   },
+  SUPPORT_TICKET: {
+    title: 'Support Ticket',
+  },
 
   CHARACTER: {
     title: 'Character',

@@ -15,7 +15,9 @@ export const ROUTES = {
   PROFILE_EDIT: '/profile/edit',
 
   SUPPORT: '/support',
+  SUPPORT_TICKET: (id: string) => `/support/${id}`,
   SUPPORT_TICKETS: '/support/tickets',
+  SUPPORT_TICKET_ADMIN: (id: string) => `/support/tickets/${id}`,
   SUPPORT_CREATE: '/support/create',
 
   NOTIFICATIONS: '/notifications',
