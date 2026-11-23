@@ -20,6 +20,7 @@ import {
   BarChart3,
   Bell,
   Cat,
+  CircleQuestionMark,
   Dumbbell,
   LoaderPinwheel,
   Home,
@@ -67,6 +68,7 @@ const navItems: NavItem[] = [
     icon: LoaderPinwheel,
     badge: WheelTicketBadge,
   },
+  { label: 'Support', href: ROUTES.SUPPORT, icon: CircleQuestionMark },
 ];
 
 function getActiveHref(pathname: string) {

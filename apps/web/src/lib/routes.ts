@@ -14,6 +14,10 @@ export const ROUTES = {
   PROFILE: '/profile',
   PROFILE_EDIT: '/profile/edit',
 
+  SUPPORT: '/support',
+  SUPPORT_TICKETS: '/support/tickets',
+  SUPPORT_CREATE: '/support/create',
+
   NOTIFICATIONS: '/notifications',
 
   EXERCISES: '/exercises',

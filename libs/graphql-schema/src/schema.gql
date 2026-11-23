@@ -139,6 +139,11 @@ type CatsPage {
   pagination: Pagination!
 }
 
+input ChangeSupportTicketStatusInput {
+  status: SupportTicketStatus!
+  ticketId: ID!
+}
+
 type Character {
   accessory: Accessory
   cat: Cat!
@@ -434,6 +439,8 @@ type MuscleGroup {
 type Mutation {
   adjustUserCoins(input: AdjustUserCoinsInput!): CoinTransaction!
   cancelExpedition(id: ID!): Expedition!
+  changeMySupportTicketStatus(input: ChangeSupportTicketStatusInput!): SupportTicket!
+  changeSupportTicketStatus(input: ChangeSupportTicketStatusInput!): SupportTicket!
   claimExpedition(id: ID!): Expedition!
   completeWorkoutSet(input: LogWorkoutSetInput!): WorkoutSessionLog!
   createAccessory(input: CreateAccessoryInput!): Accessory!
@@ -472,6 +479,8 @@ type Mutation {
   onboard(input: OnboardInput!): OnboardResult!
   purchaseAccessory(accessoryId: ID!): AccessoryPurchaseResult!
   purchaseCat(catId: ID!): CatPurchaseResult!
+  replyMySupportTicket(input: ReplySupportTicketInput!): SupportTicket!
+  replySupportTicket(input: ReplySupportTicketInput!): SupportTicket!
   setDefaultCat(id: String!): Cat!
   spinWheel: WheelSpinResult!
   startExpedition(locationId: ID!): Expedition!
@@ -689,6 +698,11 @@ type QuestsPage {
   pagination: Pagination!
 }
 
+input ReplySupportTicketInput {
+  message: String!
+  ticketId: ID!
+}
+
 enum Sex {
   female
   male
@@ -726,8 +740,8 @@ enum SupportTicketSenderRole {
 
 enum SupportTicketStatus {
   closed
-  in_progress
   open
+  pending
   resolved
 }
 
