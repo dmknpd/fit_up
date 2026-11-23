@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Bell, Coins, Dumbbell, Swords } from 'lucide-react';
+import { Bell, Coins, Dumbbell, Mail, Swords } from 'lucide-react';
 
 import type { NotificationType } from '@/lib/graphql/__generated__/graphql';
 
@@ -15,6 +15,8 @@ export function getNotificationIcon(type: NotificationType): LucideIcon {
     case 'coin_spend':
     case 'coin_reward':
       return Coins;
+    case 'support_ticket_reply':
+      return Mail;
     default:
       return Bell;
   }

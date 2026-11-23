@@ -10,6 +10,7 @@ import type {
   CoinSpendNotification,
   CreateNotificationParams,
   QuestCompletedNotification,
+  SupportTicketReplyNotification,
   WorkoutSessionCompletedNotification,
 } from './notification.types';
 
@@ -93,6 +94,15 @@ export class NotificationService {
       type: NotificationType.coin_reward,
       title: 'Coins earned!',
       message: `"${name}" — +${amount} coins`,
+    });
+  }
+
+  supportTicketReply({ userId, subject }: SupportTicketReplyNotification) {
+    return this.create({
+      userId,
+      type: NotificationType.support_ticket_reply,
+      title: 'New reply from support',
+      message: `Re: "${subject}"`,
     });
   }
 

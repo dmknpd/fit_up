@@ -10,6 +10,7 @@ import {
   SupportTicketStatus,
 } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationQueueService } from '../queue/notification/notification-queue.service';
 import type { SupportTicketsArgs } from './support-ticket.args';
 import { REPLY_STATUS, STATUS_TRANSITIONS } from './support-ticket.constants';
 import type {
@@ -29,7 +30,10 @@ type FindTicketOptions = {
 
 @Injectable()
 export class SupportTicketService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationQueue: NotificationQueueService,
+  ) {}
 
   create(userId: string, input: CreateSupportTicketInput) {
     return this.prisma.supportTicket.create({
@@ -78,7 +82,7 @@ export class SupportTicketService {
         where,
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { updatedAt: 'desc' },
       }),
       this.prisma.supportTicket.count({ where }),
     ]);
@@ -165,7 +169,7 @@ export class SupportTicketService {
     const ownerId =
       role === SupportTicketSenderRole.user ? senderId : undefined;
 
-    return this.prisma.$transaction(async (tx) => {
+    const ticket = await this.prisma.$transaction(async (tx) => {
       const ticket = await this.findByIdOrThrow(input.ticketId, {
         ownerId,
         tx,
@@ -190,5 +194,15 @@ export class SupportTicketService {
         include: messagesInclude,
       });
     });
+
+    // Enqueued only after the commit: a rollback must not notify about a reply that was never stored.
+    if (role === SupportTicketSenderRole.admin) {
+      await this.notificationQueue.supportTicketReply({
+        userId: ticket.userId,
+        subject: ticket.subject,
+      });
+    }
+
+    return ticket;
   }
 }

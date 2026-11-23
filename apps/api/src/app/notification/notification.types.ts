@@ -36,6 +36,11 @@ export type NotifiedWorkoutStatus = Exclude<
   'active' | 'aborted'
 >;
 
+export interface SupportTicketReplyNotification {
+  userId: string;
+  subject: string;
+}
+
 export interface WorkoutSessionCompletedNotification {
   userId: string;
   name: string;

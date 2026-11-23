@@ -32,7 +32,7 @@ model SupportTicket {
   messages SupportTicketMessage[]
 
   @@index([userId, createdAt])
-  @@index([status, createdAt])
+  @@index([status, updatedAt])
   @@index([topic, createdAt])
   @@map("support_tickets")
 }

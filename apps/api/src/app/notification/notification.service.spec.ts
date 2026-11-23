@@ -166,6 +166,26 @@ describe('NotificationService', () => {
     });
   });
 
+  describe('supportTicketReply', () => {
+    it('points the owner to the answered ticket', async () => {
+      prisma.notification.create.mockResolvedValue(notificationRow);
+
+      await service.supportTicketReply({
+        userId: 'u-1',
+        subject: 'Cannot sync workouts',
+      });
+
+      expect(prisma.notification.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'u-1',
+          type: NotificationType.support_ticket_reply,
+          title: 'New reply from support',
+          message: 'Re: "Cannot sync workouts"',
+        },
+      });
+    });
+  });
+
   describe('findPaginated', () => {
     it('returns the requested page of a users notifications ordered by createdAt', async () => {
       prisma.notification.findMany.mockResolvedValue([notificationRow]);

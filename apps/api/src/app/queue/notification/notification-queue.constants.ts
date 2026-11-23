@@ -5,6 +5,7 @@ import type {
   CoinRewardNotification,
   CoinSpendNotification,
   QuestCompletedNotification,
+  SupportTicketReplyNotification,
   WorkoutSessionCompletedNotification,
 } from '../../notification/notification.types';
 
@@ -18,6 +19,7 @@ export const NotificationJob = {
   CoinAdjustment: `${NOTIFICATION_QUEUE}:coin-adjustment`,
   CoinSpend: `${NOTIFICATION_QUEUE}:coin-spend`,
   CoinReward: `${NOTIFICATION_QUEUE}:coin-reward`,
+  SupportTicketReply: `${NOTIFICATION_QUEUE}:support-ticket-reply`,
 } as const;
 
 export type NotificationJob =
@@ -31,6 +33,7 @@ export type NotificationJobDataMap = {
   [NotificationJob.CoinAdjustment]: CoinAdjustmentNotification;
   [NotificationJob.CoinSpend]: CoinSpendNotification;
   [NotificationJob.CoinReward]: CoinRewardNotification;
+  [NotificationJob.SupportTicketReply]: SupportTicketReplyNotification;
 };
 
 export type NotificationJobData = NotificationJobDataMap[NotificationJob];

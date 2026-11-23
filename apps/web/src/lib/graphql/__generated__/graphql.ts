@@ -158,6 +158,7 @@ export const NotificationType = {
   coin_reward: 'coin_reward',
   coin_spend: 'coin_spend',
   quest_completed: 'quest_completed',
+  support_ticket_reply: 'support_ticket_reply',
   workout_session_completed: 'workout_session_completed'
 } as const;
 

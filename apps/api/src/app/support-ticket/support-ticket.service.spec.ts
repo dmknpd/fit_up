@@ -9,6 +9,7 @@ import {
   SupportTicketTopic,
 } from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationQueueService } from '../queue/notification/notification-queue.service';
 import { SupportTicketService } from './support-ticket.service';
 
 describe('SupportTicketService', () => {
@@ -16,6 +17,7 @@ describe('SupportTicketService', () => {
 
   const prisma = mockDeep<PrismaService>();
   const tx = mockDeep<Prisma.TransactionClient>();
+  const notificationQueue = mockDeep<NotificationQueueService>();
 
   const ticketRow = {
     id: 't-1',
@@ -40,12 +42,13 @@ describe('SupportTicketService', () => {
   beforeEach(() => {
     mockReset(prisma);
     mockReset(tx);
+    mockReset(notificationQueue);
 
     prisma.$transaction.mockImplementation((fn) =>
       (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
     );
 
-    service = new SupportTicketService(prisma);
+    service = new SupportTicketService(prisma, notificationQueue);
   });
 
   const ticketWith = (
@@ -140,7 +143,7 @@ describe('SupportTicketService', () => {
         },
         skip: 0,
         take: 20,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { updatedAt: 'desc' },
       });
     });
 
@@ -154,7 +157,7 @@ describe('SupportTicketService', () => {
         where: { status: undefined, topic: undefined },
         skip: 20,
         take: 10,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { updatedAt: 'desc' },
       });
     });
   });
@@ -334,6 +337,20 @@ describe('SupportTicketService', () => {
 
       expect(tx.supportTicket.update).not.toHaveBeenCalled();
     });
+
+    it('returns the ticket unchanged when the requested status is already set', async () => {
+      const row = ticketWith({ status: SupportTicketStatus.resolved });
+      tx.supportTicket.findFirst.mockResolvedValue(row);
+
+      await expect(
+        service.changeStatusForAdmin({
+          ticketId: 't-1',
+          status: SupportTicketStatus.resolved,
+        }),
+      ).resolves.toEqual(row);
+
+      expect(tx.supportTicket.update).not.toHaveBeenCalled();
+    });
   });
 
   describe('replyForUser', () => {
@@ -378,6 +395,7 @@ describe('SupportTicketService', () => {
           data: { status: SupportTicketStatus.open },
           include: { messages: { orderBy: { createdAt: 'asc' } } },
         });
+        expect(notificationQueue.supportTicketReply).not.toHaveBeenCalled();
       },
     );
 
@@ -448,6 +466,10 @@ describe('SupportTicketService', () => {
           data: { status: SupportTicketStatus.pending },
           include: { messages: { orderBy: { createdAt: 'asc' } } },
         });
+        expect(notificationQueue.supportTicketReply).toHaveBeenCalledWith({
+          userId: ticketRow.userId,
+          subject: ticketRow.subject,
+        });
       },
     );
 
@@ -464,6 +486,7 @@ describe('SupportTicketService', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
 
       expect(tx.supportTicketMessage.create).not.toHaveBeenCalled();
+      expect(notificationQueue.supportTicketReply).not.toHaveBeenCalled();
     });
   });
 });
