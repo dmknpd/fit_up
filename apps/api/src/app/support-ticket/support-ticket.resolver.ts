@@ -55,11 +55,11 @@ export class SupportTicketResolver {
   }
 
   @Mutation(() => SupportTicket)
-  changeMySupportTicketStatus(
+  closeMySupportTicket(
     @CurrentUser('id') userId: string,
-    @Args('input') input: ChangeSupportTicketStatusInput,
+    @Args('id', { type: () => ID }) id: string,
   ) {
-    return this.supportTicketService.changeStatusForUser(userId, input);
+    return this.supportTicketService.closeForUser(userId, id);
   }
 
   @Mutation(() => SupportTicket)

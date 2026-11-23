@@ -12,7 +12,10 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationQueueService } from '../queue/notification/notification-queue.service';
 import type { SupportTicketsArgs } from './support-ticket.args';
-import { REPLY_STATUS, STATUS_TRANSITIONS } from './support-ticket.constants';
+import {
+  ADMIN_STATUS_TRANSITIONS,
+  REPLY_STATUS,
+} from './support-ticket.constants';
 import type {
   ChangeSupportTicketStatusInput,
   CreateSupportTicketInput,
@@ -114,40 +117,34 @@ export class SupportTicketService {
     return ticket;
   }
 
-  changeStatusForUser(userId: string, input: ChangeSupportTicketStatusInput) {
-    return this.changeStatus(input, SupportTicketSenderRole.user, userId);
+  closeForUser(userId: string, ticketId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const ticket = await this.findByIdOrThrow(ticketId, {
+        ownerId: userId,
+        tx,
+      });
+
+      if (ticket.status === SupportTicketStatus.closed) {
+        return ticket;
+      }
+
+      return tx.supportTicket.update({
+        where: { id: ticket.id },
+        data: { status: SupportTicketStatus.closed },
+        include: messagesInclude,
+      });
+    });
   }
 
   changeStatusForAdmin(input: ChangeSupportTicketStatusInput) {
-    return this.changeStatus(input, SupportTicketSenderRole.admin);
-  }
-
-  replyForUser(userId: string, input: ReplySupportTicketInput) {
-    return this.reply(input, SupportTicketSenderRole.user, userId);
-  }
-
-  replyForAdmin(adminId: string, input: ReplySupportTicketInput) {
-    return this.reply(input, SupportTicketSenderRole.admin, adminId);
-  }
-
-  private async changeStatus(
-    input: ChangeSupportTicketStatusInput,
-    role: SupportTicketSenderRole,
-    ownerId?: string,
-  ) {
     return this.prisma.$transaction(async (tx) => {
-      const ticket = await this.findByIdOrThrow(input.ticketId, {
-        ownerId: ownerId,
-        tx,
-      });
+      const ticket = await this.findByIdOrThrow(input.ticketId, { tx });
 
       if (ticket.status === input.status) {
         return ticket;
       }
 
-      const allowedStatuses = STATUS_TRANSITIONS[role][ticket.status];
-
-      if (!allowedStatuses.includes(input.status)) {
+      if (!ADMIN_STATUS_TRANSITIONS[ticket.status].includes(input.status)) {
         throw new BadRequestException(
           `Cannot change support ticket status from "${ticket.status}" to "${input.status}"`,
         );
@@ -159,6 +156,14 @@ export class SupportTicketService {
         include: messagesInclude,
       });
     });
+  }
+
+  replyForUser(userId: string, input: ReplySupportTicketInput) {
+    return this.reply(input, SupportTicketSenderRole.user, userId);
+  }
+
+  replyForAdmin(adminId: string, input: ReplySupportTicketInput) {
+    return this.reply(input, SupportTicketSenderRole.admin, adminId);
   }
 
   private async reply(

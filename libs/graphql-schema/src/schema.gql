@@ -439,9 +439,9 @@ type MuscleGroup {
 type Mutation {
   adjustUserCoins(input: AdjustUserCoinsInput!): CoinTransaction!
   cancelExpedition(id: ID!): Expedition!
-  changeMySupportTicketStatus(input: ChangeSupportTicketStatusInput!): SupportTicket!
   changeSupportTicketStatus(input: ChangeSupportTicketStatusInput!): SupportTicket!
   claimExpedition(id: ID!): Expedition!
+  closeMySupportTicket(id: ID!): SupportTicket!
   completeWorkoutSet(input: LogWorkoutSetInput!): WorkoutSessionLog!
   createAccessory(input: CreateAccessoryInput!): Accessory!
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!

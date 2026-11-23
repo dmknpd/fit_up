@@ -222,21 +222,21 @@ describe('SupportTicketService', () => {
     });
   });
 
-  describe('changeStatusForUser', () => {
+  describe('closeForUser', () => {
     it.each([
-      [SupportTicketStatus.open, SupportTicketStatus.closed],
-      [SupportTicketStatus.pending, SupportTicketStatus.closed],
-      [SupportTicketStatus.resolved, SupportTicketStatus.closed],
-    ])('moves an owned ticket from %s to %s', async (from, to) => {
+      SupportTicketStatus.open,
+      SupportTicketStatus.pending,
+      SupportTicketStatus.resolved,
+    ])('closes an owned ticket that was %s', async (from) => {
       tx.supportTicket.findFirst.mockResolvedValue(
         ticketWith({ status: from }),
       );
-      const updated = ticketWith({ status: to });
+      const updated = ticketWith({ status: SupportTicketStatus.closed });
       tx.supportTicket.update.mockResolvedValue(updated);
 
-      await expect(
-        service.changeStatusForUser('u-1', { ticketId: 't-1', status: to }),
-      ).resolves.toEqual(updated);
+      await expect(service.closeForUser('u-1', 't-1')).resolves.toEqual(
+        updated,
+      );
 
       expect(tx.supportTicket.findFirst).toHaveBeenCalledWith({
         where: { id: 't-1', userId: 'u-1' },
@@ -244,41 +244,16 @@ describe('SupportTicketService', () => {
       });
       expect(tx.supportTicket.update).toHaveBeenCalledWith({
         where: { id: 't-1' },
-        data: { status: to },
+        data: { status: SupportTicketStatus.closed },
         include: { messages: { orderBy: { createdAt: 'asc' } } },
       });
     });
 
-    it.each([
-      [SupportTicketStatus.open, SupportTicketStatus.pending],
-      [SupportTicketStatus.open, SupportTicketStatus.resolved],
-      [SupportTicketStatus.pending, SupportTicketStatus.open],
-      [SupportTicketStatus.pending, SupportTicketStatus.resolved],
-      [SupportTicketStatus.resolved, SupportTicketStatus.open],
-      [SupportTicketStatus.resolved, SupportTicketStatus.pending],
-      [SupportTicketStatus.closed, SupportTicketStatus.open],
-    ])('rejects moving from %s to %s', async (from, to) => {
-      tx.supportTicket.findFirst.mockResolvedValue(
-        ticketWith({ status: from }),
-      );
-
-      await expect(
-        service.changeStatusForUser('u-1', { ticketId: 't-1', status: to }),
-      ).rejects.toBeInstanceOf(BadRequestException);
-
-      expect(tx.supportTicket.update).not.toHaveBeenCalled();
-    });
-
-    it('returns the ticket unchanged when the requested status is already set', async () => {
-      const row = ticketWith({ status: SupportTicketStatus.open });
+    it('returns an already closed ticket unchanged', async () => {
+      const row = ticketWith({ status: SupportTicketStatus.closed });
       tx.supportTicket.findFirst.mockResolvedValue(row);
 
-      await expect(
-        service.changeStatusForUser('u-1', {
-          ticketId: 't-1',
-          status: SupportTicketStatus.open,
-        }),
-      ).resolves.toEqual(row);
+      await expect(service.closeForUser('u-1', 't-1')).resolves.toEqual(row);
 
       expect(tx.supportTicket.update).not.toHaveBeenCalled();
     });
@@ -286,12 +261,9 @@ describe('SupportTicketService', () => {
     it('throws NotFound when the ticket belongs to another user', async () => {
       tx.supportTicket.findFirst.mockResolvedValue(null);
 
-      await expect(
-        service.changeStatusForUser('u-2', {
-          ticketId: 't-1',
-          status: SupportTicketStatus.closed,
-        }),
-      ).rejects.toBeInstanceOf(NotFoundException);
+      await expect(service.closeForUser('u-2', 't-1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
 
       expect(tx.supportTicket.update).not.toHaveBeenCalled();
     });
