@@ -1,6 +1,6 @@
 enum SupportTicketStatus {
   open
-  in_progress
+  pending
   resolved
   closed
 }

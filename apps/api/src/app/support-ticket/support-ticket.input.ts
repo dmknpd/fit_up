@@ -7,7 +7,10 @@ import {
   MinLength,
 } from 'class-validator';
 import { Trim } from '../../common/transform/string.transform';
-import { SupportTicketTopic } from '../prisma/generated/enums';
+import {
+  SupportTicketStatus,
+  SupportTicketTopic,
+} from '../prisma/generated/enums';
 
 @InputType()
 export class CreateSupportTicketInput {
@@ -42,4 +45,15 @@ export class ReplySupportTicketInput {
   @MinLength(1)
   @MaxLength(4000)
   message!: string;
+}
+
+@InputType()
+export class ChangeSupportTicketStatusInput {
+  @Field(() => ID)
+  @IsUUID('4')
+  ticketId!: string;
+
+  @Field(() => SupportTicketStatus)
+  @IsEnum(SupportTicketStatus)
+  status!: SupportTicketStatus;
 }

@@ -1,8 +1,31 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PaginationArgs } from '../../common/graphql/pagination.args';
+import { Prisma } from '../prisma/generated/client';
+import {
+  SupportTicketSenderRole,
+  SupportTicketStatus,
+} from '../prisma/generated/enums';
 import { PrismaService } from '../prisma/prisma.service';
 import type { SupportTicketsArgs } from './support-ticket.args';
-import type { CreateSupportTicketInput } from './support-ticket.input';
+import { REPLY_STATUS, STATUS_TRANSITIONS } from './support-ticket.constants';
+import type {
+  ChangeSupportTicketStatusInput,
+  CreateSupportTicketInput,
+  ReplySupportTicketInput,
+} from './support-ticket.input';
+
+const messagesInclude = {
+  messages: { orderBy: { createdAt: 'asc' } },
+} satisfies Prisma.SupportTicketInclude;
+
+type FindTicketOptions = {
+  ownerId?: string;
+  tx?: Prisma.TransactionClient;
+};
 
 @Injectable()
 export class SupportTicketService {
@@ -71,10 +94,13 @@ export class SupportTicketService {
     };
   }
 
-  async findMyByIdOrThrow(userId: string, id: string) {
-    const ticket = await this.prisma.supportTicket.findFirst({
-      where: { id, userId },
-      include: { messages: { orderBy: { createdAt: 'asc' } } },
+  async findByIdOrThrow(id: string, options: FindTicketOptions = {}) {
+    const { ownerId, tx } = options;
+    const db = tx ?? this.prisma;
+
+    const ticket = await db.supportTicket.findFirst({
+      where: { id, ...(ownerId && { userId: ownerId }) },
+      include: messagesInclude,
     });
 
     if (!ticket) {
@@ -84,16 +110,85 @@ export class SupportTicketService {
     return ticket;
   }
 
-  async findByIdOrThrow(id: string) {
-    const ticket = await this.prisma.supportTicket.findUnique({
-      where: { id },
-      include: { messages: { orderBy: { createdAt: 'asc' } } },
+  changeStatusForUser(userId: string, input: ChangeSupportTicketStatusInput) {
+    return this.changeStatus(input, SupportTicketSenderRole.user, userId);
+  }
+
+  changeStatusForAdmin(input: ChangeSupportTicketStatusInput) {
+    return this.changeStatus(input, SupportTicketSenderRole.admin);
+  }
+
+  replyForUser(userId: string, input: ReplySupportTicketInput) {
+    return this.reply(input, SupportTicketSenderRole.user, userId);
+  }
+
+  replyForAdmin(adminId: string, input: ReplySupportTicketInput) {
+    return this.reply(input, SupportTicketSenderRole.admin, adminId);
+  }
+
+  private async changeStatus(
+    input: ChangeSupportTicketStatusInput,
+    role: SupportTicketSenderRole,
+    ownerId?: string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const ticket = await this.findByIdOrThrow(input.ticketId, {
+        ownerId: ownerId,
+        tx,
+      });
+
+      if (ticket.status === input.status) {
+        return ticket;
+      }
+
+      const allowedStatuses = STATUS_TRANSITIONS[role][ticket.status];
+
+      if (!allowedStatuses.includes(input.status)) {
+        throw new BadRequestException(
+          `Cannot change support ticket status from "${ticket.status}" to "${input.status}"`,
+        );
+      }
+
+      return tx.supportTicket.update({
+        where: { id: ticket.id },
+        data: { status: input.status },
+        include: messagesInclude,
+      });
     });
+  }
 
-    if (!ticket) {
-      throw new NotFoundException(`Support ticket with id "${id}" not found`);
-    }
+  private async reply(
+    input: ReplySupportTicketInput,
+    role: SupportTicketSenderRole,
+    senderId: string,
+  ) {
+    const ownerId =
+      role === SupportTicketSenderRole.user ? senderId : undefined;
 
-    return ticket;
+    return this.prisma.$transaction(async (tx) => {
+      const ticket = await this.findByIdOrThrow(input.ticketId, {
+        ownerId,
+        tx,
+      });
+
+      if (ticket.status === SupportTicketStatus.closed) {
+        throw new BadRequestException('Support ticket is closed');
+      }
+
+      await tx.supportTicketMessage.create({
+        data: {
+          ticketId: ticket.id,
+          senderId,
+          role,
+          message: input.message,
+        },
+      });
+
+      return tx.supportTicket.update({
+        where: { id: ticket.id },
+        data: { status: REPLY_STATUS[role] },
+        include: messagesInclude,
+      });
+    });
   }
 }

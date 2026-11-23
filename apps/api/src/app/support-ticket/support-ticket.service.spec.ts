@@ -1,7 +1,8 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockDeep, mockReset } from 'vitest-mock-extended';
 
+import type { Prisma } from '../prisma/generated/client';
 import {
   SupportTicketSenderRole,
   SupportTicketStatus,
@@ -14,6 +15,7 @@ describe('SupportTicketService', () => {
   let service: SupportTicketService;
 
   const prisma = mockDeep<PrismaService>();
+  const tx = mockDeep<Prisma.TransactionClient>();
 
   const ticketRow = {
     id: 't-1',
@@ -37,9 +39,21 @@ describe('SupportTicketService', () => {
 
   beforeEach(() => {
     mockReset(prisma);
+    mockReset(tx);
+
+    prisma.$transaction.mockImplementation((fn) =>
+      (fn as (client: Prisma.TransactionClient) => Promise<unknown>)(tx),
+    );
 
     service = new SupportTicketService(prisma);
   });
+
+  const ticketWith = (
+    overrides: Partial<Omit<typeof ticketRow, 'status'>> & {
+      status?: SupportTicketStatus;
+      messages?: (typeof messageRow)[];
+    } = {},
+  ) => ({ ...ticketRow, messages: [] as (typeof messageRow)[], ...overrides });
 
   describe('create', () => {
     it('creates an open ticket for the user with the requested subject, description and topic', async () => {
@@ -145,14 +159,14 @@ describe('SupportTicketService', () => {
     });
   });
 
-  describe('findMyByIdOrThrow', () => {
-    it('returns the ticket with its messages ordered from oldest to newest', async () => {
+  describe('findByIdOrThrow', () => {
+    it('returns an owned ticket with its messages ordered from oldest to newest', async () => {
       const row = { ...ticketRow, messages: [messageRow] };
       prisma.supportTicket.findFirst.mockResolvedValue(row);
 
-      await expect(service.findMyByIdOrThrow('u-1', 't-1')).resolves.toEqual(
-        row,
-      );
+      await expect(
+        service.findByIdOrThrow('t-1', { ownerId: 'u-1' }),
+      ).resolves.toEqual(row);
 
       expect(prisma.supportTicket.findFirst).toHaveBeenCalledWith({
         where: { id: 't-1', userId: 'u-1' },
@@ -164,7 +178,7 @@ describe('SupportTicketService', () => {
       prisma.supportTicket.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.findMyByIdOrThrow('u-2', 't-1'),
+        service.findByIdOrThrow('t-1', { ownerId: 'u-2' }),
       ).rejects.toBeInstanceOf(NotFoundException);
 
       expect(prisma.supportTicket.findFirst).toHaveBeenCalledWith({
@@ -172,27 +186,284 @@ describe('SupportTicketService', () => {
         include: { messages: { orderBy: { createdAt: 'asc' } } },
       });
     });
-  });
 
-  describe('findByIdOrThrow', () => {
     it('returns any ticket for an admin regardless of the owner', async () => {
       const row = { ...ticketRow, userId: 'u-9', messages: [messageRow] };
-      prisma.supportTicket.findUnique.mockResolvedValue(row);
+      prisma.supportTicket.findFirst.mockResolvedValue(row);
 
       await expect(service.findByIdOrThrow('t-1')).resolves.toEqual(row);
 
-      expect(prisma.supportTicket.findUnique).toHaveBeenCalledWith({
+      expect(prisma.supportTicket.findFirst).toHaveBeenCalledWith({
         where: { id: 't-1' },
         include: { messages: { orderBy: { createdAt: 'asc' } } },
       });
     });
 
+    it('reads through the transaction client when one is provided', async () => {
+      const row = { ...ticketRow, messages: [] };
+      tx.supportTicket.findFirst.mockResolvedValue(row);
+
+      await expect(
+        service.findByIdOrThrow('t-1', { ownerId: 'u-1', tx }),
+      ).resolves.toEqual(row);
+
+      expect(prisma.supportTicket.findFirst).not.toHaveBeenCalled();
+    });
+
     it('throws NotFound for an unknown ticket', async () => {
-      prisma.supportTicket.findUnique.mockResolvedValue(null);
+      prisma.supportTicket.findFirst.mockResolvedValue(null);
 
       await expect(service.findByIdOrThrow('t-404')).rejects.toBeInstanceOf(
         NotFoundException,
       );
+    });
+  });
+
+  describe('changeStatusForUser', () => {
+    it.each([
+      [SupportTicketStatus.open, SupportTicketStatus.closed],
+      [SupportTicketStatus.pending, SupportTicketStatus.closed],
+      [SupportTicketStatus.resolved, SupportTicketStatus.closed],
+    ])('moves an owned ticket from %s to %s', async (from, to) => {
+      tx.supportTicket.findFirst.mockResolvedValue(
+        ticketWith({ status: from }),
+      );
+      const updated = ticketWith({ status: to });
+      tx.supportTicket.update.mockResolvedValue(updated);
+
+      await expect(
+        service.changeStatusForUser('u-1', { ticketId: 't-1', status: to }),
+      ).resolves.toEqual(updated);
+
+      expect(tx.supportTicket.findFirst).toHaveBeenCalledWith({
+        where: { id: 't-1', userId: 'u-1' },
+        include: { messages: { orderBy: { createdAt: 'asc' } } },
+      });
+      expect(tx.supportTicket.update).toHaveBeenCalledWith({
+        where: { id: 't-1' },
+        data: { status: to },
+        include: { messages: { orderBy: { createdAt: 'asc' } } },
+      });
+    });
+
+    it.each([
+      [SupportTicketStatus.open, SupportTicketStatus.pending],
+      [SupportTicketStatus.open, SupportTicketStatus.resolved],
+      [SupportTicketStatus.pending, SupportTicketStatus.open],
+      [SupportTicketStatus.pending, SupportTicketStatus.resolved],
+      [SupportTicketStatus.resolved, SupportTicketStatus.open],
+      [SupportTicketStatus.resolved, SupportTicketStatus.pending],
+      [SupportTicketStatus.closed, SupportTicketStatus.open],
+    ])('rejects moving from %s to %s', async (from, to) => {
+      tx.supportTicket.findFirst.mockResolvedValue(
+        ticketWith({ status: from }),
+      );
+
+      await expect(
+        service.changeStatusForUser('u-1', { ticketId: 't-1', status: to }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.supportTicket.update).not.toHaveBeenCalled();
+    });
+
+    it('returns the ticket unchanged when the requested status is already set', async () => {
+      const row = ticketWith({ status: SupportTicketStatus.open });
+      tx.supportTicket.findFirst.mockResolvedValue(row);
+
+      await expect(
+        service.changeStatusForUser('u-1', {
+          ticketId: 't-1',
+          status: SupportTicketStatus.open,
+        }),
+      ).resolves.toEqual(row);
+
+      expect(tx.supportTicket.update).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFound when the ticket belongs to another user', async () => {
+      tx.supportTicket.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.changeStatusForUser('u-2', {
+          ticketId: 't-1',
+          status: SupportTicketStatus.closed,
+        }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+
+      expect(tx.supportTicket.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('changeStatusForAdmin', () => {
+    it.each([
+      [SupportTicketStatus.open, SupportTicketStatus.resolved],
+      [SupportTicketStatus.open, SupportTicketStatus.closed],
+      [SupportTicketStatus.pending, SupportTicketStatus.resolved],
+      [SupportTicketStatus.pending, SupportTicketStatus.closed],
+      [SupportTicketStatus.resolved, SupportTicketStatus.closed],
+    ])('moves any ticket from %s to %s', async (from, to) => {
+      tx.supportTicket.findFirst.mockResolvedValue(
+        ticketWith({ userId: 'u-9', status: from }),
+      );
+      const updated = ticketWith({ userId: 'u-9', status: to });
+      tx.supportTicket.update.mockResolvedValue(updated);
+
+      await expect(
+        service.changeStatusForAdmin({ ticketId: 't-1', status: to }),
+      ).resolves.toEqual(updated);
+
+      expect(tx.supportTicket.findFirst).toHaveBeenCalledWith({
+        where: { id: 't-1' },
+        include: { messages: { orderBy: { createdAt: 'asc' } } },
+      });
+    });
+
+    it.each([
+      [SupportTicketStatus.open, SupportTicketStatus.pending],
+      [SupportTicketStatus.resolved, SupportTicketStatus.pending],
+      [SupportTicketStatus.closed, SupportTicketStatus.open],
+      [SupportTicketStatus.closed, SupportTicketStatus.resolved],
+    ])('rejects moving from %s to %s', async (from, to) => {
+      tx.supportTicket.findFirst.mockResolvedValue(
+        ticketWith({ status: from }),
+      );
+
+      await expect(
+        service.changeStatusForAdmin({ ticketId: 't-1', status: to }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.supportTicket.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('replyForUser', () => {
+    it.each([
+      SupportTicketStatus.open,
+      SupportTicketStatus.pending,
+      SupportTicketStatus.resolved,
+    ])(
+      'adds a user message and sets the status to open (was %s)',
+      async (from) => {
+        tx.supportTicket.findFirst.mockResolvedValue(
+          ticketWith({ status: from }),
+        );
+        tx.supportTicketMessage.create.mockResolvedValue(messageRow);
+        const updated = ticketWith({
+          status: SupportTicketStatus.open,
+          messages: [messageRow],
+        });
+        tx.supportTicket.update.mockResolvedValue(updated);
+
+        await expect(
+          service.replyForUser('u-1', {
+            ticketId: 't-1',
+            message: 'Still broken',
+          }),
+        ).resolves.toEqual(updated);
+
+        expect(tx.supportTicket.findFirst).toHaveBeenCalledWith({
+          where: { id: 't-1', userId: 'u-1' },
+          include: { messages: { orderBy: { createdAt: 'asc' } } },
+        });
+        expect(tx.supportTicketMessage.create).toHaveBeenCalledWith({
+          data: {
+            ticketId: 't-1',
+            senderId: 'u-1',
+            role: SupportTicketSenderRole.user,
+            message: 'Still broken',
+          },
+        });
+        expect(tx.supportTicket.update).toHaveBeenCalledWith({
+          where: { id: 't-1' },
+          data: { status: SupportTicketStatus.open },
+          include: { messages: { orderBy: { createdAt: 'asc' } } },
+        });
+      },
+    );
+
+    it('rejects a reply to a closed ticket', async () => {
+      tx.supportTicket.findFirst.mockResolvedValue(
+        ticketWith({ status: SupportTicketStatus.closed }),
+      );
+
+      await expect(
+        service.replyForUser('u-1', { ticketId: 't-1', message: 'Hello?' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.supportTicketMessage.create).not.toHaveBeenCalled();
+      expect(tx.supportTicket.update).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFound when the ticket belongs to another user', async () => {
+      tx.supportTicket.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.replyForUser('u-2', { ticketId: 't-1', message: 'Hi' }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+
+      expect(tx.supportTicketMessage.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('replyForAdmin', () => {
+    it.each([
+      SupportTicketStatus.open,
+      SupportTicketStatus.pending,
+      SupportTicketStatus.resolved,
+    ])(
+      'adds an admin message and sets the status to pending (was %s)',
+      async (from) => {
+        tx.supportTicket.findFirst.mockResolvedValue(
+          ticketWith({ status: from }),
+        );
+        tx.supportTicketMessage.create.mockResolvedValue({
+          ...messageRow,
+          senderId: 'admin-1',
+          role: SupportTicketSenderRole.admin,
+        });
+        const updated = ticketWith({ status: SupportTicketStatus.pending });
+        tx.supportTicket.update.mockResolvedValue(updated);
+
+        await expect(
+          service.replyForAdmin('admin-1', {
+            ticketId: 't-1',
+            message: 'We are on it',
+          }),
+        ).resolves.toEqual(updated);
+
+        expect(tx.supportTicket.findFirst).toHaveBeenCalledWith({
+          where: { id: 't-1' },
+          include: { messages: { orderBy: { createdAt: 'asc' } } },
+        });
+        expect(tx.supportTicketMessage.create).toHaveBeenCalledWith({
+          data: {
+            ticketId: 't-1',
+            senderId: 'admin-1',
+            role: SupportTicketSenderRole.admin,
+            message: 'We are on it',
+          },
+        });
+        expect(tx.supportTicket.update).toHaveBeenCalledWith({
+          where: { id: 't-1' },
+          data: { status: SupportTicketStatus.pending },
+          include: { messages: { orderBy: { createdAt: 'asc' } } },
+        });
+      },
+    );
+
+    it('rejects a reply to a closed ticket', async () => {
+      tx.supportTicket.findFirst.mockResolvedValue(
+        ticketWith({ status: SupportTicketStatus.closed }),
+      );
+
+      await expect(
+        service.replyForAdmin('admin-1', {
+          ticketId: 't-1',
+          message: 'Reopening',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(tx.supportTicketMessage.create).not.toHaveBeenCalled();
     });
   });
 });
