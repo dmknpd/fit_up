@@ -6,6 +6,7 @@ enum NotificationType {
   coin_adjustment
   coin_spend
   coin_reward
+  support_ticket_reply
 }
 
 model Notification {

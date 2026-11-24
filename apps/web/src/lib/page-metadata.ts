@@ -27,6 +27,21 @@ export const PAGE_METADATA = {
     title: 'Edit Profile',
   },
 
+  SUPPORT: {
+    title: 'Support',
+    description: 'Your support tickets and their status',
+  },
+  SUPPORT_TICKETS: {
+    title: 'Support Tickets',
+    description: 'All support tickets submitted by users',
+  },
+  SUPPORT_CREATE: {
+    title: 'Open Ticket',
+  },
+  SUPPORT_TICKET: {
+    title: 'Support Ticket',
+  },
+
   CHARACTER: {
     title: 'Character',
     description: 'Manage your character details and progression',

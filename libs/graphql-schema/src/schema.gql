@@ -139,6 +139,11 @@ type CatsPage {
   pagination: Pagination!
 }
 
+input ChangeSupportTicketStatusInput {
+  status: SupportTicketStatus!
+  ticketId: ID!
+}
+
 type Character {
   accessory: Accessory
   cat: Cat!
@@ -276,6 +281,12 @@ input CreateQuestInput {
 
 input CreateQuestSlotInput {
   type: QuestType!
+}
+
+input CreateSupportTicketInput {
+  description: String!
+  subject: String!
+  topic: SupportTicketTopic!
 }
 
 input CreateWheelSegmentInput {
@@ -428,7 +439,9 @@ type MuscleGroup {
 type Mutation {
   adjustUserCoins(input: AdjustUserCoinsInput!): CoinTransaction!
   cancelExpedition(id: ID!): Expedition!
+  changeSupportTicketStatus(input: ChangeSupportTicketStatusInput!): SupportTicket!
   claimExpedition(id: ID!): Expedition!
+  closeMySupportTicket(id: ID!): SupportTicket!
   completeWorkoutSet(input: LogWorkoutSetInput!): WorkoutSessionLog!
   createAccessory(input: CreateAccessoryInput!): Accessory!
   createBodyMetric(input: CreateBodyMetricInput!): BodyMetric!
@@ -442,6 +455,7 @@ type Mutation {
   createMuscleGroup(input: CreateMuscleGroupInput!): MuscleGroup!
   createQuest(input: CreateQuestInput!): Quest!
   createQuestSlot(input: CreateQuestSlotInput!): QuestSlot!
+  createSupportTicket(input: CreateSupportTicketInput!): SupportTicket!
   createWheelSegment(input: CreateWheelSegmentInput!): WheelSegment!
   createWorkoutPlan(input: CreateWorkoutPlanInput!): WorkoutPlan!
   createXpLevel(input: CreateXpLevelInput!): XpLevel!
@@ -465,6 +479,8 @@ type Mutation {
   onboard(input: OnboardInput!): OnboardResult!
   purchaseAccessory(accessoryId: ID!): AccessoryPurchaseResult!
   purchaseCat(catId: ID!): CatPurchaseResult!
+  replyMySupportTicket(input: ReplySupportTicketInput!): SupportTicket!
+  replySupportTicket(input: ReplySupportTicketInput!): SupportTicket!
   setDefaultCat(id: String!): Cat!
   spinWheel: WheelSpinResult!
   startExpedition(locationId: ID!): Expedition!
@@ -502,6 +518,7 @@ enum NotificationType {
   coin_reward
   coin_spend
   quest_completed
+  support_ticket_reply
   workout_session_completed
 }
 
@@ -619,10 +636,14 @@ type Query {
   myPayment(id: ID!): Payment
   myPayments(limit: Int! = 12, page: Int! = 1): PaymentsPage!
   myQuests: [UserQuest!]!
+  mySupportTicket(id: ID!): SupportTicket!
+  mySupportTickets(limit: Int! = 12, page: Int! = 1): SupportTicketsPage!
   myUnreadNotificationsCount: Int!
   quest(slug: String!): Quest!
   questSlots: [QuestSlot!]!
   quests(limit: Int! = 12, page: Int! = 1): QuestsPage!
+  supportTicket(id: ID!): SupportTicket!
+  supportTickets(limit: Int! = 12, page: Int! = 1, status: SupportTicketStatus, topic: SupportTicketTopic): SupportTicketsPage!
   userCoinTransactions(limit: Int! = 12, page: Int! = 1, userId: ID!): CoinTransactionsPage!
   userProfile(userId: ID!): Profile!
   users(limit: Int! = 12, page: Int! = 1): ProfilesPage!
@@ -677,6 +698,11 @@ type QuestsPage {
   pagination: Pagination!
 }
 
+input ReplySupportTicketInput {
+  message: String!
+  ticketId: ID!
+}
+
 enum Sex {
   female
   male
@@ -684,6 +710,51 @@ enum Sex {
 
 input StartWorkoutSessionInput {
   workoutPlanId: String!
+}
+
+type SupportTicket {
+  createdAt: DateTime!
+  description: String!
+  id: ID!
+  messages: [SupportTicketMessage!]
+  status: SupportTicketStatus!
+  subject: String!
+  topic: SupportTicketTopic!
+  updatedAt: DateTime!
+  userId: ID!
+}
+
+type SupportTicketMessage {
+  createdAt: DateTime!
+  id: ID!
+  message: String!
+  role: SupportTicketSenderRole!
+  senderId: ID!
+  ticketId: ID!
+}
+
+enum SupportTicketSenderRole {
+  admin
+  user
+}
+
+enum SupportTicketStatus {
+  closed
+  open
+  pending
+  resolved
+}
+
+enum SupportTicketTopic {
+  billing
+  content
+  other
+  technical
+}
+
+type SupportTicketsPage {
+  items: [SupportTicket!]!
+  pagination: Pagination!
 }
 
 input UpdateAccessoryInput {

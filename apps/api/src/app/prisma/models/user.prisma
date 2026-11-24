@@ -37,6 +37,9 @@ model UserProfile {
 
   adminAuditLogs AdminAuditLog[]
 
+  supportTickets        SupportTicket[]
+  supportTicketMessages SupportTicketMessage[]
+
   @@map("user_profiles")
 }
 

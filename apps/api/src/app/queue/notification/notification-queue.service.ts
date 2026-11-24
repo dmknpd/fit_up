@@ -7,6 +7,7 @@ import type {
   CoinRewardNotification,
   CoinSpendNotification,
   QuestCompletedNotification,
+  SupportTicketReplyNotification,
   WorkoutSessionCompletedNotification,
 } from '../../notification/notification.types';
 import {
@@ -55,6 +56,13 @@ export class NotificationQueueService {
 
   async coinReward(data: CoinRewardNotification): Promise<void> {
     await this.enqueue(NotificationJob.CoinReward, data);
+  }
+
+  // Support tickets
+  async supportTicketReply(
+    data: SupportTicketReplyNotification,
+  ): Promise<void> {
+    await this.enqueue(NotificationJob.SupportTicketReply, data);
   }
 
   private async enqueue(

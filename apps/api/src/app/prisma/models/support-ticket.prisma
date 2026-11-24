@@ -1,0 +1,53 @@
+enum SupportTicketStatus {
+  open
+  pending
+  resolved
+  closed
+}
+
+enum SupportTicketTopic {
+  technical
+  billing
+  content
+  other
+}
+
+enum SupportTicketSenderRole {
+  user
+  admin
+}
+
+model SupportTicket {
+  id          String              @id @default(uuid()) @db.Uuid
+  userId      String              @map("user_id") @db.Uuid
+  subject     String
+  description String              @db.Text
+  topic       SupportTicketTopic
+  status      SupportTicketStatus @default(open)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     UserProfile            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages SupportTicketMessage[]
+
+  @@index([userId, createdAt])
+  @@index([status, updatedAt])
+  @@index([topic, createdAt])
+  @@map("support_tickets")
+}
+
+model SupportTicketMessage {
+  id        String                  @id @default(uuid()) @db.Uuid
+  ticketId  String                  @map("ticket_id") @db.Uuid
+  senderId  String                  @map("sender_id") @db.Uuid
+  role      SupportTicketSenderRole @default(user)
+  message   String                  @db.Text
+  createdAt DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender UserProfile   @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+  @@map("support_ticket_messages")
+}

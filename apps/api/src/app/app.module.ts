@@ -17,6 +17,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { PurchaseModule } from './purchase/purchase.module';
 import { QueueModule } from './queue/queue.module';
 import { QuestModule } from './quest/quest.module';
+import { SupportTicketModule } from './support-ticket/support-ticket.module';
 import { UserModule } from './user/user.module';
 import { WorkoutModule } from './workout/workout.module';
 import { WheelModule } from './wheel/wheel.module';
@@ -37,6 +38,7 @@ import { HealthModule } from './health/health.module';
     StorageModule,
     CharacterModule,
     QuestModule,
+    SupportTicketModule,
     NotificationModule,
     UserModule,
     ExercisesModule,
