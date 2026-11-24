@@ -16,5 +16,5 @@ export function MySupportTicketDetail({
     variables: { id: ticketId },
   });
 
-  return <SupportTicketDetail ticket={data.mySupportTicket} />;
+  return <SupportTicketDetail ticket={data.mySupportTicket} viewer="user" />;
 }

@@ -16,5 +16,5 @@ export function AdminSupportTicketDetail({
     variables: { id: ticketId },
   });
 
-  return <SupportTicketDetail ticket={data.supportTicket} />;
+  return <SupportTicketDetail ticket={data.supportTicket} viewer="admin" />;
 }

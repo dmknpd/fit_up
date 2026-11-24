@@ -131,7 +131,10 @@ type Documents = {
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": typeof types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": typeof types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": typeof types.GetMyBodyMetricsDocument,
-    "\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      id\n      role\n      message\n      createdAt\n    }\n  }\n": typeof types.SupportTicketDetail_SupportTicketFragmentDoc,
+    "\n  mutation ReplyMySupportTicket($input: ReplySupportTicketInput!) {\n    replyMySupportTicket(input: $input) {\n      id\n      status\n      updatedAt\n      messages {\n        ...SupportTicketMessage_SupportTicketMessage\n      }\n    }\n  }\n": typeof types.ReplyMySupportTicketDocument,
+    "\n  mutation ReplySupportTicket($input: ReplySupportTicketInput!) {\n    replySupportTicket(input: $input) {\n      id\n      status\n      updatedAt\n      messages {\n        ...SupportTicketMessage_SupportTicketMessage\n      }\n    }\n  }\n": typeof types.ReplySupportTicketDocument,
+    "\n  fragment SupportTicketMessage_SupportTicketMessage on SupportTicketMessage {\n    id\n    role\n    message\n    createdAt\n  }\n": typeof types.SupportTicketMessage_SupportTicketMessageFragmentDoc,
+    "\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      ...SupportTicketMessage_SupportTicketMessage\n    }\n  }\n": typeof types.SupportTicketDetail_SupportTicketFragmentDoc,
     "\n  query MySupportTicketDetail($id: ID!) {\n    mySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": typeof types.MySupportTicketDetailDocument,
     "\n  query SupportTicketDetail($id: ID!) {\n    supportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": typeof types.SupportTicketDetailDocument,
     "\n  fragment SupportTicketListItem_SupportTicket on SupportTicket {\n    id\n    subject\n    topic\n    status\n    createdAt\n    updatedAt\n  }\n": typeof types.SupportTicketListItem_SupportTicketFragmentDoc,
@@ -293,7 +296,10 @@ const documents: Documents = {
     "\n  mutation CreateBodyMetric($input: CreateBodyMetricInput!) {\n    createBodyMetric(input: $input) {\n      id\n      weightKg\n      createdAt\n    }\n  }\n": types.CreateBodyMetricDocument,
     "\n  fragment StatisticContent_BodyMetricData on BodyMetricData {\n    id\n    weightKg\n    bmi\n    bodyFatPercent\n    createdAt\n  }\n": types.StatisticContent_BodyMetricDataFragmentDoc,
     "\n  query GetMyBodyMetrics($filter: BodyMetricFilter) {\n    myBodyMetrics(filter: $filter) {\n      ...StatisticContent_BodyMetricData\n    }\n  }\n": types.GetMyBodyMetricsDocument,
-    "\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      id\n      role\n      message\n      createdAt\n    }\n  }\n": types.SupportTicketDetail_SupportTicketFragmentDoc,
+    "\n  mutation ReplyMySupportTicket($input: ReplySupportTicketInput!) {\n    replyMySupportTicket(input: $input) {\n      id\n      status\n      updatedAt\n      messages {\n        ...SupportTicketMessage_SupportTicketMessage\n      }\n    }\n  }\n": types.ReplyMySupportTicketDocument,
+    "\n  mutation ReplySupportTicket($input: ReplySupportTicketInput!) {\n    replySupportTicket(input: $input) {\n      id\n      status\n      updatedAt\n      messages {\n        ...SupportTicketMessage_SupportTicketMessage\n      }\n    }\n  }\n": types.ReplySupportTicketDocument,
+    "\n  fragment SupportTicketMessage_SupportTicketMessage on SupportTicketMessage {\n    id\n    role\n    message\n    createdAt\n  }\n": types.SupportTicketMessage_SupportTicketMessageFragmentDoc,
+    "\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      ...SupportTicketMessage_SupportTicketMessage\n    }\n  }\n": types.SupportTicketDetail_SupportTicketFragmentDoc,
     "\n  query MySupportTicketDetail($id: ID!) {\n    mySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": types.MySupportTicketDetailDocument,
     "\n  query SupportTicketDetail($id: ID!) {\n    supportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": types.SupportTicketDetailDocument,
     "\n  fragment SupportTicketListItem_SupportTicket on SupportTicket {\n    id\n    subject\n    topic\n    status\n    createdAt\n    updatedAt\n  }\n": types.SupportTicketListItem_SupportTicketFragmentDoc,
@@ -823,7 +829,19 @@ export function graphql(source: "\n  query GetMyBodyMetrics($filter: BodyMetricF
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      id\n      role\n      message\n      createdAt\n    }\n  }\n"): (typeof documents)["\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      id\n      role\n      message\n      createdAt\n    }\n  }\n"];
+export function graphql(source: "\n  mutation ReplyMySupportTicket($input: ReplySupportTicketInput!) {\n    replyMySupportTicket(input: $input) {\n      id\n      status\n      updatedAt\n      messages {\n        ...SupportTicketMessage_SupportTicketMessage\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation ReplyMySupportTicket($input: ReplySupportTicketInput!) {\n    replyMySupportTicket(input: $input) {\n      id\n      status\n      updatedAt\n      messages {\n        ...SupportTicketMessage_SupportTicketMessage\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation ReplySupportTicket($input: ReplySupportTicketInput!) {\n    replySupportTicket(input: $input) {\n      id\n      status\n      updatedAt\n      messages {\n        ...SupportTicketMessage_SupportTicketMessage\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation ReplySupportTicket($input: ReplySupportTicketInput!) {\n    replySupportTicket(input: $input) {\n      id\n      status\n      updatedAt\n      messages {\n        ...SupportTicketMessage_SupportTicketMessage\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment SupportTicketMessage_SupportTicketMessage on SupportTicketMessage {\n    id\n    role\n    message\n    createdAt\n  }\n"): (typeof documents)["\n  fragment SupportTicketMessage_SupportTicketMessage on SupportTicketMessage {\n    id\n    role\n    message\n    createdAt\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      ...SupportTicketMessage_SupportTicketMessage\n    }\n  }\n"): (typeof documents)["\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      ...SupportTicketMessage_SupportTicketMessage\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -10,10 +10,7 @@ export const SupportTicketDetail_SupportTicket = graphql(`
     createdAt
     updatedAt
     messages {
-      id
-      role
-      message
-      createdAt
+      ...SupportTicketMessage_SupportTicketMessage
     }
   }
 `);

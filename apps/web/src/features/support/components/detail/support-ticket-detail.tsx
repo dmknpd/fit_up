@@ -13,6 +13,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { SupportTicketDetail_SupportTicketFragment } from '@/lib/graphql/__generated__/graphql';
 import { formatDateTime, humanize } from '@/lib/utils';
 import { SupportTicketStatusBadge } from '../list/support-ticket-status';
+import {
+  SupportTicketMessageForm,
+  type SupportTicketViewer,
+} from './messages/support-ticket-message-form';
+import {
+  SupportTicketMessages,
+  SupportTicketMessagesSkeleton,
+} from './messages/support-ticket-messages';
 
 const getSupportTicketFields = (
   ticket: SupportTicketDetail_SupportTicketFragment,
@@ -25,10 +33,15 @@ const getSupportTicketFields = (
 
 interface SupportTicketDetailProps {
   ticket: SupportTicketDetail_SupportTicketFragment;
+  viewer: SupportTicketViewer;
 }
 
-export function SupportTicketDetail({ ticket }: SupportTicketDetailProps) {
+export function SupportTicketDetail({
+  ticket,
+  viewer,
+}: SupportTicketDetailProps) {
   const messages = ticket.messages ?? [];
+  const isClosed = ticket.status === 'closed';
 
   return (
     <div className="flex flex-col gap-4">
@@ -58,34 +71,14 @@ export function SupportTicketDetail({ ticket }: SupportTicketDetailProps) {
         </CardContent>
       </Card>
 
-      {messages.length > 0 && (
-        <ul className="flex list-none flex-col gap-4">
-          {messages.map((message) => {
-            const isAdmin = message.role === 'admin';
+      <SupportTicketMessages messages={messages} />
 
-            return (
-              <li key={message.id}>
-                <Card size="sm">
-                  <CardHeader>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={isAdmin ? 'default' : 'secondary'}>
-                        {isAdmin ? 'Support' : 'You'}
-                      </Badge>
-                    </div>
-                    <CardAction>
-                      <span className="text-xs text-muted-foreground">
-                        {formatDateTime(message.createdAt)}
-                      </span>
-                    </CardAction>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="whitespace-pre-line">{message.message}</p>
-                  </CardContent>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
+      {isClosed ? (
+        <p className="text-sm text-muted-foreground">
+          This ticket is closed, so it can no longer be replied to.
+        </p>
+      ) : (
+        <SupportTicketMessageForm ticketId={ticket.id} viewer={viewer} />
       )}
     </div>
   );
@@ -118,21 +111,16 @@ export function SupportTicketDetailSkeleton() {
         </CardContent>
       </Card>
 
-      <div className="flex flex-col gap-4">
-        {Array.from({ length: 2 }).map((_, i) => (
-          <Card key={i} size="sm">
-            <CardHeader>
-              <Skeleton className="h-5 w-24 rounded-full" />
-              <CardAction>
-                <Skeleton className="h-4 w-32" />
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <Skeleton className="h-10 w-3/4" />
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <SupportTicketMessagesSkeleton />
+
+      <Card>
+        <CardHeader>
+          <Skeleton className="h-5 w-32" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-24 w-full" />
+        </CardContent>
+      </Card>
     </div>
   );
 }
