@@ -30,11 +30,3 @@ export const SupportTicketDetailQuery = graphql(`
     }
   }
 `);
-
-export const CloseMySupportTicketMutation = graphql(`
-  mutation CloseMySupportTicket($id: ID!) {
-    closeMySupportTicket(id: $id) {
-      ...SupportTicketDetail_SupportTicket
-    }
-  }
-`);

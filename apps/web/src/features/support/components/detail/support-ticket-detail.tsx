@@ -22,6 +22,7 @@ import {
   SupportTicketMessagesSkeleton,
 } from './messages/support-ticket-messages';
 import { CloseSupportTicketModal } from './modals/close-support-ticket-modal';
+import { ChangeSupportTicketStatusModal } from './modals/change-support-ticket-status-modal';
 
 const getSupportTicketFields = (
   ticket: SupportTicketDetail_SupportTicketFragment,
@@ -53,11 +54,14 @@ export function SupportTicketDetail({
             {ticket.description}
           </CardDescription>
           <CardAction>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <SupportTicketStatusBadge status={ticket.status} />
               <Badge variant="outline">{humanize(ticket.topic)}</Badge>
               {viewer === 'user' && !isClosed && (
                 <CloseSupportTicketModal ticketId={ticket.id} />
+              )}
+              {viewer === 'admin' && !isClosed && (
+                <ChangeSupportTicketStatusModal ticketId={ticket.id} />
               )}
             </div>
           </CardAction>
