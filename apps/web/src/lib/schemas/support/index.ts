@@ -1,4 +1,21 @@
 import { z } from 'zod';
+import { SupportTicketTopic } from '@/lib/graphql/__generated__/graphql';
+
+export const supportTicketSchema = z.object({
+  subject: z
+    .string()
+    .trim()
+    .min(1, 'Subject is required')
+    .max(200, 'Subject must be less than 200 characters'),
+  description: z
+    .string()
+    .trim()
+    .min(1, 'Description is required')
+    .max(4000, 'Description must be less than 4000 characters'),
+  topic: z.enum(SupportTicketTopic, { message: 'Topic is required' }),
+});
+
+export type SupportTicketFormValues = z.infer<typeof supportTicketSchema>;
 
 export const supportMessageSchema = z.object({
   message: z
