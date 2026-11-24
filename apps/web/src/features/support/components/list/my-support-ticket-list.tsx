@@ -5,6 +5,7 @@ import { useSuspenseQuery } from '@apollo/client/react';
 
 import { EmptyBanner } from '@/components/atoms/EmptyBanner';
 import { Pagination } from '@/components/molecules/Pagination';
+import { ROUTES } from '@/lib/routes';
 import { SupportTicketListItem } from './support-ticket-list-item';
 import {
   MySupportTicketsQuery,
@@ -26,7 +27,11 @@ export const MySupportTicketList = () => {
     <div className="flex flex-col gap-4">
       <ul className="flex list-none flex-col gap-3">
         {items.map((ticket) => (
-          <SupportTicketListItem key={ticket.id} ticket={ticket} />
+          <SupportTicketListItem
+            key={ticket.id}
+            ticket={ticket}
+            href={ROUTES.SUPPORT_TICKET(ticket.id)}
+          />
         ))}
       </ul>
 

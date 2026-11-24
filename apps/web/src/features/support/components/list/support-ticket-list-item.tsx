@@ -7,16 +7,19 @@ import { Card } from '@/components/ui/card';
 import type { SupportTicketListItem_SupportTicketFragment } from '@/lib/graphql/__generated__/graphql';
 import { formatDateTime, humanize } from '@/lib/utils';
 import { SupportTicketStatusBadge } from './support-ticket-status';
-import { ROUTES } from '@/lib/routes';
 
 interface SupportTicketListItemProps {
   ticket: SupportTicketListItem_SupportTicketFragment;
+  href: string;
 }
 
-export function SupportTicketListItem({ ticket }: SupportTicketListItemProps) {
+export function SupportTicketListItem({
+  ticket,
+  href,
+}: SupportTicketListItemProps) {
   return (
     <li>
-      <Link href={ROUTES.SUPPORT_TICKET(ticket.id)} className="block">
+      <Link href={href} className="block">
         <Card className="cursor-pointer gap-0 py-0 transition-transform hover:scale-[1.02]">
           <div className="flex items-center justify-between gap-4 px-(--card-spacing) py-3">
             <div className="flex min-w-0 flex-col gap-1">
