@@ -21,6 +21,7 @@ import {
   SupportTicketMessages,
   SupportTicketMessagesSkeleton,
 } from './messages/support-ticket-messages';
+import { CloseSupportTicketModal } from './modals/close-support-ticket-modal';
 
 const getSupportTicketFields = (
   ticket: SupportTicketDetail_SupportTicketFragment,
@@ -55,6 +56,9 @@ export function SupportTicketDetail({
             <div className="flex items-center gap-2">
               <SupportTicketStatusBadge status={ticket.status} />
               <Badge variant="outline">{humanize(ticket.topic)}</Badge>
+              {viewer === 'user' && !isClosed && (
+                <CloseSupportTicketModal ticketId={ticket.id} />
+              )}
             </div>
           </CardAction>
         </CardHeader>

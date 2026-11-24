@@ -137,6 +137,7 @@ type Documents = {
     "\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      ...SupportTicketMessage_SupportTicketMessage\n    }\n  }\n": typeof types.SupportTicketDetail_SupportTicketFragmentDoc,
     "\n  query MySupportTicketDetail($id: ID!) {\n    mySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": typeof types.MySupportTicketDetailDocument,
     "\n  query SupportTicketDetail($id: ID!) {\n    supportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": typeof types.SupportTicketDetailDocument,
+    "\n  mutation CloseMySupportTicket($id: ID!) {\n    closeMySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": typeof types.CloseMySupportTicketDocument,
     "\n  fragment SupportTicketForm_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n  }\n": typeof types.SupportTicketForm_SupportTicketFragmentDoc,
     "\n  mutation CreateSupportTicket($input: CreateSupportTicketInput!) {\n    createSupportTicket(input: $input) {\n      ...SupportTicketForm_SupportTicket\n    }\n  }\n": typeof types.CreateSupportTicketDocument,
     "\n  fragment SupportTicketListItem_SupportTicket on SupportTicket {\n    id\n    subject\n    topic\n    status\n    createdAt\n    updatedAt\n  }\n": typeof types.SupportTicketListItem_SupportTicketFragmentDoc,
@@ -304,6 +305,7 @@ const documents: Documents = {
     "\n  fragment SupportTicketDetail_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n    messages {\n      ...SupportTicketMessage_SupportTicketMessage\n    }\n  }\n": types.SupportTicketDetail_SupportTicketFragmentDoc,
     "\n  query MySupportTicketDetail($id: ID!) {\n    mySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": types.MySupportTicketDetailDocument,
     "\n  query SupportTicketDetail($id: ID!) {\n    supportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": types.SupportTicketDetailDocument,
+    "\n  mutation CloseMySupportTicket($id: ID!) {\n    closeMySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n": types.CloseMySupportTicketDocument,
     "\n  fragment SupportTicketForm_SupportTicket on SupportTicket {\n    id\n    subject\n    description\n    topic\n    status\n    createdAt\n    updatedAt\n  }\n": types.SupportTicketForm_SupportTicketFragmentDoc,
     "\n  mutation CreateSupportTicket($input: CreateSupportTicketInput!) {\n    createSupportTicket(input: $input) {\n      ...SupportTicketForm_SupportTicket\n    }\n  }\n": types.CreateSupportTicketDocument,
     "\n  fragment SupportTicketListItem_SupportTicket on SupportTicket {\n    id\n    subject\n    topic\n    status\n    createdAt\n    updatedAt\n  }\n": types.SupportTicketListItem_SupportTicketFragmentDoc,
@@ -854,6 +856,10 @@ export function graphql(source: "\n  query MySupportTicketDetail($id: ID!) {\n  
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query SupportTicketDetail($id: ID!) {\n    supportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n"): (typeof documents)["\n  query SupportTicketDetail($id: ID!) {\n    supportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CloseMySupportTicket($id: ID!) {\n    closeMySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n"): (typeof documents)["\n  mutation CloseMySupportTicket($id: ID!) {\n    closeMySupportTicket(id: $id) {\n      ...SupportTicketDetail_SupportTicket\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
