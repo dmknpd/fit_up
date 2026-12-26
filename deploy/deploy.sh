@@ -2,7 +2,14 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$REPO_DIR"
+INFRA_DIR="${INFRA_DIR:-$(cd "$REPO_DIR/.." && pwd)}"
+COMPOSE_FILE="$INFRA_DIR/docker-compose.yml"
+cd "$INFRA_DIR"
+
+if [[ ! -f "$COMPOSE_FILE" ]]; then
+  echo "ERROR: $COMPOSE_FILE not found (set INFRA_DIR if infra lives elsewhere)" >&2
+  exit 1
+fi
 
 LOG_DIR="$REPO_DIR/deploy/logs"
 mkdir -p "$LOG_DIR"
@@ -18,17 +25,17 @@ fi
 
 log "=== Deploy started ==="
 log "Validating Caddyfile"
-if ! docker compose -f deploy/docker-compose.yml run --rm --no-deps --entrypoint caddy caddy \
+if ! docker compose -f "$COMPOSE_FILE" run --rm --no-deps --entrypoint caddy caddy \
   validate --config /etc/caddy/Caddyfile --adapter caddyfile; then
   log "ERROR: Caddyfile validation failed, aborting deploy"
   exit 1
 fi
 
 log "Building images"
-docker compose -f deploy/docker-compose.yml build
+docker compose -f "$COMPOSE_FILE" build fitup-web fitup-api
 
 log "Starting stack"
-docker compose -f deploy/docker-compose.yml up -d --remove-orphans --wait --wait-timeout 180
+docker compose -f "$COMPOSE_FILE" up -d --remove-orphans --wait --wait-timeout 180
 
 log "Removing old images"
 docker image prune -f
@@ -48,4 +55,4 @@ if ((${#old_logs[@]})); then
 fi
 
 log "=== Deploy finished ==="
-docker compose -f deploy/docker-compose.yml ps
+docker compose -f "$COMPOSE_FILE" ps

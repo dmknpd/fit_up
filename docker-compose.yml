@@ -1,5 +1,69 @@
 services:
-  redis:
-    image: redis:7
-    ports:
-      - '6379:6379'
+  fitup-web:
+    image: fitup-web
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: '${NEXT_PUBLIC_API_URL:?Set in deploy/.env}'
+        NEXT_PUBLIC_APP_URL: '${NEXT_PUBLIC_APP_URL:?Set in deploy/.env}'
+        NEXT_PUBLIC_SUPABASE_URL: '${NEXT_PUBLIC_SUPABASE_URL:?Set in deploy/.env}'
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Set in deploy/.env}'
+        NEXT_PUBLIC_S3_BUCKET_NAME: '${NEXT_PUBLIC_S3_BUCKET_NAME:-}'
+    environment:
+      NEXT_PUBLIC_API_URL: '${NEXT_PUBLIC_API_URL:?Set in deploy/.env}'
+      NEXT_PUBLIC_APP_URL: '${NEXT_PUBLIC_APP_URL:?Set in deploy/.env}'
+      INTERNAL_API_URL: http://fitup-api:3000
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://127.0.0.1:3000/health").then((res) => process.exit(res.ok ? 0 : 1)).catch(() => process.exit(1))',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    expose:
+      - '3000'
+    restart: unless-stopped
+    networks:
+      - server
+
+  fitup-api:
+    image: fitup-api
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    env_file:
+      - ./deploy/.env
+    environment:
+      APP_URL: '${NEXT_PUBLIC_APP_URL:?Set in deploy/.env}'
+      PORT: '3000'
+      REDIS_URL: redis://redis:6379/0
+    expose:
+      - '3000'
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          'fetch("http://127.0.0.1:3000/health").then((res) => process.exit(res.ok ? 0 : 1)).catch(() => process.exit(1))',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      - server
+
+networks:
+  server:
+    name: server

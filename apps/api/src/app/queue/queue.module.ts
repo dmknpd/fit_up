@@ -14,6 +14,8 @@ import { StorageQueueService } from './storage/storage-queue.service';
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
+        // Shared Redis with other apps in infra: own prefix keeps queue keys isolated.
+        prefix: 'fitup',
         connection: {
           url: configService.getOrThrow<string>('REDIS_URL'),
         },

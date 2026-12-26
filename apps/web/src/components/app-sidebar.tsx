@@ -26,7 +26,6 @@ import {
   Home,
   LayoutList,
   LogOut,
-  Map,
   RotateCcwClock,
   Swords,
   type LucideIcon,
@@ -47,7 +46,6 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { label: 'Dashboard', href: ROUTES.HOME, icon: Home },
-  { label: 'Campaign', href: ROUTES.CAMPAIGN, icon: Map },
   { label: 'Quests', href: '/quests', icon: Swords },
   { label: 'Workouts', href: ROUTES.WORKOUTS, icon: Dumbbell },
   { label: 'Statistic', href: ROUTES.STATISTIC, icon: BarChart3 },
