@@ -66,11 +66,11 @@ export function DashboardContent() {
       <DashboardExpedition expedition={activeExpedition} />
 
       <div className="grid gap-4 lg:grid-cols-5">
-        <div className="flex flex-col gap-4 lg:col-span-3">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-3">
           <DashboardQuests quests={myQuests} />
         </div>
 
-        <div className="flex flex-col gap-4 lg:col-span-2">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
           <CharacterCard character={character} />
         </div>
       </div>
@@ -98,10 +98,10 @@ export function DashboardContentSkeleton() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-5">
-        <div className="lg:col-span-3">
+        <div className="min-w-0 lg:col-span-3">
           <DashboardQuestsSkeleton />
         </div>
-        <div className="flex flex-col gap-4 lg:col-span-2">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
           <Skeleton className="h-96 flex-1 rounded-xl" />
         </div>
       </div>

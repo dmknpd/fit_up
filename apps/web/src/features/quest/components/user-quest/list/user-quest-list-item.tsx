@@ -27,11 +27,11 @@ export function UserQuestListItem({ userQuest, href }: UserQuestListItemProps) {
       )}
     >
       <div className="flex flex-col justify-between gap-2 px-(--card-spacing) py-3">
-        <div className="flex justify-between w-full">
-          <h4 className="truncate font-semibold capitalize text-lg">
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
+          <h4 className="min-w-0 truncate font-semibold capitalize text-lg">
             {quest.title}
           </h4>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {isCompleted && <Badge>Completed</Badge>}
             <Badge variant="secondary">{humanize(quest.type)}</Badge>
             <Badge variant="outline">{quest.xpReward} XP</Badge>
